@@ -193,6 +193,15 @@ export interface ScrollViewProps
 
 const FILL = { flexGrow: 1 };
 
+function Content({ horizontal, style, ...props }: ViewProps & { readonly horizontal?: boolean }) {
+  return (
+    <View
+      {...props}
+      style={[{ flexShrink: 0 }, horizontal ? { flexDirection: "row" } : undefined, style]}
+    />
+  );
+}
+
 export function ScrollView(props: ScrollViewProps) {
   const {
     ref,
@@ -255,13 +264,10 @@ export function ScrollView(props: ScrollViewProps) {
       accessibilityElementsHidden={accessibilityElementsHidden}
       testID={testID}
     >
-      <HostView
+      <Content
         className={contentContainerClassName}
-        style={[
-          { flexShrink: 0 },
-          horizontal ? { flexDirection: "row" } : undefined,
-          contentContainerStyle,
-        ]}
+        horizontal={horizontal}
+        style={contentContainerStyle}
         onLayout={
           onContentSizeChange
             ? ({ nativeEvent: { layout } }: LayoutChangeEvent) => onContentSizeChange(layout.width, layout.height)
@@ -269,7 +275,7 @@ export function ScrollView(props: ScrollViewProps) {
         }
       >
         {children}
-      </HostView>
+      </Content>
     </HostScrollView>
   );
 }

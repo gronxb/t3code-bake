@@ -163,3 +163,16 @@ export const compiler = {
     return result?.code ? { code: result.code, map: result.map } : undefined;
   },
 };
+
+/**
+ * Runs the web build's modules in the order in which they are imported. Without it, a file that the
+ * first screen shares with the rest of the app runs before BakeNative registers the web's native
+ * modules, and the page stops there. Engine gap (#1170).
+ */
+export const importOrder = {
+  name: "app-import-order",
+  config: () =>
+    process.env.BAKE_TARGET === "web"
+      ? { build: { rolldownOptions: { output: { strictExecutionOrder: true } } } }
+      : undefined,
+};

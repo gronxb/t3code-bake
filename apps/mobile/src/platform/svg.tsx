@@ -56,8 +56,8 @@ export function SvgAst(props: {
       strokeLinejoin={drawing.strokeLinejoin}
       opacity={drawing.opacity}
       color={drawing.color}
-      style={drawing.style}
       className={drawing.className}
+      aria-hidden={drawing["aria-hidden"]}
     >
       {drawn}
     </svg>

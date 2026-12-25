@@ -1,6 +1,5 @@
 // The launch order matters. Languages load before anything that formats a text, and errors are
 // recorded while the rest of the app loads.
-import { Dynamic } from "./platform/Dynamic";
 import "./i18n/intl-polyfills";
 import "./features/files/text-decoder-polyfill";
 import "./i18n/initializeI18n";
@@ -9,6 +8,7 @@ import "../global.css";
 // Starts storage and the connections before the screens' code runs.
 import { waitForEarlyStartup } from "./startup";
 import { loadFileIndex } from "./platform/file-system";
+import { Dynamic } from "./platform/Dynamic";
 import { useEffect, useState, type ComponentType } from "react";
 
 let loadedApp: ComponentType | null = null;
