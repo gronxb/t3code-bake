@@ -86,6 +86,7 @@
 :where(.field) {
   background-color: transparent;
   outline: none;
+  resize: none;
 }
 
 :where(.scroll) {

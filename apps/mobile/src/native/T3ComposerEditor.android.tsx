@@ -7,7 +7,7 @@ import { useAppearancePreferences } from "../features/settings/appearance/Appear
 import { useScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
 import { DEFAULT_COMPOSER_ENTER_BEHAVIOR } from "../lib/composerEnterBehavior";
 import { isDesktop } from "../platform/host-platform";
-import { TextInput, View, type TextInputRef } from "../platform/views";
+import { Text, TextInput, View, type TextInputRef } from "../platform/views";
 import type { ComposerEditorProps } from "./T3ComposerEditor.types";
 
 export function ComposerEditor(props: ComposerEditorProps) {
@@ -36,7 +36,6 @@ export function ComposerEditor(props: ComposerEditorProps) {
   const input = useRef<TextInputRef>(null);
   const bodyText = useScaledTextRole("body");
   const fontFamily = useAppearancePreferences().fontFamilies.regular;
-  const reported = useRef("");
 
   useImperativeHandle(
     ref,
@@ -58,13 +57,29 @@ export function ComposerEditor(props: ComposerEditorProps) {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only when the text changes
   }, [value]);
 
+  const shown = [placeholder, placeholderHint].filter(Boolean).join(" ");
+  const written = value || shown;
   return (
     <View style={[{ minHeight: 0 }, style]}>
+      {/* Engine gap (#1170): an input does not tell the size of its text. The same text, unseen, does. */}
+      <View
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="pointer-events-none absolute top-0 left-0 max-w-full opacity-0"
+        onLayout={({ nativeEvent: { layout } }) =>
+          onContentSizeChange?.({ width: layout.width, height: layout.height })
+        }
+      >
+        <Text style={[{ fontFamily, ...bodyText }, textStyle]}>
+          {written.endsWith("\n") ? `${written}\u200b` : written}
+        </Text>
+      </View>
       <TextInput
         ref={input}
         multiline={multiline}
         value={value}
-        placeholder={[placeholder, placeholderHint].filter(Boolean).join(" ")}
+        placeholder={shown}
         placeholderTextColorClassName="accent-placeholder"
         autoFocus={autoFocus}
         autoCorrect={autoCorrect}
@@ -78,16 +93,6 @@ export function ComposerEditor(props: ComposerEditorProps) {
         }}
         onFocus={onFocus}
         onBlur={onBlur}
-        onContentSizeChange={({ nativeEvent: { contentSize } }) => {
-          const size = {
-            width: contentSize.width,
-            height: Math.max(0, contentSize.height - 2 * contentInsetVertical),
-          };
-          const key = `${size.width}x${size.height}`;
-          if (reported.current === key) return;
-          reported.current = key;
-          onContentSizeChange?.(size);
-        }}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.isComposing || !onSubmit || !isDesktop) return;
           const command = event.ctrlKey === true || event.metaKey === true;
