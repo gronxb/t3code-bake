@@ -359,7 +359,7 @@ function MediaVideoPlayerContent(props: MediaVideoPlayerProps) {
           onPlaybackStart={props.onPlaybackStart}
         />
       ) : (
-        <MediaActionsMenu media={mediaActions} inModal={props.expanded} style={{ flex: 1 }}>
+        <MediaActionsMenu media={mediaActions} style={{ flex: 1 }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={

@@ -10,6 +10,7 @@ import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { spokenWordAt, type SpeakMath } from "@t3tools/shared/read-aloud";
 import { getLocale, getMessages } from "gt-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { APP_NAME } from "../../lib/mobileBranding";
 import { createAudioPlayer } from "../../platform/absent/audio";
 import { File, Paths } from "../../platform/file-system";
 import * as Speech from "../../platform/absent/speech";
@@ -251,7 +252,7 @@ export const readAloudController = createReadAloudController(
       play: async () => {
         if (pauseInBackground(settings)) return;
         if (settings.backgroundPlayback)
-          player.setActiveForLockScreen(true, { title: "T3 Code", artist: "Read aloud" });
+          player.setActiveForLockScreen(true, { title: APP_NAME, artist: "Read aloud" });
         if (!(await session.play())) throw new Error("Finish recording before reading aloud.");
       },
       pause: () => session.pause(),

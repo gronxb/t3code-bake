@@ -1,7 +1,5 @@
-import { MenuView } from "../platform/menu";
 import { useGT } from "gt-react";
 import type { ReactElement } from "react";
-import { Platform } from "../platform/host-platform";
 import { View, type PressableProps } from "../platform/views";
 import type { StyleProp, ViewStyle } from "@bake-native/react";
 
@@ -11,18 +9,14 @@ import { Menu } from "./ui/Menu";
 
 export function MediaActionsMenu(props: {
   readonly media: ReturnType<typeof useMediaActions>;
-  readonly inModal?: boolean;
   readonly openOnLongPress?: boolean;
   readonly children?: ReactElement<PressableProps> | ReactElement;
   readonly style?: StyleProp<ViewStyle>;
 }) {
   const gt = useGT();
   if (props.media.actions.length === 0) return props.children ?? null;
-  // Android's normal anchored menu lives in the app-root portal, behind native modals.
-  const nativeAndroidMenu = props.inModal && Platform.OS === "android";
-  const MediaMenu = nativeAndroidMenu ? MenuView : Menu;
   return (
-    <MediaMenu
+    <Menu
       title={props.media.title}
       style={props.style}
       shouldOpenOnLongPress={props.openOnLongPress ?? props.children !== undefined}
@@ -45,6 +39,6 @@ export function MediaActionsMenu(props: {
           <SymbolView name="ellipsis" size={20} tintColor="#ffffff" type="monochrome" />
         </View>
       )}
-    </MediaMenu>
+    </Menu>
   );
 }

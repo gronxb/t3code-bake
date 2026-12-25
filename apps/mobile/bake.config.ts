@@ -7,7 +7,18 @@ export default defineConfig({
   // The first render reads the saved settings and connections.
   bake: false,
   prefetch: false,
-  app: { name: "Thread Desk", appId: "dev.bakenative.threaddesk" },
+  app: {
+    name: "Thread Desk",
+    appId: "dev.bakenative.threaddesk",
+    icon: "./assets/brand/icon.png",
+    splash: { image: "./assets/brand/splash.png", backgroundColor: "#ffffff" },
+    android: {
+      adaptiveIcon: {
+        foregroundImage: "./assets/brand/icon-foreground.png",
+        backgroundColor: "#2a1910",
+      },
+    },
+  },
   targets: ["web", "ios", "android", "mac", "windows"],
   fonts: [
     { family: "DMSans-Regular", src: "./assets/fonts/DMSans-Regular.ttf", weight: 400 },
