@@ -3,13 +3,13 @@ import {
   type ThirdPartyLicenseManifest,
 } from "@t3tools/shared/thirdPartyLicenses";
 
+import generatedManifest from "@t3tools/mobile-third-party-licenses";
 import { type M } from "gt-react";
 
 let cachedManifest: ThirdPartyLicenseManifest | undefined;
 
 export function getMobileThirdPartyLicenses(m: M): ThirdPartyLicenseManifest {
   if (cachedManifest) return cachedManifest;
-  const generatedManifest: unknown = require("@t3tools/mobile-third-party-licenses");
   cachedManifest = decodeThirdPartyLicenseManifest(generatedManifest, m);
   return cachedManifest;
 }

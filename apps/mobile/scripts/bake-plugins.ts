@@ -65,6 +65,24 @@ export const assetRequires = {
   },
 };
 
+/** The licences of what the app ships, which its About page lists: upstream's generator writes them. */
+export const licenses = {
+  name: "app-licenses",
+  enforce: "pre" as const,
+  resolveId: (id: string) =>
+    id === "@t3tools/mobile-third-party-licenses" ? "\0app-licenses" : undefined,
+  async load(id: string) {
+    if (id !== "\0app-licenses") return;
+    const { generateThirdPartyLicenseManifest } =
+      await import("../../../scripts/lib/third-party-licenses.ts");
+    const manifest = await generateThirdPartyLicenseManifest({
+      configFile: NodePath.join(app, "../../third-party-licenses.config.json"),
+      packageManifests: [{ bundle: "mobile", path: NodePath.join(app, "package.json") }],
+    });
+    return `export default ${JSON.stringify(manifest)};`;
+  },
+};
+
 /** Upstream's name for a development build, which its bundler defines. */
 export const developmentFlag = {
   name: "app-development-flag",
