@@ -20,8 +20,11 @@ export const Platform = {
   /**
    * The Material files ask for an API level: off the phones it is that of the newest look.
    * Engine gap (#1170): `Platform.Version` of the engine is always 1.
+   * A getter, because the build draws the first screen where there is no device to ask.
    */
-  Version: target === "android" || target === "ios" ? systemVersion(target, AppInfo.osVersion) : 36,
+  get Version(): string | number {
+    return target === "android" || target === "ios" ? systemVersion(target, AppInfo.osVersion) : 36;
+  },
   isPad: false,
   select<Value>(choices: {
     readonly ios?: Value;
