@@ -10,11 +10,12 @@ import {
 } from "react";
 import { View } from "@bake-native/react";
 
+import tints from "../../generated-tint-colors.json";
 import defaults from "../../generated-uniwind-default-theme-variables.json";
 import { resolveClassNames, type ResolvedStyle, type ThemeVariables } from "./uniwind-resolve";
 
 const ThemeName = createContext("light");
-const Variables = createContext<ThemeVariables>(defaults.light);
+const Variables = createContext<ThemeVariables>({ ...tints.light, ...defaults.light });
 
 // The size and font of text are the same in every theme. Each is a class of generated-theme.*.css.
 let textClassName = "";
@@ -44,9 +45,14 @@ export function ScopedVariables(props: {
     () => textClassName,
     () => textClassName,
   );
+  const dark = theme.endsWith("dark");
+  const variables = useMemo(
+    () => ({ ...(dark ? tints.dark : tints.light), ...props.variables }),
+    [dark, props.variables],
+  );
   return (
-    <Variables value={props.variables}>
-      <View className={`flex-1 theme-${theme} ${theme.endsWith("dark") ? "dark" : ""} ${text}`}>
+    <Variables value={variables}>
+      <View className={`flex-1 theme-${theme} ${dark ? "dark" : ""} ${text}`}>
         {props.children}
       </View>
     </Variables>
