@@ -82,6 +82,16 @@
   min-height: 0;
 }
 
+/* A view that lets presses through while its children take theirs. Its own rule comes last, so one
+   inside another lets them through as well; a class of the child wins over both. */
+:where(.box-none > *) {
+  pointer-events: auto;
+}
+
+:where(.box-none) {
+  pointer-events: none;
+}
+
 :where(.scroll) {
   flex-grow: 1;
   flex-shrink: 1;

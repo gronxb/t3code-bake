@@ -96,7 +96,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
           event.preventDefault?.();
           onSubmit(command && enterBehavior === "send");
         }}
-        className="text-foreground"
+        className="border-0 bg-transparent p-0 text-foreground"
         style={[
           {
             flexGrow: 1,

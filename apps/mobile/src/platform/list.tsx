@@ -166,10 +166,17 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly ref?: Ref<LegendListRef>;
 }
 
-/** The parts of the content's style: what surrounds the rows, and what the scrolling box takes. */
+/**
+ * The parts of the content's style: what surrounds the rows, what each row takes, and what the
+ * scrolling box takes. The sides go to the rows: Android's list makes its rows narrower by its own
+ * padding, but does not move them (an engine gap, #1170).
+ */
 function splitContentStyle(style: StyleProp<ViewStyle>) {
   const {
     padding,
+    paddingHorizontal = padding,
+    paddingLeft = paddingHorizontal,
+    paddingRight = paddingHorizontal,
     paddingVertical,
     paddingTop = paddingVertical ?? padding,
     paddingBottom = paddingVertical ?? padding,
@@ -177,10 +184,10 @@ function splitContentStyle(style: StyleProp<ViewStyle>) {
     rowGap = gap,
     minHeight: _minHeight,
     flexGrow: _flexGrow,
-    ...rest
+    ...box
   } = (StyleSheet.flatten(style) ?? {}) as Record<string, any>;
-  const box = padding === undefined ? rest : { paddingHorizontal: padding, ...rest };
-  return { top: paddingTop ?? 0, bottom: paddingBottom ?? 0, gap: rowGap ?? 0, box };
+  const sides = { paddingLeft: paddingLeft ?? 0, paddingRight: paddingRight ?? 0 };
+  return { top: paddingTop ?? 0, bottom: paddingBottom ?? 0, gap: rowGap ?? 0, sides, box };
 }
 
 interface RowContext {
@@ -337,7 +344,10 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (state.partMeasured(kind, height)) resized();
   };
 
-  const drawRow = ({ item: row }: { item: ListRow<Item> }) => {
+  const drawRow = ({ item }: { item: ListRow<Item> }) => (
+    <View style={content.sides}>{drawContent(item)}</View>
+  );
+  const drawContent = (row: ListRow<Item>) => {
     if (row.kind === "item") {
       const key = keyOf(row.item, row.index);
       return (
