@@ -3,7 +3,6 @@ import {
   BaseNavigationContainer,
   createComponentForStaticNavigation,
   getStateFromPath,
-  ThemeProvider,
   type InitialState,
   type NavigationContainerRef,
   type NavigationState,
@@ -72,12 +71,11 @@ export function NavigationContainer({
   ...props
 }: NavigationContainerProps) {
   return (
-    <ThemeProvider value={theme}>
-      <BaseNavigationContainer
-        {...props}
-        ref={ref as ComponentProps<typeof BaseNavigationContainer>["ref"]}
-      />
-    </ThemeProvider>
+    <BaseNavigationContainer
+      {...props}
+      theme={theme}
+      ref={ref as ComponentProps<typeof BaseNavigationContainer>["ref"]}
+    />
   );
 }
 
