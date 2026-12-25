@@ -54,6 +54,7 @@ vi.mock("@react-navigation/core", async () => {
   };
 });
 
+import { createNativeHeaderMenu } from "../components/ui/nativeHeaderMenu.ios";
 import { NativeHeaderToolbar } from "./NativeHeaderToolbar";
 
 let root: Root | null = null;
@@ -165,4 +166,39 @@ it("isolates toolbar handlers and ignores retained actions after their toolbar u
   act(() => root!.render(null));
   second.onPress?.();
   expect(onPress).not.toHaveBeenCalled();
+});
+
+it("shows the menus that a page describes in its bar", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  root = createRoot(document.createElement("div"));
+  const onPress = vi.fn();
+  act(() =>
+    root!.render(
+      <NativeHeaderToolbar placement="right">
+        {[
+          {
+            title: "Git",
+            icon: "arrow.triangle.branch",
+            items: [
+              { id: "commit", title: "Commit", onPress },
+              { id: "more", title: "More", items: [{ id: "pull", title: "Pull", onPress }] },
+            ],
+          } as const,
+        ].map(createNativeHeaderMenu)}
+      </NativeHeaderToolbar>,
+    ),
+  );
+
+  expect(harness.renderedItems).toMatchObject([
+    {
+      type: "menu",
+      label: "Git",
+      menu: {
+        items: [
+          { type: "action", label: "Commit" },
+          { type: "submenu", label: "More", items: [{ type: "action", label: "Pull" }] },
+        ],
+      },
+    },
+  ]);
 });

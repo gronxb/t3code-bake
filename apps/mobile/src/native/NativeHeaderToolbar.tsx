@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { drawnType } from "../platform/Dynamic";
 import type { ColorValue } from "../platform/react-native-gaps";
 import { NativeWorkspaceTabActivityContext } from "./v5-workspace-context";
 import type {
@@ -66,7 +67,7 @@ type RegisterHandler = (handler: unknown) => () => void;
 type ToolbarElementProps = Record<string, unknown> & { readonly children?: ReactNode };
 
 function elementTypeName(element: ReactElement): string | undefined {
-  const type = element.type;
+  const type = drawnType(element);
   if (typeof type === "function") {
     return (type as { displayName?: string; name?: string }).displayName ?? type.name;
   }

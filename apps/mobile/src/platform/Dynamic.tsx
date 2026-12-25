@@ -1,4 +1,10 @@
-import { createElement, type ComponentProps, type ComponentType, type Ref } from "react";
+import {
+  createElement,
+  type ComponentProps,
+  type ComponentType,
+  type ReactElement,
+  type Ref,
+} from "react";
 
 /**
  * Draws a component that only the running app knows: one that a function made, or one from a table.
@@ -15,3 +21,7 @@ export function Dynamic<Component extends ComponentType<any>>({
 }) {
   return createElement<any>(as, props);
 }
+
+/** The component that an element draws, for a parent that reads its children. */
+export const drawnType = (element: ReactElement<any>) =>
+  element.type === Dynamic ? element.props.as : element.type;
