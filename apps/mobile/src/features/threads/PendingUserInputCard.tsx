@@ -78,12 +78,13 @@ export interface PendingUserInputCardProps {
   readonly onDismiss: () => Promise<unknown>;
 }
 
-function proseDirectionStyle(text: string, setDirection: TextDirection | undefined) {
+// Engine gap (#1170): a style object refuses `direction`, a class takes it.
+function proseDirectionClass(text: string, setDirection: TextDirection | undefined) {
   const direction = textDirection(text);
-  return {
-    ...(direction ? { direction, writingDirection: direction } : null),
-    textAlign: (direction === "rtl") === (setDirection === "rtl") ? "left" : "right",
-  } as const;
+  return cn(
+    direction && (direction === "rtl" ? "[direction:rtl]" : "[direction:ltr]"),
+    (direction === "rtl") === (setDirection === "rtl") ? "text-left" : "text-right",
+  );
 }
 
 function QuestionText(props: {
@@ -272,8 +273,10 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
               {question.header.trim() && question.header.trim() !== question.question.trim() ? (
                 <Text
                   textRole="footnote"
-                  className="font-t3-medium text-foreground-secondary"
-                  style={proseDirectionStyle(question.header, setDirection)}
+                  className={cn(
+                    "font-t3-medium text-foreground-secondary",
+                    proseDirectionClass(question.header, setDirection),
+                  )}
                 >
                   {question.header}
                 </Text>
@@ -313,15 +316,17 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
                         <View className="min-w-0 flex-1 gap-0.5">
                           <Text
                             textRole="body"
-                            style={proseDirectionStyle(option.label, setDirection)}
+                            className={proseDirectionClass(option.label, setDirection)}
                           >
                             {option.label}
                           </Text>
                           {description ? (
                             <Text
                               textRole="footnote"
-                              className="text-foreground-secondary"
-                              style={proseDirectionStyle(description, setDirection)}
+                              className={cn(
+                                "text-foreground-secondary",
+                                proseDirectionClass(description, setDirection),
+                              )}
                             >
                               {description}
                             </Text>
