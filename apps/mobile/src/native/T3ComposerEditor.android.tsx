@@ -5,6 +5,7 @@ import { useEffect, useImperativeHandle, useRef } from "react";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
+import { cn } from "../lib/cn";
 import { DEFAULT_COMPOSER_ENTER_BEHAVIOR } from "../lib/composerEnterBehavior";
 import { isDesktop } from "../platform/host-platform";
 import { Text, TextInput, View, type TextInputRef } from "../platform/views";
@@ -58,29 +59,43 @@ export function ComposerEditor(props: ComposerEditorProps) {
   }, [value]);
 
   const shown = [placeholder, placeholderHint].filter(Boolean).join(" ");
-  const written = value || shown;
   return (
     <View style={[{ minHeight: 0 }, style]}>
-      {/* Engine gap (#1170): an input does not tell the size of its text. The same text, unseen, does. */}
+      {/* Engine gap (#1170): an input does not tell the size of its text. The same text, unseen, does.
+          While there is no text, this draws the placeholder: an input would wrap a long one, where
+          upstream cuts it, except with a hint. */}
       <View
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className="pointer-events-none absolute top-0 left-0 max-w-full opacity-0"
+        className={cn(
+          "pointer-events-none absolute left-0 max-w-full",
+          value !== "" && "opacity-0",
+        )}
+        style={{ top: contentInsetVertical }}
         onLayout={({ nativeEvent: { layout } }) =>
           onContentSizeChange?.({ width: layout.width, height: layout.height })
         }
       >
-        <Text style={[{ fontFamily, ...bodyText }, textStyle]}>
-          {written.endsWith("\n") ? `${written}\u200b` : written}
-        </Text>
+        {value === "" ? (
+          <Text
+            className="text-placeholder"
+            numberOfLines={placeholderHint ? undefined : 1}
+            style={[{ fontFamily, ...bodyText }, textStyle, { color: undefined }]}
+          >
+            {shown}
+          </Text>
+        ) : (
+          <Text style={[{ fontFamily, ...bodyText }, textStyle]}>
+            {value.endsWith("\n") ? `${value}\u200b` : value}
+          </Text>
+        )}
       </View>
       <TextInput
         ref={input}
         multiline={multiline}
         value={value}
-        placeholder={shown}
-        placeholderTextColorClassName="accent-placeholder"
+        accessibilityLabel={shown}
         autoFocus={autoFocus}
         autoCorrect={autoCorrect}
         editable={editable}

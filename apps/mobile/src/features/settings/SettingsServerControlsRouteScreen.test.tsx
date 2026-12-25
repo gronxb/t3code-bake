@@ -21,6 +21,8 @@ const { Children, mocks } = vi.hoisted(() => ({
 
 vi.mock("../../platform/views", () => ({
   View: Children,
+  Text: Children,
+  ScrollView: Children,
   Pressable: ({
     children,
     disabled,
