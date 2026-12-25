@@ -141,8 +141,8 @@ import {
 import { pruneNewTaskFlowStates } from "./features/threads/new-task-flow-state";
 import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRouteScreen";
 import { installAppUpdateChecks } from "./features/updates/app-updates";
+import { installDatabaseNotice } from "./persistence/databaseNotice";
 import { markLaunchSettled } from "./lib/launchSettled";
-import { perfProbe } from "./features/development/perf-probe-hooks";
 
 if (process.env.EXPO_PUBLIC_SHOWCASE === "1") {
   prepareNativeShowcaseCapture();
@@ -287,6 +287,7 @@ const appServiceDisposers = [
   installAgentThreadRowLayout(),
   installSubscriptionUsageRefresh(),
   installPermissionUpdateNotice(),
+  installDatabaseNotice(),
   installThreadOutboxDelivery(),
   installIdleThreadPages(),
   installComposerAttachmentUploads(),

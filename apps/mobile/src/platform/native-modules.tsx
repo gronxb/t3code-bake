@@ -1,8 +1,9 @@
 // What upstream reaches through Expo's module registry: its own Swift and Kotlin modules. The few
 // parts that an app on any host needs are here in TypeScript; the rest is absent, and says so.
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
 import { AbsentPart } from "./absent/AbsentPart";
+import { View, type ViewProps } from "./views";
 
 const clockFormat = () =>
   new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === false;
@@ -28,10 +29,23 @@ export function requireNativeModule<Module = any>(name: string): Module {
   }) as Module;
 }
 
+/**
+ * A view without content of its own shows that it is absent. One that wraps a part of the screen
+ * only adds to it, so that part still draws.
+ */
 export function requireNativeView<Props>(module: string, view?: string): ComponentType<Props> {
   const name = view ?? module;
-  return function AbsentNativeView() {
-    return <AbsentPart name={name} />;
+  return function AbsentNativeView({
+    children,
+    className,
+    style,
+  }: Pick<ViewProps, "className" | "style"> & { readonly children?: ReactNode }) {
+    if (children === undefined || children === null) return <AbsentPart name={name} />;
+    return (
+      <View className={className} style={style}>
+        {children}
+      </View>
+    );
   } as ComponentType<Props>;
 }
 

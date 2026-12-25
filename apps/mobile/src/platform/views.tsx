@@ -21,13 +21,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "@bake-native/react";
-import {
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 
 import type {
   AccessibilityActionEvent,
@@ -70,7 +64,7 @@ interface Shared extends Ignored {
 export const BOX_NONE = "pointer-events-none *:pointer-events-auto";
 
 /** Splits upstream's props into the ones the host takes, and the style they add. */
-function toHost<Props extends Shared>(props: Props) {
+function toHost<Props extends Shared>(props: Props, base = "box") {
   const {
     collapsable: _1,
     collapsableChildren: _2,
@@ -95,6 +89,7 @@ function toHost<Props extends Shared>(props: Props) {
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
   const style: any = rest.style;
+  rest.className = rest.className ? `${base} ${rest.className}` : base;
   if (pointerEvents === "box-none") rest.className = cn(rest.className, BOX_NONE);
   else if (pointerEvents !== undefined && typeof style !== "function")
     rest.style = [style, { pointerEvents: pointerEvents === "none" ? "none" : "auto" }];
@@ -151,7 +146,7 @@ export function Text(props: TextProps) {
     selectionColor: _9,
     onLongPress: _10,
     ...rest
-  } = toHost(props) as any;
+  } = toHost(props, "run") as any;
   return <HostText {...rest} />;
 }
 
@@ -226,7 +221,7 @@ export function ScrollView(props: ScrollViewProps) {
     importantForAccessibility,
     accessibilityElementsHidden,
     testID,
-  } = toHost(props) as any;
+  } = toHost(props, "box scroll") as any;
   const scroll = useRef<ScrollViewHandle>(null);
   useImperativeHandle(ref, () => scroll.current!, []);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the first place of the scroll view; the host has no prop for it
@@ -271,7 +266,8 @@ export function ScrollView(props: ScrollViewProps) {
         style={contentContainerStyle}
         onLayout={
           onContentSizeChange
-            ? ({ nativeEvent: { layout } }: LayoutChangeEvent) => onContentSizeChange(layout.width, layout.height)
+            ? ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
+                onContentSizeChange(layout.width, layout.height)
             : undefined
         }
       >
@@ -291,7 +287,8 @@ export interface TextInputRef extends TextInputHandle {
   clear(): void;
 }
 export interface TextInputProps
-  extends Omit<HostTextInputProps, "ref" | "style" | "onSubmitEditing" | "onFocus" | "onBlur">,
+  extends
+    Omit<HostTextInputProps, "ref" | "style" | "onSubmitEditing" | "onFocus" | "onBlur">,
     Omit<Shared, "style"> {
   readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
@@ -383,7 +380,8 @@ export function TextInput(props: TextInputProps) {
     () => ({
       focus: () => input.current?.focus(),
       blur: () => input.current?.blur(),
-      setSelection: (start: number, end: number) => browserInput(input.current)?.setSelectionRange(start, end),
+      setSelection: (start: number, end: number) =>
+        browserInput(input.current)?.setSelectionRange(start, end),
       isFocused: () => focused.current,
       clear: () => rest.onChangeText?.(""),
     }),

@@ -18,6 +18,7 @@ import {
   type ViewStyle,
 } from "@bake-native/react";
 
+import { Dynamic } from "./Dynamic";
 import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
@@ -34,9 +35,15 @@ const ContentColor = createContext<Color>(undefined);
 const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 const FAB_SHADOW = "shadow-[0px_4px_8px_3px_rgba(0,0,0,0.15),0px_1px_3px_0px_rgba(0,0,0,0.3)]";
 
+/** The component that an element draws, also when it is drawn through `Dynamic`. */
+const drawnBy = (element: ReactElement): unknown =>
+  element.type === Dynamic ? (element.props as { as: unknown }).as : element.type;
+
 /** The slots of a control are marker elements: `<TopAppBar.Title>`. */
 function slot(children: ReactNode, type: unknown): ReactNode {
-  const found = Children.toArray(children).find((child) => isValidElement(child) && child.type === type);
+  const found = Children.toArray(children).find(
+    (child) => isValidElement(child) && drawnBy(child) === type,
+  );
   return found ? (found as ReactElement<{ children?: ReactNode }>).props.children : null;
 }
 const marker = () =>
@@ -64,7 +71,13 @@ export function RNHostView(props: Common & Pick<HostProps, "matchContents">) {
   return <View style={style}>{props.children}</View>;
 }
 
-const ALIGN = { start: "flex-start", top: "flex-start", center: "center", end: "flex-end", bottom: "flex-end" } as const;
+const ALIGN = {
+  start: "flex-start",
+  top: "flex-start",
+  center: "center",
+  end: "flex-end",
+  bottom: "flex-end",
+} as const;
 const JUSTIFY = {
   start: "flex-start",
   center: "center",
@@ -104,7 +117,9 @@ export function Row(
 export function FlowRow(props: Common) {
   const { style } = applyModifiers(props.modifiers);
   return (
-    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: 8 }, style]}>{props.children}</View>
+    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: 8 }, style]}>
+      {props.children}
+    </View>
   );
 }
 
@@ -188,7 +203,12 @@ export function Icon(props: {
     <View aria-hidden style={[{ width: size, height: size }, style]}>
       <svg width={size} height={size} viewBox={props.source.viewBox}>
         {props.source.paths.map((path) => (
-          <path key={path.d} d={path.d} fill={fill} fillRule={path.evenOdd ? "evenodd" : "nonzero"} />
+          <path
+            key={path.d}
+            d={path.d}
+            fill={fill}
+            fillRule={path.evenOdd ? "evenodd" : "nonzero"}
+          />
         ))}
       </svg>
     </View>
@@ -258,9 +278,13 @@ const button = (paddingHorizontal: number, extra?: ViewStyle): ViewStyle => ({
   ...extra,
 });
 
-export const Button = (props: ButtonProps) => <Touch {...props} className="rounded-full" base={button(24)} />;
+export const Button = (props: ButtonProps) => (
+  <Touch {...props} className="rounded-full" base={button(24)} />
+);
 export const FilledTonalButton = Button;
-export const TextButton = (props: ButtonProps) => <Touch {...props} className="rounded-full" base={button(12)} />;
+export const TextButton = (props: ButtonProps) => (
+  <Touch {...props} className="rounded-full" base={button(12)} />
+);
 export const OutlinedButton = (props: ButtonProps) => (
   <Touch
     {...props}
@@ -335,11 +359,7 @@ export const SplitButtonLayout = Object.assign(
   { LeadingButton: Leading, TrailingButton: Trailing },
 );
 export const SplitButtonLeadingButton = (props: ButtonProps) => (
-  <Touch
-    {...props}
-    className="rounded-s-full rounded-e-[4px]"
-    base={button(16)}
-  />
+  <Touch {...props} className="rounded-s-full rounded-e-[4px]" base={button(16)} />
 );
 export function SplitButtonTrailingButton({
   checked,
@@ -441,7 +461,8 @@ export const Shape = {
       bottomEnd: number;
     };
   }): ViewStyle => ({
-    [!I18nManager.isRTL ? "borderTopLeftRadius" : "borderTopRightRadius"]: shape.cornerRadii.topStart,
+    [!I18nManager.isRTL ? "borderTopLeftRadius" : "borderTopRightRadius"]:
+      shape.cornerRadii.topStart,
     [!I18nManager.isRTL ? "borderTopRightRadius" : "borderTopLeftRadius"]: shape.cornerRadii.topEnd,
     [!I18nManager.isRTL ? "borderBottomLeftRadius" : "borderBottomRightRadius"]:
       shape.cornerRadii.bottomStart,
@@ -518,7 +539,9 @@ export const DropdownMenu = Object.assign(
     const [anchor, setAnchor] = useState<Anchor | null>(null);
     const window = useWindowDimensions();
     const measure = () =>
-      anchorRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+      anchorRef.current?.measureInWindow((x, y, width, height) =>
+        setAnchor({ x, y, width, height }),
+      );
     if (!props.expanded && anchor !== null) setAnchor(null);
     return (
       <>
@@ -853,7 +876,7 @@ export function Switch(props: {
   readonly colors: Readonly<Record<string, Color>>;
 }) {
   const { value, colors } = props;
-    return (
+  return (
     <View style={{ width: 52, height: 48, justifyContent: "center" }}>
       <View
         style={{

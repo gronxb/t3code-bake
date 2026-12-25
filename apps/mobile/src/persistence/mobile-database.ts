@@ -6,6 +6,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { SQLiteDatabase } from "../platform/sqlite";
+import { withinTime } from "../lib/withinTime";
 
 import { decompressText } from "../native/textCompression";
 
@@ -127,6 +128,15 @@ function openSqliteDatabase(): Promise<SQLiteDatabase> {
   return import("../platform/sqlite").then((SQLite) => SQLite.openDatabaseAsync(DATABASE_NAME));
 }
 
+/** Storage answers in a fraction of this time. The limit keeps one that hangs from holding the app. */
+const DATABASE_READY_MS = 10_000;
+
+let reportFailure: (error: MobileDatabaseError) => void;
+/** Settles when this launch's database cannot be used. */
+export const databaseFailure = new Promise<MobileDatabaseError>((resolve) => {
+  reportFailure = resolve;
+});
+
 type DatabaseReady =
   | { readonly _tag: "Success"; readonly database: SQLiteDatabase }
   | { readonly _tag: "Failure"; readonly error: MobileDatabaseError };
@@ -135,7 +145,7 @@ const makeLazy = Effect.gen(function* () {
   let closed = false;
   let openedDatabase: SQLiteDatabase | null = null;
 
-  const readyPromise: Promise<DatabaseReady> = (async (): Promise<DatabaseReady> => {
+  const opened = (async (): Promise<DatabaseReady> => {
     let database: SQLiteDatabase;
     try {
       database = await openSqliteDatabase();
@@ -182,6 +192,17 @@ const makeLazy = Effect.gen(function* () {
       return { _tag: "Failure", error: databaseError("migrate")(cause) };
     }
   })();
+  const readyPromise = withinTime(opened, DATABASE_READY_MS, "The database").then(
+    (ready) => {
+      if (ready._tag === "Failure" && !closed) reportFailure(ready.error);
+      return ready;
+    },
+    (cause): DatabaseReady => {
+      const error = databaseError("open")(cause);
+      reportFailure(error);
+      return { _tag: "Failure", error };
+    },
+  );
 
   yield* Effect.addFinalizer(() =>
     Effect.promise(async () => {
@@ -270,8 +291,7 @@ const makeLazy = Effect.gen(function* () {
                    SELECT cache_key FROM (
                      SELECT cache_key, updated_at,
                        ROW_NUMBER() OVER (ORDER BY updated_at DESC, cache_key) AS position,
-                       -- octet_length counts UTF-8 bytes without copying each diff like CAST(payload AS BLOB).
-                       SUM(octet_length(payload)) OVER (
+                       SUM(LENGTH(CAST(payload AS BLOB))) OVER (
                          ORDER BY updated_at DESC, cache_key
                        ) AS total_bytes
                      FROM client_cache WHERE environment_id = ? AND kind = 'pull-request'

@@ -66,6 +66,27 @@
   font-weight: 800;
 }
 
+/*
+ * The screens were written for React Native, whose boxes start with these values. BakeNative keeps
+ * the initial values of CSS, so the app says them itself. src/platform/views.tsx sets the classes;
+ * any class or style of a screen wins.
+ */
+:where(.box) {
+  position: relative;
+  align-content: flex-start;
+}
+
+:where(.box, .run) {
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+:where(.scroll) {
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+
 html,
 body,
 #root {
