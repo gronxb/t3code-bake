@@ -12,6 +12,8 @@ interface BarControl {
   readonly icon: string | undefined;
   readonly disabled: boolean;
   readonly prominent: boolean;
+  /** Stands on one glass with the control beside it that shares too. */
+  readonly shares: boolean;
   readonly tintColor: string | undefined;
 }
 
@@ -34,6 +36,7 @@ export interface PageBarOptions {
   readonly headerTitle?: string | ((props: { readonly children: string }) => ReactNode);
   readonly headerTitleMenu?: ReadonlyArray<AppBarMenuItem>;
   readonly unstable_headerSubtitle?: unknown;
+  readonly unstable_navigationItemStyle?: unknown;
   readonly headerSubtitleStyle?: { readonly color?: string };
   readonly headerBackVisible?: boolean;
   readonly headerShadowVisible?: boolean;
@@ -105,6 +108,7 @@ function barItem(item: NativeStackHeaderItem, index: number): BarItem[] {
     icon: item.icon?.name,
     disabled: Boolean(item.disabled),
     prominent: item.variant === "prominent",
+    shares: item.sharesBackground !== false,
     tintColor: item.tintColor === undefined ? undefined : String(item.tintColor),
   };
   return item.type === "menu"
@@ -126,6 +130,8 @@ export interface PageBar {
   readonly subtitleColor: string | undefined;
   readonly hasBack: boolean;
   readonly hasLine: boolean;
+  /** The title stands beside the back button, not in the middle. */
+  readonly titleLeads: boolean;
   readonly leading: ReadonlyArray<BarItem>;
   /** From the title to the edge. */
   readonly trailing: ReadonlyArray<BarItem>;
@@ -145,6 +151,7 @@ export function pageBar(options: PageBarOptions, canGoBack: boolean): PageBar | 
     subtitleColor: options.headerSubtitleStyle?.color,
     hasBack: canGoBack && options.headerBackVisible !== false,
     hasLine: options.headerShadowVisible !== false,
+    titleLeads: options.unstable_navigationItemStyle === "editor",
     leading: barItems(options.unstable_headerLeftItems),
     // Screens name these from the edge inward.
     trailing: barItems(options.unstable_headerRightItems).reverse(),
@@ -162,6 +169,7 @@ export function withClose(bar: PageBar, label: string, onPress: () => void): Pag
     icon: "xmark",
     disabled: false,
     prominent: false,
+    shares: false,
     tintColor: undefined,
     onPress,
   };
@@ -171,6 +179,19 @@ export function withClose(bar: PageBar, label: string, onPress: () => void): Pag
 /** The bar below a page. */
 export const pageToolbar = (options: PageBarOptions): ReadonlyArray<BarItem> =>
   barItems(options.unstable_headerToolbarItems);
+
+/** The controls that stand on one glass each. A space, an own view and a prominent control end a group. */
+export function barGroups(items: ReadonlyArray<BarItem>): ReadonlyArray<ReadonlyArray<BarItem>> {
+  const shares = (item: BarItem | undefined) =>
+    item !== undefined && "shares" in item && item.shares && !item.prominent;
+  const groups: BarItem[][] = [];
+  for (const item of items) {
+    const group = groups.at(-1);
+    if (group && shares(item) && shares(group.at(-1))) group.push(item);
+    else groups.push([item]);
+  }
+  return groups;
+}
 
 export const BAR_MARGIN = 8;
 export const BAR_BUTTON_SIZE = 44;

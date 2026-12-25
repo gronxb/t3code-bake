@@ -23,7 +23,7 @@ import {
   NativeWorkspaceTabActivityContext,
 } from "../../../native/v5-workspace-context";
 import { isDuoDevice } from "../../../lib/device-type";
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
+import { SYSTEM_BARS_SUPPORTED } from "../../../native/native-glass";
 import {
   useDeviceType,
   useNativeColumnLayoutMetrics,
@@ -177,10 +177,8 @@ function WorkspaceRootContent() {
                 ? m(TAB_TITLES[state.selectedTab])
                 : gt({ context: "screen title when every navigation tab is hidden" })`Navigation`,
             headerShown: true,
-            headerTransparent: NATIVE_LIQUID_GLASS_SUPPORTED,
-            headerStyle: NATIVE_LIQUID_GLASS_SUPPORTED
-              ? { backgroundColor: "transparent" }
-              : undefined,
+            headerTransparent: SYSTEM_BARS_SUPPORTED,
+            headerStyle: SYSTEM_BARS_SUPPORTED ? { backgroundColor: "transparent" } : undefined,
             contentStyle: undefined,
             ...(enabled.length === 0
               ? { headerSearchBarOptions: undefined, unstable_headerRightItems: () => [] }

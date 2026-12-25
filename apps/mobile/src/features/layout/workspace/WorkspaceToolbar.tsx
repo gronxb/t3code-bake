@@ -9,7 +9,7 @@ import { createNativeHeaderMenu } from "../../../components/ui/nativeHeaderMenu.
 import { useSettingsEnvironmentMenu } from "../../settings/components/SettingsEnvironmentFilterHeader";
 import type { SearchBarCommands } from "../../../platform/screens";
 
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
+import { SYSTEM_BARS_SUPPORTED } from "../../../native/native-glass";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import {
   NativePrimaryColumnContext,
@@ -43,7 +43,7 @@ export function WorkspaceToolbar(props: {
   const deviceType = useDeviceType();
   const sidebarTabs = useSidebarWorkspaceTabs();
   const floatingTabs = useFloatingWorkspaceTabs();
-  const duoSearch = NATIVE_LIQUID_GLASS_SUPPORTED && isDuoDevice(deviceType);
+  const duoSearch = SYSTEM_BARS_SUPPORTED && isDuoDevice(deviceType);
   const bottomSearch = duoSearch && sidebarTabs !== "picker";
   const compose = useWorkspaceCompose();
   // The folded Duo has no tab dock, so compose sits in the list's bar.
@@ -92,7 +92,7 @@ export function WorkspaceToolbar(props: {
   }, [selectedTab, tab.query]);
   const focusSearch = () => {
     if (!isTabActive(selectedTab)) return false;
-    if (duoSearch || !NATIVE_LIQUID_GLASS_SUPPORTED) enterSearch();
+    if (duoSearch || !SYSTEM_BARS_SUPPORTED) enterSearch();
     searchRef.current?.focus();
     return true;
   };
@@ -128,7 +128,7 @@ export function WorkspaceToolbar(props: {
       searchRef.current?.setText(tab.query);
       // Integrated search collapses to its button when its screen reappears,
       // which would hide the query that still filters the list.
-      if (NATIVE_LIQUID_GLASS_SUPPORTED) {
+      if (SYSTEM_BARS_SUPPORTED) {
         searchRef.current?.setActive(true);
         if (tab.searchMode === "active") searchRef.current?.focus();
       }
@@ -188,9 +188,7 @@ export function WorkspaceToolbar(props: {
           // Without Liquid Glass, Settings keeps its search field out instead of a search button,
           // which would take the header's trailing items from the scope filter.
           headerSearchBarOptions:
-            (NATIVE_LIQUID_GLASS_SUPPORTED ||
-              tab.searchMode !== "resting" ||
-              workspace.settingsOpen) &&
+            (SYSTEM_BARS_SUPPORTED || tab.searchMode !== "resting" || workspace.settingsOpen) &&
             searchVisible
               ? {
                   ref: searchRef,
@@ -235,7 +233,7 @@ export function WorkspaceToolbar(props: {
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {nativeToolbarCompose ? composeButton : null}
           {headerComposeButton}
-          {NATIVE_LIQUID_GLASS_SUPPORTED ? null : (
+          {SYSTEM_BARS_SUPPORTED ? null : (
             <Toolbar.Button
               accessibilityLabel={searchLabel}
               icon="magnifyingglass"
