@@ -66,7 +66,8 @@ interface Shared extends Ignored {
 }
 
 // Only the children of a "box-none" view take a press, as in CSS where they turn it on again.
-const BOX_NONE = "pointer-events-none *:pointer-events-auto";
+/** For a view that lets presses through to what is under it, while its children still take theirs. */
+export const BOX_NONE = "pointer-events-none *:pointer-events-auto";
 
 /** Splits upstream's props into the ones the host takes, and the style they add. */
 function toHost<Props extends Shared>(props: Props) {

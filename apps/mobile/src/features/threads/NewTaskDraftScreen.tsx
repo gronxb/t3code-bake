@@ -35,7 +35,7 @@ import {
 } from "@react-navigation/core";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "../../platform/host-platform";
-import { Pressable, View } from "../../platform/views";
+import { BOX_NONE, Pressable, View } from "../../platform/views";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { KeyboardController, KeyboardStickyView } from "../../platform/keyboard";
 
@@ -105,7 +105,6 @@ import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
 
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
 
 // Below this (keyboard up on iPad, phone landscape) the hero cannot fit above the composer,
 // so the project and environment pickers move into the composer controls instead.
@@ -1046,7 +1045,7 @@ export function NewTaskDraftScreen(props: {
   if (!flow.selectedModel) {
     return (
       <ThreadScreenFallback header={<AppBar title={gt`New thread`} onBack={goBack} />}>
-        <KeyboardStickyView className={PRESS_CHILDREN_ONLY} style={{ flex: 1 }}>
+        <KeyboardStickyView className={BOX_NONE} style={{ flex: 1 }}>
           <View pointerEvents="box-none" className="flex-1 justify-end gap-3 p-4">
             {environmentControl}
             <Text className="text-foreground-muted">

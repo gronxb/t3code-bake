@@ -11,7 +11,7 @@ export { SelfLoadingGTProvider as GTProvider };
 
 type Config = Parameters<typeof internalInitializeGTSRA>[0];
 
-export function initializeGT(config: Config & { readonly defaultLocale: string }): void {
+export function initializeGT(config: Config & { readonly defaultLocale: NonNullable<Config["defaultLocale"]> }): void {
   internalInitializeGTSRA({ ...config, cacheExpiryTime: null });
   setConditionStore(new ConditionStore({ locale: config.defaultLocale }));
 }

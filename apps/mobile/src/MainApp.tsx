@@ -421,12 +421,7 @@ function AppContent() {
       <QuickActionsLanguage />
       <SubscriptionUsageCoordinator />
       <ConnectDeviceApprovalCoordinator />
-      <GestureHandlerRootView
-        className="flex-1"
-        onTouchStartCapture={perfProbe?.touchStart}
-        onTouchEndCapture={perfProbe?.touchEnd}
-        onTouchCancelCapture={perfProbe?.touchEnd}
-      >
+      <GestureHandlerRootView className="flex-1">
         <KeyboardProvider statusBarTranslucent>
           <SafeAreaProvider>
             <StatusBar barStyle={themeAppearance === "dark" ? "light-content" : "dark-content"} />

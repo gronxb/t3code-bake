@@ -1,4 +1,3 @@
-import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { issueEventSentence } from "@t3tools/client-runtime/issue-presentation";
@@ -20,7 +19,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import { useContext, useState } from "react";
 import { Platform } from "../../platform/host-platform";
-import { Pressable, View } from "../../platform/views";
+import { BOX_NONE, Pressable, View } from "../../platform/views";
 import { Share } from "../../platform/share";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { KeyboardStickyView } from "../../platform/keyboard";
@@ -800,7 +799,7 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
             <KeyboardStickyView
               // On the unfolded Duo the sidebar's search shares the keyboard; follow it only for ours.
               enabled={deviceType !== "duo-unfolded" || composerFocused}
-              className={PRESS_CHILDREN_ONLY}
+              className={BOX_NONE}
               style={{ position: "absolute", bottom: 0, left: 0, right: 0, top: 0 }}
               offset={{ closed: 0, opened: composerBottomInset }}
             >

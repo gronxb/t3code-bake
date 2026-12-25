@@ -191,14 +191,19 @@ export const compiler = {
 };
 
 /**
- * Runs the web build's modules in the order in which they are imported. Without it, a file that the
- * first screen shares with the rest of the app runs before BakeNative registers the web's native
- * modules, and the page stops there. Engine gap (#1170).
+ * Runs the web side of the native modules before the app: they get a file of their own, with the
+ * registry they write to. Goes when BakeNative does it itself (#1170, its PR #1214).
  */
 export const importOrder = {
   name: "app-import-order",
-  config: () =>
-    process.env.BAKE_TARGET === "web"
-      ? { build: { rolldownOptions: { output: { strictExecutionOrder: true } } } }
-      : undefined,
+  config: () => {
+    if (process.env.BAKE_TARGET !== "web") return undefined;
+    const group = {
+      name: "web-modules",
+      test: (id: string) =>
+        /\/(?:native\/[^/]+\/[^/]+\.web\.ts|\.bake\/native\/web\/[^/]+\.js)$/.test(ownFile(id) ?? ""),
+      includeDependenciesRecursively: true,
+    };
+    return { build: { rolldownOptions: { output: { codeSplitting: { groups: [group] } } } } };
+  },
 };

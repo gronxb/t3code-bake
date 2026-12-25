@@ -128,8 +128,7 @@ import {
   type LayoutChangeEvent,
 } from "@bake-native/react";
 import { Platform } from "../../platform/host-platform";
-import { View } from "../../platform/views";
-import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
+import { BOX_NONE, View } from "../../platform/views";
 import {
   KeyboardController,
   KeyboardStickyView,
@@ -1965,7 +1964,7 @@ function ThreadDetailBody(
       {showContent ? (
         <KeyboardStickyView
           enabled={keyboardStickyEnabled}
-          className={PRESS_CHILDREN_ONLY}
+          className={BOX_NONE}
           style={
             questionInFlow
               ? {
