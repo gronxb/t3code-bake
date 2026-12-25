@@ -19,7 +19,12 @@ import { uuidv4 } from "../../lib/uuid";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
-import { CommonActions, NavigationContext, NavigationRouteContext, useNavigation } from "@react-navigation/core";
+import {
+  CommonActions,
+  NavigationContext,
+  NavigationRouteContext,
+  useNavigation,
+} from "@react-navigation/core";
 import {
   use,
   useEffect,
@@ -155,9 +160,7 @@ export function Inspector(props: {
       ...pane,
       render: () => (
         <NavigationContext value={navigation}>
-          <NavigationRouteContext value={route}>
-            {pane.render()}
-          </NavigationRouteContext>
+          <NavigationRouteContext value={route}>{pane.render()}</NavigationRouteContext>
         </NavigationContext>
       ),
     })),

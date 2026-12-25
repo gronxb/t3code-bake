@@ -165,7 +165,9 @@ function ToastContent(props: ToastProps & { readonly glassReady?: boolean }) {
   return Platform.OS === "ios" ? (
     <View
       className={
-        colorScheme === "dark" ? "shadow-[0_0_8px_rgba(0,0,0,0.22)]" : "shadow-[0_0_8px_rgba(0,0,0,0.08)]"
+        colorScheme === "dark"
+          ? "shadow-[0_0_8px_rgba(0,0,0,0.22)]"
+          : "shadow-[0_0_8px_rgba(0,0,0,0.08)]"
       }
       style={{ borderRadius }}
     >

@@ -130,10 +130,7 @@ export function HighlightedCodeBlock(props: {
       {wrapped ? (
         content
       ) : (
-        <ScrollView
-          horizontal
-          contentContainerStyle={{ flexGrow: 1 }}
-        >
+        <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
           {content}
         </ScrollView>
       )}

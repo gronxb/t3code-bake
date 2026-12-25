@@ -8,11 +8,18 @@ function renderMenuItems(items: ReadonlyArray<AppBarMenuItem>) {
   const probe = perfProbe;
   return items.map((item) =>
     "items" in item ? (
-      <Dynamic as={Toolbar.Menu} key={item.id} title={item.title} icon={item.icon} inline={item.inline}>
+      <Dynamic
+        as={Toolbar.Menu}
+        key={item.id}
+        title={item.title}
+        icon={item.icon}
+        inline={item.inline}
+      >
         {renderMenuItems(item.items)}
       </Dynamic>
     ) : (
-      <Dynamic as={Toolbar.MenuAction}
+      <Dynamic
+        as={Toolbar.MenuAction}
         key={item.id}
         icon={item.icon}
         subtitle={item.subtitle}
@@ -36,7 +43,8 @@ function renderMenuItems(items: ReadonlyArray<AppBarMenuItem>) {
 
 export function createNativeHeaderMenu(menu: AppBarMenu) {
   return (
-    <Dynamic as={Toolbar.Menu}
+    <Dynamic
+      as={Toolbar.Menu}
       key={menu.title}
       title={menu.title}
       accessibilityLabel={menu.title}

@@ -113,9 +113,7 @@ export interface SelectableMarkdownTextProps {
   readonly onRenderedTextChange?: (
     event: import("../platform/markdown").RenderedTextChangeEvent,
   ) => void;
-  readonly onHighlightLayout?: (
-    event: import("../platform/markdown").HighlightLayoutEvent,
-  ) => void;
+  readonly onHighlightLayout?: (event: import("../platform/markdown").HighlightLayoutEvent) => void;
   readonly marginTop?: number;
   readonly marginBottom?: number;
   readonly writingDirection?: "ltr" | "rtl";

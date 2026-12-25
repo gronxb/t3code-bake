@@ -64,8 +64,7 @@ export const hostClock: MotionClock = {
     const id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
   },
-  reducedMotion: () =>
-    globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+  reducedMotion: () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
 };
 
 export const isAnimation = (value: unknown): value is Animation =>
@@ -176,7 +175,10 @@ export function makeMutable<T>(initial: T, clock: MotionClock = hostClock): Shar
 }
 
 /** Calls `onChange` when a value that `compute` read changes; each run records its reads anew. */
-export function watch<T>(compute: () => T, onChange: (result: T) => void): {
+export function watch<T>(
+  compute: () => T,
+  onChange: (result: T) => void,
+): {
   readonly initial: T;
   readonly stop: () => void;
 } {
@@ -206,8 +208,7 @@ export function interpolate(
 ): number {
   const outside = value < input[0]! || value > input.at(-1)!;
   if (outside && extrapolate === "identity") return value;
-  const x =
-    extrapolate === "clamp" ? Math.min(input.at(-1)!, Math.max(input[0]!, value)) : value;
+  const x = extrapolate === "clamp" ? Math.min(input.at(-1)!, Math.max(input[0]!, value)) : value;
   let index = 1;
   while (index < input.length - 1 && x > input[index]!) index += 1;
   const [x0, x1] = [input[index - 1]!, input[index]!];

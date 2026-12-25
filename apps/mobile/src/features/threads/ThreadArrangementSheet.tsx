@@ -636,7 +636,8 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                   }}
                 />
                 {visiblePreview ? (
-                  <Dynamic as={Animated.View}
+                  <Dynamic
+                    as={Animated.View}
                     className="pointer-events-none absolute left-5 right-5 justify-center rounded-xl border border-border bg-screen px-4"
                     style={{ top: 0, height: rowHeight, transform: [{ translateY }] }}
                   >

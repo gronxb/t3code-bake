@@ -17,7 +17,6 @@ import { WorkspacePaneDivider } from "./workspace-pane-divider";
 import { InspectorPanes } from "./inspector-host";
 import type { InspectorContent } from "./inspector-panes";
 
-
 /** Pass layout props to avoid an import cycle with AdaptiveWorkspaceLayout. */
 export function WorkspaceInspectorPane(props: {
   readonly renderedInspectorWidth: SharedValue<number>;
@@ -105,10 +104,7 @@ export function WorkspaceInspectorPane(props: {
           pointerEvents={inspectorVisible ? "auto" : "none"}
           style={inspectorStyle}
         >
-          <View
-            className="flex-1"
-            style={{ width: inspectorWidth ?? 0 }}
-          >
+          <View className="flex-1" style={{ width: inspectorWidth ?? 0 }}>
             <InspectorPanes content={props.content} onClose={props.onClose} />
           </View>
         </Animated.View>

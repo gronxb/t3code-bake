@@ -30,7 +30,6 @@ vi.mock("./Toolbar", () => {
 });
 vi.mock("./AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 vi.mock("./nativeHeaderMenu.ios", () => ({ createNativeHeaderMenu: () => null }));
-vi.mock("./ScreenHeaderButton", () => ({ ScreenHeaderButton: () => null }));
 vi.mock("./useControlTheme", () => ({ useControlTheme: () => ({ colors: {} }) }));
 vi.mock("../../native/NativeWorkspaceColumns", () => ({
   useNativeWorkspaceColumnsSupported: () => false,
@@ -47,7 +46,6 @@ vi.mock("../../features/layout/inspector-bar-store", () => ({
   InspectorCloseContext: createContext(null),
 }));
 vi.mock("../../features/layout/native-mail-search-toolbar", () => ({
-  createNativeMailSearchToolbarItem: () => null,
   NATIVE_MAIL_SEARCH_TOOLBAR_SUPPORTED: false,
 }));
 vi.mock("../../features/settings/appearance/AppearancePreferencesProvider", () => ({

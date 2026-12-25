@@ -62,9 +62,9 @@ type Mapping = Readonly<
   Record<string, { readonly fromClassName: string; readonly styleProperty?: keyof ResolvedStyle }>
 >;
 type ClassNameProps<Props> = {
-  readonly [Name in keyof Props & string as Name extends `${string}-${string}`
-    ? never
-    : `${Name}ClassName`]?: string;
+  readonly [
+    Name in keyof Props & string as Name extends `${string}-${string}` ? never : `${Name}ClassName`
+  ]?: string;
 } & { readonly className?: string };
 
 /** Lets `component` take `fooClassName="accent-x"` for its color prop `foo`. */

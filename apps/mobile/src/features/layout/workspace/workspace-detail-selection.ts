@@ -1,4 +1,11 @@
-import type { NavigationAction, ParamListBase, PartialState, NavigationState, Router, StackNavigationState } from "@react-navigation/core";
+import type {
+  NavigationAction,
+  ParamListBase,
+  PartialState,
+  NavigationState,
+  Router,
+  StackNavigationState,
+} from "@react-navigation/core";
 import { workspaceRoutesOf } from "../workspace-overlay-routes";
 
 type RootParams = ReactNavigation.RootParamList;

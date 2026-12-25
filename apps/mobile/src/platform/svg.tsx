@@ -14,7 +14,9 @@ export type JsxAST = SvgNode;
 
 // What the engine's <svg> draws; anything else in a file is left out instead of failing the file.
 const DRAWN = new Set(
-  "svg g path rect circle ellipse line polyline polygon defs linearGradient radialGradient stop clipPath use".split(" "),
+  "svg g path rect circle ellipse line polyline polygon defs linearGradient radialGradient stop clipPath use".split(
+    " ",
+  ),
 );
 
 export function parse(xml: string, middleware?: Middleware): JsxAST | null {
@@ -64,7 +66,9 @@ export function SvgAst(props: {
   );
 }
 
-export function SvgXml(props: SVGProps<SVGSVGElement> & { readonly xml: string | null }): ReactNode {
+export function SvgXml(
+  props: SVGProps<SVGSVGElement> & { readonly xml: string | null },
+): ReactNode {
   const { xml, ...override } = props;
   const ast = useMemo(() => (xml ? parse(xml) : null), [xml]);
   return <SvgAst ast={ast} override={override} />;

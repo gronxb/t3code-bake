@@ -178,10 +178,7 @@ class AnimatedStyle {
   }
 }
 
-export function useAnimatedStyle(
-  compute: () => Style,
-  _deps?: ReadonlyArray<unknown>,
-): any {
+export function useAnimatedStyle(compute: () => Style, _deps?: ReadonlyArray<unknown>): any {
   const [style] = useState(() => new AnimatedStyle());
   style.update(compute);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the new closure may read other shared values
@@ -315,7 +312,12 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
     const view = useRef<ViewRef | null>(null);
     const [entry] = useState(() =>
       typeof entering === "function"
-        ? { offsetY: 0, timing: {}, progress: makeMutable(0), start: entering as EntryAnimationFunction }
+        ? {
+            offsetY: 0,
+            timing: {},
+            progress: makeMutable(0),
+            start: entering as EntryAnimationFunction,
+          }
         : entering
           ? { ...entering, progress: makeMutable(0), start: null }
           : null,

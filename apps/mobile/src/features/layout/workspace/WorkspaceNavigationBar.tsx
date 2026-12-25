@@ -31,8 +31,7 @@ const RAIL_INSET = 12;
 const ITEM_HEIGHT = 48;
 const ICON_SIZE = 24;
 const TIMING = { duration: 300, easing: Easing.out(Easing.cubic) };
-const SHADOW =
-  "shadow-[0px_3px_5px_-1px_rgba(0,0,0,0.2),0px_6px_10px_0px_rgba(0,0,0,0.14)]";
+const SHADOW = "shadow-[0px_3px_5px_-1px_rgba(0,0,0,0.2),0px_6px_10px_0px_rgba(0,0,0,0.14)]";
 const LOW_SHADOW = "shadow-[0px_1px_3px_1px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 
 export interface WorkspaceNavigationBarProps {
@@ -100,7 +99,11 @@ function BottomBar(props: WorkspaceNavigationBarProps) {
             <Text
               className="font-t3-medium"
               numberOfLines={1}
-              style={{ color: tint, fontSize: 12 * props.textScale, lineHeight: 16 * props.textScale }}
+              style={{
+                color: tint,
+                fontSize: 12 * props.textScale,
+                lineHeight: 16 * props.textScale,
+              }}
             >
               {props.tabTitles[tab]}
             </Text>
@@ -186,11 +189,7 @@ function Rail(props: WorkspaceNavigationBarProps) {
     borderBottomRightRadius: 16 * progress.value,
   }));
   const item = useAnimatedStyle(() => ({
-    width: interpolate(
-      progress.value,
-      [0, 1],
-      [ITEM_HEIGHT, EXPANDED_RAIL_WIDTH - RAIL_INSET * 2],
-    ),
+    width: interpolate(progress.value, [0, 1], [ITEM_HEIGHT, EXPANDED_RAIL_WIDTH - RAIL_INSET * 2]),
   }));
   const label = useAnimatedStyle(() => ({ opacity: Math.max(0, (progress.value - 0.5) / 0.5) }));
   const shade = useAnimatedStyle(() => ({ opacity: 0.32 * progress.value }));

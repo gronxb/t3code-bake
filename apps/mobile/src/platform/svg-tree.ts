@@ -35,7 +35,9 @@ export function parseDeclarations(css: string): Record<string, string> {
 
 function readAttributes(source: string): Record<string, any> {
   const props: Record<string, any> = {};
-  for (const [, name, double, single] of source.matchAll(/([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+  for (const [, name, double, single] of source.matchAll(
+    /([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+  )) {
     if (name!.startsWith("xmlns") || /^on/i.test(name!)) continue;
     const value = decode(double ?? single ?? "");
     if (name === "class") props.className = value;
@@ -77,7 +79,8 @@ export function parseSvg(xml: string): SvgNode | null {
     if (start < 0) break;
     at = start;
     if (xml.startsWith("<!--", at)) skipTo("-->");
-    else if (xml.startsWith("<![CDATA[", at)) parent.children.push(xml.slice(start + 9, skipTo("]]>")));
+    else if (xml.startsWith("<![CDATA[", at))
+      parent.children.push(xml.slice(start + 9, skipTo("]]>")));
     else if (xml.startsWith("<?", at)) skipTo("?>");
     else if (/^<!doctype/i.test(xml.slice(at, at + 9))) {
       const subset = xml.slice(at, tagEnd(xml, at)).includes("[");
@@ -89,7 +92,8 @@ export function parseSvg(xml: string): SvgNode | null {
       at = end + 1;
       if (body.startsWith("/")) {
         const name = body.slice(1).trim();
-        if (open.length < 2 || parent.tag !== name) throw new Error(`Unexpected </${name}> in the SVG`);
+        if (open.length < 2 || parent.tag !== name)
+          throw new Error(`Unexpected </${name}> in the SVG`);
         open.pop();
         continue;
       }
@@ -111,14 +115,17 @@ export function parseSvg(xml: string): SvgNode | null {
  * anything else, or inside an at-rule, does not apply.
  */
 export const inlineStyles: Middleware = (root) => {
-  const rules: Array<{ tag: string; id: string; classes: string[]; rank: number; css: string }> = [];
+  const rules: Array<{ tag: string; id: string; classes: string[]; rank: number; css: string }> =
+    [];
   const collect = (node: SvgNode) => {
     if (node.tag !== "style") {
       for (const child of node.children) if (typeof child !== "string") collect(child);
       return;
     }
     const css = node.children.join("").replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const [, selectors, body] of css.replace(/@[^{;]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const [, selectors, body] of css
+      .replace(/@[^{;]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       for (const selector of selectors!.split(",")) {
         const match = /^([\w-]+|\*)?((?:[.#][\w-]+)*)$/.exec(selector.trim());
         if (!match || !match[0]) continue;
@@ -140,7 +147,8 @@ export const inlineStyles: Middleware = (root) => {
     for (const rule of rules) {
       if (rule.tag && rule.tag !== node.tag) continue;
       if (rule.id && rule.id !== node.props.id) continue;
-      if (rule.classes.every((name) => classes.includes(name))) Object.assign(style, parseDeclarations(rule.css));
+      if (rule.classes.every((name) => classes.includes(name)))
+        Object.assign(style, parseDeclarations(rule.css));
     }
     return {
       tag: node.tag,

@@ -13,7 +13,9 @@ export interface NativeStackHeaderItemMenu {
   readonly type: "menu";
   readonly [key: string]: any;
 }
-export type NativeStackHeaderItem = NativeStackHeaderItemMenu | { readonly type: string; readonly [key: string]: any };
+export type NativeStackHeaderItem =
+  | NativeStackHeaderItemMenu
+  | { readonly type: string; readonly [key: string]: any };
 
 export interface NativeStackNavigationOptions {
   readonly title?: string;

@@ -85,8 +85,10 @@ export class ListState {
     return Math.max(0, Math.min(bottom, this.scrollLength) - Math.max(top, 0));
   }
 
-  listen = (channel: Channel, notify: (value: any) => void): (() => void) => this.on(channel, notify);
-  listenToPosition = (_key: string, notify: () => void): (() => void) => this.on("totalSize", notify);
+  listen = (channel: Channel, notify: (value: any) => void): (() => void) =>
+    this.on(channel, notify);
+  listenToPosition = (_key: string, notify: () => void): (() => void) =>
+    this.on("totalSize", notify);
 
   /** Takes the rows of a render; `tell` passes on what they change. */
   show(content: {

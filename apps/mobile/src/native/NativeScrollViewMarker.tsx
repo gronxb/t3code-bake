@@ -39,7 +39,13 @@ export function NativeScrollViewMarker(props: ComponentProps<typeof ScrollViewMa
       scrollEdgeEffects={props.scrollEdgeEffects ?? effects ?? DEFAULT_SCROLL_EDGE_EFFECTS}
     />
   );
-  return ScrollEdgeBleed ? <Dynamic as={ScrollEdgeBleed} style={props.style}>{marker}</Dynamic> : marker;
+  return ScrollEdgeBleed ? (
+    <Dynamic as={ScrollEdgeBleed} style={props.style}>
+      {marker}
+    </Dynamic>
+  ) : (
+    marker
+  );
 }
 
 export function NativeScrollView(props: ComponentProps<typeof ScrollView>) {

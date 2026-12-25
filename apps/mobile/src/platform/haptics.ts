@@ -25,8 +25,6 @@ export async function impactAsync(style: ImpactFeedbackStyle = "medium"): Promis
   Haptics.impact(style);
 }
 
-export async function notificationAsync(
-  type: NotificationFeedbackType = "success",
-): Promise<void> {
+export async function notificationAsync(type: NotificationFeedbackType = "success"): Promise<void> {
   Haptics.notification(type);
 }

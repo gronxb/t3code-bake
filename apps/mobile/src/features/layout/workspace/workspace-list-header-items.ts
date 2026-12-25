@@ -5,14 +5,14 @@ import type {
 import { mSource, msg } from "gt-react";
 
 import type { AppBarMenuItem } from "../../../components/ui/AppBar.types";
+import type { NativeStackHeaderIcon } from "../../../native/NativeHeaderToolbar.types";
 import type { MessageResolver } from "../../../i18n/messages";
 import { withNativeGlassHeaderItem } from "../native-glass-header-items";
 
 type NativeHeaderMenuItems = NativeStackHeaderItemMenu["menu"]["items"];
-type NativeHeaderIcon = NonNullable<Extract<NativeStackHeaderItem, { type: "button" }>["icon"]>;
 
-function sfSymbolIcon(name: string): NativeHeaderIcon {
-  return { type: "sfSymbol", name: name as never };
+function sfSymbolIcon(name: string): NativeStackHeaderIcon {
+  return { type: "sfSymbol", name };
 }
 
 function toNativeHeaderMenuItems(items: ReadonlyArray<AppBarMenuItem>): NativeHeaderMenuItems {

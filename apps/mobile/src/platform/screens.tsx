@@ -9,10 +9,12 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "@bake-native/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { GestureDetector, usePanGesture } from "./gestures";
+import { Platform } from "./host-platform";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "./reanimated";
+import { useSafeAreaInsets } from "./safe-area";
 import { sheetHeightAfterDrag, sheetHeights } from "./sheet-detents";
 import { Modal } from "./views";
 
@@ -35,6 +37,7 @@ export interface FormSheetProps {
 
 // Material 3: a modal bottom sheet is at most 640 wide, and centered in a wider window.
 const MAX_WIDTH = 640;
+const IOS = Platform.OS === "ios";
 const TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 export function FormSheet(props: FormSheetProps) {
@@ -47,13 +50,16 @@ function OpenSheet({
   isOpen,
   detents = [0.9],
   initialDetentIndex = 0,
-  preferredCornerRadius = 28,
+  prefersGrabberVisible = false,
+  preferredCornerRadius = IOS ? 12 : 28,
   preventNativeDismiss = false,
   onGone,
   ...props
 }: FormSheetProps & { readonly onGone: () => void }) {
   const window = useWindowDimensions();
-  const heights = sheetHeights(detents, window.height);
+  const { top: topInset } = useSafeAreaInsets();
+  // The highest sheet of iOS leaves the status bar and an edge of the page free.
+  const heights = sheetHeights(detents, IOS ? window.height - topInset - 10 : window.height);
   const [detent, setDetent] = useState(Math.min(initialDetentIndex, heights.length - 1));
   const height = heights[Math.min(detent, heights.length - 1)]!;
   const visible = useSharedValue(0);
@@ -136,6 +142,12 @@ function OpenSheet({
       >
         <View style={{ height }}>
           {props.children}
+          {prefersGrabberVisible ? (
+            <View
+              className="absolute top-1.5 h-1 w-9 self-center rounded-full bg-foreground/25"
+              style={{ pointerEvents: "none" }}
+            />
+          ) : null}
           <GestureDetector gesture={pan}>
             <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: 20 }} />
           </GestureDetector>
@@ -170,12 +182,18 @@ export interface SearchBarCommands {
   blur(): void;
   clearText(): void;
   setText(text: string): void;
+  setActive(active: boolean): void;
   cancelSearch(): void;
-  toggleCancelButton(show: boolean): void;
 }
-export interface SplitHostCommands {
-  showColumn(column: string): void;
+/** The search field of a page's bar. It keeps its own text; its owner changes that with `setText`. */
+export interface SearchBarOptions {
+  readonly ref?: RefObject<SearchBarCommands | null>;
+  readonly placeholder?: string;
+  readonly autoFocus?: boolean;
+  readonly cancelButtonHidden?: boolean;
+  readonly onFocus?: () => void;
+  readonly onBlur?: () => void;
+  readonly onChangeText?: (event: { readonly nativeEvent: { readonly text: string } }) => void;
+  readonly onSearchButtonPress?: () => void;
+  readonly onCancelButtonPress?: () => void;
 }
-export type StackHeaderMenuIOS = Readonly<Record<string, unknown>>;
-export type HeaderBarButtonSearchBarPlacementItem = Readonly<Record<string, unknown>>;
-export type HeaderBarButtonMailSearchToolbarItem = Readonly<Record<string, unknown>>;

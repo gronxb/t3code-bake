@@ -14,9 +14,7 @@ export function swipeOffset(
   },
 ): number {
   const [width, overshoot] =
-    wanted > 0
-      ? [limits.left, limits.overshootLeft]
-      : [limits.right, limits.overshootRight];
+    wanted > 0 ? [limits.left, limits.overshootLeft] : [limits.right, limits.overshootRight];
   const distance = Math.abs(wanted);
   if (distance <= width) return wanted;
   if (width === 0 || !overshoot) return width === 0 ? 0 : Math.sign(wanted) * width;

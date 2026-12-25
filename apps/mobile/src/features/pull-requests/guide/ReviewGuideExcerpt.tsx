@@ -93,7 +93,8 @@ export function ReviewGuideExcerpt({
                   : data.rows.length * nativeReviewDiffStyle.rowHeight,
             }}
           >
-            <Dynamic as={NativeDiff}
+            <Dynamic
+              as={NativeDiff}
               scrollEnabled={false}
               bounces={false}
               appearanceScheme={themeAppearance}

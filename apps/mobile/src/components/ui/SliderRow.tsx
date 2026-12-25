@@ -1,12 +1,5 @@
-import { Slider } from "@expo/ui/swift-ui";
-import {
-  accessibilityLabel,
-  accessibilityValue,
-  disabled,
-  tint,
-} from "@expo/ui/swift-ui/modifiers";
+import { accessibilityLabel, disabled, Slider, tint } from "@bake-native/react/ui/swift-ui";
 import * as Haptics from "../../platform/haptics";
-import { useRef } from "react";
 import { View } from "../../platform/views";
 
 import { AppText } from "./AppText";
@@ -19,9 +12,6 @@ export type { SliderRowProps } from "./SliderRow.types";
 
 export function SliderRow(props: SliderRowProps) {
   const { colors } = useControlTheme();
-  // The value of the drag in progress; null until the drag moves.
-  const draft = useRef<number | null>(null);
-  const editing = useRef(false);
   const commit = (value: number) => {
     if (props.disabled) return;
     const next = Math.min(
@@ -54,20 +44,11 @@ export function SliderRow(props: SliderRowProps) {
             modifiers={[
               tint(colors["--color-primary"]),
               disabled(Boolean(props.disabled)),
+              // Engine gap (#1170): the slider reads its number, not `valueLabel`.
               accessibilityLabel(props.label),
-              accessibilityValue(props.valueLabel),
             ]}
-            onValueChange={(value) => {
-              // Accessibility adjustments do not begin a touch editing session.
-              if (editing.current) draft.current = value;
-              else commit(value);
-            }}
-            onEditingChanged={(isEditing) => {
-              editing.current = isEditing;
-              const value = draft.current;
-              draft.current = null;
-              if (!isEditing && value !== null) commit(value);
-            }}
+            // Engine gap (#1170): the end of a drag is not told, so each step counts.
+            onValueChange={commit}
           />
         </NativeThemeHost>
         {props.maximumIcon ? (

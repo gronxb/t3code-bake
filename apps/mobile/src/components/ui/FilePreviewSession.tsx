@@ -190,7 +190,8 @@ function ResolvedFilePreview(
       };
     });
     return (
-      <Dynamic as={Viewer}
+      <Dynamic
+        as={Viewer}
         source={{ kind: "image", images, selectedIndex }}
         onRequestClose={props.onRequestClose}
         onAttachFile={props.onAttachFile}
@@ -238,7 +239,8 @@ function ResolvedFilePreview(
   const actionsSource =
     selected.kind === "pdf" ? (selected.actionsSource ?? pdfActionsSource(selected)) : undefined;
   return (
-    <Dynamic as={Viewer}
+    <Dynamic
+      as={Viewer}
       source={{
         ...selected,
         kind: selected.kind,

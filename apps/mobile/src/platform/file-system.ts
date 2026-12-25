@@ -138,8 +138,7 @@ const toBase64 = (bytes: Uint8Array) => {
     letters += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
   return btoa(letters);
 };
-const fromBase64 = (text: string) =>
-  Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+const fromBase64 = (text: string) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
 
 export class File extends Entry {
   /** Known for the app's own files; a file from elsewhere (a picker's) is known once it is read. */
@@ -228,7 +227,10 @@ export class File extends Entry {
   }
 
   /** The host sends a body from memory and tells no progress on the way, only the end. */
-  async upload(url: string, options: UploadOptions = {}): Promise<{ status: number; body: string }> {
+  async upload(
+    url: string,
+    options: UploadOptions = {},
+  ): Promise<{ status: number; body: string }> {
     const body = await this.bytes();
     const response = await fetch(url, {
       method: options.httpMethod ?? "POST",

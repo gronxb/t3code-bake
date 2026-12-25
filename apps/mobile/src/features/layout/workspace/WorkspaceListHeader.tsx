@@ -68,12 +68,7 @@ function SidebarColumnHeader(
         }),
         headerSearchBarOptions: {
           ref: searchBarRef,
-          autoCapitalize: "none",
-          hideNavigationBar: false,
-          hideWhenScrolling: false,
-          obscureBackground: false,
           placeholder: search.placeholder,
-          placement: "stacked",
           onFocus: () => search.onActiveChange?.(true),
           onBlur: () => {
             if (lastNativeQueryRef.current.trim().length === 0) search.onActiveChange?.(false);

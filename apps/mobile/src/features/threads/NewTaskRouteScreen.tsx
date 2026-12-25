@@ -5,7 +5,13 @@ import * as Dialog from "../../components/ui/Dialog";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { NavigationRow } from "../../components/ui/NavigationRow";
 import { AppBar } from "../../components/ui/AppBar";
-import { StackActions, useFocusEffect, useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import {
+  StackActions,
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+  type StaticScreenProps,
+} from "@react-navigation/core";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import {
   groupIconFallbacks,

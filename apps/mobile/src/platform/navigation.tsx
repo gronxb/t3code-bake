@@ -61,6 +61,7 @@ interface NavigationContainerProps {
   readonly theme?: Theme;
   readonly initialState?: InitialState;
   readonly onReady?: () => void;
+  readonly onUnhandledAction?: ComponentProps<typeof BaseNavigationContainer>["onUnhandledAction"];
   readonly onStateChange?: (state: NavigationState | undefined) => void;
   readonly children: ReactNode;
 }
@@ -95,7 +96,9 @@ export function pathOfLink(url: string, prefixes: ReadonlyArray<string>): string
 
 // TODO(port): the link that opened the app sets the first state; links that arrive later
 // (App.tsx, `appLinking.subscribe`) are not wired yet.
-export function createStaticNavigation(tree: Parameters<typeof createComponentForStaticNavigation>[0]) {
+export function createStaticNavigation(
+  tree: Parameters<typeof createComponentForStaticNavigation>[0],
+) {
   const Root = createComponentForStaticNavigation(tree);
   return function StaticNavigation({
     linking,
@@ -110,7 +113,9 @@ export function createStaticNavigation(tree: Parameters<typeof createComponentFo
       const open = (url: string | null | undefined) => {
         const path =
           url && linking?.filter?.(url) !== false ? pathOfLink(url, linking!.prefixes) : null;
-        setStart({ state: path === null ? undefined : (linking?.getStateFromPath ?? getStateFromPath)(path) });
+        setStart({
+          state: path === null ? undefined : (linking?.getStateFromPath ?? getStateFromPath)(path),
+        });
       };
       linking!.getInitialURL!().then(open, () => open(null));
     }, [linking, start]);

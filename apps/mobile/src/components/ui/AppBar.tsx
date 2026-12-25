@@ -1,18 +1,13 @@
-import { useGT, useLocale, useMessages } from "gt-react";
+import { useGT, useLocale } from "gt-react";
 import { iosThreadMenuTitle } from "@t3tools/client-runtime/mobile-thread-title";
 
 import { Toolbar } from "./Toolbar";
 import { AppActivityIndicator } from "./AppActivityIndicator";
-import type {
-  HeaderBarButtonMailSearchToolbarItem,
-  SearchBarCommands,
-  StackHeaderMenuIOS,
-} from "../../platform/screens";
+import type { SearchBarCommands } from "../../platform/screens";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/core";
-import { use, useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { use, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { View } from "../../platform/views";
 import { createNativeHeaderMenu } from "./nativeHeaderMenu.ios";
-import { ScreenHeaderButton } from "./ScreenHeaderButton";
 import { NativeStackScreenOptions, useScreenOptionsWriter } from "../../native/StackHeader";
 import { useNativeWorkspaceColumnsSupported } from "../../native/NativeWorkspaceColumns";
 import { useDeviceType } from "../../native/native-layout-metrics";
@@ -20,14 +15,9 @@ import { isDuoDevice } from "../../lib/device-type";
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/AdaptiveWorkspaceLayout";
 import { useSidebarToggle } from "../../features/layout/useSidebarToggle";
 import { InspectorCloseContext } from "../../features/layout/inspector-bar-store";
-import {
-  createNativeMailSearchToolbarItem,
-  NATIVE_MAIL_SEARCH_TOOLBAR_SUPPORTED,
-} from "../../features/layout/native-mail-search-toolbar";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
-import type { AppBarMenu, AppBarMenuItem, AppBarProps } from "./AppBar.types";
+import type { AppBarMenu, AppBarProps } from "./AppBar.types";
 import type { AppSymbolName } from "./AppSymbol";
-import { useNativeMailSearchToolbar } from "../../native/use-native-mail-search-toolbar";
 import { useControlTheme } from "./useControlTheme";
 
 export const listSearchMode = "inline";
@@ -36,42 +26,11 @@ function iosIcon(icon: AppSymbolName) {
   return typeof icon === "string" ? icon : icon.ios;
 }
 
-function titleMenu(items: ReadonlyArray<AppBarMenuItem>, id: string): StackHeaderMenuIOS {
-  return {
-    id,
-    type: "menu",
-    children: items.map((item) => {
-      const childId = `${id}:${item.id}`;
-      const icon = item.icon ? { type: "sfSymbol" as const, name: item.icon } : undefined;
-      return "items" in item
-        ? { ...titleMenu(item.items, childId), title: item.title, icon }
-        : { ...item, id: childId, type: "menuItem", itemType: "action", icon };
-    }),
-  };
-}
-
-type MailMenu = NonNullable<HeaderBarButtonMailSearchToolbarItem["filterMenu"]>;
-function mailMenuItems(items: ReadonlyArray<AppBarMenuItem>): MailMenu["items"] {
-  return items.map((item) =>
-    "items" in item
-      ? { type: "submenu", title: item.title ?? "", items: mailMenuItems(item.items) }
-      : {
-          type: "action",
-          title: item.title,
-          state: item.selected ? "on" : "off",
-          disabled: item.disabled,
-          onPress: item.onPress,
-        },
-  );
-}
-
 export function AppBar(props: AppBarProps) {
   const gt = useGT();
-  const m = useMessages();
   const locale = useLocale();
   const usesNativeWorkspaceColumns = useNativeWorkspaceColumnsSupported();
   const deviceType = useDeviceType();
-  const headerId = useId();
   const { layout } = useAdaptiveWorkspaceLayout();
   const sidebarToggle = useSidebarToggle();
   const closeInspector = use(InspectorCloseContext);
@@ -110,10 +69,8 @@ export function AppBar(props: AppBarProps) {
           : null;
   const { themeVariables } = useAppearancePreferences();
   const { colors } = useControlTheme();
-  const usesNativeMailSearchToolbar = useNativeMailSearchToolbar();
   const { menus } = props;
   const search = props.search ?? undefined;
-  const menu = menus?.[0];
   const searchBarRef = useRef<SearchBarCommands>(null);
   const nativeSearchText = useRef(search?.value ?? "");
   const searchValue = search?.value;
@@ -127,11 +84,7 @@ export function AppBar(props: AppBarProps) {
     nativeSearchText.current = text;
     search?.onChangeText(text);
   };
-  const compactSearch =
-    search !== undefined &&
-    (search.compactToolbar ?? !layout.usesSplitView) &&
-    usesNativeMailSearchToolbar;
-  const trailingMenus = compactSearch ? (menus?.slice(1) ?? []) : (menus ?? []);
+  const trailingMenus = menus ?? [];
   // The Duo's vertical bar never overflows: items that don't fit slide under the workspace tabs,
   // and a Live Activity pushes them down further. More than one tool shares one menu there.
   const groupTrailing =
@@ -166,13 +119,6 @@ export function AppBar(props: AppBarProps) {
         },
       ]
     : trailingMenus;
-  // Where the mail toolbar isn't used, the Duo keeps search at the bottom of the pane like its
-  // workspace lists; elsewhere inline search is a button in the bar.
-  const duoBottomSearch =
-    search !== undefined &&
-    !compactSearch &&
-    NATIVE_MAIL_SEARCH_TOOLBAR_SUPPORTED &&
-    isDuoDevice(deviceType);
   if (props.embedded || props.sheet) return null;
   const { title, subtitle } =
     props.titleMenu?.items.length && !groupTrailing
@@ -186,10 +132,9 @@ export function AppBar(props: AppBarProps) {
   return (
     <>
       <NativeStackScreenOptions
-        optionsVersion={[props.optionsVersion, compactSearch ? menu : undefined, locale]}
+        optionsVersion={[props.optionsVersion, locale]}
         options={{
-          // The Duo needs its bar to dismiss the keyboard, and iPad may place search there.
-          headerShown: !(props.hideBarWithBottomSearch && compactSearch && deviceType === "phone"),
+          headerShown: true,
           headerBackVisible:
             props.onClose === undefined &&
             splitBack === null &&
@@ -198,9 +143,7 @@ export function AppBar(props: AppBarProps) {
           // Header options merge, so a guard that ends must turn swipe-back on again.
           ...(props.guardBack !== undefined ? { gestureEnabled: !props.guardBack } : undefined),
           title,
-          headerTitleMenu: props.titleMenu?.items.length
-            ? titleMenu(props.titleMenu.items, headerId)
-            : undefined,
+          headerTitleMenu: props.titleMenu?.items,
           unstable_headerSubtitle: subtitle || undefined,
           // Always set, so a header that drops the accent goes back to the system style.
           headerSubtitleStyle: props.subtitleAccent
@@ -211,49 +154,16 @@ export function AppBar(props: AppBarProps) {
             : undefined),
           ...(search
             ? {
-                unstable_headerToolbarItems: compactSearch
-                  ? () => [
-                      createNativeMailSearchToolbarItem(
-                        {
-                          showsSearchDismissButton: true,
-                          placeholder: search.compactPlaceholder ?? search.placeholder,
-                          onSearchTextChange: search.onChangeText,
-                          searchTextChangeId: `${headerId}-search-text`,
-                          ...(menu
-                            ? {
-                                filterButtonId: `${headerId}-filter`,
-                                filterSystemImageName: iosIcon(menu.icon),
-                                filterMenu: { title: menu.title, items: mailMenuItems(menu.items) },
-                              }
-                            : undefined),
-                        },
-                        m,
-                      ),
-                    ]
-                  : () => [],
-                headerSearchBarOptions: compactSearch
-                  ? undefined
-                  : {
-                      allowToolbarIntegration: true,
-                      ...(duoBottomSearch
-                        ? { placement: "integrated" as const }
-                        : NATIVE_MAIL_SEARCH_TOOLBAR_SUPPORTED && search.mode === "inline"
-                          ? { placement: "integratedButton" as const }
-                          : undefined),
-                      autoCapitalize: "none",
-                      hideNavigationBar: false,
-                      ...(search.mode === "inline" || duoBottomSearch
-                        ? { obscureBackground: false }
-                        : undefined),
-                      placeholder: search.placeholder,
-                      ref: searchBarRef,
-                      onChangeText: (event) => reportSearchText(event.nativeEvent.text),
-                      onCancelButtonPress: () => reportSearchText(""),
-                      onSearchButtonPress: search.onSubmit,
-                    },
+                headerSearchBarOptions: {
+                  placeholder: search.placeholder,
+                  ref: searchBarRef,
+                  onChangeText: ({ nativeEvent }) => reportSearchText(nativeEvent.text),
+                  onCancelButtonPress: () => reportSearchText(""),
+                  onSearchButtonPress: search.onSubmit,
+                },
               }
             : props.search === null
-              ? { unstable_headerToolbarItems: () => [], headerSearchBarOptions: undefined }
+              ? { headerSearchBarOptions: undefined }
               : undefined),
         }}
       />
@@ -268,16 +178,16 @@ export function AppBar(props: AppBarProps) {
       ) : rootBack || splitBack || sidebarToggle ? (
         <Toolbar placement="left">
           {rootBack ? (
-            <ScreenHeaderButton
+            <Toolbar.Button
               accessibilityLabel={gt`Back`}
               icon="chevron.left"
               onPress={rootBack}
               separateBackground
             />
           ) : null}
-          {splitBack ? <ScreenHeaderButton {...splitBack} /> : null}
+          {splitBack ? <Toolbar.Button {...splitBack} /> : null}
           {sidebarToggle ? (
-            <ScreenHeaderButton
+            <Toolbar.Button
               axisBehavior={usesNativeWorkspaceColumns ? "horizontalOnly" : undefined}
               accessibilityLabel={sidebarToggle.accessibilityLabel}
               icon={sidebarToggle.icon}
@@ -304,7 +214,7 @@ export function AppBar(props: AppBarProps) {
                 </View>
               </Toolbar.Custom>
             ) : (
-              <ScreenHeaderButton
+              <Toolbar.Button
                 key={action.accessibilityLabel}
                 {...action}
                 icon={iosIcon(action.icon)}
@@ -337,18 +247,13 @@ export function AppBar(props: AppBarProps) {
             />
           ) : null}
           {closeInspector ? (
-            <ScreenHeaderButton
+            <Toolbar.Button
               accessibilityLabel={gt`Close inspector`}
               icon="xmark"
               onPress={closeInspector}
               separateBackground
             />
           ) : null}
-        </Toolbar>
-      ) : null}
-      {duoBottomSearch ? (
-        <Toolbar placement="bottom">
-          <Toolbar.SearchBarSlot />
         </Toolbar>
       ) : null}
     </>

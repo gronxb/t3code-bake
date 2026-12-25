@@ -228,7 +228,8 @@ export function PullRequestActionToolbar(props: {
   }
   const primaryControl = showPrimary ? (
     !pendingReview && chooseThread ? (
-      <Dynamic as={Toolbar.Menu}
+      <Dynamic
+        as={Toolbar.Menu}
         identifier="pull-request-primary-action"
         title={primaryLabel}
         accessibilityLabel={primaryLabel}
@@ -247,7 +248,8 @@ export function PullRequestActionToolbar(props: {
         {renderThreadMenuItems(threadMenuItems, agent.select)}
       </Dynamic>
     ) : (
-      <Dynamic as={Toolbar.Button}
+      <Dynamic
+        as={Toolbar.Button}
         identifier="pull-request-primary-action"
         label={primaryLabel}
         accessibilityLabel={primaryLabel}
@@ -267,7 +269,8 @@ export function PullRequestActionToolbar(props: {
     )
   ) : null;
   const agentControl = showAgentControls ? (
-    <Dynamic as={Toolbar.Menu}
+    <Dynamic
+      as={Toolbar.Menu}
       identifier="pull-request-agent"
       icon="ellipsis.bubble"
       title={gt`AI helpers`}
@@ -281,7 +284,8 @@ export function PullRequestActionToolbar(props: {
             {renderThreadMenuItems(agent.threadActions(action.task), agent.select)}
           </Dynamic>
         ) : (
-          <Dynamic as={Toolbar.MenuAction}
+          <Dynamic
+            as={Toolbar.MenuAction}
             key={action.task}
             icon={action.icon}
             disabled={action.disabled}
@@ -294,9 +298,10 @@ export function PullRequestActionToolbar(props: {
     </Dynamic>
   ) : null;
   const filesControl = (
-    <Dynamic as={Toolbar.Button}
+    <Dynamic
+      as={Toolbar.Button}
       identifier="workspace-trailing-action"
-      icon={{ type: "image", source: require("../../../assets/icons/file-diff.png") }}
+      icon="file.diff"
       accessibilityLabel={gt`Changed files`}
       onPress={openFiles}
       separateBackground
@@ -391,7 +396,8 @@ function renderThreadMenuItems(items: MenuAction[], select: (id: string) => void
         {renderThreadMenuItems(item.subactions, select)}
       </Dynamic>
     ) : (
-      <Dynamic as={Toolbar.MenuAction}
+      <Dynamic
+        as={Toolbar.MenuAction}
         key={item.id}
         icon={item.image}
         subtitle={item.subtitle}

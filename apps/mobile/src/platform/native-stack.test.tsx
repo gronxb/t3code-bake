@@ -23,6 +23,9 @@ vi.mock("./views", () => ({
     <div style={Object.assign({}, ...style.filter(Boolean))}>{children}</div>
   ),
 }));
+vi.mock("../native/PageFrame", () => ({
+  PageFrame: ({ children }: { children: ReactNode }) => children,
+}));
 
 import { useHeldState } from "./held-page";
 import { createNativeStackNavigator } from "./native-stack";
@@ -41,7 +44,9 @@ const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve
 const host = {
   pages: [] as Array<{ id: string; template: string }>,
   stack(_stack: string, action: string, { key, template }: { key: string; template: string }) {
-    if (action === "push") {
+    if (action === "push" || action === "replace") {
+      // Like the real hosts: without a page of its own on top, replace is a plain push.
+      if (action === "replace") host.remove();
       host.pages.push({ id: key, template });
       setTimeout(() => hostEvent("BakeNativeScreen.entered", key));
     } else if (action === "pop") {
@@ -220,4 +225,22 @@ it("tells a page that it has left only when it is gone", async () => {
   await host.swipe();
   expect(routes()).toEqual(["Home"]);
   expect(left).toHaveBeenCalledTimes(1);
+});
+
+// regression: #59101 a thread tapped while native Back popped a card opened alone, with no Back
+it("opens a page chosen while the host pops one with Home still under it", async () => {
+  await open(["Home", "Form"]);
+  const popped = host.pages.at(-1)!;
+  host.pages.pop();
+  act(() => navigation.dispatch(StackActions.replace("Above")));
+  await settle();
+  act(() => hostEvent("BakeNativeScreen.popped", popped.id));
+  await settle();
+  expect(routes()).toEqual(["Home", "Above"]);
+  expect(host.pages).toHaveLength(1);
+  expect(container.querySelector("#above")).not.toBeNull();
+  await host.swipe();
+  expect(routes()).toEqual(["Home"]);
+  expect(host.pages).toHaveLength(0);
+  expect(container.querySelector("#home")).not.toBeNull();
 });

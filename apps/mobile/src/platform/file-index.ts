@@ -42,6 +42,10 @@ export function moveInIndex(index: FileIndex, from: string, to: string): void {
 
 /** Notes `uri` as a directory, with every directory above it down to one that is known. */
 export function addDirectory(index: FileIndex, uri: string): void {
-  for (let at = uri; at.includes("://") && !index.has(at) && nameOfUri(at) !== ""; at = parentUri(at))
+  for (
+    let at = uri;
+    at.includes("://") && !index.has(at) && nameOfUri(at) !== "";
+    at = parentUri(at)
+  )
     index.set(at, "directory");
 }

@@ -26,8 +26,9 @@ import type {
   NativeStackNavigatorProps,
   NativeStackTypeBag,
 } from "./native-stack-types";
-import { createContext, use, useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { use, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 
+import { PageFrame } from "../native/PageFrame";
 import { NativeWorkspaceTabActivityContext } from "../native/v5-workspace-context";
 import { expectReturn, forgetPage, holdsBackKey, pageHold } from "./held-page";
 import { target } from "./host-platform";
@@ -44,8 +45,7 @@ export type {
   NativeStackTypeBag,
 } from "./native-stack-types";
 
-/** The height of a native header over the screen. This app draws its own bars, so there is none. */
-export const HeaderHeightContext = createContext<number | undefined>(undefined);
+export { HeaderHeightContext } from "./native-stack-header-height";
 
 /** A screen of a static navigator; the function only gives its parts their types. */
 export const createNativeStackScreen = createScreenFactory<NativeStackTypeBag>();
@@ -141,7 +141,13 @@ export function NativeStackView({
               target === "ios" && hold !== "free" && { touchAction: "pan-y" },
             ]}
           >
-            {descriptor.render()}
+            <PageFrame
+              options={descriptor.options}
+              canGoBack={route.key !== screens[0]!.route.key}
+              onBack={() => pop(route.key)}
+            >
+              {descriptor.render()}
+            </PageFrame>
           </View>
         );
         // The base page of the workspace is no route of its own, so it has no navigation object.

@@ -151,6 +151,9 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly contentContainerStyle?: StyleProp<ViewStyle>;
   readonly contentContainerClassName?: string;
   readonly onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onViewableItemsChanged?: (change: {
+    readonly viewableItems: Array<{ item: Item; isViewable: boolean }>;
+  }) => void;
   readonly onLayout?: (event: LayoutChangeEvent) => void;
   readonly onLoad?: (info: { elapsedTimeInMs: number }) => void;
   readonly onReady?: () => void;
@@ -187,7 +190,9 @@ interface RowContext {
 const Row = createContext<RowContext | null>(null);
 
 /** Calls back with how much of the row around this component is on the screen. */
-export function useViewabilityAmount<_Item>(onChange: (token: { sizeVisible: number }) => void): void {
+export function useViewabilityAmount<_Item>(
+  onChange: (token: { sizeVisible: number }) => void,
+): void {
   const row = use(Row);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the host's scrolling, which happens outside React
   useEffect(() => {
@@ -216,7 +221,9 @@ function EndSpace(props: { readonly value: SharedValue<number> }) {
     setHeight(props.value.value);
     return props.value.subscribe(() => setHeight(props.value.value));
   }, [props.value]);
-  return <View style={{ height: Math.max(0, height + (keyboard.visible ? keyboard.height : 0)) }} />;
+  return (
+    <View style={{ height: Math.max(0, height + (keyboard.visible ? keyboard.height : 0)) }} />
+  );
 }
 
 export function LegendList<Item>(props: LegendListProps<Item>) {
@@ -372,8 +379,21 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     );
   };
 
+  const viewable = useRef("");
+  const tellViewable = () => {
+    if (!props.onViewableItemsChanged) return;
+    const inView = data.filter((item, index) => state.sizeVisible(keyOf(item, index)) > 0);
+    const keys = JSON.stringify(inView.map((item) => keyOf(item, data.indexOf(item))));
+    if (keys === viewable.current) return;
+    viewable.current = keys;
+    props.onViewableItemsChanged({
+      viewableItems: inView.map((item) => ({ item, isViewable: true })),
+    });
+  };
+
   const onScroll = (event: ListScrollEvent) => {
     state.hostScrolled(event);
+    tellViewable();
     props.onScroll?.({
       nativeEvent: {
         contentOffset: { x: 0, y: event.scrollOffset },

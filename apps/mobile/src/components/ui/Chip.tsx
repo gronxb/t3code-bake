@@ -55,7 +55,8 @@ export function Chip(props: {
   );
   const body =
     props.glass && NATIVE_LIQUID_GLASS_SUPPORTED ? (
-      <Dynamic as={ChipGlass}
+      <Dynamic
+        as={ChipGlass}
         isInteractive
         colorScheme={props.colorScheme}
         tintColorClassName={props.selected ? "accent-primary" : undefined}

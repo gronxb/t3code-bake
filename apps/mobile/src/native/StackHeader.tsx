@@ -1,4 +1,8 @@
-import { NavigationContext, NavigationRouteContext, type ParamListBase } from "@react-navigation/core";
+import {
+  NavigationContext,
+  NavigationRouteContext,
+  type ParamListBase,
+} from "@react-navigation/core";
 import type {
   NativeStackNavigationOptions,
   NativeStackNavigationProp,
@@ -9,7 +13,8 @@ import {
   WorkspaceSlotOptionsContext,
 } from "./v5-workspace-context";
 import type { ColorValue } from "../platform/react-native-gaps";
-import type { StackHeaderMenuIOS } from "../platform/screens";
+import type { SearchBarOptions } from "../platform/screens";
+import type { AppBarMenuItem } from "../components/ui/AppBar.types";
 
 export {
   nativeHeaderScrollEdgeEffects,
@@ -19,16 +24,20 @@ export {
 
 export type AppNativeStackNavigationOptions = Omit<
   NativeStackNavigationOptions,
-  "headerTintColor" | "unstable_headerLeftItems" | "unstable_headerRightItems"
+  | "headerTintColor"
+  | "headerSearchBarOptions"
+  | "unstable_headerLeftItems"
+  | "unstable_headerRightItems"
 > & {
   readonly nativeContentInsetHorizontally?: boolean;
   readonly headerTintColor?: string | ColorValue;
+  readonly headerSearchBarOptions?: SearchBarOptions | undefined;
   readonly unstable_headerCenterItems?: unknown;
   readonly unstable_headerLeftItems?: unknown;
   readonly unstable_headerRightItems?: unknown;
   readonly unstable_headerSubtitle?: unknown;
-  readonly headerTitleMenu?: StackHeaderMenuIOS | undefined;
-  /** Read by the iOS V5 header; other headers ignore it. */
+  readonly headerTitleMenu?: ReadonlyArray<AppBarMenuItem> | undefined;
+  /** Read by the bar of the iOS look. */
   readonly headerSubtitleStyle?: { readonly color?: string; readonly fontSize?: number };
   readonly unstable_headerToolbarItems?: unknown;
   readonly unstable_navigationItemStyle?: unknown;
@@ -47,18 +56,11 @@ function normalizeScreenOptions(
     return options;
   }
 
-  const normalized = { ...options } as NativeStackNavigationOptions & {
-    unstable_navigationItemStyle?: unknown;
-    unstable_headerCenterItems?: unknown;
-    unstable_headerSubtitle?: unknown;
-    unstable_headerToolbarItems?: unknown;
-  };
-
-  if (normalized.headerTintColor !== undefined) {
-    normalized.headerTintColor = String(normalized.headerTintColor);
-  }
-
-  return normalized as NativeStackNavigationOptions;
+  const { headerTintColor, ...rest } = options;
+  return {
+    ...rest,
+    ...(headerTintColor !== undefined && { headerTintColor: String(headerTintColor) }),
+  } as NativeStackNavigationOptions;
 }
 
 // React tags elements, component types and contexts with `$$typeof`; their other

@@ -1,5 +1,10 @@
 import { Platform } from "../../platform/host-platform";
-import { Text as RNText, TextInput as RNTextInput, type TextInputProps as RNTextInputProps, type TextProps as RNTextProps } from "../../platform/views";
+import {
+  Text as RNText,
+  TextInput as RNTextInput,
+  type TextInputProps as RNTextInputProps,
+  type TextProps as RNTextProps,
+} from "../../platform/views";
 import { type TextInputInstance } from "../../platform/react-native-gaps";
 
 import { MOBILE_TEXT_CLASSES } from "../../lib/typography";

@@ -9,9 +9,9 @@ export function installDatabaseNotice(): () => void {
   let active = true;
   // Engine gap (#1170): there is no Sqlite in the browser, so there it never answers.
   if (target !== "web")
-    void databaseFailure.then(() => {
+    void databaseFailure.then(async () => {
+      const m = await getMessages();
       if (!active) return;
-      const m = getMessages();
       Dialog.alert(
         m(msg("Storage is not available")),
         m(

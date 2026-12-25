@@ -15,7 +15,6 @@ import {
   type ReactNode,
 } from "react";
 import type { ColorValue } from "../platform/react-native-gaps";
-import type { HeaderBarButtonSearchBarPlacementItem } from "../platform/screens";
 import { NativeWorkspaceTabActivityContext } from "./v5-workspace-context";
 import type {
   NativeHeaderToolbarButtonProps,
@@ -43,7 +42,7 @@ function labelFromChildren(children: ReactNode): string {
   return parts.join("");
 }
 
-type NativeToolbarItem = NativeStackHeaderItem | HeaderBarButtonSearchBarPlacementItem;
+type NativeToolbarItem = NativeStackHeaderItem | { readonly type: "searchBarPlacement" };
 type NativeStackOptionsWithToolbar = NativeStackNavigationOptions & {
   unstable_headerToolbarItems?: () => NativeToolbarItem[];
 };

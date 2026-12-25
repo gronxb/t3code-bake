@@ -195,19 +195,6 @@ export function WorkspaceToolbar(props: {
               ? {
                   ref: searchRef,
                   autoFocus: tab.searchMode === "active",
-                  autoCapitalize: "none",
-                  hideNavigationBar: false,
-                  hideWhenScrolling: false,
-                  obscureBackground: false,
-                  placement: NATIVE_LIQUID_GLASS_SUPPORTED
-                    ? bottomSearch
-                      ? "integrated"
-                      : "integratedButton"
-                    : "stacked",
-                  allowToolbarIntegration:
-                    NATIVE_LIQUID_GLASS_SUPPORTED &&
-                    deviceType !== "phone" &&
-                    sidebarTabs !== "picker",
                   placeholder: searchLabel,
                   cancelButtonHidden: foldedSearch,
                   onFocus: searchFocused,

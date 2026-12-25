@@ -32,7 +32,8 @@ export function WorkspaceListEmptyDetail(props: {
         }}
       />
       <Toolbar placement="left">
-        <Dynamic as={Toolbar.Button}
+        <Dynamic
+          as={Toolbar.Button}
           accessibilityLabel={gt`New task`}
           icon="square.and.pencil"
           onPress={props.onStartNewTask}

@@ -1,5 +1,16 @@
 import { Dynamic } from "../../platform/Dynamic";
-import { createNavigatorFactory, StackRouter, useNavigationBuilder, type NavigatorTypeBagBase, type ParamListBase, type StackActionHelpers, type StackNavigationState, type StackRouterOptions, type StaticConfig, type TypedNavigator } from "@react-navigation/core";
+import {
+  createNavigatorFactory,
+  StackRouter,
+  useNavigationBuilder,
+  type NavigatorTypeBagBase,
+  type ParamListBase,
+  type StackActionHelpers,
+  type StackNavigationState,
+  type StackRouterOptions,
+  type StaticConfig,
+  type TypedNavigator,
+} from "@react-navigation/core";
 import {
   NativeStackView,
   type NativeStackNavigationEventMap,

@@ -11,7 +11,11 @@ describe("parseSvg", () => {
       tag: "svg",
       props: { viewBox: "0 0 4 4" },
       children: [
-        { tag: "path", props: { strokeWidth: "2", d: "M0 0", style: { fill: "red", strokeWidth: "3" } }, children: [] },
+        {
+          tag: "path",
+          props: { strokeWidth: "2", d: "M0 0", style: { fill: "red", strokeWidth: "3" } },
+          children: [],
+        },
         { tag: "text", props: {}, children: ["a & b"] },
       ],
     });

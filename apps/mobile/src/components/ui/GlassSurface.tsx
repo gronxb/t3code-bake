@@ -59,7 +59,8 @@ export function GlassSurface({
 
   if (supportsGlass) {
     return (
-      <Dynamic as={ThemedGlassView}
+      <Dynamic
+        as={ThemedGlassView}
         {...props}
         ref={ref}
         className={cn(
