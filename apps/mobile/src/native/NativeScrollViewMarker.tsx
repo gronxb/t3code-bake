@@ -1,7 +1,6 @@
-import { requireNativeView, requireOptionalNativeModule } from "../platform/native-modules";
-import { createContext, createElement, use, type ComponentProps } from "react";
+import { createContext, use, type ComponentProps } from "react";
 import { Platform } from "../platform/host-platform";
-import { ScrollView, type ViewProps } from "../platform/views";
+import { ScrollView } from "../platform/views";
 // oxlint-disable-next-line eslint/no-restricted-imports -- The wrapper every screen must use.
 import { ScrollViewMarker } from "../platform/screens";
 import { nativeHeaderScrollEdgeEffects } from "./scrollEdgeEffects";
@@ -12,33 +11,15 @@ const DEFAULT_SCROLL_EDGE_EFFECTS = nativeHeaderScrollEdgeEffects(Platform.OS, P
 
 export const NativeScrollEdgeEffectsContext = createContext<ScrollEdgeEffects>(undefined);
 
-function resolveScrollEdgeBleed() {
-  try {
-    const module = requireOptionalNativeModule<{
-      readonly ViewPrototypes?: { readonly T3NativeControls_ScrollEdgeBleed?: unknown };
-    }>("T3NativeControls");
-    if (!module?.ViewPrototypes?.T3NativeControls_ScrollEdgeBleed) return null;
-    return requireNativeView<ViewProps>("T3NativeControls", "ScrollEdgeBleed");
-  } catch {
-    return null;
-  }
-}
-// Widens the scroll view under the side safe areas its column pads away (the Duo's vertical bar),
-// so the header's scroll-edge blur, which UIKit draws inside the scroll view, reaches the bar
-// while the content stays in the safe area. Every header scroll view comes through here.
-const ScrollEdgeBleed = Platform.OS === "ios" ? resolveScrollEdgeBleed() : null;
-
 /** Registers a screen's scroll view with its header. The only way to do so: see the lint rule. */
 export function NativeScrollViewMarker(props: ComponentProps<typeof ScrollViewMarker>) {
   const effects = use(NativeScrollEdgeEffectsContext);
-  const marker = (
+  return (
     <ScrollViewMarker
       {...props}
-      {...(ScrollEdgeBleed ? { style: { flex: 1 } } : {})}
       scrollEdgeEffects={props.scrollEdgeEffects ?? effects ?? DEFAULT_SCROLL_EDGE_EFFECTS}
     />
   );
-  return ScrollEdgeBleed ? createElement(ScrollEdgeBleed, { style: props.style }, marker) : marker;
 }
 
 export function NativeScrollView(props: ComponentProps<typeof ScrollView>) {
