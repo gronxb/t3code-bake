@@ -1,5 +1,6 @@
-import type { MaterialColors } from "../platform/compose";
 import { flattenThemeColor, type MobileThemeVariables } from "./mobileTheme";
+
+export type MaterialColors = Readonly<ReturnType<typeof materialRoles>>;
 
 // Every native control host mounts with the same theme object, and flattening ~50 roles through
 // regexes took tens of ms per screen push on Android.
@@ -14,8 +15,8 @@ export function createNativeThemeColors(colors: MobileThemeVariables): MaterialC
   return nativeColors;
 }
 
-function buildNativeThemeColors(colors: MobileThemeVariables): MaterialColors {
-  const roles = {
+function materialRoles(colors: MobileThemeVariables) {
+  return {
     primary: colors["--color-primary"],
     onPrimary: colors["--color-primary-foreground"],
     primaryContainer: colors["--color-thread-selected"],
@@ -64,10 +65,13 @@ function buildNativeThemeColors(colors: MobileThemeVariables): MaterialColors {
     tertiaryFixedDim: colors["--color-primary"],
     onTertiaryFixed: colors["--color-primary-foreground"],
     onTertiaryFixedVariant: colors["--color-primary-foreground"],
-  } satisfies Record<keyof MaterialColors, string>;
+  };
+}
+
+function buildNativeThemeColors(colors: MobileThemeVariables): MaterialColors {
   // Material scheme roles are opaque. Composite translucent RN fills onto the canvas.
   return Object.fromEntries(
-    Object.entries(roles).map(([role, color]) => [
+    Object.entries(materialRoles(colors)).map(([role, color]) => [
       role,
       flattenThemeColor(color, colors["--color-screen"]),
     ]),

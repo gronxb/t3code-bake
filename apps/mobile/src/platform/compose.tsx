@@ -961,10 +961,7 @@ export function Slider(
   );
 }
 
-/** The wallpaper's palette is Android's alone, and no module reads it yet. */
-export type MaterialColors = Readonly<Record<string, string>>;
-export const isDynamicColorAvailable = false;
-export const getMaterialColors = (_options?: unknown): MaterialColors => ({});
+export { getMaterialColors, isDynamicColorAvailable } from "./material-colors";
 
 /** Not in this version: Material's calendar and clock. */
 export function DateTimePicker(_props: {
