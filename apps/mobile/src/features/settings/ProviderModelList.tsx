@@ -47,7 +47,7 @@ const LONG_PRESS_MS = HOLD_MS - 50;
 function edgeScroller() {
   let list: LegendListRef | null = null;
   let frame: number | null = null;
-  const view = { offset: 0, content: 0 };
+  const view = { offset: 0 };
   const stop = () => {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
@@ -60,9 +60,6 @@ function edgeScroller() {
     scrolled: (offset: number) => {
       view.offset = offset;
     },
-    contentResized: (height: number) => {
-      view.content = height;
-    },
     stop,
     follow: (speed: number, height: number, moved: () => void) => {
       stop();
@@ -72,7 +69,7 @@ function edgeScroller() {
         const now = performance.now();
         // At rest the content starts under the bar, at an offset below 0.
         const start = Math.min(0, view.offset);
-        const end = Math.max(start, view.content - height);
+        const end = Math.max(start, (list?.getState().contentLength ?? 0) - height);
         const next = Math.max(start, Math.min(end, view.offset + speed * Math.min(now - last, 32)));
         last = now;
         frame = null;
@@ -238,7 +235,6 @@ export function ProviderModelList(props: {
           alwaysRender={{ indices: dragged === null ? [] : [draggedAt] }}
           scrollEnabled={dragged === null}
           onScroll={({ nativeEvent }) => scroller.scrolled(nativeEvent.contentOffset.y)}
-          onContentSizeChange={(_width, height) => scroller.contentResized(height)}
           scrollEventThrottle={16}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
@@ -304,8 +300,7 @@ export function ProviderModelList(props: {
         />
         {dragged === null ? null : (
           <Animated.View
-            pointerEvents="none"
-            className="absolute left-5 right-5 rounded-xl bg-grouped-card shadow-md"
+            className="pointer-events-none absolute left-5 right-5 rounded-xl bg-grouped-card shadow-md"
             style={{ top: 0, height: rowHeight, transform: [{ translateY: previewTop }] }}
           >
             {modelRow(dragged, false, true)}

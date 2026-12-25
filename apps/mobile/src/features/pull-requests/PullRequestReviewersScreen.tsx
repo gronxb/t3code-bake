@@ -1,6 +1,7 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { LegendList, type LegendListRef } from "../../platform/list";
-import { AppBar, type AppBarSearch } from "../../components/ui/AppBar";
+import { AppBar } from "../../components/ui/AppBar";
+import type { AppBarSearch } from "../../components/ui/AppBar.types";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";

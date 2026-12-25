@@ -10,6 +10,5 @@ export interface PerfProbe {
   readonly contentShown: (thread: string) => void;
 }
 
-// behavior-probe-entry runs before the app's modules in index.ts, so this is read after it installs.
 export const perfProbe: PerfProbe | null =
   (globalThis as { __t3PerfProbe?: PerfProbe }).__t3PerfProbe ?? null;

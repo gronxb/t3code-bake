@@ -26,8 +26,14 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, useWindowDimensions } from "@bake-native/react";
-import { Modal, Pressable, Text as NativeText, TextInput, View } from "../../platform/views";
-import { type TextInputInstance } from "../../platform/react-native-gaps";
+import {
+  Modal,
+  Pressable,
+  Text as NativeText,
+  TextInput,
+  View,
+  type TextInputRef,
+} from "../../platform/views";
 
 import { GestureHandlerRootView } from "../../platform/gestures";
 
@@ -266,7 +272,7 @@ export function CommandPalette(props: {
   const [visible, setVisible] = useState(true);
   const pendingAction = useRef<(() => void) | null>(null);
   const closing = useRef(false);
-  const inputRef = useRef<TextInputInstance>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const listRef = useRef<LegendListRef>(null);
   const { width, height } = useWindowDimensions();
   // The palette floats above every column, so it keeps itself inside the window's side insets

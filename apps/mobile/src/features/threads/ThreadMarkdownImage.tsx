@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
+import { loadedImageSize } from "../../lib/loadedImageSize";
 import { Image } from "../../platform/image";
 import { T, useGT } from "gt-react";
 import { createContext, useContext, useId, useState, type ReactElement } from "react";
@@ -173,7 +174,7 @@ export function ThreadMarkdownImageView(props: {
       {props.uri === null || failed ? (
         <MediaActionsMenu media={mediaActions}>
           <Pressable
-            accessibilityRole="imagebutton"
+            accessibilityRole="button"
             accessibilityLabel={props.alt ?? gt`Markdown image`}
             accessibilityHint={
               mediaActions.actions.length > 0 ? gt`Touch and hold for media actions` : undefined
@@ -198,7 +199,7 @@ export function ThreadMarkdownImageView(props: {
             <MediaActionsMenu media={mediaActions}>
               <ZoomableImagePressable
                 key={props.sourceKey}
-                accessibilityRole="imagebutton"
+                accessibilityRole="button"
                 accessibilityLabel={props.alt ?? gt`Markdown image`}
                 accessibilityHint={
                   mediaActions.actions.length > 0 ? gt`Touch and hold for media actions` : undefined
@@ -282,7 +283,8 @@ function ThreadMarkdownImageRequest(props: {
         accessible={false}
         onLoad={(event) => {
           setLoaded(true);
-          props.onLoad(event.source);
+          const size = loadedImageSize(event);
+          if (size) props.onLoad(size);
         }}
         onError={props.onError}
         style={{ width: "100%", height: "100%", opacity: loaded ? 1 : 0 }}

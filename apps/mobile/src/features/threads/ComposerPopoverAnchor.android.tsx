@@ -25,10 +25,16 @@ export function ComposerPopoverAnchor(props: {
     if (!hostView) {
       return;
     }
-    anchorRef.current?.measureLayout(hostView, (x, y, width) => {
-      setFrame((current) =>
-        current?.x === x && current.y === y && current.width === width ? current : { x, y, width },
-      );
+    hostView.measureInWindow((hostX, hostY) => {
+      anchorRef.current?.measureInWindow((anchorX, anchorY, width) => {
+        const x = anchorX - hostX;
+        const y = anchorY - hostY;
+        setFrame((current) =>
+          current?.x === x && current.y === y && current.width === width
+            ? current
+            : { x, y, width },
+        );
+      });
     });
   };
 

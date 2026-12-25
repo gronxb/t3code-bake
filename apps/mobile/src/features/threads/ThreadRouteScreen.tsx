@@ -9,14 +9,21 @@ import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTu
 import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
 import { useWorktreeSetup } from "./use-worktree-setup";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
-import { AppBar, type AppBarMenu, type AppBarMenuItem } from "../../components/ui/AppBar";
+import { AppBar } from "../../components/ui/AppBar";
+import type { AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
 import {
   backgroundWorkRefusedRunId,
   isBackgroundWorkRefusal,
 } from "@t3tools/client-runtime/state/thread-execution";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
-import { StackActions, useIsFocused, useNavigation, useRoute, type StaticScreenProps } from "@react-navigation/core";
+import {
+  StackActions,
+  useIsFocused,
+  useNavigation,
+  useRoute,
+  type StaticScreenProps,
+} from "@react-navigation/core";
 import {
   createContext,
   use,

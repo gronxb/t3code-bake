@@ -433,7 +433,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
       <GestureHandlerRootView style={{ flex: 1 }}>
         {/* A Modal is its own native hierarchy, so measure its own safe area, including side
             insets for the camera, instead of the presenting screen's. */}
-        <SafeAreaProvider style={{ flex: 1 }}>
+        <SafeAreaProvider>
           <View className="flex-1 bg-screen">
             <SafeAreaView style={{ flex: 1 }}>
               <SheetHeader
@@ -636,8 +636,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                 />
                 {visiblePreview ? (
                   <Animated.View
-                    pointerEvents="none"
-                    className="absolute left-5 right-5 justify-center rounded-xl border border-border bg-screen px-4"
+                    className="pointer-events-none absolute left-5 right-5 justify-center rounded-xl border border-border bg-screen px-4"
                     style={{ top: 0, height: rowHeight, transform: [{ translateY }] }}
                   >
                     <Text

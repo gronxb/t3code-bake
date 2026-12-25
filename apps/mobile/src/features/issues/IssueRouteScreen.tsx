@@ -1,3 +1,4 @@
+import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { issueEventSentence } from "@t3tools/client-runtime/issue-presentation";
@@ -799,7 +800,7 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
             <KeyboardStickyView
               // On the unfolded Duo the sidebar's search shares the keyboard; follow it only for ours.
               enabled={deviceType !== "duo-unfolded" || composerFocused}
-              pointerEvents="box-none"
+              className={PRESS_CHILDREN_ONLY}
               style={{ position: "absolute", bottom: 0, left: 0, right: 0, top: 0 }}
               offset={{ closed: 0, opened: composerBottomInset }}
             >

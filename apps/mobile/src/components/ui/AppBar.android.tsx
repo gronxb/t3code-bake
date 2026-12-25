@@ -2,8 +2,7 @@ import { cn } from "../../lib/cn";
 import { useGT } from "gt-react";
 import { type RefObject, use, useRef, useState } from "react";
 import { Keyboard } from "@bake-native/react";
-import { View } from "../../platform/views";
-import { type TextInputInstance } from "../../platform/react-native-gaps";
+import { View, type TextInputRef } from "../../platform/views";
 import { useHardwareBack } from "../../lib/backHandler";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { BottomSheetContext } from "./BottomSheetContext";
@@ -35,7 +34,7 @@ interface SearchState {
   readonly searching: boolean;
   readonly open: () => void;
   readonly close: () => void;
-  readonly inputRef: RefObject<TextInputInstance | null>;
+  readonly inputRef: RefObject<TextInputRef | null>;
 }
 
 export function AppBar(barProps: AppBarProps) {
@@ -58,7 +57,7 @@ export function AppBar(barProps: AppBarProps) {
 function SearchableAppBar(props: AppBarProps & { readonly search: AppBarSearch }) {
   const { search } = props;
   const [searchOpen, setSearchOpen] = useState(false);
-  const localInputRef = useRef<TextInputInstance>(null);
+  const localInputRef = useRef<TextInputRef>(null);
   const inputRef = search.inputRef ?? localInputRef;
   const inline = search.mode === "inline";
   const controlled = search.active !== undefined;

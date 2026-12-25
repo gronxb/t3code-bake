@@ -189,7 +189,13 @@ import { Image, type LayoutChangeEvent, useWindowDimensions, StyleSheet } from "
 import { ScrollView, Pressable, Text as RNText, View } from "../../platform/views";
 import { Platform } from "../../platform/host-platform";
 import { Share } from "../../platform/share";
-import { type NativeScrollEvent, type NativeSyntheticEvent, type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ColorValue,
+  type ViewInstance,
+} from "../../platform/react-native-gaps";
+import { loadedImageSize, type LoadedImageSize } from "../../lib/loadedImageSize";
 import { Image as ExpoImage } from "../../platform/image";
 import { useResolveClassNames } from "../../platform/uniwind";
 import { useReduceMotionEnabled } from "../../lib/appState";
@@ -691,11 +697,11 @@ function MessageImage(props: {
   readonly accessibilityLabel: string;
   readonly handoff?: SentImageHandoff;
   readonly onPress: () => void;
-  readonly onLoad?: (size: { readonly width: number; readonly height: number }) => void;
+  readonly onLoad?: (size: LoadedImageSize | null) => void;
   readonly onError?: () => void;
 }) {
   const imageStyle = useResolveClassNames(props.className);
-  const [loadedSize, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [loadedSize, setSize] = useState<LoadedImageSize | null>(null);
   // Until it loads, assume a handed-off image is a photo larger than the bubble's caps.
   const size =
     loadedSize ??
@@ -711,7 +717,7 @@ function MessageImage(props: {
       : null;
   return (
     <ZoomableImagePressable
-      accessibilityRole="imagebutton"
+      accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
       onPress={props.onPress}
       style={[
@@ -735,8 +741,9 @@ function MessageImage(props: {
         placeholder={props.handoff ? { uri: props.handoff.uri } : undefined}
         placeholderContentFit={contentFit}
         onLoad={(event) => {
-          if (props.maxWidth !== undefined) setSize(event.source);
-          props.onLoad?.(event.source);
+          const size = loadedImageSize(event);
+          if (props.maxWidth !== undefined) setSize(size);
+          props.onLoad?.(size);
         }}
         onError={props.onError}
       />
@@ -802,7 +809,7 @@ function MessageAttachmentImage(props: {
         onPress={() => props.onPressPreview(withGallery({ ...previewSource, sourceIdentifier }))}
         onLoad={(size) => {
           retriedImage.current = false;
-          if (handoff)
+          if (handoff && size)
             props.onImageLoad?.({ uri: handoff.uri, aspectRatio: size.width / size.height });
         }}
         onError={() => {
@@ -1208,7 +1215,7 @@ function PendingMessageImage(props: {
       accessibilityLabel={gt`Open ${{ name: attachment.name }}`}
       {...handoffProps(handoff)}
       onLoad={(size) => {
-        if (uri) props.onImageLoad?.({ uri, aspectRatio: size.width / size.height });
+        if (uri && size) props.onImageLoad?.({ uri, aspectRatio: size.width / size.height });
       }}
       onPress={() => {
         const source = composerImageGallery([attachment])[0];
@@ -1427,8 +1434,10 @@ function ArtifactTemplateCard(props: {
   const direction = textDirection(props.template.displayName);
   return (
     <View
-      className="my-2 min-w-0 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3"
-      style={direction ? { direction } : undefined}
+      className={cn(
+        "my-2 min-w-0 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3",
+        direction && (direction === "rtl" ? "[direction:rtl]" : "[direction:ltr]"),
+      )}
     >
       <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-subtle">
         <SymbolView
@@ -3000,7 +3009,7 @@ function renderFeedEntry(
                     ) : attachment.type === "image" ? (
                       <Pressable
                         key={attachment.id}
-                        accessibilityRole="imagebutton"
+                        accessibilityRole="button"
                         accessibilityLabel={m(msg`Open ${{ name: attachment.name }}`)}
                         onPress={() => {
                           const source = composerImageGallery([attachment])[0];

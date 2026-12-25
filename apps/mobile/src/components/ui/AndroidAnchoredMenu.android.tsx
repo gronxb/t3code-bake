@@ -1,7 +1,7 @@
 import type { MenuAction, MenuComponentProps } from "../../platform/menu";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { use, useRef, useState } from "react";
-import type { PressableProps } from "../../platform/views";
+import type { PressableProps, ViewProps } from "../../platform/views";
 import type { StyleProp, ViewStyle } from "@bake-native/react";
 import type { AccessibilityProps, ViewInstance } from "../../platform/react-native-gaps";
 import { Pressable, ScrollView, View } from "../../platform/views";
@@ -55,7 +55,7 @@ type TriggerAccessibilityProps = {
   readonly accessibilityLabel?: AccessibilityProps["accessibilityLabel"];
   readonly accessibilityHint?: AccessibilityProps["accessibilityHint"];
   readonly accessibilityState?: AccessibilityProps["accessibilityState"];
-  readonly importantForAccessibility?: AccessibilityProps["importantForAccessibility"];
+  readonly importantForAccessibility?: ViewProps["importantForAccessibility"];
   readonly hitSlop?: PressableProps["hitSlop"];
   readonly disabled?: boolean;
   readonly children?: ReactNode;

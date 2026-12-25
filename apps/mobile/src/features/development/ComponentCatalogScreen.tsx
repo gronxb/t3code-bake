@@ -3,8 +3,7 @@ import { Toast } from "../../components/ui/Toast";
 import { Progress } from "../../components/ui/Progress";
 import { useNavigation } from "@react-navigation/core";
 import { useRef, useState } from "react";
-import { View } from "../../platform/views";
-import { type TextInputInstance } from "../../platform/react-native-gaps";
+import { View, type TextInputRef } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText, AppTextInput } from "../../components/ui/AppText";
@@ -48,7 +47,7 @@ export function ComponentCatalogScreen() {
   const [search, setSearch] = useState("");
   const [sheet, setSheet] = useState(false);
   const [notice, setNotice] = useState(true);
-  const searchRef = useRef<TextInputInstance>(null);
+  const searchRef = useRef<TextInputRef>(null);
   const announceAction = () => setNotice(true);
   const confirm = () => {
     Dialog.confirm({

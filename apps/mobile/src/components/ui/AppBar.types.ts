@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
-import type { ColorValue, TextInputInstance } from "../../platform/react-native-gaps";
+import type { ColorValue } from "../../platform/react-native-gaps";
+import type { TextInputRef } from "../../platform/views";
 import type { AppSymbolName } from "./AppSymbol";
 
 export interface AppBarAction {
@@ -60,7 +61,7 @@ export interface AppBarConfirm {
 }
 
 export interface AppBarSearch {
-  readonly inputRef?: RefObject<TextInputInstance | null>;
+  readonly inputRef?: RefObject<TextInputRef | null>;
   readonly value: string;
   readonly onChangeText: (value: string) => void;
   readonly onSubmit?: () => void;

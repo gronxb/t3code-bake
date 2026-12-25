@@ -40,7 +40,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { Keyboard } from "@bake-native/react";
+import { Keyboard, type ViewRef } from "@bake-native/react";
 import { Platform } from "../../platform/host-platform";
 import { View } from "../../platform/views";
 import { composerImageGallery } from "../../lib/composerImageGallery";
@@ -181,7 +181,7 @@ export interface ThreadComposerProps {
   readonly commandMenuStyle?: ComponentProps<typeof Animated.View>["style"];
   readonly bottomInset?: number;
   /** The editor row, and its height on the UI thread, which leads the row's layout while it animates. */
-  readonly rowRef?: AnimatedRef<Animated.View>;
+  readonly rowRef?: AnimatedRef<ViewRef>;
   readonly rowHeight?: SharedValue<number | null>;
   readonly connectionState: RemoteClientConnectionState;
   readonly environmentLabel: string | null;

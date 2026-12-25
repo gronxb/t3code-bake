@@ -23,12 +23,11 @@ function sheetScroll() {
   let view: ScrollViewInstance | null = null;
   let barHeight = EXPECTED_BAR_HEIGHT;
   let offset = 0;
-  let bottomInset = 0;
   let contentHeight = 0;
   let viewportHeight = 0;
   const returnFromBeyondEnd = () => {
     if (Platform.OS !== "ios" || offset <= 0 || contentHeight === 0 || viewportHeight === 0) return;
-    const end = Math.max(-barHeight, contentHeight + bottomInset - viewportHeight);
+    const end = Math.max(-barHeight, contentHeight - viewportHeight);
     if (offset > end + 1) view?.scrollTo({ y: end, animated: false });
   };
   return {
@@ -36,11 +35,8 @@ function sheetScroll() {
       view = next;
     },
     scrollToSection: (top: number) => view?.scrollTo({ y: top - barHeight }),
-    scrolled: ({ contentOffset, contentInset }: NativeScrollEvent) => {
+    scrolled: ({ contentOffset }: NativeScrollEvent) => {
       offset = contentOffset.y;
-      const keyboardLeft = contentInset.bottom < bottomInset;
-      bottomInset = contentInset.bottom;
-      if (keyboardLeft) returnFromBeyondEnd();
     },
     contentResized: (height: number) => {
       contentHeight = height;

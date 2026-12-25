@@ -15,7 +15,8 @@ function baseMimeType(mimeType: string): string {
 
 // Android 9 and older need a storage permission to add media, so they keep the share sheet.
 export function mediaLibraryKind(mimeType: string): "image" | "video" | null {
-  if (Platform.OS !== "ios" && !(Platform.OS === "android" && Platform.Version >= 29)) return null;
+  if (Platform.OS !== "ios" && !(Platform.OS === "android" && Number(Platform.Version) >= 29))
+    return null;
   const type = baseMimeType(mimeType);
   if (LIBRARY_IMAGE_MIME_TYPE.test(type)) return "image";
   if (LIBRARY_VIDEO_MIME_TYPE.test(type)) return "video";

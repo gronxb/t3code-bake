@@ -1,11 +1,7 @@
 import { requireNativeView } from "../../platform/native-modules";
-import type { ComponentType, ReactElement } from "react";
-import type { ViewProps } from "../../platform/views";
+import type { ComponentType } from "react";
 
-export interface PresentationSourceProps extends ViewProps {
-  readonly children: ReactElement;
-  readonly identifier: string;
-}
+import type { PresentationSourceProps } from "./NativePresentation.types";
 
 const NativeSource: ComponentType<PresentationSourceProps> = requireNativeView(
   "T3NativeControls",

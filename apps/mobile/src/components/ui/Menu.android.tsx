@@ -1,15 +1,16 @@
 import * as Haptics from "../../platform/haptics";
-import { cloneElement, isValidElement, type ReactElement } from "react";
+import { cloneElement, isValidElement, useState, type ReactElement } from "react";
 import type { PressableProps } from "../../platform/views";
 
-import { isHeldPress } from "../../lib/heldPress";
+import { PressTrack } from "../../lib/pressTrack";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import type { MenuProps } from "./Menu.types";
 
 export function Menu(props: MenuProps) {
+  const [track] = useState(() => new PressTrack());
   if (props.shouldOpenOnLongPress && isValidElement(props.children)) {
     const child = props.children as ReactElement<
-      Pick<PressableProps, "android_disableSound" | "onLongPress" | "onPress">
+      Pick<PressableProps, "onLongPress" | "onPointerDown" | "onPointerUp" | "onPress">
     >;
     return (
       <AndroidAnchoredMenu
@@ -20,17 +21,23 @@ export function Menu(props: MenuProps) {
         onPressAction={props.onPressAction}
       >
         {(open) => {
-          const { onPress } = child.props;
+          const { onPointerDown, onPointerUp, onPress } = child.props;
           const openFromHold = () => {
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             open();
           };
           return cloneElement(child, {
-            // A child without a press of its own stays silent when tapped.
-            android_disableSound: onPress ? child.props.android_disableSound : true,
             onLongPress: openFromHold,
+            onPointerDown: (event) => {
+              track.onPointerDown(event);
+              onPointerDown?.(event);
+            },
+            onPointerUp: (event) => {
+              track.onPointerUp(event);
+              onPointerUp?.(event);
+            },
             onPress: (event) => {
-              if (isHeldPress(event)) openFromHold();
+              if (track.take().held) openFromHold();
               else onPress?.(event);
             },
           });

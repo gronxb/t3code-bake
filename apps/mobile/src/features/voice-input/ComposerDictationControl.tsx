@@ -143,10 +143,7 @@ export function ComposerDictationLevelPill(props: {
       pointerEvents="none"
       className="items-center"
     >
-      <ComposerSurface
-        animateLayout={false}
-        style={{ borderRadius: 18, paddingHorizontal: 12 }}
-      >
+      <ComposerSurface animateLayout={false} style={{ borderRadius: 18, paddingHorizontal: 12 }}>
         <View className="h-9 flex-row items-center" style={{ width: LEVEL_PILL_WIDTH }}>
           <VoiceWaveform audioLevels={props.audioLevels} height={LEVEL_PILL_BAR_HEIGHT} />
         </View>
@@ -167,7 +164,7 @@ function VoiceActionButton(props: {
   const { scale } = useAndroidControlSizing();
   const gt = useGT();
   const loading = props.loading === true;
-  const touchIcon = useRef<AppSymbolName | null>(null);
+  const touchIcon = useRef<AppSymbolName | null | undefined>(undefined);
   const iconSize = Math.round((props.size === "large" ? 24 : 20) * scale);
 
   return (
@@ -190,10 +187,15 @@ function VoiceActionButton(props: {
       onTouchStart={() => {
         touchIcon.current = props.disabled ? null : props.icon;
       }}
-      onPress={(event) => {
+      onTouchCancel={() => {
+        touchIcon.current = undefined;
+      }}
+      onPress={() => {
         // Keep the native button focused, but never let a cancelled Stop gesture start the mic.
-        if (typeof event.nativeEvent.identifier === "number" && touchIcon.current !== props.icon)
-          return;
+        // Without a touch, as from a screen reader, there is no gesture to compare with.
+        const touched = touchIcon.current;
+        touchIcon.current = undefined;
+        if (touched !== undefined && touched !== props.icon) return;
         if (!props.disabled) props.onPress();
       }}
       style={{ opacity: props.disabled && !props.loading ? 0.4 : 1 }}

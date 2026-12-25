@@ -101,7 +101,7 @@ function PdfDocumentPreview(props: {
             : {})}
           onNotPdf={
             props.source.webLink
-              ? (error) => {
+              ? (error: unknown) => {
                   props.onOpenError?.(error);
                   props.onRequestClose();
                 }

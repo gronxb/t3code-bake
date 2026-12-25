@@ -51,9 +51,7 @@ function ResolvedWorkspaceFileImagePreview(props: {
               source={{ uri: props.uri }}
               className="h-full w-full"
               resizeMode="contain"
-              onError={(event) => {
-                setLoadError(event.nativeEvent.error || gt`The image could not be rendered.`);
-              }}
+              onError={() => setLoadError(gt`The image could not be rendered.`)}
             />
           </PresentationSource>
         </Pressable>

@@ -10,7 +10,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   ReduceMotion,
-  type SharedValue,
+  type DerivedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -74,7 +74,7 @@ export function FloatingWorkingControl(props: {
   readonly onOpenAgents: () => void;
   readonly queuedCount: number;
   readonly onOpenQueue: () => void;
-  readonly lift?: SharedValue<number>;
+  readonly lift?: DerivedValue<number>;
 }) {
   const gt = useGT();
   const { width: windowWidth } = useWindowDimensions();
@@ -323,13 +323,15 @@ export function FloatingWorkingControl(props: {
       exiting={useGlass || extensionOnly || reducedMotion ? undefined : CONTROL_EXITING}
     >
       {hasCapsule && useGlass ? (
-        <Dynamic as={UniwindGlassContainer}
+        <Dynamic
+          as={UniwindGlassContainer}
           spacing={GLASS_MERGE_SPACING}
           pointerEvents="box-none"
           className="flex-row items-center gap-4"
         >
           {/* No overflow-hidden on interactive GlassView: clipsToBounds clips UIKit's interactive glass highlight inside the expanding rim. */}
-          <Dynamic as={AnimatedGlassView}
+          <Dynamic
+            as={AnimatedGlassView}
             colorScheme={props.colorScheme}
             glassEffectStyle="regular"
             isInteractive={capsuleInteractive}
@@ -340,7 +342,8 @@ export function FloatingWorkingControl(props: {
             {capsuleContent}
           </Dynamic>
 
-          <Dynamic as={AnimatedGlassView}
+          <Dynamic
+            as={AnimatedGlassView}
             colorScheme={props.colorScheme}
             glassEffectStyle={{ style: props.showScrollToEnd ? "regular" : "none", animate: true }}
             isInteractive
@@ -381,7 +384,8 @@ export function FloatingWorkingControl(props: {
           </Animated.View>
         </View>
       ) : NATIVE_LIQUID_GLASS_SUPPORTED ? (
-        <Dynamic as={UniwindGlassView}
+        <Dynamic
+          as={UniwindGlassView}
           colorScheme={props.colorScheme}
           glassEffectStyle="regular"
           isInteractive

@@ -6,9 +6,16 @@ import {
 } from "@t3tools/client-runtime/state/terminal";
 import { useGT } from "gt-react";
 import { memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { Pressable, ScrollView, TextInput, View, type ViewProps } from "../../platform/views";
+import {
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+  type ViewProps,
+  type TextInputRef,
+} from "../../platform/views";
 import { type LayoutChangeEvent } from "@bake-native/react";
-import { type NativeSyntheticEvent, type TextInputInstance } from "../../platform/react-native-gaps";
+import type { NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { MOBILE_TYPOGRAPHY } from "../../lib/typography";
@@ -42,7 +49,7 @@ export interface TerminalSurfaceHandle {
   readonly resetInput: () => void;
 }
 
-interface TerminalSurfaceProps extends ViewProps {
+interface TerminalSurfaceProps extends Omit<ViewProps, "ref"> {
   readonly ref?: Ref<TerminalSurfaceHandle>;
   readonly terminalKey: string;
   readonly buffer: string | null;
@@ -84,7 +91,7 @@ const FallbackTerminalSurface = memo(function FallbackTerminalSurface({
 }: ReadyTerminalSurfaceProps) {
   const fontSize = props.fontSize ?? MOBILE_TYPOGRAPHY.label.fontSize;
   const gt = useGT();
-  const inputRef = useRef<TextInputInstance>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const { themeAppearance, themeId, monoFontFamily } = useAppearancePreferences();
   const theme = props.theme ?? getMobileTerminalTheme(themeId, themeAppearance);
   const statusLabel = props.readOnly
@@ -277,7 +284,8 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
   if (NativeTerminalSurfaceView) {
     return (
       <View style={props.style}>
-        <Dynamic as={NativeTerminalSurfaceView}
+        <Dynamic
+          as={NativeTerminalSurfaceView}
           ref={nativeRef}
           appearanceScheme={themeAppearance}
           autoFocus={!props.readOnly && (props.autoFocus ?? true)}

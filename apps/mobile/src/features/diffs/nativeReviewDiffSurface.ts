@@ -193,7 +193,7 @@ interface NativeReviewDiffViewRef {
 
 type NativeReviewDiffRawViewProps = Omit<
   NativeReviewDiffViewProps,
-  "nativeViewRef" | "rowsJson" | "tokensJson" | "tokensPatchJson"
+  "ref" | "nativeViewRef" | "rowsJson" | "tokensJson" | "tokensPatchJson"
 > & {
   readonly refreshEnabled: boolean;
   readonly ref?: Ref<NativeReviewDiffViewRef>;

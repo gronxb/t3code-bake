@@ -33,7 +33,7 @@ import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/re
 import { waitForThreadShell } from "./threadForkNavigation";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
 
-const deviceOnly = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const deviceOnly = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY } as const;
 // Secure store keys allow only letters, digits, ".", "-" and "_".
 const secureKey = (key: string) => key.replace(/[^\w.-]/g, "_");
 const unconfirmedForks = makeUnconfirmedSideChatForks(() => ({

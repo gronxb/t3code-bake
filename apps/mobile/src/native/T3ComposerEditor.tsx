@@ -1,7 +1,6 @@
 import { TextInputWrapper } from "../platform/absent/paste-input";
 import { useImperativeHandle, useRef } from "react";
-import { TextInput } from "../platform/views";
-import { type TextInputInstance } from "../platform/react-native-gaps";
+import { TextInput, type TextInputRef } from "../platform/views";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
@@ -26,7 +25,7 @@ export function ComposerEditor({
   onContentSizeChange,
   ...props
 }: ComposerEditorProps) {
-  const inputRef = useRef<TextInputInstance>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const bodyText = useScaledTextRole("body");
   const fontFamily = useAppearancePreferences().fontFamilies.regular;
   const handlePaste = useNativePaste((uris) => onPasteImages?.(uris));

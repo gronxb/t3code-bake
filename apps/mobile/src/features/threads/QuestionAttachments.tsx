@@ -13,8 +13,7 @@ import { loadResizeImageAttachments } from "../../state/preferences";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import type { UserInputQuestion } from "@t3tools/contracts/providerRuntime";
 import { useAtomValue } from "@effect/atom-react";
-import { View } from "../../platform/views";
-import { type TextInputInstance } from "../../platform/react-native-gaps";
+import { View, type TextInputRef } from "../../platform/views";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ComposerAttachmentButton } from "./ComposerAttachmentButton";
 import { ComposerAttachmentStrip } from "../../components/ComposerAttachmentStrip";
@@ -76,7 +75,7 @@ export function QuestionAttachments(props: {
   // A controlled value makes Fabric rebuild the native text on every keystroke, which discards
   // iOS's pending autocorrection. The input owns its text; the only outside write is an option
   // selection clearing the draft.
-  const inputRef = useRef<TextInputInstance>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const [initialText] = useState(props.value);
   const nativeText = useRef(props.value);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes an option selection's cleared draft into the uncontrolled native input

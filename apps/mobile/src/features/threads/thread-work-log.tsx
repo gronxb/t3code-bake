@@ -346,7 +346,7 @@ export function ShimmeringWorkContent(props: {
       />
       {!reducedMotion && appIsActive && screenIsFocused && contentWidth > 0 ? (
         <NativeAnimated.View
-          pointerEvents="none"
+          className="pointer-events-none"
           accessible={false}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -812,9 +812,6 @@ function ThreadWorkGroupList(props: {
         keyExtractor={workLogRowKey}
         estimatedItemSize={props.rowSizing.estimatedRowHeight + WORK_ROW_GAP}
         estimatedListSize={{ height, width: 0 }}
-        showImmediately={
-          initialScrollIndex === undefined && props.rowSizing.fixedRowHeight !== undefined
-        }
         getFixedItemSize={getFixedItemSize}
         initialScrollIndex={initialScrollIndex}
         recycleItems={false}
@@ -828,10 +825,8 @@ function ThreadWorkGroupList(props: {
         maintainScrollAtEndThreshold={1 / Math.max(1, height)}
         maintainVisibleContentPosition
         nestedScrollEnabled
-        directionalLockEnabled
         showsVerticalScrollIndicator
         scrollsToTop={false}
-        bounces={false}
         keyboardShouldPersistTaps="handled"
         style={{ height }}
       />

@@ -7,7 +7,7 @@ import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { useDeadlinePassed } from "../../lib/clock";
 import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";
-import { isHeldPress } from "../../lib/heldPress";
+import { PressTrack } from "../../lib/pressTrack";
 
 const COPY_FEEDBACK_DURATION_MS = 1200;
 
@@ -27,6 +27,7 @@ export const CopyTextButton = memo(function CopyTextButton(props: {
 }) {
   const gt = useGT();
   const [copiedAtMs, setCopiedAtMs] = useState<number | null>(null);
+  const [track] = useState(() => new PressTrack());
   const feedbackEnded = useDeadlinePassed(
     copiedAtMs === null ? null : copiedAtMs + COPY_FEEDBACK_DURATION_MS,
   );
@@ -39,8 +40,10 @@ export const CopyTextButton = memo(function CopyTextButton(props: {
       disabled={props.text.length === 0}
       hitSlop={8}
       onLongPress={props.onLongPress}
-      onPress={async (event) => {
-        if (props.onLongPress && isHeldPress(event)) {
+      onPointerDown={track.onPointerDown}
+      onPointerUp={track.onPointerUp}
+      onPress={async () => {
+        if (track.take().held && props.onLongPress) {
           props.onLongPress();
           return;
         }

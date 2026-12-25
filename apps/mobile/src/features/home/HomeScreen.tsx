@@ -35,11 +35,15 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type PointerEvent,
 } from "react";
 import { Platform } from "../../platform/host-platform";
 import { ScrollView, View, type ScrollViewProps } from "../../platform/views";
 import { useWindowDimensions } from "@bake-native/react";
-import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "../../platform/react-native-gaps";
 import { NativeScrollViewMarker as ScrollViewMarker } from "../../native/NativeScrollViewMarker";
 import { GestureDetector, useNativeGesture } from "../../platform/gestures";
 import type { SwipeableMethods } from "../../platform/swipeable";
@@ -379,12 +383,12 @@ export function HomeScreen(props: HomeScreenProps) {
       200,
     );
   };
-  const trackListTouches = (event: GestureResponderEvent, started: boolean) => {
-    const { changedTouches, touches } = event.nativeEvent;
-    swipeRowActivation.trackTouches(
-      started ? changedTouches.map((touch) => String(touch.identifier)) : [],
-      touches.map((touch) => String(touch.identifier)),
-    );
+  const [pointersDown] = useState(() => new Set<string>());
+  const trackListPointer = (event: PointerEvent, started: boolean) => {
+    const id = String(event.pointerId);
+    if (started) pointersDown.add(id);
+    else pointersDown.delete(id);
+    swipeRowActivation.trackTouches(started ? [id] : [], [...pointersDown]);
   };
   const { swipeEnabled, scrollGateHandlers } = useSwipeableScrollGate({
     onScroll: handleListScroll,
@@ -1113,6 +1117,9 @@ export function HomeScreen(props: HomeScreenProps) {
         <View
           ref={bindContainer}
           className={cn("flex-1", Platform.OS !== "android" && contentBackground)}
+          onPointerDown={(event) => trackListPointer(event, true)}
+          onPointerUp={(event) => trackListPointer(event, false)}
+          onPointerCancel={(event) => trackListPointer(event, false)}
         >
           <SwipeableScrollGateProvider enabled={swipeEnabled} activation={swipeRowActivation}>
             <GestureDetector gesture={homeScrollGesture}>
@@ -1125,9 +1132,6 @@ export function HomeScreen(props: HomeScreenProps) {
                   shelfAnchor.sync();
                   activateVisibleRows(homeListItems);
                 }}
-                onTouchStart={(event) => trackListTouches(event, true)}
-                onTouchEnd={(event) => trackListTouches(event, false)}
-                onTouchCancel={(event) => trackListTouches(event, false)}
                 renderScrollComponent={Platform.OS === "ios" ? renderHomeScrollView : undefined}
                 data={homeListItems}
                 renderItem={renderItem}
