@@ -210,7 +210,6 @@ export function ScrollView(props: ScrollViewProps) {
     ref,
     children,
     className,
-    style,
     horizontal,
     contentContainerClassName,
     contentContainerStyle,
@@ -254,7 +253,13 @@ export function ScrollView(props: ScrollViewProps) {
       ref={scroll}
       horizontal={horizontal}
       className={className}
-      style={[style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
+      style={[
+        props.style,
+        scrollEnabled === false ? { overflow: "hidden" } : undefined,
+        props.pointerEvents && props.pointerEvents !== "box-none"
+          ? { pointerEvents: props.pointerEvents }
+          : undefined,
+      ]}
       contentContainerStyle={FILL}
       showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       showsHorizontalScrollIndicator={showsHorizontalScrollIndicator}
@@ -374,7 +379,7 @@ export function TextInput(props: TextInputProps) {
     enterKeyHint: _19,
     onFocus,
     onBlur,
-    style,
+    style: _20,
     ...rest
   } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);
@@ -436,7 +441,13 @@ export function TextInput(props: TextInputProps) {
         told.current.value = text;
         rest.onChangeText?.(text);
       }}
-      style={[textAlign ? { textAlign } : undefined, style]}
+      style={[
+        textAlign ? { textAlign } : undefined,
+        props.style,
+        props.pointerEvents && props.pointerEvents !== "box-none"
+          ? { pointerEvents: props.pointerEvents }
+          : undefined,
+      ]}
       onFocus={(event: unknown) => {
         focused.current = true;
         if (selectTextOnFocus) browserInput(input.current)?.select();
