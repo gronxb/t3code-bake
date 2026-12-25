@@ -107,14 +107,25 @@ export interface SelectableMarkdownTextProps {
     readonly text: string;
   }) => void;
   /** A tap on plain text; links, images, checkboxes, and table cells keep their taps. */
-  readonly onTextPress?: (event: import("../platform/enriched-markdown").TextPressEvent) => void;
+<<<<<<< HEAD
+  readonly onTextPress?: (event: import("../platform/markdown").TextPressEvent) => void;
   /** Ranges of the text the view shows, painted behind it; see `onRenderedTextChange`. */
-  readonly highlights?: ReadonlyArray<import("../platform/enriched-markdown").TextHighlight>;
+  readonly highlights?: ReadonlyArray<import("../platform/markdown").TextHighlight>;
   readonly onRenderedTextChange?: (
-    event: import("../platform/enriched-markdown").RenderedTextChangeEvent,
+    event: import("../platform/markdown").RenderedTextChangeEvent,
   ) => void;
   readonly onHighlightLayout?: (
-    event: import("../platform/enriched-markdown").HighlightLayoutEvent,
+    event: import("../platform/markdown").HighlightLayoutEvent,
+=======
+  readonly onTextPress?: (event: import("../platform/markdown").TextPressEvent) => void;
+  /** Ranges of the text the view shows, painted behind it; see `onRenderedTextChange`. */
+  readonly highlights?: ReadonlyArray<import("../platform/markdown").TextHighlight>;
+  readonly onRenderedTextChange?: (
+    event: import("../platform/markdown").RenderedTextChangeEvent,
+  ) => void;
+  readonly onHighlightLayout?: (
+    event: import("../platform/markdown").HighlightLayoutEvent,
+>>>>>>> a329bef2
   ) => void;
   readonly marginTop?: number;
   readonly marginBottom?: number;

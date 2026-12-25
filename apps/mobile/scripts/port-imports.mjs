@@ -112,6 +112,7 @@ const MODULES = {
   "expo-sharing": "absent/sharing",
   "expo-speech": "absent/speech",
   "expo-splash-screen": "splash-screen",
+<<<<<<< HEAD
   "expo-sqlite": "sqlite",
   "expo-store-review": "absent/store-review",
   "expo-symbols": "symbols",
@@ -119,6 +120,9 @@ const MODULES = {
   "expo-video": "absent/video",
   "expo-widgets": "absent/widgets",
   "react-native-enriched-markdown": "enriched-markdown",
+=======
+  "react-native-enriched-markdown": "markdown",
+>>>>>>> a329bef2
   "react-native-gesture-handler": "gestures",
   "react-native-gesture-handler/ReanimatedSwipeable": "swipeable",
   "react-native-image-viewing": "absent/image-viewing",

@@ -3,7 +3,11 @@ import {
   formatComposerContextReference,
   replaceComposerContextReferences,
 } from "@t3tools/shared/composerContextReferences";
-import type { SelectionCopyEvent } from "../platform/enriched-markdown";
+<<<<<<< HEAD
+import type { SelectionCopyEvent } from "../platform/markdown";
+=======
+import type { SelectionCopyEvent } from "../platform/markdown";
+>>>>>>> a329bef2
 
 /**
  * Attaches T3 context metadata when a copied selection includes a context reference backed by

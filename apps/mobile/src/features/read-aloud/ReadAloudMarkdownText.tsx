@@ -7,7 +7,11 @@ import type {
   HighlightLayoutEvent,
   RenderedTextChangeEvent,
   TextHighlight,
-} from "../../platform/enriched-markdown";
+<<<<<<< HEAD
+} from "../../platform/markdown";
+=======
+} from "../../platform/markdown";
+>>>>>>> a329bef2
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
 import type { SelectableMarkdownTextProps } from "../../native/SelectableMarkdownText.types";

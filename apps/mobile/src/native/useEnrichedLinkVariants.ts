@@ -5,7 +5,11 @@ import {
   parseAssistantCitationHref,
 } from "@t3tools/shared/assistantCitations";
 import { Image } from "@bake-native/react";
-import type { LinkPillContent, MarkdownStyle } from "../platform/enriched-markdown";
+<<<<<<< HEAD
+import type { LinkPillContent, MarkdownStyle } from "../platform/markdown";
+=======
+import type { LinkPillContent, MarkdownStyle } from "../platform/markdown";
+>>>>>>> a329bef2
 import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
 import type { MessageResolver } from "../i18n/messages";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";

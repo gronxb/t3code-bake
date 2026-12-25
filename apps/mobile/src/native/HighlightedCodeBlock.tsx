@@ -1,7 +1,12 @@
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
+<<<<<<< HEAD
 import { Pressable, ScrollView, Text } from "../platform/views";
-import type { MarkdownStyle } from "../platform/enriched-markdown";
+import type { MarkdownStyle } from "../platform/markdown";
+=======
+import { Pressable, ScrollView, Text } from "@bake-native/react";
+import type { MarkdownStyle } from "../platform/markdown";
+>>>>>>> a329bef2
 
 import { Menu } from "../components/ui/Menu";
 import { CopyTextButton } from "../features/threads/CopyTextButton";

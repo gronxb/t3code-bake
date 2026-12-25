@@ -29,6 +29,20 @@ export const materialFiles = {
   },
 };
 
+/**
+ * The Markdown parser reads `&amp;` with a package that asks the DOM for it in a browser build,
+ * which is also what a native bundle resolves. Its other file has the characters as a table.
+ */
+export const entitiesWithoutDom = {
+  name: "app-entities-without-dom",
+  enforce: "pre" as const,
+  load(id: string) {
+    const file = id.split("?")[0]!;
+    if (!/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) return;
+    return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
+  },
+};
+
 /** Turns the pictures and data upstream loads with `require("./x.png")` into imports. */
 export const assetRequires = {
   name: "app-asset-requires",
@@ -92,7 +106,10 @@ export const platformVariants = {
     const variant = (name: string, applies: boolean) =>
       `@custom-variant ${name} (${applies ? "&" : "&.other-platform"});`;
     return {
-      code: code.replace("@platform-variants;", `${variant("ios", ios)}\n${variant("android", !ios)}`),
+      code: code.replace(
+        "@platform-variants;",
+        `${variant("ios", ios)}\n${variant("android", !ios)}`,
+      ),
       map: null,
     };
   },
