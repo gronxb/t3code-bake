@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { Animated } from "@bake-native/react";
 import { Platform } from "../../platform/host-platform";
@@ -87,7 +86,7 @@ function StatusFadeIn(props: {
   }, [animate, opacity]);
 
   return (
-    <Dynamic as={Animated.View}
+    <Animated.View
       style={[
         {
           alignItems: "center",
@@ -100,7 +99,7 @@ function StatusFadeIn(props: {
       ]}
     >
       {props.children}
-    </Dynamic>
+    </Animated.View>
   );
 }
 

@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import {
   AlertDialog,
@@ -231,7 +230,7 @@ function DialogPresentation(props: DialogPresentationProps) {
           textContentColor: colors["--color-foreground-secondary"],
         }}
       >
-        <Dynamic as={AlertDialog.Title}>
+        <AlertDialog.Title>
           <Column verticalArrangement={{ spacedBy: 16 }}>
             {destructive ? (
               <Icon
@@ -242,9 +241,9 @@ function DialogPresentation(props: DialogPresentationProps) {
             ) : null}
             <Text style={titleTypography}>{props.request.title}</Text>
           </Column>
-        </Dynamic>
+        </AlertDialog.Title>
         {props.inputInitialValue !== undefined ? (
-          <Dynamic as={AlertDialog.Text}>
+          <AlertDialog.Text>
             <Column verticalArrangement={{ spacedBy: 16 }}>
               {props.request.message ? (
                 <Text style={bodyTypography}>{props.request.message}</Text>
@@ -267,37 +266,37 @@ function DialogPresentation(props: DialogPresentationProps) {
                   cursorColor: colors["--color-focus"],
                 }}
               >
-                <Dynamic as={OutlinedTextField.Label}>
+                <OutlinedTextField.Label>
                   <Text style={bodyTypography}>{props.request.title}</Text>
-                </Dynamic>
+                </OutlinedTextField.Label>
                 {props.inputPlaceholder ? (
-                  <Dynamic as={OutlinedTextField.Placeholder}>
+                  <OutlinedTextField.Placeholder>
                     <Text style={bodyTypography}>{props.inputPlaceholder}</Text>
-                  </Dynamic>
+                  </OutlinedTextField.Placeholder>
                 ) : null}
               </OutlinedTextField>
             </Column>
-          </Dynamic>
+          </AlertDialog.Text>
         ) : props.choiceList ? (
-          <Dynamic as={AlertDialog.Text}>
+          <AlertDialog.Text>
             <Column modifiers={[verticalScroll()]}>{actions.slice(0, -1).map(renderAction)}</Column>
-          </Dynamic>
+          </AlertDialog.Text>
         ) : props.request.message ? (
-          <Dynamic as={AlertDialog.Text}>
+          <AlertDialog.Text>
             <Text modifiers={[verticalScroll()]} style={bodyTypography}>
               {props.request.message}
             </Text>
-          </Dynamic>
+          </AlertDialog.Text>
         ) : null}
         {!props.choiceList && actions.length > 1 ? (
-          <Dynamic as={AlertDialog.DismissButton}>
+          <AlertDialog.DismissButton>
             <FlowRow>{actions.slice(0, -1).map(renderAction)}</FlowRow>
-          </Dynamic>
+          </AlertDialog.DismissButton>
         ) : null}
         {actions.length > 0 ? (
-          <Dynamic as={AlertDialog.ConfirmButton}>
+          <AlertDialog.ConfirmButton>
             {renderAction(actions[actions.length - 1]!, actions.length - 1)}
-          </Dynamic>
+          </AlertDialog.ConfirmButton>
         ) : null}
       </AlertDialog>
     </NativeThemeHost>

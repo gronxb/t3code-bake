@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { BlurView } from "../../platform/blur";
 import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effect";
 import { useNavigation } from "@react-navigation/core";
@@ -369,14 +368,14 @@ function Glass(props: {
 }) {
   if (Platform.OS === "ios" && isGlassEffectAPIAvailable()) {
     return (
-      <Dynamic as={StyledGlassView}
+      <StyledGlassView
         glassEffectStyle="regular"
         colorScheme={props.ink === "light" ? "dark" : "light"}
         isInteractive
         className={props.className}
       >
         {props.children}
-      </Dynamic>
+      </StyledGlassView>
     );
   }
   return (

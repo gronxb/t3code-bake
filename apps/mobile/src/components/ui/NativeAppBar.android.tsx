@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { RNHostView, TopAppBar } from "../../platform/compose";
 import { fillMaxWidth, height } from "../../platform/compose-modifiers";
 import type { ReactElement } from "react";
@@ -31,17 +30,17 @@ export function NativeAppBar(props: {
           actionIconContentColor: colors["--color-header-foreground"],
         }}
       >
-        <Dynamic as={TopAppBar.Title}>{props.title}</Dynamic>
+        <TopAppBar.Title>{props.title}</TopAppBar.Title>
         {props.navigationIcon ? (
-          <Dynamic as={TopAppBar.NavigationIcon}>
+          <TopAppBar.NavigationIcon>
             <RNHostView matchContents>{props.navigationIcon}</RNHostView>
-          </Dynamic>
+          </TopAppBar.NavigationIcon>
         ) : null}
         {props.actions || props.nativeActions ? (
-          <Dynamic as={TopAppBar.Actions}>
+          <TopAppBar.Actions>
             {props.nativeActions}
             {props.actions ? <RNHostView matchContents>{props.actions}</RNHostView> : null}
-          </Dynamic>
+          </TopAppBar.Actions>
         ) : null}
       </TopAppBar>
     </NativeThemeHost>

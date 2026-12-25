@@ -35,8 +35,7 @@ function IosSwitch(props: ThemedSwitchProps) {
         setPicked({ value });
         void props.onValueChange?.(value);
       }}
-      // Engine gap (#1170): the switch takes no colors of the theme; the build accepts `trackColor`
-      // and the switch then ignores it.
+      // Engine gap (#1170): the switch takes no colors of the theme.
     />
   );
 }

@@ -1,7 +1,5 @@
 import { View, type ViewProps } from "@bake-native/react";
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from "react";
-
-import { Dynamic } from "./Dynamic";
 import { panDecision, velocityOf, type PanConfig, type PointerSample } from "./pan-recognizer";
 import { PinchTracker } from "./pinch-recognizer";
 
@@ -310,8 +308,7 @@ export function GestureDetector(props: {
   // An element and not `cloneElement`: React Compiler takes a call for one that runs the handlers.
   const { type: Child, key, props: own } = props.children;
   return (
-    <Dynamic
-      as={Child}
+    <Child
       key={key ?? undefined}
       {...own}
       {...((pan || tap || pinch) && {

@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import {
   Box,
   DropdownMenu,
@@ -93,7 +92,7 @@ export function SplitButton(props: SplitButtonProps) {
       style={{ width: "100%" }}
     >
       <SplitButtonLayout modifiers={[fillMaxWidth()]}>
-        <Dynamic as={SplitButtonLayout.LeadingButton}>
+        <SplitButtonLayout.LeadingButton>
           <SplitButtonLeadingButton
             enabled={enabled}
             onClick={props.onPress}
@@ -106,8 +105,8 @@ export function SplitButton(props: SplitButtonProps) {
           >
             {label}
           </SplitButtonLeadingButton>
-        </Dynamic>
-        <Dynamic as={SplitButtonLayout.TrailingButton}>
+        </SplitButtonLayout.LeadingButton>
+        <SplitButtonLayout.TrailingButton>
           <SplitButtonTrailingButton
             checked={expanded}
             onCheckedChange={setExpanded}
@@ -123,14 +122,14 @@ export function SplitButton(props: SplitButtonProps) {
               onDismissRequest={() => setExpanded(false)}
               color={colors["--color-card-alt"]}
             >
-              <Dynamic as={DropdownMenu.Trigger}>
+              <DropdownMenu.Trigger>
                 <Icon
                   source={require("../../../assets/icons/chevron-down.xml")}
                   size={iconSize}
                   modifiers={[rotate(expanded ? 180 : 0)]}
                 />
-              </Dynamic>
-              <Dynamic as={DropdownMenu.Items}>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Items>
                 <MenuPopupItems
                   menuWidth={menuWidth}
                   actions={props.actions}
@@ -142,10 +141,10 @@ export function SplitButton(props: SplitButtonProps) {
                   }}
                   onBack={() => {}}
                 />
-              </Dynamic>
+              </DropdownMenu.Items>
             </DropdownMenu>
           </SplitButtonTrailingButton>
-        </Dynamic>
+        </SplitButtonLayout.TrailingButton>
       </SplitButtonLayout>
     </NativeThemeHost>
   );

@@ -12,7 +12,6 @@ import {
 } from "@react-navigation/core";
 
 import { isPresentedRoute, projectWorkspaceStack } from "../../native/workspace-stack-projection";
-import { Dynamic } from "../../platform/Dynamic";
 import {
   NativeStackView,
   type NativeStackNavigationEventMap,
@@ -77,7 +76,7 @@ function WorkspaceStackNavigator({
       }
     : descriptors;
   return (
-    <Dynamic as={NavigationContent}>
+    <NavigationContent>
       <WorkspaceTabsProvider
         settingsOpen={settingsOpenIn(state.routes.filter((route) => !isOverlay(route)))}
       >
@@ -88,7 +87,7 @@ function WorkspaceStackNavigator({
           navigation={navigation}
         />
       </WorkspaceTabsProvider>
-    </Dynamic>
+    </NavigationContent>
   );
 }
 

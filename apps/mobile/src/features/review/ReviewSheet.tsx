@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -898,7 +897,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
                 {listHeader}
                 <View className="min-w-0 flex-1" collapsable={false}>
                   {/* oxlint-disable-next-line react/static-components -- The resolver returns a cached native component with stable identity. */}
-                  <Dynamic as={NativeReviewDiffView}
+                  <NativeReviewDiffView
                     collapsable={false}
                     testID="review-native-diff-view"
                     loadingFallback={

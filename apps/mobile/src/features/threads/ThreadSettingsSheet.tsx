@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { EdgeFade } from "../../components/ui/EdgeFade";
 import {
   getPromptControlledTraits,
@@ -34,7 +33,6 @@ import * as Haptics from "../../platform/haptics";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   createContext,
-  createElement,
   use,
   useEffect,
   useEffectEvent,
@@ -1211,12 +1209,8 @@ function ThreadSettingsMainContent(props: {
               showsVerticalScrollIndicator={false}
             />
           }
-          {props.topInset > 0 ? (
-            <Dynamic as={PickerFade} edge="top" colorClassName="accent-screen" />
-          ) : null}
-          {pinsOptions ? (
-            <Dynamic as={PickerFade} edge="bottom" colorClassName="accent-screen" />
-          ) : null}
+          {props.topInset > 0 ? <PickerFade edge="top" colorClassName="accent-screen" /> : null}
+          {pinsOptions ? <PickerFade edge="bottom" colorClassName="accent-screen" /> : null}
         </View>
         {pinsOptions ? options : null}
       </View>
@@ -1264,18 +1258,16 @@ export function ThreadSettingsPickerScreen(props: ThreadSettingsSessionProps) {
   const screenOptions = useSheetStackOptions();
   return (
     <ThreadSettingsSessionProvider {...props}>
-      <Dynamic
-        as={ThreadSettingsPickerStack.Navigator}
+      <ThreadSettingsPickerStack.Navigator
         initialRouteName="ThreadSettingsModels"
         screenOptions={screenOptions}
       >
-        {/* A navigator reads its screens from its own children, so no `Dynamic` may stand between. */}
-        {createElement(ThreadSettingsPickerStack.Screen, {
-          name: "ThreadSettingsModels",
-          component: ThreadSettingsModelsScreen,
-          options: { headerBackVisible: false, title: "" },
-        })}
-      </Dynamic>
+        <ThreadSettingsPickerStack.Screen
+          name="ThreadSettingsModels"
+          component={ThreadSettingsModelsScreen}
+          options={{ headerBackVisible: false, title: "" }}
+        />
+      </ThreadSettingsPickerStack.Navigator>
     </ThreadSettingsSessionProvider>
   );
 }

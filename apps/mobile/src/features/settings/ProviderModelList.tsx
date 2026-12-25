@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { LegendList, type LegendListRef } from "../../platform/list";
 import {
   dropIndex,
@@ -300,12 +299,12 @@ export function ProviderModelList(props: {
           }}
         />
         {dragged === null ? null : (
-          <Dynamic as={Animated.View}
+          <Animated.View
             className="pointer-events-none absolute left-5 right-5 rounded-xl bg-grouped-card shadow-md"
             style={{ top: 0, height: rowHeight, transform: [{ translateY: previewTop }] }}
           >
             {modelRow(dragged, false, true)}
-          </Dynamic>
+          </Animated.View>
         )}
       </View>
     </SettingsScreen>

@@ -17,8 +17,6 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "@bake-native/react";
-
-import { Dynamic } from "./Dynamic";
 import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
@@ -35,14 +33,10 @@ const ContentColor = createContext<Color>(undefined);
 const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 const FAB_SHADOW = "shadow-[0px_4px_8px_3px_rgba(0,0,0,0.15),0px_1px_3px_0px_rgba(0,0,0,0.3)]";
 
-/** The component that an element draws, also when it is drawn through `Dynamic`. */
-const drawnBy = (element: ReactElement): unknown =>
-  element.type === Dynamic ? (element.props as { as: unknown }).as : element.type;
-
 /** The slots of a control are marker elements: `<TopAppBar.Title>`. */
 function slot(children: ReactNode, type: unknown): ReactNode {
   const found = Children.toArray(children).find(
-    (child) => isValidElement(child) && drawnBy(child) === type,
+    (child) => isValidElement(child) && child.type === type,
   );
   return found ? (found as ReactElement<{ children?: ReactNode }>).props.children : null;
 }

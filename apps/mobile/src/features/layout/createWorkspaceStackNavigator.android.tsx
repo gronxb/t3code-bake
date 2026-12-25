@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import {
   createNavigatorFactory,
   StackRouter,
@@ -122,7 +121,7 @@ function WorkspaceStackNavigator({
   });
   return (
     <WorkspacePresentationHostContext value>
-      <Dynamic as={NavigationContent}>
+      <NavigationContent>
         <WorkspaceStackView
           {...rest}
           state={state}
@@ -151,7 +150,7 @@ function WorkspaceStackNavigator({
           )}
           navigation={navigation}
         />
-      </Dynamic>
+      </NavigationContent>
     </WorkspacePresentationHostContext>
   );
 }

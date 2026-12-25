@@ -1,4 +1,3 @@
-import { Dynamic } from "../../../platform/Dynamic";
 import { useGT } from "gt-react";
 import { Platform } from "../../../platform/host-platform";
 
@@ -32,8 +31,7 @@ export function WorkspaceListEmptyDetail(props: {
         }}
       />
       <Toolbar.Root placement="left">
-        <Dynamic
-          as={Toolbar.Button}
+        <Toolbar.Button
           accessibilityLabel={gt`New task`}
           icon="square.and.pencil"
           onPress={props.onStartNewTask}

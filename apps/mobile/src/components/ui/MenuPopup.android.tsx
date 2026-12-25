@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import {
   Box,
@@ -71,14 +70,14 @@ export function MenuPopupItems(
     <>
       {props.parent ? (
         <DropdownMenuItem onClick={props.onBack} modifiers={itemModifiers}>
-          <Dynamic as={DropdownMenuItem.LeadingIcon}>
+          <DropdownMenuItem.LeadingIcon>
             <MenuIcon name="arrow.left" onPress={props.onBack} />
-          </Dynamic>
-          <Dynamic as={DropdownMenuItem.Text}>
+          </DropdownMenuItem.LeadingIcon>
+          <DropdownMenuItem.Text>
             <Text color={foreground} style={{ typography: "bodyLarge", ...body }}>
               {props.parent.title}
             </Text>
-          </Dynamic>
+          </DropdownMenuItem.Text>
         </DropdownMenuItem>
       ) : props.title ? (
         <Text
@@ -97,7 +96,7 @@ export function MenuPopupItems(
           onClick={() => props.onPress(action)}
         >
           {action.image && isAppSymbolName(action.image) ? (
-            <Dynamic as={DropdownMenuItem.LeadingIcon}>
+            <DropdownMenuItem.LeadingIcon>
               <MenuIcon
                 name={action.image}
                 color={action.imageColor}
@@ -105,9 +104,9 @@ export function MenuPopupItems(
                 destructive={action.attributes?.destructive}
                 disabled={action.attributes?.disabled}
               />
-            </Dynamic>
+            </DropdownMenuItem.LeadingIcon>
           ) : null}
-          <Dynamic as={DropdownMenuItem.Text}>
+          <DropdownMenuItem.Text>
             <Column>
               <Text
                 style={{ typography: "bodyLarge", ...body }}
@@ -129,23 +128,23 @@ export function MenuPopupItems(
                 </Text>
               ) : null}
             </Column>
-          </Dynamic>
+          </DropdownMenuItem.Text>
           {(action.subactions?.length ?? 0) > 0 ? (
-            <Dynamic as={DropdownMenuItem.TrailingIcon}>
+            <DropdownMenuItem.TrailingIcon>
               <MenuIcon
                 name="chevron.right"
                 onPress={() => props.onPress(action)}
                 disabled={action.attributes?.disabled}
               />
-            </Dynamic>
+            </DropdownMenuItem.TrailingIcon>
           ) : action.state === "on" ? (
-            <Dynamic as={DropdownMenuItem.TrailingIcon}>
+            <DropdownMenuItem.TrailingIcon>
               <MenuIcon
                 name="checkmark"
                 onPress={() => props.onPress(action)}
                 disabled={action.attributes?.disabled}
               />
-            </Dynamic>
+            </DropdownMenuItem.TrailingIcon>
           ) : null}
         </DropdownMenuItem>
       ))}
@@ -179,10 +178,10 @@ export function MenuPopup(props: MenuPopupProps) {
       }}
     >
       <DropdownMenu expanded onDismissRequest={props.onClose} color={colors["--color-card-alt"]}>
-        <Dynamic as={DropdownMenu.Trigger}>
+        <DropdownMenu.Trigger>
           <Box modifiers={[size(props.anchor.width, props.anchor.height)]} />
-        </Dynamic>
-        <Dynamic as={DropdownMenu.Items}>{items}</Dynamic>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Items>{items}</DropdownMenu.Items>
       </DropdownMenu>
     </NativeThemeHost>
   );

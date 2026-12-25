@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import type { Icon } from "../../platform/icon";
 /* Package-root imports eagerly register the entire Tabler icon set in Metro. */
 import { IconAdjustmentsHorizontal } from "../../platform/tabler-icons.generated";
@@ -428,8 +427,7 @@ function AppSymbolView(props: AppSymbolViewProps) {
   // rotated icon draws outside its box. Transform a wrapping View instead.
   const transformed = StyleSheet.flatten(props.style)?.transform !== undefined;
   const icon = (
-    <Dynamic
-      as={AndroidIcon}
+    <AndroidIcon
       accessibilityLabel={props.accessibilityLabel}
       color={props.tintColor}
       size={props.size}

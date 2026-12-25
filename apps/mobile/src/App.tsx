@@ -1,5 +1,4 @@
 import "../global.css";
-import { Dynamic } from "./platform/Dynamic";
 import { View } from "./platform/views";
 import { useEffect, useState, type ComponentType } from "react";
 
@@ -30,5 +29,5 @@ export default function App() {
       active = false;
     };
   }, [Loaded]);
-  return Loaded === null ? <View className="flex-1 bg-screen" /> : <Dynamic as={Loaded} />;
+  return Loaded === null ? <View className="flex-1 bg-screen" /> : <Loaded />;
 }

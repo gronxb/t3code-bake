@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import {
   AssetSourceControlMediaUrlValidationError,
   AssetWorkspaceAssetNotFoundError,
@@ -190,8 +189,7 @@ function ResolvedFilePreview(
       };
     });
     return (
-      <Dynamic
-        as={Viewer}
+      <Viewer
         source={{ kind: "image", images, selectedIndex }}
         onRequestClose={props.onRequestClose}
         onAttachFile={props.onAttachFile}
@@ -239,8 +237,7 @@ function ResolvedFilePreview(
   const actionsSource =
     selected.kind === "pdf" ? (selected.actionsSource ?? pdfActionsSource(selected)) : undefined;
   return (
-    <Dynamic
-      as={Viewer}
+    <Viewer
       source={{
         ...selected,
         kind: selected.kind,

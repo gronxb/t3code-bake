@@ -1,4 +1,3 @@
-import { Dynamic } from "../platform/Dynamic";
 import { useState, type ReactNode } from "react";
 import { Platform } from "../platform/host-platform";
 import type { ViewStyle } from "@bake-native/react";
@@ -229,7 +228,7 @@ export function ComposerSurface(props: {
         },
       ]}
     >
-      <Dynamic as={AnimatedGlassSurface}
+      <AnimatedGlassSurface
         chrome="none"
         fallbackColor={colors["--color-composer-surface"]}
         fallbackClassName="border border-composer-border"
@@ -240,7 +239,7 @@ export function ComposerSurface(props: {
         style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
       >
         {null}
-      </Dynamic>
+      </AnimatedGlassSurface>
       <Animated.View
         collapsable={false}
         className={props.tone === "warning" ? "bg-warning" : undefined}

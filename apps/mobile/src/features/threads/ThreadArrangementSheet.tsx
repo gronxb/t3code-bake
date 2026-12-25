@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { LegendList, type LegendListRef } from "../../platform/list";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -636,8 +635,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                   }}
                 />
                 {visiblePreview ? (
-                  <Dynamic
-                    as={Animated.View}
+                  <Animated.View
                     className="pointer-events-none absolute left-5 right-5 justify-center rounded-xl border border-border bg-screen px-4"
                     style={{ top: 0, height: rowHeight, transform: [{ translateY }] }}
                   >
@@ -656,7 +654,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                         )}
                       </Text>
                     ) : null}
-                  </Dynamic>
+                  </Animated.View>
                 ) : null}
               </View>
             </SafeAreaView>

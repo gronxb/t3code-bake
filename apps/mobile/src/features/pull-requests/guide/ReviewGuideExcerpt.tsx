@@ -1,4 +1,3 @@
-import { Dynamic } from "../../../platform/Dynamic";
 import { useGT, useMessages, useLocale } from "gt-react";
 import { useState } from "react";
 import { Pressable, View } from "../../../platform/views";
@@ -93,8 +92,7 @@ export function ReviewGuideExcerpt({
                   : data.rows.length * nativeReviewDiffStyle.rowHeight,
             }}
           >
-            <Dynamic
-              as={NativeDiff}
+            <NativeDiff
               scrollEnabled={false}
               bounces={false}
               appearanceScheme={themeAppearance}

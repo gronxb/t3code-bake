@@ -1,4 +1,3 @@
-import { Dynamic } from "../platform/Dynamic";
 import { requireNativeView, requireOptionalNativeModule } from "../platform/native-modules";
 import { createContext, use, type ComponentProps } from "react";
 import { Platform } from "../platform/host-platform";
@@ -39,13 +38,7 @@ export function NativeScrollViewMarker(props: ComponentProps<typeof ScrollViewMa
       scrollEdgeEffects={props.scrollEdgeEffects ?? effects ?? DEFAULT_SCROLL_EDGE_EFFECTS}
     />
   );
-  return ScrollEdgeBleed ? (
-    <Dynamic as={ScrollEdgeBleed} style={props.style}>
-      {marker}
-    </Dynamic>
-  ) : (
-    marker
-  );
+  return ScrollEdgeBleed ? <ScrollEdgeBleed style={props.style}>{marker}</ScrollEdgeBleed> : marker;
 }
 
 export function NativeScrollView(props: ComponentProps<typeof ScrollView>) {

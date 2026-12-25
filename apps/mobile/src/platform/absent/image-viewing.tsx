@@ -1,4 +1,3 @@
-import { Dynamic } from "../Dynamic";
 import { Pressable, View, useWindowDimensions } from "@bake-native/react";
 import type { ComponentType } from "react";
 
@@ -35,10 +34,10 @@ export default function ImageViewing(props: {
           />
         </Pressable>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
-          {Header ? <Dynamic as={Header} imageIndex={imageIndex} /> : null}
+          {Header ? <Header imageIndex={imageIndex} /> : null}
         </View>
         <View style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}>
-          {Footer ? <Dynamic as={Footer} imageIndex={imageIndex} /> : null}
+          {Footer ? <Footer imageIndex={imageIndex} /> : null}
         </View>
       </View>
     </Modal>

@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { LegendList, type LegendListRef } from "../../platform/list";
 import { useGT } from "gt-react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
@@ -241,7 +240,7 @@ function NativeSourceFileSurface(
   return (
     <View className="relative flex-1 bg-sheet">
       <SourceHighlightStatusView status={status} />
-      <Dynamic as={NativeView}
+      <NativeView
         collapsable={false}
         testID="source-native-code-view"
         style={{ flex: 1 }}

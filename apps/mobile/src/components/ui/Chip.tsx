@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { GlassView } from "../../platform/glass-effect";
 import { Pressable, View } from "../../platform/views";
 import { withUniwind } from "../../platform/uniwind";
@@ -55,15 +54,14 @@ export function Chip(props: {
   );
   const body =
     props.glass && NATIVE_LIQUID_GLASS_SUPPORTED ? (
-      <Dynamic
-        as={ChipGlass}
+      <ChipGlass
         isInteractive
         colorScheme={props.colorScheme}
         tintColorClassName={props.selected ? "accent-primary" : undefined}
         className={layout}
       >
         {content}
-      </Dynamic>
+      </ChipGlass>
     ) : (
       <View
         className={cn(

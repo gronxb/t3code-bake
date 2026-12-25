@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
 import { GlassContainer, GlassView } from "../../platform/glass-effect";
 import { useGT, plural, part } from "gt-react";
@@ -323,15 +322,13 @@ export function FloatingWorkingControl(props: {
       exiting={useGlass || extensionOnly || reducedMotion ? undefined : CONTROL_EXITING}
     >
       {hasCapsule && useGlass ? (
-        <Dynamic
-          as={UniwindGlassContainer}
+        <UniwindGlassContainer
           spacing={GLASS_MERGE_SPACING}
           pointerEvents="box-none"
           className="flex-row items-center gap-4"
         >
           {/* No overflow-hidden on interactive GlassView: clipsToBounds clips UIKit's interactive glass highlight inside the expanding rim. */}
-          <Dynamic
-            as={AnimatedGlassView}
+          <AnimatedGlassView
             colorScheme={props.colorScheme}
             glassEffectStyle="regular"
             isInteractive={capsuleInteractive}
@@ -340,10 +337,9 @@ export function FloatingWorkingControl(props: {
             style={capsuleStyle}
           >
             {capsuleContent}
-          </Dynamic>
+          </AnimatedGlassView>
 
-          <Dynamic
-            as={AnimatedGlassView}
+          <AnimatedGlassView
             colorScheme={props.colorScheme}
             glassEffectStyle={{ style: props.showScrollToEnd ? "regular" : "none", animate: true }}
             isInteractive
@@ -356,8 +352,8 @@ export function FloatingWorkingControl(props: {
             <Animated.View style={arrowContentStyle}>
               <ScrollToEndButton disabled={!props.showScrollToEnd} onPress={props.onScrollToEnd} />
             </Animated.View>
-          </Dynamic>
-        </Dynamic>
+          </AnimatedGlassView>
+        </UniwindGlassContainer>
       ) : hasCapsule ? (
         <View pointerEvents="box-none" className="flex-row items-center gap-4">
           <Animated.View
@@ -384,15 +380,14 @@ export function FloatingWorkingControl(props: {
           </Animated.View>
         </View>
       ) : NATIVE_LIQUID_GLASS_SUPPORTED ? (
-        <Dynamic
-          as={UniwindGlassView}
+        <UniwindGlassView
           colorScheme={props.colorScheme}
           glassEffectStyle="regular"
           isInteractive
           className="h-11 w-11 items-center justify-center rounded-full"
         >
           <ScrollToEndButton onPress={props.onScrollToEnd} />
-        </Dynamic>
+        </UniwindGlassView>
       ) : (
         <ControlPill
           accessibilityLabel={gt`Scroll to end`}

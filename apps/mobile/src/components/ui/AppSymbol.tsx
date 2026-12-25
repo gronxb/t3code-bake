@@ -9,7 +9,6 @@ import { IconFileDiff } from "../../platform/tabler-icons.generated";
 import { IconRobot } from "../../platform/tabler-icons.generated";
 import { IconUserExclamation } from "../../platform/tabler-icons.generated";
 import { font, foregroundStyle, Host, Image } from "@bake-native/react/ui/swift-ui";
-import { Dynamic } from "../../platform/Dynamic";
 import { View } from "../../platform/views";
 import { withUniwind } from "../../platform/uniwind";
 import type { AppSymbolViewProps } from "./AppSymbol.android";
@@ -78,8 +77,7 @@ function AppSymbolView(props: AppSymbolViewProps) {
   const CustomIcon = CUSTOM_ICONS[name as keyof typeof CUSTOM_ICONS];
   if (CustomIcon) {
     return (
-      <Dynamic
-        as={CustomIcon}
+      <CustomIcon
         accessibilityLabel={props.accessibilityLabel}
         color={props.tintColor}
         size={props.size}

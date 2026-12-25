@@ -1,11 +1,16 @@
-import { Dynamic } from "./platform/Dynamic";
 import { isDraftThreadRoute } from "./features/threads/thread-route-state";
 import { ComponentCatalogScreen } from "./features/development/ComponentCatalogScreen";
 import { PullRequestGuideStopScreen } from "./features/pull-requests/guide/PullRequestGuideScreen";
 import { PullRequestInlineCommentScreen } from "./features/pull-requests/PullRequestInlineCommentScreen";
 import { PullRequestDiscussionScreen } from "./features/pull-requests/PullRequestDiscussionScreen";
 import { createWorkspaceStackNavigator } from "./features/layout/createWorkspaceStackNavigator";
-import { createPathConfigForStaticNavigation, getPathFromState, NavigationState, StackActions, useNavigation } from "@react-navigation/core";
+import {
+  createPathConfigForStaticNavigation,
+  getPathFromState,
+  NavigationState,
+  StackActions,
+  useNavigation,
+} from "@react-navigation/core";
 import { createNativeStackScreen } from "./platform/native-stack";
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
@@ -1066,7 +1071,7 @@ export const RootStack = RootStackConfig.with(function AdaptiveRootStack({ Navig
 
   /* oxlint-disable react/no-unstable-nested-components -- React Navigation invokes screenLayout as a render callback. */
   return (
-    <Dynamic as={Navigator}
+    <Navigator
       screenLayout={(props) => <GuardedScreenLayout {...props} />}
       screenOptions={({ route, navigation, theme }) => {
         const title =

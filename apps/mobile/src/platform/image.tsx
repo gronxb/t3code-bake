@@ -36,7 +36,7 @@ export interface ImageProps extends Omit<
   readonly contentFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   readonly resizeMode?: "cover" | "contain" | "stretch" | "center";
   readonly placeholder?: Source;
-  // Engine gap (#1170): on a phone the event does not tell the picture's size.
+  // Engine gap (#1170): on Android the event does not tell the picture's size.
   readonly onLoad?: (event: unknown) => void;
   readonly onError?: (event: unknown) => void;
   readonly onLoadStart?: () => void;

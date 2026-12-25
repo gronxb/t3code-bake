@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import {
   terminalOutputText,
   type TerminalGrid,
@@ -284,8 +283,7 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
   if (NativeTerminalSurfaceView) {
     return (
       <View style={props.style}>
-        <Dynamic
-          as={NativeTerminalSurfaceView}
+        <NativeTerminalSurfaceView
           ref={nativeRef}
           appearanceScheme={themeAppearance}
           autoFocus={!props.readOnly && (props.autoFocus ?? true)}

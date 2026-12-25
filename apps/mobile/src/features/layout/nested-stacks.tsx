@@ -1,7 +1,6 @@
 import { NavigationIndependentTree } from "@react-navigation/core";
 import { NavigationContainer } from "../../platform/navigation";
-import { createElement, type ReactNode } from "react";
-import { Dynamic } from "../../platform/Dynamic";
+import { type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
 
 import { useMobileNavigationTheme } from "../../lib/useMobileNavigationTheme";
@@ -45,8 +44,7 @@ export function StandaloneStack(props: {
   return (
     <NavigationIndependentTree>
       <NavigationContainer theme={navigationTheme}>
-        <Dynamic
-          as={Standalone.Navigator}
+        <Standalone.Navigator
           screenOptions={{
             ...pageRoute({ itemStyle: "standard" }),
             contentStyle: { backgroundColor: "transparent" },
@@ -54,9 +52,8 @@ export function StandaloneStack(props: {
             ...props.options,
           }}
         >
-          {/* A navigator reads its screens from its own children, so no `Dynamic` may stand between. */}
-          {createElement(Standalone.Screen, { name: "Standalone", children: () => props.children })}
-        </Dynamic>
+          <Standalone.Screen name="Standalone">{() => props.children}</Standalone.Screen>
+        </Standalone.Navigator>
       </NavigationContainer>
     </NavigationIndependentTree>
   );

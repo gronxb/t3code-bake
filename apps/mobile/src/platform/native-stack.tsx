@@ -1,4 +1,3 @@
-import { Dynamic } from "./Dynamic";
 import { BackHandler } from "@bake-native/react";
 import { ScreenStack } from "@bake-native/react/screens";
 import { Header } from "@bake-native/react/ui";
@@ -165,8 +164,7 @@ export function NativeStackView({
     const content = (
       <View
         style={[
-          // Engine gap (#1170): the web box of a screen is no flex container, so it needs the height.
-          { flex: 1, height: "100%" },
+          { flex: 1 },
           options.contentStyle as object,
           target === "ios" && hold !== "free" && { touchAction: "pan-y" },
         ]}
@@ -252,14 +250,14 @@ function NativeStackNavigator({
     UNSTABLE_router,
   });
   return (
-    <Dynamic as={NavigationContent}>
+    <NavigationContent>
       <NativeStackView
         state={state}
         describe={describe}
         descriptors={descriptors}
         navigation={navigation}
       />
-    </Dynamic>
+    </NavigationContent>
   );
 }
 

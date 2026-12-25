@@ -1,4 +1,3 @@
-import { Dynamic } from "../../platform/Dynamic";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import Animated from "../../platform/reanimated";
@@ -228,8 +227,7 @@ export function PullRequestActionToolbar(props: {
   }
   const primaryControl = showPrimary ? (
     !pendingReview && chooseThread ? (
-      <Dynamic
-        as={Toolbar.Menu}
+      <Toolbar.Menu
         identifier="pull-request-primary-action"
         title={primaryLabel}
         accessibilityLabel={primaryLabel}
@@ -246,10 +244,9 @@ export function PullRequestActionToolbar(props: {
         separateBackground
       >
         {renderThreadMenuItems(threadMenuItems, agent.select)}
-      </Dynamic>
+      </Toolbar.Menu>
     ) : (
-      <Dynamic
-        as={Toolbar.Button}
+      <Toolbar.Button
         identifier="pull-request-primary-action"
         label={primaryLabel}
         accessibilityLabel={primaryLabel}
@@ -269,8 +266,7 @@ export function PullRequestActionToolbar(props: {
     )
   ) : null;
   const agentControl = showAgentControls ? (
-    <Dynamic
-      as={Toolbar.Menu}
+    <Toolbar.Menu
       identifier="pull-request-agent"
       icon="ellipsis.bubble"
       title={gt`AI helpers`}
@@ -280,26 +276,24 @@ export function PullRequestActionToolbar(props: {
     >
       {agentActions.map((action) =>
         chooseThread && !action.disabled ? (
-          <Dynamic as={Toolbar.Menu} key={action.task} title={action.title} icon={action.icon}>
+          <Toolbar.Menu key={action.task} title={action.title} icon={action.icon}>
             {renderThreadMenuItems(agent.threadActions(action.task), agent.select)}
-          </Dynamic>
+          </Toolbar.Menu>
         ) : (
-          <Dynamic
-            as={Toolbar.MenuAction}
+          <Toolbar.MenuAction
             key={action.task}
             icon={action.icon}
             disabled={action.disabled}
             onPress={() => agent.start(action.task)}
           >
-            <Dynamic as={Toolbar.Label}>{action.title}</Dynamic>
-          </Dynamic>
+            <Toolbar.Label>{action.title}</Toolbar.Label>
+          </Toolbar.MenuAction>
         ),
       )}
-    </Dynamic>
+    </Toolbar.Menu>
   ) : null;
   const filesControl = (
-    <Dynamic
-      as={Toolbar.Button}
+    <Toolbar.Button
       identifier="workspace-trailing-action"
       icon="file.diff"
       accessibilityLabel={gt`Changed files`}
@@ -358,9 +352,9 @@ export function PullRequestActionToolbar(props: {
   return (
     <Toolbar.Root placement="bottom">
       {agentControl}
-      <Dynamic as={Toolbar.Spacer} flexible />
+      <Toolbar.Spacer flexible />
       {primaryControl}
-      <Dynamic as={Toolbar.Spacer} flexible />
+      <Toolbar.Spacer flexible />
       {filesControl}
     </Toolbar.Root>
   );
@@ -392,20 +386,19 @@ function appBarThreadMenuItems(
 function renderThreadMenuItems(items: MenuAction[], select: (id: string) => void): ReactNode {
   return items.map((item) =>
     item.subactions ? (
-      <Dynamic as={Toolbar.Menu} key={item.id} title={item.title} icon={item.image}>
+      <Toolbar.Menu key={item.id} title={item.title} icon={item.image}>
         {renderThreadMenuItems(item.subactions, select)}
-      </Dynamic>
+      </Toolbar.Menu>
     ) : (
-      <Dynamic
-        as={Toolbar.MenuAction}
+      <Toolbar.MenuAction
         key={item.id}
         icon={item.image}
         subtitle={item.subtitle}
         disabled={item.attributes?.disabled}
         onPress={() => item.id && select(item.id)}
       >
-        <Dynamic as={Toolbar.Label}>{item.title}</Dynamic>
-      </Dynamic>
+        <Toolbar.Label>{item.title}</Toolbar.Label>
+      </Toolbar.MenuAction>
     ),
   );
 }
