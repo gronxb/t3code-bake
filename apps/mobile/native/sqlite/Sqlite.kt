@@ -16,13 +16,27 @@ import com.bakenative.modules.BakeNativeModuleError
 import java.io.File
 import java.util.Base64
 import java.util.UUID
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 
 /** `native.Sqlite`. `context`: the view's context. */
 class SqliteModule(context: Context) : SqliteSpec() {
+    /**
+     * An open database. Android ties a transaction to the thread that began it, and module calls come on
+     * any thread: a statement after `BEGIN` would wait forever. So each database has one thread for all
+     * its calls.
+     */
     private class DbEntry(val db: SQLiteDatabase) {
-        val lock = Any()
         var closed = false
+        private val thread = Executors.newFixedThreadPool(1) { Thread(it, "sqlite").apply { isDaemon = true } }
+
+        fun <T> call(block: () -> T): T = try {
+            thread.submit(Callable(block)).get()
+        } catch (e: ExecutionException) {
+            throw e.cause ?: e
+        }
     }
 
     private val appContext: Context = context.applicationContext ?: context
@@ -54,8 +68,8 @@ class SqliteModule(context: Context) : SqliteSpec() {
 
     override suspend fun close(handle: String) {
         val entry = databases.remove(handle) ?: return
-        synchronized(entry.lock) {
-            if (entry.closed) return
+        entry.call {
+            if (entry.closed) return@call
             entry.closed = true
             try {
                 entry.db.close()
@@ -73,7 +87,7 @@ class SqliteModule(context: Context) : SqliteSpec() {
             throw BakeNativeModuleError("E_ARGUMENT", "Sqlite.execute: SQL contains NUL byte")
         }
         val entry = requireEntry(handle)
-        return synchronized(entry.lock) {
+        return entry.call {
             if (entry.closed) {
                 throw BakeNativeModuleError("E_ARGUMENT", "Sqlite: unknown or closed database handle \"$handle\"")
             }
@@ -110,7 +124,7 @@ class SqliteModule(context: Context) : SqliteSpec() {
         }
         val entry = requireEntry(handle)
         val boundParams = params ?: emptyList()
-        return synchronized(entry.lock) {
+        return entry.call {
             if (entry.closed) {
                 throw BakeNativeModuleError("E_ARGUMENT", "Sqlite: unknown or closed database handle \"$handle\"")
             }
@@ -157,7 +171,7 @@ class SqliteModule(context: Context) : SqliteSpec() {
             }
         }
         val entry = requireEntry(handle)
-        synchronized(entry.lock) {
+        entry.call {
             if (entry.closed) {
                 throw BakeNativeModuleError("E_ARGUMENT", "Sqlite: unknown or closed database handle \"$handle\"")
             }
