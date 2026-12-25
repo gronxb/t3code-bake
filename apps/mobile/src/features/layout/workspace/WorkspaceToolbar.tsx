@@ -1,6 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react";
 import { useActiveNewTask } from "../../../state/active-new-task";
-import { Toolbar } from "../../../components/ui/Toolbar";
+import * as Toolbar from "../../../components/ui/Toolbar";
 import { useFocusEffect, useIsFocused, useNavigationState } from "@react-navigation/core";
 import { use, useCallback, useEffect, useRef } from "react";
 import { isDuoDevice } from "../../../lib/device-type";
@@ -222,15 +222,15 @@ export function WorkspaceToolbar(props: {
       />
       {/* UIKit lays trailing items out from the edge inward. */}
       {workspace.settingsOpen ? (
-        <Toolbar placement="right">
+        <Toolbar.Root placement="right">
           {searchButton}
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {createNativeHeaderMenu(settingsMenu)}
           {nativeToolbarCompose ? composeButton : null}
           {headerComposeButton}
-        </Toolbar>
+        </Toolbar.Root>
       ) : (
-        <Toolbar placement="right">
+        <Toolbar.Root placement="right">
           {searchButton}
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {nativeToolbarCompose ? composeButton : null}
@@ -242,14 +242,14 @@ export function WorkspaceToolbar(props: {
               onPress={focusSearch}
             />
           )}
-        </Toolbar>
+        </Toolbar.Root>
       )}
-      <Toolbar placement="bottom">
+      <Toolbar.Root placement="bottom">
         {sidebarTabs === "toolbar" ? <WorkspaceTabToolbarButtons /> : null}
         {bottomSearch && searchVisible ? <Toolbar.SearchBarSlot /> : null}
         {bottomCompose ? <Toolbar.Spacer width={0} /> : null}
         {bottomCompose ? composeButton : null}
-      </Toolbar>
+      </Toolbar.Root>
     </>
   );
 }

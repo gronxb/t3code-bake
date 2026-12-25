@@ -1,6 +1,6 @@
 import { Dynamic } from "../../platform/Dynamic";
 import { perfProbe } from "../../features/development/perf-probe-hooks";
-import { Toolbar } from "./Toolbar";
+import * as Toolbar from "./Toolbar";
 
 import type { AppBarMenu, AppBarMenuItem } from "./AppBar.types";
 

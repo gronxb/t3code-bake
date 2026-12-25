@@ -12,21 +12,38 @@ const ownFile = (id: string) => {
   return file.startsWith(`${app}/`) && !file.includes("/node_modules/") ? file : undefined;
 };
 
+/** What a hook gets as `this` from the bundler. */
+interface BundlerContext {
+  readonly environment?: { readonly config: { readonly define?: Record<string, unknown> } };
+}
+
+/** The target of this bundle: one command can build several, and bake tells each bundle its own. */
+export function targetOf(context: unknown): string {
+  const target = (context as BundlerContext).environment?.config.define?.[
+    "import.meta.env.BAKE_TARGET"
+  ];
+  if (typeof target !== "string") throw new Error("bake did not say which target it builds.");
+  return JSON.parse(target);
+}
+
 /**
  * `APP_LOOK=ios bake dev --target web` shows the iOS look in a browser, to find faults without a
  * simulator. The parts that SwiftUI draws are empty there.
  */
-const iosLook = process.env.BAKE_TARGET === "ios" || process.env.APP_LOOK === "ios";
+const hasIosLook = (target: string) =>
+  target === "ios" || (target === "web" && process.env.APP_LOOK === "ios");
 
 /**
  * The app has two looks: iOS, and Android's Material one. Desktop and the browser take Android's,
- * whose controls and icons this app draws itself. Android and iOS resolve their own files already.
+ * whose controls and icons this app draws itself. bake gives Android and iOS their own files.
  */
 export const materialFiles = {
   name: "app-material-files",
   enforce: "pre" as const,
-  resolveId(source: string, importer: string | undefined) {
-    if (process.env.BAKE_TARGET === "ios" || !importer) return;
+  resolveId(this: unknown, source: string, importer: string | undefined) {
+    const target = targetOf(this);
+    if (target === "ios" || target === "android" || !importer) return;
+    const iosLook = hasIosLook(target);
     if (iosLook && source === "@bake-native/react/ui/swift-ui")
       return `${app}/scripts/swift-ui-preview.tsx`;
     if (!source.startsWith(".")) return;
@@ -49,15 +66,12 @@ export const materialFiles = {
 export const filesWithoutDom = {
   name: "app-files-without-dom",
   enforce: "pre" as const,
-  load(id: string) {
+  load(this: unknown, id: string) {
     const file = id.split("?")[0]!;
     if (/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) {
       return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
     }
-    if (
-      process.env.BAKE_TARGET === "web" ||
-      !/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)
-    ) {
+    if (!/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file) || targetOf(this) === "web") {
       return undefined;
     }
     return [
@@ -120,8 +134,9 @@ export const absentScripts = {
 export const developmentFlag = {
   name: "app-development-flag",
   enforce: "pre" as const,
-  transform(code: string, id: string) {
+  transform(this: unknown, code: string, id: string) {
     if (ownFile(id) === undefined || !/__DEV__|process\.env\./.test(code)) return;
+    const iosLook = hasIosLook(targetOf(this));
     return {
       code: code
         .replace(/\b__DEV__\b/g, String(process.argv.includes("dev")))
@@ -162,9 +177,9 @@ export const vectorDrawables = {
 export const platformVariants = {
   name: "app-platform-variants",
   enforce: "pre" as const,
-  transform(code: string, id: string) {
+  transform(this: unknown, code: string, id: string) {
     if (ownFile(id) !== `${app}/global.css`) return;
-    const ios = iosLook;
+    const ios = hasIosLook(targetOf(this));
     const variant = (name: string, applies: boolean) =>
       `@custom-variant ${name} (${applies ? "&" : "&.other-platform"});`;
     return {

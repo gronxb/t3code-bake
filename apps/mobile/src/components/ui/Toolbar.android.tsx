@@ -5,7 +5,7 @@ import type { ToolbarProps } from "./Toolbar.types";
 
 import { useControlTheme } from "./useControlTheme";
 
-function ToolbarRoot(props: ToolbarProps) {
+export function Root(props: ToolbarProps) {
   const { colors } = useControlTheme();
   if (props.placement) return <NativeHeaderToolbar {...props} />;
   return (
@@ -26,12 +26,11 @@ function ToolbarRoot(props: ToolbarProps) {
   );
 }
 
-export const Toolbar = Object.assign(ToolbarRoot, {
-  Button: NativeHeaderToolbar.Button,
-  Custom: NativeHeaderToolbar.Custom,
-  Label: NativeHeaderToolbar.Label,
-  Menu: NativeHeaderToolbar.Menu,
-  MenuAction: NativeHeaderToolbar.MenuAction,
-  SearchBarSlot: NativeHeaderToolbar.SearchBarSlot,
-  Spacer: NativeHeaderToolbar.Spacer,
-});
+// Exports of the module, not members of one object: the build checks each element by its import.
+export const Button = NativeHeaderToolbar.Button;
+export const Custom = NativeHeaderToolbar.Custom;
+export const Label = NativeHeaderToolbar.Label;
+export const Menu = NativeHeaderToolbar.Menu;
+export const MenuAction = NativeHeaderToolbar.MenuAction;
+export const SearchBarSlot = NativeHeaderToolbar.SearchBarSlot;
+export const Spacer = NativeHeaderToolbar.Spacer;

@@ -24,10 +24,7 @@ vi.mock("../../native/StackHeader", () => ({
   },
   useScreenOptionsWriter: () => null,
 }));
-vi.mock("./Toolbar", () => {
-  const Toolbar = () => null;
-  return { Toolbar: Object.assign(Toolbar, { Button: () => null, Custom: () => null }) };
-});
+vi.mock("./Toolbar", () => ({ Root: () => null, Button: () => null, Custom: () => null }));
 vi.mock("./AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 vi.mock("./nativeHeaderMenu.ios", () => ({ createNativeHeaderMenu: () => null }));
 vi.mock("./useControlTheme", () => ({ useControlTheme: () => ({ colors: {} }) }));

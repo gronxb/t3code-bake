@@ -3,7 +3,7 @@ import { useGT } from "gt-react";
 import { Platform } from "../../../platform/host-platform";
 
 import { AppBar } from "../../../components/ui/AppBar";
-import { Toolbar } from "../../../components/ui/Toolbar";
+import * as Toolbar from "../../../components/ui/Toolbar";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { useWorkspacePaneState } from "../adaptive-workspace-context";
 import { WorkspaceEmptyDetail } from "../WorkspaceEmptyDetail";
@@ -31,14 +31,14 @@ export function WorkspaceListEmptyDetail(props: {
           unstable_headerToolbarItems: () => [],
         }}
       />
-      <Toolbar placement="left">
+      <Toolbar.Root placement="left">
         <Dynamic
           as={Toolbar.Button}
           accessibilityLabel={gt`New task`}
           icon="square.and.pencil"
           onPress={props.onStartNewTask}
         />
-      </Toolbar>
+      </Toolbar.Root>
       <AppBar embedded title={gt({ context: "screen title, list of chat threads" })`Threads`} />
       <WorkspaceEmptyDetail
         onAddConnection={

@@ -1,0 +1,31 @@
+import * as NodePath from "node:path";
+
+import { expect, it } from "vite-plus/test";
+
+import { developmentFlag, materialFiles, targetOf } from "./bake-plugins.ts";
+
+const app = NodePath.resolve(import.meta.dirname, "..").replaceAll("\\", "/");
+const bundle = (target: string) => ({
+  environment: { config: { define: { "import.meta.env.BAKE_TARGET": JSON.stringify(target) } } },
+});
+const toolbar = (target: string) =>
+  materialFiles.resolveId.call(bundle(target), "./Toolbar", `${app}/src/components/ui/AppBar.tsx`);
+
+it("gives desktop and the browser Android's files, and leaves phones to bake", () => {
+  for (const target of ["web", "mac", "windows"])
+    expect(toolbar(target)).toBe(`${app}/src/components/ui/Toolbar.android.tsx`);
+  for (const target of ["ios", "android"]) expect(toolbar(target)).toBeUndefined();
+});
+
+it("says ios only in an iOS bundle", () => {
+  const platform = (target: string) =>
+    developmentFlag.transform.call(bundle(target), "process.env.EXPO_OS", `${app}/src/App.tsx`)
+      ?.code;
+  expect(platform("ios")).toBe('"ios"');
+  for (const target of ["web", "mac", "windows", "android"])
+    expect(platform(target)).toBe('"android"');
+});
+
+it("stops when the target is not known", () => {
+  expect(() => targetOf({})).toThrow("which target");
+});

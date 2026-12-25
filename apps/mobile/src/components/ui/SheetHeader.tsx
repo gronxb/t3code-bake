@@ -6,7 +6,7 @@ import { AppActivityIndicator } from "./AppActivityIndicator";
 import { AppText } from "./AppText";
 import { SymbolView } from "./AppSymbol";
 import { IconButton } from "./IconButton";
-import { Toolbar } from "./Toolbar";
+import * as Toolbar from "./Toolbar";
 import { createNativeHeaderMenu } from "./nativeHeaderMenu.ios";
 import { useControlTheme } from "./useControlTheme";
 import type { SheetCloseButtonProps, SheetHeaderProps } from "./SheetHeader.types";
@@ -61,16 +61,16 @@ function NativeSheetHeader(props: SheetHeaderProps) {
           unstable_headerSubtitle: props.subtitle,
         }}
       />
-      <Toolbar placement="left">
+      <Toolbar.Root placement="left">
         <Toolbar.Button
           icon="xmark"
           accessibilityLabel={dismissLabel}
           onPress={onDismiss}
           disabled={props.dismissDisabled}
         />
-      </Toolbar>
+      </Toolbar.Root>
       {confirmation || props.trailing || props.actions?.length || props.menus?.length ? (
-        <Toolbar placement="right">
+        <Toolbar.Root placement="right">
           {props.actions?.map((action) => (
             <Toolbar.Button
               key={action.accessibilityLabel}
@@ -109,7 +109,7 @@ function NativeSheetHeader(props: SheetHeaderProps) {
               onPress={confirmation.onPress}
             />
           ) : null}
-        </Toolbar>
+        </Toolbar.Root>
       ) : null}
     </>
   );

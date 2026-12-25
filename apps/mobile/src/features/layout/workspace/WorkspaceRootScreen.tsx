@@ -6,7 +6,7 @@ import { WORKSPACE_TAB_LABELS, useEnabledNavigationTabs } from "./navigation-tab
 import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
 import { WorkspaceSettingsList } from "../../settings/SettingsRouteScreen";
 import { WorkspaceSectionToolbar, useSectionHeaderCompose } from "./WorkspaceSectionToolbar";
-import { Toolbar } from "../../../components/ui/Toolbar";
+import * as Toolbar from "../../../components/ui/Toolbar";
 import { useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { use } from "react";

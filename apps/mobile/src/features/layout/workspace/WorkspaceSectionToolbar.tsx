@@ -1,7 +1,7 @@
 import { useGT, useMessages } from "gt-react";
 import { useActiveNewTask } from "../../../state/active-new-task";
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
-import { Toolbar } from "../../../components/ui/Toolbar";
+import * as Toolbar from "../../../components/ui/Toolbar";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import {
   NAVIGATION_TAB_ICONS,
@@ -71,7 +71,7 @@ export function WorkspaceSectionToolbar({
   return (
     <>
       {showCompose && compose !== null ? (
-        <Toolbar placement="right">
+        <Toolbar.Root placement="right">
           <Toolbar.Button
             identifier="workspace-compose"
             accessibilityLabel={compose.label}
@@ -79,12 +79,12 @@ export function WorkspaceSectionToolbar({
             onPress={compose.onPress}
             separateBackground
           />
-        </Toolbar>
+        </Toolbar.Root>
       ) : null}
       {sidebarTabs === "toolbar" ? (
-        <Toolbar placement="bottom">
+        <Toolbar.Root placement="bottom">
           <WorkspaceTabToolbarButtons />
-        </Toolbar>
+        </Toolbar.Root>
       ) : null}
     </>
   );

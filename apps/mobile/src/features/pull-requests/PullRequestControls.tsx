@@ -15,7 +15,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
-import { Toolbar } from "../../components/ui/Toolbar";
+import * as Toolbar from "../../components/ui/Toolbar";
 import { Menu } from "../../components/ui/Menu";
 import type { AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
 import { createNativeHeaderMenu } from "../../components/ui/nativeHeaderMenu.ios";
@@ -164,7 +164,7 @@ export function PullRequestActionToolbar(props: {
     props.onOpenFiles ?? (() => navigation.navigate("PullRequestFiles", props.params));
   if (!props.pr)
     return verticalControls ? (
-      <Toolbar placement="bottom">{createNativeHeaderMenu(props.menu)}</Toolbar>
+      <Toolbar.Root placement="bottom">{createNativeHeaderMenu(props.menu)}</Toolbar.Root>
     ) : null;
   const primaryDisabled = pendingReview ? false : agent.disabled;
   const showPrimary = pendingReview || canOpenThread;
@@ -184,7 +184,7 @@ export function PullRequestActionToolbar(props: {
         style={{ paddingBottom: insets.bottom + 16 }}
         onLayout={(event) => props.onHeightChange?.(event.nativeEvent.layout.height)}
       >
-        <Toolbar>
+        <Toolbar.Root>
           <View className="flex-row items-center gap-2">
             {showAgentControls ? (
               <Menu
@@ -222,7 +222,7 @@ export function PullRequestActionToolbar(props: {
               onPress={openFiles}
             />
           </View>
-        </Toolbar>
+        </Toolbar.Root>
       </View>
     );
   }
@@ -311,7 +311,7 @@ export function PullRequestActionToolbar(props: {
   // buttons above the workspace tabs: back, the primary action and one menu.
   if (verticalControls)
     return (
-      <Toolbar placement="bottom">
+      <Toolbar.Root placement="bottom">
         {primaryControl}
         {createNativeHeaderMenu({
           ...props.menu,
@@ -353,16 +353,16 @@ export function PullRequestActionToolbar(props: {
             ...props.menu.items,
           ],
         })}
-      </Toolbar>
+      </Toolbar.Root>
     );
   return (
-    <Toolbar placement="bottom">
+    <Toolbar.Root placement="bottom">
       {agentControl}
       <Dynamic as={Toolbar.Spacer} flexible />
       {primaryControl}
       <Dynamic as={Toolbar.Spacer} flexible />
       {filesControl}
-    </Toolbar>
+    </Toolbar.Root>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useGT, useLocale } from "gt-react";
 
-import { Toolbar } from "./Toolbar";
+import * as Toolbar from "./Toolbar";
 import { AppActivityIndicator } from "./AppActivityIndicator";
 import type { SearchBarCommands } from "../../platform/screens";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/core";
@@ -160,15 +160,15 @@ export function AppBar(props: AppBarProps) {
         }}
       />
       {props.onClose ? (
-        <Toolbar placement="left">
+        <Toolbar.Root placement="left">
           <Toolbar.Button
             icon="xmark"
             accessibilityLabel={props.closeAccessibilityLabel ?? gt`Close`}
             onPress={props.onClose}
           />
-        </Toolbar>
+        </Toolbar.Root>
       ) : rootBack || splitBack || sidebarToggle ? (
-        <Toolbar placement="left">
+        <Toolbar.Root placement="left">
           {rootBack ? (
             <Toolbar.Button
               accessibilityLabel={gt`Back`}
@@ -187,14 +187,14 @@ export function AppBar(props: AppBarProps) {
               separateBackground={splitBack ? splitBack.separateBackground : true}
             />
           ) : null}
-        </Toolbar>
+        </Toolbar.Root>
       ) : null}
       {actions.length ||
       visibleMenus.length ||
       props.trailing ||
       props.confirm ||
       closeInspector ? (
-        <Toolbar placement="right">
+        <Toolbar.Root placement="right">
           {actions.map(({ loading, ...action }) =>
             loading ? (
               <Toolbar.Custom key={action.accessibilityLabel}>
@@ -246,7 +246,7 @@ export function AppBar(props: AppBarProps) {
               separateBackground
             />
           ) : null}
-        </Toolbar>
+        </Toolbar.Root>
       ) : null}
     </>
   );
