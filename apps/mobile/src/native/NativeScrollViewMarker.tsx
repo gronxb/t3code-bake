@@ -1,5 +1,5 @@
 import { requireNativeView, requireOptionalNativeModule } from "../platform/native-modules";
-import { createContext, use, type ComponentProps } from "react";
+import { createContext, createElement, use, type ComponentProps } from "react";
 import { Platform } from "../platform/host-platform";
 import { ScrollView, type ViewProps } from "../platform/views";
 // oxlint-disable-next-line eslint/no-restricted-imports -- The wrapper every screen must use.
@@ -38,7 +38,7 @@ export function NativeScrollViewMarker(props: ComponentProps<typeof ScrollViewMa
       scrollEdgeEffects={props.scrollEdgeEffects ?? effects ?? DEFAULT_SCROLL_EDGE_EFFECTS}
     />
   );
-  return ScrollEdgeBleed ? <ScrollEdgeBleed style={props.style}>{marker}</ScrollEdgeBleed> : marker;
+  return ScrollEdgeBleed ? createElement(ScrollEdgeBleed, { style: props.style }, marker) : marker;
 }
 
 export function NativeScrollView(props: ComponentProps<typeof ScrollView>) {
