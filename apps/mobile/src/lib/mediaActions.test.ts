@@ -23,6 +23,7 @@ vi.mock("react", () => ({
 }));
 vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
 vi.mock("../platform/host-platform", () => ({ Platform: { OS: "android" } }));
+vi.mock("../components/ui/Dialog", () => ({ alert: vi.fn() }));
 vi.mock("../platform/react-native-gaps", () => ({ ToastAndroid: { show: state.toast, SHORT: 0 } }));
 vi.mock("gt-react", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react")>();

@@ -2,13 +2,16 @@ import { Dynamic } from "./Dynamic";
 import {
   BaseNavigationContainer,
   createComponentForStaticNavigation,
+  createPathConfigForStaticNavigation,
+  getActionFromState,
   getStateFromPath,
+  NavigationContainerRefContext,
   type InitialState,
   type NavigationContainerRef,
   type NavigationState,
   type Theme,
 } from "@react-navigation/core";
-import { useEffect, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { use, useEffect, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 
 interface FontStyle {
   readonly fontFamily: string;
@@ -81,10 +84,15 @@ export function NavigationContainer({
 
 interface Linking {
   readonly prefixes: ReadonlyArray<string>;
+  readonly config?: { readonly initialRouteName?: string };
   readonly filter?: (url: string) => boolean;
   readonly getInitialURL?: () => Promise<string | null | undefined>;
+  /** Tells the links that arrive while the app runs. Answers with a function that ends it. */
+  readonly subscribe?: (listener: (url: string) => void) => () => void;
   readonly getStateFromPath?: typeof getStateFromPath;
+  readonly getActionFromState?: typeof getActionFromState;
 }
+type PathConfig = Parameters<typeof getStateFromPath>[1];
 
 /** The path of `url` below one of the app's `prefixes`, or null when the link is not the app's. */
 export function pathOfLink(url: string, prefixes: ReadonlyArray<string>): string | null {
@@ -92,35 +100,74 @@ export function pathOfLink(url: string, prefixes: ReadonlyArray<string>): string
   return prefix === undefined ? null : `/${url.slice(prefix.length).replace(/^\/+/, "")}`;
 }
 
-// TODO(port): the link that opened the app sets the first state; links that arrive later
-// (App.tsx, `appLinking.subscribe`) are not wired yet.
+/** The pages that a link names, or undefined when it is not for the app. */
+function stateOfLink(linking: Linking, config: PathConfig, url: string | null | undefined) {
+  if (!url || linking.filter?.(url) === false) return undefined;
+  const path = pathOfLink(url, linking.prefixes);
+  return path === null ? undefined : (linking.getStateFromPath ?? getStateFromPath)(path, config);
+}
+
+/** Opens the page of each link that arrives while the app runs. */
+function ArrivingLinks({
+  linking,
+  config,
+}: {
+  readonly linking: Linking;
+  readonly config: PathConfig;
+}) {
+  const navigation = use(NavigationContainerRefContext);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the host's links
+  useEffect(() => {
+    if (!navigation) return;
+    const open = (url: string) => {
+      if (!navigation.isReady()) {
+        const ready = navigation.addListener("ready", () => {
+          ready();
+          open(url);
+        });
+        return;
+      }
+      const state = stateOfLink(linking, config, url);
+      if (!state) return;
+      const known = navigation.getRootState()?.routeNames ?? [];
+      if (state.routes.some(({ name }) => !known.includes(name))) return;
+      const action = (linking.getActionFromState ?? getActionFromState)(state, config);
+      if (action) navigation.dispatch(action);
+      else navigation.resetRoot(state);
+    };
+    return linking.subscribe?.(open);
+  }, [navigation, linking, config]);
+  return null;
+}
+
 export function createStaticNavigation(
   tree: Parameters<typeof createComponentForStaticNavigation>[0],
 ) {
   const Root = createComponentForStaticNavigation(tree);
+  const pathConfig = (linking: Linking): PathConfig => {
+    const screens = createPathConfigForStaticNavigation(tree, linking.config);
+    return screens && ({ ...linking.config, screens } as PathConfig);
+  };
   return function StaticNavigation({
     linking,
     ...props
   }: Omit<NavigationContainerProps, "children" | "initialState"> & { readonly linking?: Linking }) {
+    const [config] = useState(() => linking && pathConfig(linking));
     const [start, setStart] = useState<{ readonly state?: InitialState } | null>(
       linking?.getInitialURL ? null : {},
     );
     // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the link that opened the app, once
     useEffect(() => {
       if (start) return;
-      const open = (url: string | null | undefined) => {
-        const path =
-          url && linking?.filter?.(url) !== false ? pathOfLink(url, linking!.prefixes) : null;
-        setStart({
-          state: path === null ? undefined : (linking?.getStateFromPath ?? getStateFromPath)(path),
-        });
-      };
+      const open = (url: string | null | undefined) =>
+        setStart({ state: stateOfLink(linking!, config, url) });
       linking!.getInitialURL!().then(open, () => open(null));
-    }, [linking, start]);
+    }, [linking, config, start]);
     if (!start) return null;
     return (
       <NavigationContainer {...props} initialState={start.state}>
         <Dynamic as={Root} />
+        {linking ? <ArrivingLinks linking={linking} config={config} /> : null}
       </NavigationContainer>
     );
   };

@@ -23,7 +23,7 @@ export function mediaLibraryKind(mimeType: string): "image" | "video" | null {
   return null;
 }
 
-/** Adds a local image or video to Photos on iOS, or to Pictures or Movies/T3 Code on Android. */
+/** Adds a local image or video to Photos on iOS, or to Pictures or Movies on Android, in a folder with the name of the app. */
 export function saveToMediaLibrary(uri: string, mimeType: string, name: string): Promise<void> {
   return requireNativeModule<{
     saveToMediaLibrary(uri: string, mimeType: string, name: string): Promise<void>;
