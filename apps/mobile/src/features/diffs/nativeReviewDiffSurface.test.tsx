@@ -98,7 +98,7 @@ function RawView({
 }
 
 vi.mock("../../platform/native-modules", () => ({ requireNativeView: () => RawView }));
-vi.mock("../../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
+vi.mock("@bake-native/react", () => ({ StyleSheet: { absoluteFill: {} } }));
 vi.mock("../../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));

@@ -24,16 +24,9 @@ const { Children, harness } = vi.hoisted(() => ({
 vi.mock("@bake-native/react", () => ({
   ActivityIndicator: () => null,
   Linking: { openSettings: vi.fn() },
+  StyleSheet: { absoluteFill: {} },
 }));
 vi.mock("../../platform/views", () => ({ View: Children, Pressable: Children }));
-vi.mock("../../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
-vi.mock("../../platform/svg", () => ({
-  default: Children,
-  Defs: Children,
-  RadialGradient: Children,
-  Rect: () => null,
-  Stop: () => null,
-}));
 vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock("@react-navigation/core", () => ({
   StackActions: { replace: vi.fn() },

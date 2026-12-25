@@ -1,5 +1,5 @@
 import { View, type ViewProps } from "@bake-native/react";
-import { cloneElement, useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactElement } from "react";
 
 import { panDecision, velocityOf, type PanConfig, type PointerSample } from "./pan-recognizer";
 
@@ -88,6 +88,8 @@ export function useNativeGesture(): AnyGesture {
   return gesture;
 }
 
+type PointerEvent = Parameters<NonNullable<ViewProps["onPointerDown"]>>[0];
+
 interface PointerEventLike {
   readonly pointerId: number;
   readonly pointerType: string;
@@ -126,7 +128,7 @@ const describePress = (press: Press, canceled = false): PanEvent => {
 /** Runs `gesture` on its child's pointer events. The child's own handlers still run, first. */
 export function GestureDetector(props: {
   readonly gesture: AnyGesture;
-  readonly children: ReactElement<ViewProps>;
+  readonly children: ReactElement<ViewProps, ComponentType<ViewProps>>;
 }) {
   const press = useRef<Press | null>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a view that is gone must not start a drag
@@ -206,13 +208,6 @@ export function GestureDetector(props: {
       current.tap.onEnd?.(result, true);
   };
 
-  const child = props.children.props;
-  const after =
-    (own: ((event: any) => void) | undefined, run: (event: PointerEventLike) => void) =>
-    (event: any) => {
-      own?.(event);
-      run(event);
-    };
   const at = (event: PointerEventLike): PanEvent => ({
     translationX: 0,
     translationY: 0,
@@ -222,16 +217,40 @@ export function GestureDetector(props: {
     canceled: false,
   });
 
-  return cloneElement(props.children, {
-    ...((pan || tap) && {
-      onPointerDown: after(child.onPointerDown, down),
-      onPointerMove: after(child.onPointerMove, move),
-      onPointerUp: after(child.onPointerUp, (event) => finish(event, false)),
-      onPointerCancel: after(child.onPointerCancel, (event) => finish(event, true)),
-    }),
-    ...(hover && {
-      onPointerEnter: after(child.onPointerEnter, (event) => hover.onBegin?.(at(event), true)),
-      onPointerLeave: after(child.onPointerLeave, (event) => hover.onFinalize?.(at(event), true)),
-    }),
-  });
+  // An element and not `cloneElement`: React Compiler takes a call for one that runs the handlers.
+  const { type: Child, key, props: own } = props.children;
+  return (
+    <Child
+      key={key ?? undefined}
+      {...own}
+      {...((pan || tap) && {
+        onPointerDown: (event: PointerEvent) => {
+          own.onPointerDown?.(event);
+          down(event);
+        },
+        onPointerMove: (event: PointerEvent) => {
+          own.onPointerMove?.(event);
+          move(event);
+        },
+        onPointerUp: (event: PointerEvent) => {
+          own.onPointerUp?.(event);
+          finish(event, false);
+        },
+        onPointerCancel: (event: PointerEvent) => {
+          own.onPointerCancel?.(event);
+          finish(event, true);
+        },
+      })}
+      {...(hover && {
+        onPointerEnter: (event: PointerEvent) => {
+          own.onPointerEnter?.(event);
+          hover.onBegin?.(at(event), true);
+        },
+        onPointerLeave: (event: PointerEvent) => {
+          own.onPointerLeave?.(event);
+          hover.onFinalize?.(at(event), true);
+        },
+      })}
+    />
+  );
 }

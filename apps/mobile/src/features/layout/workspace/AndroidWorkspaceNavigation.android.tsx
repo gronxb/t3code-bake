@@ -3,7 +3,7 @@ import {
   selectedNavigationTab,
   visibleNavigationTabs,
 } from "./navigation-tab-order";
-import { useCallback, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { msg, useGT, useMessages } from "gt-react";
 import { CommonActions, useNavigation } from "@react-navigation/core";
 import { Keyboard, useWindowDimensions } from "@bake-native/react";
@@ -79,7 +79,10 @@ export function AndroidWorkspaceNavigation(props: {
   const barWidth = floatingTabsBarWidth(props.paneWidth ?? window.width, insets.left);
   const metrics = floatingTabsMetrics(tabs.length, scale, fabSize, barWidth, props.fillWidth);
   const latestOverlayChange = useRef(props.onOverlayChange);
-  latestOverlayChange.current = props.onOverlayChange;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed handler, so that the rail does not report again when only the handler changes
+  useLayoutEffect(() => {
+    latestOverlayChange.current = props.onOverlayChange;
+  });
   const onOverlayChange = useCallback(
     (overlay: boolean) => latestOverlayChange.current?.(overlay),
     [],

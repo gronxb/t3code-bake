@@ -1,0 +1,166 @@
+import { View } from "@bake-native/react";
+import { act, useLayoutEffect, type ReactElement, type ReactNode, type Ref } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { Gesture, GestureDetector } from "./gestures";
+import Swipeable, { type SwipeableMethods } from "./swipeable";
+
+interface ViewProps {
+  readonly testID?: string;
+  readonly ref?: Ref<HTMLDivElement>;
+  readonly children?: ReactNode;
+  readonly style?: unknown;
+  readonly onLayout?: (event: unknown) => void;
+}
+// jsdom has no layout, so every view that asks is 80 wide.
+vi.mock("@bake-native/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@bake-native/react")>()),
+  View: ({ testID, style: _style, onLayout, ...rest }: ViewProps) => {
+    useLayoutEffect(() => onLayout?.({ nativeEvent: { layout: { width: 80, height: 40 } } }), []);
+    return <div data-testid={testID} {...rest} />;
+  },
+}));
+
+let root: Root;
+let host: HTMLElement;
+let calls: Array<string>;
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  host = document.body.appendChild(document.createElement("div"));
+  root = createRoot(host);
+  calls = [];
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+const log = (name: string) => () => void calls.push(name);
+const draw = (element: ReactElement) => act(() => root.render(element));
+const target = () => host.querySelector<HTMLElement>("[data-testid=target]")!;
+/** jsdom has no `PointerEvent` that carries every field. React reads `pointerover` as an enter. */
+function point(type: string, clientX = 0, pointerId = 1) {
+  const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 0 });
+  Object.assign(event, { pointerId, pointerType: "touch" });
+  act(() => void target().dispatchEvent(event));
+}
+
+describe("GestureDetector", () => {
+  const pan = Gesture.Pan()
+    .minDistance(5)
+    .onBegin(log("begin"))
+    .onStart(log("start"))
+    .onUpdate(({ translationX }) => void calls.push(`update ${translationX}`))
+    .onEnd((_event, success) => void calls.push(`end ${success}`))
+    .onFinalize((_event, success) => void calls.push(`finalize ${success}`));
+  const child = (
+    <View
+      testID="target"
+      onPointerDown={log("own down")}
+      onPointerMove={log("own move")}
+      onPointerUp={log("own up")}
+      onPointerCancel={log("own cancel")}
+      onPointerEnter={log("own enter")}
+      onPointerLeave={log("own leave")}
+    />
+  );
+
+  it("runs a drag after the child's own handlers, for the first pointer only", () => {
+    draw(<GestureDetector gesture={pan}>{child}</GestureDetector>);
+    point("pointerdown");
+    point("pointerdown", 0, 2);
+    point("pointermove", 20);
+    point("pointermove", 40, 2);
+    point("pointerup", 20);
+    expect(calls).toEqual([
+      ...["own down", "begin", "own down"],
+      ...["own move", "start", "update 20", "own move"],
+      ...["own up", "end true", "finalize true"],
+    ]);
+  });
+
+  it("keeps a drag through a render with new handlers, and reports a cancel", () => {
+    draw(<GestureDetector gesture={pan}>{child}</GestureDetector>);
+    const before = target();
+    point("pointerdown");
+    draw(<GestureDetector gesture={pan.onBegin(log("other"))}>{child}</GestureDetector>);
+    expect(target()).toBe(before);
+    calls = [];
+    point("pointermove", 20);
+    point("pointercancel", 20);
+    expect(calls).toEqual([
+      ...["own move", "start", "update 20"],
+      ...["own cancel", "end false", "finalize false"],
+    ]);
+  });
+
+  it("taps where a drag did not start, and hovers", () => {
+    const tap = Gesture.Tap().onEnd(log("tap"));
+    const hover = Gesture.Hover().onBegin(log("hover")).onFinalize(log("hover over"));
+    draw(
+      <GestureDetector gesture={Gesture.Exclusive(pan.minDistance(50), tap, hover)}>
+        {child}
+      </GestureDetector>,
+    );
+    point("pointerover");
+    point("pointerdown");
+    point("pointerup", 3);
+    point("pointerout");
+    expect(calls).toEqual([
+      ...["own enter", "hover"],
+      ...["own down", "begin", "own up", "finalize false", "tap"],
+      ...["own leave", "hover over"],
+    ]);
+  });
+
+  it("leaves the child alone while the gesture is off, and keeps its ref", () => {
+    const refs: Array<unknown> = [];
+    draw(
+      <GestureDetector gesture={pan.enabled(false)}>
+        <View
+          testID="target"
+          ref={(view) => void refs.push(view)}
+          onPointerDown={log("own down")}
+        />
+      </GestureDetector>,
+    );
+    point("pointerdown");
+    expect(calls).toEqual(["own down"]);
+    expect(refs[0]).toBeTruthy();
+  });
+});
+
+describe("Swipeable", () => {
+  it("opens to the width of its actions, from a drag and from its methods", () => {
+    const methods: { current: SwipeableMethods | null } = { current: null };
+    const offsets: Array<number> = [];
+    draw(
+      <Swipeable
+        ref={methods}
+        overshootRight={false}
+        renderRightActions={() => <View testID="actions" />}
+        onSwipeableOpenStartDrag={(direction) => void calls.push(`drag ${direction}`)}
+        onSwipeableWillOpen={(direction) => void calls.push(`open ${direction}`)}
+        onSwipeableWillClose={(direction) => void calls.push(`close ${direction}`)}
+        onSwipeableRelease={(translation) => {
+          offsets.push(translation.value);
+          return false;
+        }}
+      >
+        <View testID="target" />
+      </Swipeable>,
+    );
+
+    point("pointerdown");
+    point("pointermove", -30);
+    point("pointermove", -200);
+    point("pointerup", -200);
+    expect(offsets).toEqual([-80]);
+    expect(calls).toEqual(["drag right", "open right"]);
+    act(() => methods.current!.close());
+    expect(calls.at(-1)).toBe("close right");
+    act(() => methods.current!.openRight());
+    expect(calls.at(-1)).toBe("open right");
+  });
+});

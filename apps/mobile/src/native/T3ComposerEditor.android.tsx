@@ -17,6 +17,21 @@ export function ComposerEditor(props: ComposerEditorProps) {
     onContentSizeChange,
     onSelectionChange,
     onSubmit,
+    autoCorrect,
+    autoFocus,
+    editable,
+    multiline = true,
+    onBlur,
+    onChangeText,
+    onFocus,
+    placeholder,
+    placeholderHint,
+    readOnly,
+    ref,
+    selection,
+    style,
+    textStyle,
+    value,
   } = props;
   const input = useRef<TextInputRef>(null);
   const bodyText = useScaledTextRole("body");
@@ -24,7 +39,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
   const reported = useRef("");
 
   useImperativeHandle(
-    props.ref,
+    ref,
     () => ({
       focus: () => input.current?.focus(),
       blur: () => input.current?.blur(),
@@ -39,30 +54,30 @@ export function ComposerEditor(props: ComposerEditorProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stands in for a selection event
   useEffect(() => {
     if (tellsSelection.current) return;
-    onSelectionChange?.({ start: props.value.length, end: props.value.length });
+    onSelectionChange?.({ start: value.length, end: value.length });
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only when the text changes
-  }, [props.value]);
+  }, [value]);
 
   return (
-    <View style={[{ minHeight: 0 }, props.style]}>
+    <View style={[{ minHeight: 0 }, style]}>
       <TextInput
         ref={input}
-        multiline={props.multiline ?? true}
-        value={props.value}
-        placeholder={[props.placeholder, props.placeholderHint].filter(Boolean).join(" ")}
+        multiline={multiline}
+        value={value}
+        placeholder={[placeholder, placeholderHint].filter(Boolean).join(" ")}
         placeholderTextColorClassName="accent-placeholder"
-        autoFocus={props.autoFocus}
-        autoCorrect={props.autoCorrect}
-        editable={props.editable}
-        readOnly={props.readOnly}
-        selection={props.selection}
-        onChangeText={props.onChangeText}
+        autoFocus={autoFocus}
+        autoCorrect={autoCorrect}
+        editable={editable}
+        readOnly={readOnly}
+        selection={selection}
+        onChangeText={onChangeText}
         onSelectionChange={({ nativeEvent }) => {
           tellsSelection.current = true;
           onSelectionChange?.(nativeEvent.selection);
         }}
-        onFocus={props.onFocus}
-        onBlur={props.onBlur}
+        onFocus={onFocus}
+        onBlur={onBlur}
         onContentSizeChange={({ nativeEvent: { contentSize } }) => {
           const size = {
             width: contentSize.width,
@@ -83,8 +98,14 @@ export function ComposerEditor(props: ComposerEditorProps) {
         }}
         className="text-foreground"
         style={[
-          { flexGrow: 1, minHeight: 0, fontFamily, ...bodyText, paddingVertical: contentInsetVertical },
-          props.textStyle,
+          {
+            flexGrow: 1,
+            minHeight: 0,
+            fontFamily,
+            ...bodyText,
+            paddingVertical: contentInsetVertical,
+          },
+          textStyle,
         ]}
       />
     </View>

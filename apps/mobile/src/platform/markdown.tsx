@@ -1,7 +1,7 @@
 // Upstream's Markdown library over BakeNative's `Text` and `View`. The parts it builds on are
 // adapted from BakeNative's registry module enriched-markdown 1.0.8, Apache-2.0.
 import { View, type ViewStyle } from "@bake-native/react";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { blockMargins, MarkdownBlockView } from "./markdown-block";
 import { createMarkdownParser, sameData } from "./markdown-blocks";
@@ -159,35 +159,36 @@ export function EnrichedMarkdownText(props: EnrichedMarkdownTextProps) {
     [style, linkVariants, linkPillContent],
   );
 
+  const views: Array<ReactNode> = [];
   let firstTask = 0;
   let above = 0;
+  for (const [index, block] of blocks.entries()) {
+    const margins = blockMargins(block.node, style);
+    views.push(
+      <MarkdownBlockView
+        key={index}
+        block={block}
+        style={style}
+        looks={block.links.map((link) => lookOf(link.url))}
+        marginTop={above + margins.top}
+        firstTask={firstTask}
+        direction={
+          props.writingDirection === undefined || props.writingDirection === "auto"
+            ? block.direction
+            : props.writingDirection
+        }
+        canToggleTasks={props.enableTaskListItemToggle === true}
+        resolvesImages={props.resolveImageSource !== undefined}
+        renderers={renderers}
+        actions={actions}
+      />,
+    );
+    above = margins.bottom;
+    firstTask += block.tasks;
+  }
   return (
     <View style={{ flexShrink: containerStyle?.flexShrink, minWidth: containerStyle?.minWidth }}>
-      {blocks.map((block, index) => {
-        const margins = blockMargins(block.node, style);
-        const view = (
-          <MarkdownBlockView
-            key={index}
-            block={block}
-            style={style}
-            looks={block.links.map((link) => lookOf(link.url))}
-            marginTop={above + margins.top}
-            firstTask={firstTask}
-            direction={
-              props.writingDirection === undefined || props.writingDirection === "auto"
-                ? block.direction
-                : props.writingDirection
-            }
-            canToggleTasks={props.enableTaskListItemToggle === true}
-            resolvesImages={props.resolveImageSource !== undefined}
-            renderers={renderers}
-            actions={actions}
-          />
-        );
-        above = margins.bottom;
-        firstTask += block.tasks;
-        return view;
-      })}
+      {views}
     </View>
   );
 }

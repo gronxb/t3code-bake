@@ -454,29 +454,37 @@ function renderBlock(
   }
 }
 
+/** A function and not a component, so that every drawing counts its checkboxes from the start. */
+function renderDocumentBlock(props: MarkdownBlockProps) {
+  const { block, looks } = props;
+  let task = props.firstTask;
+  return renderBlock(
+    block.node,
+    props.style.paragraph,
+    {
+      rtl: props.direction === "rtl",
+      style: props.style,
+      actions: props.actions,
+      renderers: props.renderers,
+      canToggleTasks: props.canToggleTasks,
+      resolvesImages: props.resolvesImages,
+      lookOf: (link) => looks[block.links.indexOf(link)] ?? {},
+      nextTask: () => task++,
+    },
+    0,
+  );
+}
+
 /** Renders again only when something this block shows has changed. */
 export const MarkdownBlockView = memo(
   function MarkdownBlockView(props: MarkdownBlockProps) {
-    const { block, style, looks, actions, renderers, canToggleTasks, resolvesImages } = props;
-    let task = props.firstTask;
-    const rtl = props.direction === "rtl";
-    const context: BlockContext = {
-      rtl,
-      style,
-      actions,
-      renderers,
-      canToggleTasks,
-      resolvesImages,
-      lookOf: (link) => looks[block.links.indexOf(link)] ?? {},
-      nextTask: () => task++,
-    };
     return (
       <View
         // `View` has no `dir`. Rows, bullets and quote bars turn with this class.
-        className={rtl ? "[direction:rtl]" : undefined}
+        className={props.direction === "rtl" ? "[direction:rtl]" : undefined}
         style={{ marginTop: props.marginTop }}
       >
-        {renderBlock(block.node, style.paragraph, context, 0)}
+        {renderDocumentBlock(props)}
       </View>
     );
   },

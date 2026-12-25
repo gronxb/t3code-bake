@@ -38,12 +38,7 @@ vi.mock("../../platform/views", () => {
     View,
   };
 });
-vi.mock("../../platform/style", () => {
-  const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
-    <div data-style={JSON.stringify(style)}>{children}</div>
-  );
-  return { StyleSheet: { absoluteFill: {} } };
-});
+vi.mock("@bake-native/react", () => ({ StyleSheet: { absoluteFill: {} } }));
 vi.mock("../../platform/gestures", () => {
   // Records each gesture's callbacks so a test can drive the worklets with native-shaped events.
   const builder = (kind: string) => () => {

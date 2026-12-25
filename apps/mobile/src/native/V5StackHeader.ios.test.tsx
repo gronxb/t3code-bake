@@ -6,7 +6,7 @@ import { expect, it, vi } from "vite-plus/test";
 
 const bridge = vi.hoisted(() => ({ ios: undefined as StackHeaderConfigProps["ios"] }));
 
-vi.mock("../platform/style", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("@bake-native/react", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
 vi.mock("../platform/keyboard", () => ({
   KeyboardController: { dismiss: vi.fn() },
   useKeyboardState: () => false,
