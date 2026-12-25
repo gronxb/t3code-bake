@@ -38,7 +38,7 @@ import { scrollEventOf } from "./scroll-event";
 import { useResolveClassNames } from "./uniwind";
 import { cn } from "../lib/cn";
 
-type PointerEvents = "auto" | "none" | "box-none" | "box-only";
+type PointerEvents = "auto" | "none" | "box-none";
 
 /** Props without an effect here. Each either has no meaning on these hosts or is an engine gap. */
 interface Ignored {
@@ -83,7 +83,7 @@ function toHost<Props extends Shared>(props: Props, base = "box") {
     onTouchEnd,
     onTouchCancel,
     ...rest
-  } = props as Shared & Record<string, any>;
+  } = props as Omit<Shared, "style"> & Record<string, any>;
   if (accessibilityViewIsModal) rest["aria-modal"] = true;
   if (focusable === false) rest.tabIndex = -1;
   if (onTouchStart) rest.onPointerDown ??= onTouchStart;
@@ -91,16 +91,15 @@ function toHost<Props extends Shared>(props: Props, base = "box") {
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
   rest.className = rest.className ? `${base} ${rest.className}` : base;
-  // Engine gap (#1170): children do not inherit an inline `pointerEvents`, but they do inherit a class.
-  if (pointerEvents !== undefined)
-    rest.className = cn(
-      rest.className,
-      pointerEvents === "box-none"
-        ? BOX_NONE
-        : pointerEvents === "none"
-          ? "pointer-events-none"
-          : "pointer-events-auto",
-    );
+  // No CSS value says "not me, but my children", so that one is a class.
+  if (pointerEvents === "box-none") rest.className = cn(rest.className, BOX_NONE);
+  else if (pointerEvents !== undefined) {
+    const { style } = rest;
+    rest.style =
+      typeof style === "function"
+        ? (state: PressableStateCallbackType) => [style(state), { pointerEvents }]
+        : [style, { pointerEvents }];
+  }
   return rest as any;
 }
 
@@ -211,6 +210,7 @@ export function ScrollView(props: ScrollViewProps) {
     ref,
     children,
     className,
+    style,
     horizontal,
     contentContainerClassName,
     contentContainerStyle,
@@ -254,7 +254,7 @@ export function ScrollView(props: ScrollViewProps) {
       ref={scroll}
       horizontal={horizontal}
       className={className}
-      style={[props.style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
+      style={[style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
       contentContainerStyle={FILL}
       showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       showsHorizontalScrollIndicator={showsHorizontalScrollIndicator}
@@ -374,7 +374,7 @@ export function TextInput(props: TextInputProps) {
     enterKeyHint: _19,
     onFocus,
     onBlur,
-    style: _20,
+    style,
     ...rest
   } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);
@@ -436,7 +436,7 @@ export function TextInput(props: TextInputProps) {
         told.current.value = text;
         rest.onChangeText?.(text);
       }}
-      style={[textAlign ? { textAlign } : undefined, props.style]}
+      style={[textAlign ? { textAlign } : undefined, style]}
       onFocus={(event: unknown) => {
         focused.current = true;
         if (selectTextOnFocus) browserInput(input.current)?.select();
