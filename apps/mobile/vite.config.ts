@@ -101,6 +101,7 @@ export default defineConfig({
           exclude: ["**/node_modules/**", ...reactTests],
           setupFiles: [
             "./src/i18n/testing.ts",
+            "./src/platform/testing.ts",
             "../../packages/shared/src/testing/longTempDir.ts",
             "../../packages/shared/src/testing/providerEnv.ts",
             "../../packages/shared/src/testing/gitEnv.ts",
@@ -126,6 +127,7 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: [
             "./src/i18n/testing.ts",
+            "./src/platform/testing.ts",
             "../../packages/shared/src/testing/providerEnv.ts",
             "../../packages/shared/src/testing/gitEnv.ts",
           ],

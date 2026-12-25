@@ -53,6 +53,7 @@ vi.mock("../layout/workspace/useSelectWorkspaceDetail", async () => {
 vi.mock("../../native/StackHeader", () => ({
   nativeHeaderScrollEdgeEffects: () => undefined,
 }));
+vi.mock("../../components/ui/Sheet", () => ({ Sheet: "Sheet" }));
 vi.mock("../../components/ui/NavigationRow", () => ({ NavigationRow: "NavigationRow" }));
 vi.mock("../../components/ui/Button", () => ({ Button: "Button" }));
 vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: "ScrollView" }));

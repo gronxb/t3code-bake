@@ -1,11 +1,12 @@
-import { Platform, StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
 import { frame, glassEffect, Host, HStack, Spacer } from "@bake-native/react/ui/swift-ui";
 
 import type { GlassContainerProps, GlassViewProps } from "./glass-effect.types";
+import { Platform } from "./host-platform";
 import { View } from "./views";
 
 /** The preview of this look in a browser shows the newest system. */
-const available = Platform.OS !== "ios" || Number.parseInt(String(Platform.Version), 10) >= 26;
+const available = Number.parseInt(String(Platform.Version), 10) >= 26;
 
 export const isGlassEffectAPIAvailable = (): boolean => available;
 

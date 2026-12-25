@@ -1,5 +1,8 @@
 import { Platform as Host } from "@bake-native/react";
 
+import { AppInfo } from "../../native/app-info/AppInfo.native";
+import { systemVersion } from "./system-version";
+
 /**
  * Upstream has two looks, picked by `Platform.OS`: iOS and Android's Material. Windows, macOS and
  * the web have no look of their own upstream, so they take the Material one, as their files do
@@ -14,8 +17,11 @@ export const isDesktop = target !== "ios" && target !== "android";
 
 export const Platform = {
   OS: look as Look | "web",
-  /** The API level that the Material files ask for: the newest look, off Android as well. */
-  Version: target === "android" ? Number(Host.Version) || 28 : target === "ios" ? Host.Version : 36,
+  /**
+   * The Material files ask for an API level: off the phones it is that of the newest look.
+   * Engine gap (#1170): `Platform.Version` of the engine is always 1.
+   */
+  Version: target === "android" || target === "ios" ? systemVersion(target, AppInfo.osVersion) : 36,
   isPad: false,
   select<Value>(choices: {
     readonly ios?: Value;
