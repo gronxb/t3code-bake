@@ -1,4 +1,4 @@
-import { BackHandler } from "@bake-native/react";
+import { BackHandler, type ViewStyle } from "@bake-native/react";
 import { ScreenStack } from "@bake-native/react/screens";
 import { Header } from "@bake-native/react/ui";
 import { hasNativeScreens } from "@bake-native/screens";
@@ -165,7 +165,7 @@ export function NativeStackView({
       <View
         style={[
           { flex: 1 },
-          options.contentStyle as object,
+          options.contentStyle as ViewStyle,
           target === "ios" && hold !== "free" && { touchAction: "pan-y" },
         ]}
       >
