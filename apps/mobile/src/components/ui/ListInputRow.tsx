@@ -1,7 +1,7 @@
 import { plainTypedText } from "@t3tools/client-runtime/typed-text";
 import { useGT } from "gt-react";
 import { useRef } from "react";
-import { Pressable, View } from "../../platform/views";
+import { Pressable, View, type TextInputRef } from "../../platform/views";
 import { useWindowDimensions } from "@bake-native/react";
 
 import { cn } from "../../lib/cn";
@@ -79,7 +79,7 @@ export function ListInputRow(props: ListInputRowProps) {
       <View className={cn("flex-row items-center", !stacked && label !== undefined && "flex-1")}>
         {props.secret === undefined ? (
           <AppTextInput
-            ref={(view) => {
+            ref={(view: TextInputRef | null) => {
               input.current = view;
             }}
             accessibilityLabel={accessibilityLabel}

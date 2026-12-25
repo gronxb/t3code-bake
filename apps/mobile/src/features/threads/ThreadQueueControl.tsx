@@ -26,9 +26,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "../../platform/views";
 import { GestureHandlerRootView } from "../../platform/gestures";
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from "../../platform/swipeable";
+import ReanimatedSwipeable, { type SwipeableMethods } from "../../platform/swipeable";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
@@ -603,7 +601,7 @@ function QueueAttachmentThumbnail(props: {
   return (
     // Its own press target, so tapping an image previews it instead of editing the message.
     <Pressable
-      accessibilityRole="imagebutton"
+      accessibilityRole="button"
       accessibilityLabel={gt`Open ${{ name: props.attachment.name }}`}
       hitSlop={6}
       onPress={props.onPress}

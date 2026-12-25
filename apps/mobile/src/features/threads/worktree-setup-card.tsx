@@ -179,7 +179,7 @@ export function WorktreeSetupFoldChip(props: WorktreeSetupCardProps & SetupDetai
         style={{
           width: 12,
           height: 12,
-          transform: Platform.OS === "android" ? undefined : [{ scale: 0.65 }],
+          transform: Platform.OS === "android" ? undefined : "scale(0.65)",
         }}
       />
       <Text numberOfLines={1} className="shrink text-2xs text-foreground-secondary">

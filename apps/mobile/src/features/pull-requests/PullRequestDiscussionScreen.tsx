@@ -183,7 +183,7 @@ function Discussion({ params }: { params: PullRequestParams & { readonly discuss
         behavior="height"
         className="flex-1 bg-screen"
         // Any touch, such as replying or loading replies, ends the wait to reposition the link.
-        onTouchStart={() => {
+        onPointerDown={() => {
           pendingTop.current = null;
         }}
       >

@@ -40,17 +40,7 @@ import * as Schema from "effect/Schema";
 import { fetch } from "../../platform/fetch";
 import { File } from "../../platform/file-system";
 import { useNavigation, usePreventRemove } from "@react-navigation/core";
-import {
-  type M,
-  getMessages,
-  msg,
-  T,
-  useGT,
-  useMessages,
-  Var,
-  plural,
-  part,
-} from "gt-react";
+import { type M, getMessages, msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Keyboard } from "@bake-native/react";
 import { Pressable, ScrollView, TextInput, View } from "../../platform/views";
@@ -254,7 +244,7 @@ function useZipArchive(input: {
       if (sizeBytes > limit) throw new ZipFailureError({ failure: { ...TOO_LARGE, sizeBytes } });
       if (isLocal) {
         const file = new File(uri);
-        return openArchive(await file.arrayBuffer(), abort.signal);
+        return openArchive((await file.bytes()).buffer, abort.signal);
       }
       downloadUrl = (isRetry ? newUrl : await refresh()) ?? downloadUrl;
       const response = await fetch(downloadUrl, { signal: abort.signal });

@@ -51,17 +51,7 @@ import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "../../platform/menu";
 import { StackActions, useNavigation } from "@react-navigation/core";
-import {
-  type M,
-  mSource,
-  msg,
-  T,
-  useGT,
-  useMessages,
-  plural,
-  part,
-  type Msg,
-} from "gt-react";
+import { type M, mSource, msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import {
   memo,
   useCallback,
@@ -74,7 +64,10 @@ import {
 import { Platform } from "../../platform/host-platform";
 import { Pressable, Text as RNText, View } from "../../platform/views";
 import { useWindowDimensions } from "@bake-native/react";
-import { type AccessibilityActionEvent, type GestureResponderEvent, type TextLayoutEvent } from "../../platform/react-native-gaps";
+import {
+  type AccessibilityActionEvent,
+  type TextLayoutEvent,
+} from "../../platform/react-native-gaps";
 import type { SwipeableMethods } from "../../platform/swipeable";
 
 import type { ThreadListProvider } from "../../state/thread-list-environments";
@@ -100,6 +93,7 @@ import {
 } from "../../components/ProviderIcon";
 import { useNowAfter } from "../../lib/clock";
 import { cn } from "../../lib/cn";
+import { PressTrack } from "../../lib/pressTrack";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
@@ -2582,21 +2576,12 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       : rowAppearance.style;
 
   // Without a swipeable, Pressable treats a drag across the row as a tap.
-  const pressStartX = useRef<number | null>(null);
+  const [track] = useState(() => new PressTrack());
   const rowPress = (close: () => void) => ({
-    onPressIn:
-      primaryAction === null
-        ? (event: GestureResponderEvent) => {
-            pressStartX.current = event.nativeEvent.pageX;
-          }
-        : undefined,
-    onPress: (event: GestureResponderEvent) => {
-      if (
-        primaryAction === null &&
-        pressStartX.current !== null &&
-        Math.abs(event.nativeEvent.pageX - pressStartX.current) > 8
-      )
-        return;
+    onPointerDown: track.onPointerDown,
+    onPointerUp: track.onPointerUp,
+    onPress: () => {
+      if (track.take().dragged && primaryAction === null) return;
       close();
       if (selectionMode) onToggleMultiSelect?.(thread);
       else onSelectThread(thread);

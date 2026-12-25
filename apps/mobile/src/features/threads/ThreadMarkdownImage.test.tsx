@@ -9,7 +9,7 @@ type Transform = [{ translateX: number }, { translateY: number }, { scale: numbe
 
 const harness = vi.hoisted(() => ({
   failImage: () => {},
-  loadImage: (_event: { source: { width: number; height: number } }) => {},
+  loadImage: (_event: { target: { naturalWidth: number; naturalHeight: number } }) => {},
   Passthrough: ({ children }: { children?: unknown }) => children,
   pressable: {} as HandlerProps,
   pressablesByLabel: {} as Record<string, HandlerProps>,
@@ -80,7 +80,7 @@ vi.mock("../../platform/reanimated", async () => {
 vi.mock("../../platform/image", () => ({
   Image: (props: {
     onError: () => void;
-    onLoad: (event: { source: { width: number; height: number } }) => void;
+    onLoad: (event: { target: { naturalWidth: number; naturalHeight: number } }) => void;
   }) => {
     harness.failImage = props.onError;
     harness.loadImage = props.onLoad;
@@ -144,11 +144,11 @@ it("keeps the frame size when the same image reports a different decoded width",
     );
     // Android reports the bitmap downsampled for the current frame, so the same file
     // alternates between widths (969 and 970 of 1000) as the frame changes size.
-    await act(async () => harness.loadImage({ source: { width: 970, height: 567 } }));
+    await act(async () => harness.loadImage({ target: { naturalWidth: 970, naturalHeight: 567 } }));
     const first = frameSize();
     expect(first).toBeDefined();
 
-    await act(async () => harness.loadImage({ source: { width: 969, height: 567 } }));
+    await act(async () => harness.loadImage({ target: { naturalWidth: 969, naturalHeight: 567 } }));
     expect(frameSize()).toEqual(first);
   } finally {
     await act(async () => root.unmount());
@@ -310,7 +310,9 @@ it("zooms the inline image around the pinch and keeps it until the source or fra
     expect(zoom()).toEqual({ scale: 2, x: -147.5, y: -59 });
     await endPinch();
 
-    await act(async () => harness.loadImage({ source: { width: 1000, height: 585 } }));
+    await act(async () =>
+      harness.loadImage({ target: { naturalWidth: 1000, naturalHeight: 585 } }),
+    );
     await act(async () => root.render(markdownImage("a")));
     await layout(345, 202);
     expect(zoom()).toEqual({ scale: 2, x: -147.5, y: -59 });

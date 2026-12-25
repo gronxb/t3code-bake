@@ -2,6 +2,7 @@
 const MAX_TRACE_EVENTS = 1_000;
 let eventCount = 0;
 let nextId = 0;
+let lines = "";
 // Diagnostics must not keep requests, source loaders, or their row graphs alive.
 const objectIds = new WeakMap<object, number>();
 const primitiveIds = new Map<unknown, number>();
@@ -22,11 +23,13 @@ function appendTraceLine(line: string) {
       return file;
     })
     .catch(() => null);
-  // File.write is async in Expo 58. Serialize appends to preserve sequence order.
+  // A write replaces the file, so each one brings all lines. In sequence, to keep their order.
+  lines += `${line}\n`;
+  const contents = lines;
   fileSink = fileSink.then(async (file) => {
     if (!file) return null;
     try {
-      await file.write(line + "\n", { append: true });
+      await file.write(contents);
       return file;
     } catch {
       return null;

@@ -25,7 +25,14 @@ import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { CommonActions, StackActions, useIsFocused, useNavigation, usePreventRemove, useRoute } from "@react-navigation/core";
+import {
+  CommonActions,
+  StackActions,
+  useIsFocused,
+  useNavigation,
+  usePreventRemove,
+  useRoute,
+} from "@react-navigation/core";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
@@ -98,6 +105,7 @@ import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
 
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
+import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
 
 // Below this (keyboard up on iPad, phone landscape) the hero cannot fit above the composer,
 // so the project and environment pickers move into the composer controls instead.
@@ -1038,7 +1046,7 @@ export function NewTaskDraftScreen(props: {
   if (!flow.selectedModel) {
     return (
       <ThreadScreenFallback header={<AppBar title={gt`New thread`} onBack={goBack} />}>
-        <KeyboardStickyView pointerEvents="box-none" style={{ flex: 1 }}>
+        <KeyboardStickyView className={PRESS_CHILDREN_ONLY} style={{ flex: 1 }}>
           <View pointerEvents="box-none" className="flex-1 justify-end gap-3 p-4">
             {environmentControl}
             <Text className="text-foreground-muted">

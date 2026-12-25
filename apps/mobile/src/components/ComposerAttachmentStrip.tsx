@@ -26,6 +26,7 @@ import {
   type DraftComposerImageAttachment,
 } from "../lib/composerImages";
 import { resolveOwnedComposerAttachmentFileUri } from "../lib/composerAttachmentFiles";
+import { loadedImageSize } from "../lib/loadedImageSize";
 import { rememberDraftImage } from "../lib/sentImageHandoff";
 import { VideoAttachmentTile } from "./VideoAttachmentTile";
 import { type MediaActionsSource } from "../lib/mediaActionsSource";
@@ -178,7 +179,7 @@ function ComposerImageAttachment(
   return (
     <PresentationSource identifier={sourceIdentifier}>
       <Pressable
-        accessibilityRole="imagebutton"
+        accessibilityRole="button"
         accessibilityLabel={gt`Open ${{ name: attachment.name }}`}
         disabled={!props.onPressPreview}
         onPress={() =>
@@ -201,11 +202,12 @@ function ComposerImageAttachment(
           style={style}
           className="bg-subtle"
           resizeMode="cover"
-          onLoad={({ nativeEvent: { source } }) => {
-            if (previewUri !== null)
+          onLoad={(event) => {
+            const size = loadedImageSize(event);
+            if (previewUri !== null && size !== null)
               rememberDraftImage(attachment.id, {
                 uri: previewUri,
-                aspectRatio: source.width / source.height,
+                aspectRatio: size.width / size.height,
               });
           }}
         />

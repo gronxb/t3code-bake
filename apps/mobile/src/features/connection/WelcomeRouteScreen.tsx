@@ -28,14 +28,12 @@ const palettes = {
     background: "#000000",
     foreground: "#ffffff",
     muted: "#aaa9b2",
-    underline: "#626168",
     statusBar: "light-content",
   },
   light: {
     background: "#ffffff",
     foreground: "#000000",
     muted: "#6c6b74",
-    underline: "#b4b3ba",
     statusBar: "dark-content",
   },
 } as const;
@@ -154,10 +152,8 @@ export function WelcomeRouteScreen() {
             onPress={() => navigation.navigate("ConnectionsNew", { mode: "direct" })}
             className="mt-1.5 min-h-[54px] w-full items-center justify-center px-4 py-3 active:opacity-70"
           >
-            <Text
-              className="text-center underline"
-              style={{ fontSize: 15, color: colors.muted, textDecorationColor: colors.underline }}
-            >
+            {/* Engine gap (#1170): the line under a text always has the color of the text. */}
+            <Text className="text-center underline" style={{ fontSize: 15, color: colors.muted }}>
               {pair}
             </Text>
           </Pressable>

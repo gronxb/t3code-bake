@@ -1,19 +1,13 @@
 import type { ReactElement, ReactNode } from "react";
 
-import type { NativeStackHeaderItem } from "../platform/native-stack";
+import type { ImageSource } from "../platform/image";
 import type { ColorValue } from "../platform/react-native-gaps";
 
-export type NativeStackHeaderIcon = NonNullable<
-  Extract<NativeStackHeaderItem, { type: "button" }>["icon"]
->;
-export type NativeStackHeaderAxisBehavior = Extract<
-  NativeStackHeaderItem,
-  { type: "button" }
->["axisBehavior"];
-export type NativeStackHeaderVisibilityPriority = Extract<
-  NativeStackHeaderItem,
-  { type: "button" }
->["visibilityPriority"];
+export type NativeStackHeaderIcon =
+  | { readonly type: "sfSymbol"; readonly name: string }
+  | { readonly type: "image"; readonly source: ImageSource | number; readonly tinted?: boolean };
+export type NativeStackHeaderAxisBehavior = "automatic" | "horizontalOnly" | "verticalPreferred";
+export type NativeStackHeaderVisibilityPriority = "default" | "low" | "high";
 
 export interface NativeHeaderToolbarRootProps {
   readonly placement?: "left" | "right" | "bottom";

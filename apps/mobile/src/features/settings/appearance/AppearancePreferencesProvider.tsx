@@ -32,11 +32,8 @@ import { appAtomRegistry } from "../../../state/atom-registry";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../../state/preferences";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import type { Preferences } from "../../../persistence/mobile-preferences";
-import {
-  isSystemColorsAvailable,
-  readSystemColorPalettes,
-  type MaterialYouPalettes,
-} from "../../../lib/materialYouPalette";
+import { isSystemColorsAvailable, readSystemColorPalettes } from "../../../lib/materialYouPalette";
+import type { MaterialYouPalettes } from "../../../lib/materialYouPalette.types";
 import { materialYouPaletteToMobileThemeVariables } from "../../../lib/materialYouTheme";
 import { getMobileThemeRuntimeVariables } from "../../../lib/mobileThemeVariables";
 import type { MobileThemeVariables } from "../../../lib/mobileTheme";
@@ -115,11 +112,8 @@ const systemColorPalettesAtom = Atom.make((get): MaterialYouPalettes | null => {
   const subscription = AppState.addEventListener("change", (state) => {
     if (state === "active") refresh();
   });
-  const focusSubscription = AppState.addEventListener("focus", refresh);
-  get.addFinalizer(() => {
-    subscription.remove();
-    focusSubscription.remove();
-  });
+  // Engine gap (#1170): AppState has no "focus", which follows a change made in the shade.
+  get.addFinalizer(() => subscription.remove());
   return initial;
 }).pipe(Atom.withLabel("mobile:system-color-palettes"));
 

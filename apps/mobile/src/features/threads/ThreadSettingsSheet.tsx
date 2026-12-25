@@ -104,7 +104,7 @@ import {
   providerCatalogRefreshError,
 } from "./provider-catalog-refresh";
 import { useBarOverlap, useSearchToolbarInset } from "../../components/ui/useBarInset";
-import type { AppBarSearch } from "../../components/ui/AppBar";
+import type { AppBarSearch } from "../../components/ui/AppBar.types";
 import { ModelRow } from "./ThreadSettingsRows";
 import {
   compatibleRuntimeModeForChoices,
@@ -1208,12 +1208,15 @@ function ThreadSettingsMainContent(props: {
               }
               onLoad={() => setListLoaded(true)}
               renderItem={renderCatalogItem}
-              showImmediately
               showsVerticalScrollIndicator={false}
             />
           }
-          {props.topInset > 0 ? <Dynamic as={PickerFade} edge="top" colorClassName="accent-screen" /> : null}
-          {pinsOptions ? <Dynamic as={PickerFade} edge="bottom" colorClassName="accent-screen" /> : null}
+          {props.topInset > 0 ? (
+            <Dynamic as={PickerFade} edge="top" colorClassName="accent-screen" />
+          ) : null}
+          {pinsOptions ? (
+            <Dynamic as={PickerFade} edge="bottom" colorClassName="accent-screen" />
+          ) : null}
         </View>
         {pinsOptions ? options : null}
       </View>

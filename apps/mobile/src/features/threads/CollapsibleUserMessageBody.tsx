@@ -79,10 +79,9 @@ export function CollapsibleUserMessageBody(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the fold depends on the rendered height; measuring before paint avoids one unfolded frame
   useLayoutEffect(() => {
     if (!props.collapsible || tallEnough !== undefined) return;
-    const rect = contentRef.current?.getBoundingClientRect();
-    if (rect !== undefined) {
-      recordFoldHeight(cacheKey, widthBucket, rect.width, rect.height, setMeasurement);
-    }
+    contentRef.current?.measureInWindow((_x, _y, width, height) => {
+      recordFoldHeight(cacheKey, widthBucket, width, height, setMeasurement);
+    });
   }, [cacheKey, props.collapsible, tallEnough, widthBucket]);
 
   return (

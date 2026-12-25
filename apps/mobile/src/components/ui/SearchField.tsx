@@ -1,13 +1,12 @@
 import { useState, type RefObject } from "react";
-import { Pressable, TextInput, View } from "../../platform/views";
-import { type TextInputInstance } from "../../platform/react-native-gaps";
+import { Pressable, TextInput, View, type TextInputRef } from "../../platform/views";
 
 import { SymbolView } from "./AppSymbol";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 
 export interface SearchFieldProps {
   readonly autoFocus?: boolean;
-  readonly inputRef: RefObject<TextInputInstance | null>;
+  readonly inputRef: RefObject<TextInputRef | null>;
   readonly accessibilityLabel: string;
   readonly clearAccessibilityLabel: string;
   readonly placeholder: string;

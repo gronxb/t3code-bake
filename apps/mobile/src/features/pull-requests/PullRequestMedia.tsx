@@ -174,7 +174,7 @@ export function PullRequestImageAttachment(props: {
   return (
     <>
       <Pressable
-        accessibilityRole="imagebutton"
+        accessibilityRole="button"
         accessibilityLabel={gt`View attachment: ${{ caption: props.caption }}`}
         onPress={() => setPreview({ ...props.source, gallery: props.gallery })}
         className="gap-2 active:opacity-70"

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigation, useNavigationState } from "@react-navigation/core";
 import { BackHandler, Keyboard } from "@bake-native/react";
 import { APP_NAME } from "../../../lib/mobileBranding";
-import { type TextInputInstance } from "../../../platform/react-native-gaps";
+import type { TextInputRef } from "../../../platform/views";
 
 import { AppBar } from "../../../components/ui/AppBar";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
@@ -27,7 +27,7 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
   const connectionState = useWorkspaceConnectionState();
   const { search, sidebar } = props;
   const onSearchQueryChange = search.onChangeText;
-  const searchInputRef = useRef<TextInputInstance>(null);
+  const searchInputRef = useRef<TextInputRef>(null);
   const rememberSearch = useRememberThreadSearch();
   const [searchOpen, setSearchOpen] = useState(() => search.value.length > 0);
   const searching = searchOpen || search.value.length > 0;

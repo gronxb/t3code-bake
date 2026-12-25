@@ -288,7 +288,7 @@ async function persistImportedAttachment(
     fileUri,
     name: record.name,
     mimeType: record.mimeType,
-    sizeBytes: new File(fileUri).size,
+    sizeBytes: new File(fileUri).size ?? 0,
   };
   return record.kind === "image"
     ? {

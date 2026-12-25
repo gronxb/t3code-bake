@@ -101,53 +101,7 @@ export function AndroidWorkspaceNavigation(props: {
             : { backgroundColor: containerColor, paddingBottom: insets.bottom }
       }
     >
-      <WorkspaceNavigationBar
-        rail={rail}
-        floating={floating}
-        tabs={tabs}
-        tabTitles={Object.fromEntries(tabs.map((tab) => [tab, m(TAB_TITLES[tab])]))}
-        expandedTabTitles={{ pullRequests: gt`Pull requests` }}
-        newThreadTitle={gt`New thread`}
-        selectedTab={selectedTab}
-        textScale={scale}
-        newEnabled={connectionState.hasConnections}
-        safeAreaTop={toolbar.paddingTop}
-        safeAreaBottom={insets.bottom}
-        headerHeight={toolbar.height}
-        containerColor={containerColor}
-        selectedColor={selectedColor}
-        indicatorColor={indicatorColor}
-        unselectedColor={unselectedColor}
-        actionColor={colors["--color-primary"]}
-        actionContentColor={colors["--color-primary-foreground"]}
-        onTabSelected={(tab) => {
-          Keyboard.dismiss();
-          if (tab !== "settings") workspace.dispatch({ type: "select", tab });
-          // Reset the root stack even when a nested settings navigator has focus.
-          // The provider renders inside the root stack's layout, so the container's root state is
-          // that stack's current state.
-          const rootState = rootNavigationRef.getRootState();
-          // Between list tabs over Home alone the reset changes nothing, but its new state object
-          // still re-renders every screen that reads focus.
-          const alreadyHome =
-            tab !== "settings" &&
-            rootState?.routes.length === 1 &&
-            rootState.routes[0]?.name === "Home";
-          if (root && rootState && !alreadyHome) {
-            navigation.dispatch({
-              ...CommonActions.reset(
-                androidWorkspaceTabNavigationState(rootState, tab, layout.usesSplitView),
-              ),
-              target: root.key,
-            });
-          }
-          props.onSelect?.();
-        }}
-        onNewThread={() => {
-          Keyboard.dismiss();
-          props.onNewThread();
-        }}
-        onOverlayChange={onOverlayChange}
+      <View
         style={
           rail
             ? { flex: 1 }
@@ -158,7 +112,56 @@ export function AndroidWorkspaceNavigation(props: {
                 }
               : { height: 80 * Math.max(1, scale) }
         }
-      />
+      >
+        <WorkspaceNavigationBar
+          rail={rail}
+          floating={floating}
+          tabs={tabs}
+          tabTitles={Object.fromEntries(tabs.map((tab) => [tab, m(TAB_TITLES[tab])]))}
+          expandedTabTitles={{ pullRequests: gt`Pull requests` }}
+          newThreadTitle={gt`New thread`}
+          selectedTab={selectedTab}
+          textScale={scale}
+          newEnabled={connectionState.hasConnections}
+          safeAreaTop={toolbar.paddingTop}
+          safeAreaBottom={insets.bottom}
+          headerHeight={toolbar.height}
+          containerColor={containerColor}
+          selectedColor={selectedColor}
+          indicatorColor={indicatorColor}
+          unselectedColor={unselectedColor}
+          actionColor={colors["--color-primary"]}
+          actionContentColor={colors["--color-primary-foreground"]}
+          onTabSelected={(tab) => {
+            Keyboard.dismiss();
+            if (tab !== "settings") workspace.dispatch({ type: "select", tab });
+            // Reset the root stack even when a nested settings navigator has focus.
+            // The provider renders inside the root stack's layout, so the container's root state is
+            // that stack's current state.
+            const rootState = rootNavigationRef.getRootState();
+            // Between list tabs over Home alone the reset changes nothing, but its new state object
+            // still re-renders every screen that reads focus.
+            const alreadyHome =
+              tab !== "settings" &&
+              rootState?.routes.length === 1 &&
+              rootState.routes[0]?.name === "Home";
+            if (root && rootState && !alreadyHome) {
+              navigation.dispatch({
+                ...CommonActions.reset(
+                  androidWorkspaceTabNavigationState(rootState, tab, layout.usesSplitView),
+                ),
+                target: root.key,
+              });
+            }
+            props.onSelect?.();
+          }}
+          onNewThread={() => {
+            Keyboard.dismiss();
+            props.onNewThread();
+          }}
+          onOverlayChange={onOverlayChange}
+        />
+      </View>
     </View>
   );
 }

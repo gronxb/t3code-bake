@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import type { ColorValue } from "../platform/react-native-gaps";
 import type { HeaderBarButtonSearchBarPlacementItem } from "../platform/screens";
 import { NativeWorkspaceTabActivityContext } from "./v5-workspace-context";
 import type {
@@ -48,7 +49,7 @@ type NativeStackOptionsWithToolbar = NativeStackNavigationOptions & {
 };
 
 function iconFromProp(icon: unknown): NativeStackHeaderIcon | undefined {
-  if (typeof icon === "string") return { type: "sfSymbol", name: icon as never };
+  if (typeof icon === "string") return { type: "sfSymbol", name: icon };
   if (
     typeof icon === "object" &&
     icon !== null &&

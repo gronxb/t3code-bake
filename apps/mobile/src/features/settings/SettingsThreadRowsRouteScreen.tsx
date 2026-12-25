@@ -191,7 +191,7 @@ const SKETCH_ROWS = [
   { key: "no-last-line", lines: [true, true, false] },
 ] as const;
 const SKETCH_LINES = ["project", "title", "details"] as const;
-const SKETCH_LINE_WIDTHS = [40, 80, 60] as const;
+const SKETCH_LINE_WIDTHS = { project: "40%", title: "80%", details: "60%" } as const;
 
 function HeightSketch(props: { readonly sameHeight: boolean }) {
   // Fit each thread drops a thread's empty lines; Same height keeps them as blank space.
@@ -208,7 +208,7 @@ function HeightSketch(props: { readonly sameHeight: boolean }) {
                   lines[line] &&
                     (line === 1 ? "bg-foreground-secondary" : "bg-foreground-tertiary"),
                 )}
-                style={{ width: `${SKETCH_LINE_WIDTHS[line]}%` }}
+                style={{ width: SKETCH_LINE_WIDTHS[name] }}
               />
             ) : null,
           )}

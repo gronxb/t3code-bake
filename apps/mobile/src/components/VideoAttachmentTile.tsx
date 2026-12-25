@@ -30,13 +30,9 @@ export function VideoAttachmentTile(props: {
   return (
     <PresentationSource
       identifier={props.sourceIdentifier}
-      accessible={Platform.OS === "ios"}
       accessibilityRole="button"
       accessibilityLabel={gt`Play ${{ name: props.name }}`}
       accessibilityState={{ disabled: props.disabled ?? false }}
-      onAccessibilityTap={() => {
-        if (!props.disabled) props.onPress(props.sourceIdentifier);
-      }}
       accessibilityActions={mediaActions.actions.map(({ id, title }) => ({
         name: id,
         label: title,

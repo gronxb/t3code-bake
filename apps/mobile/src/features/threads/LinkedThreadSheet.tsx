@@ -1,4 +1,9 @@
-import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import {
+  StackActions,
+  useIsFocused,
+  useNavigation,
+  type StaticScreenProps,
+} from "@react-navigation/core";
 import {
   isLinkedThreadWorking,
   linkedThreadFailure,
@@ -307,7 +312,6 @@ export function LinkedThreadView(props: {
   const hasInitializedScrollRef = useRef(false);
   const previousFeedStartIdRef = useRef<string | null>(null);
   const previousHistoryCursorRef = useRef<string | null>(null);
-  const contentInsetsRef = useRef({ top: 0, bottom: 0 });
   const autoLoadSettleFrameRef = useRef<number | null>(null);
   const scrollMetricsRef = useRef({ scrollOffset: 0, viewportSize: 0, contentSize: 0 });
   const cancelAutoLoadSettleFrame = () => {
@@ -371,7 +375,6 @@ export function LinkedThreadView(props: {
         hasInitializedScrollRef.current = false;
         previousFeedStartIdRef.current = null;
         previousHistoryCursorRef.current = null;
-        contentInsetsRef.current = { top: 0, bottom: 0 };
         cancelAutoLoadSettleFrame();
         atEnd.current = true;
         scrollMetricsRef.current = { scrollOffset: 0, viewportSize: 0, contentSize: 0 };
@@ -456,7 +459,7 @@ export function LinkedThreadView(props: {
           onLayout={({ nativeEvent }) => {
             scrollMetricsRef.current = {
               ...scrollMetricsRef.current,
-              viewportSize: Math.max(0, nativeEvent.layout.height - contentInsetsRef.current.top),
+              viewportSize: Math.max(0, nativeEvent.layout.height),
             };
           }}
           onScrollBeginDrag={() => {
@@ -468,16 +471,13 @@ export function LinkedThreadView(props: {
           }}
           onScroll={({ nativeEvent }) => {
             const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
-            const topInset = nativeEvent.contentInset?.top ?? 0;
-            const bottomInset = nativeEvent.contentInset?.bottom ?? 0;
-            contentInsetsRef.current = { top: topInset, bottom: bottomInset };
-            const scrollOffset = contentOffset.y + topInset;
+            const scrollOffset = contentOffset.y;
             const previousOffset = scrollMetricsRef.current.scrollOffset;
             const scrollingUp = isDraggingRef.current && scrollOffset < previousOffset - 1;
             const metrics = {
               scrollOffset,
-              viewportSize: Math.max(0, layoutMeasurement.height - topInset),
-              contentSize: contentSize.height + bottomInset,
+              viewportSize: Math.max(0, layoutMeasurement.height),
+              contentSize: contentSize.height,
             };
             scrollMetricsRef.current = metrics;
             if (scrollingUp) {
@@ -486,8 +486,7 @@ export function LinkedThreadView(props: {
               historyAutoLoadRef.current.phase === "idle" ||
               historyAutoLoadRef.current.phase === "paused-error"
             ) {
-              atEnd.current =
-                contentSize.height + bottomInset - layoutMeasurement.height - contentOffset.y < 80;
+              atEnd.current = contentSize.height - layoutMeasurement.height - contentOffset.y < 80;
             }
             if (view?.thread.historyCursor == null && historyAutoLoadRef.current.phase === "idle") {
               return;
@@ -500,7 +499,7 @@ export function LinkedThreadView(props: {
           onContentSizeChange={(_contentWidth, contentHeight) => {
             scrollMetricsRef.current = {
               ...scrollMetricsRef.current,
-              contentSize: contentHeight + contentInsetsRef.current.bottom,
+              contentSize: contentHeight,
             };
             if (view === null || projection === null) return;
             const firstFeedId = feed[0]?.id ?? null;

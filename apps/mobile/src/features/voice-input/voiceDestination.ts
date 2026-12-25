@@ -143,7 +143,10 @@ export function runSpeech<A, E>(
                 code: "cancelled",
                 ...translatableMessage(msg("Your transcription choice changed.")),
               });
-            return expoFetch(url, { ...options, redirect: "error" });
+            return expoFetch(url instanceof Request ? url.url : String(url), {
+              ...options,
+              redirect: "error",
+            });
           }),
           Effect.provide(context),
         ),

@@ -1,8 +1,8 @@
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import { LoadingIndicator } from "../../platform/compose";
 import { size as composeSize } from "../../platform/compose-modifiers";
-import { type ActivityIndicatorProps, StyleSheet } from "@bake-native/react";
-import { View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
+import { type ActivityIndicatorProps, View } from "../../platform/views";
 import { useResolveClassNames, withUniwind } from "../../platform/uniwind";
 
 function AndroidActivityIndicator({
@@ -10,7 +10,6 @@ function AndroidActivityIndicator({
   color,
   colorClassName: _colorClassName,
   className: _className,
-  hidesWhenStopped: _hidesWhenStopped,
   size = "small",
   style,
   ...viewProps

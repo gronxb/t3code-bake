@@ -51,13 +51,9 @@ export function VideoThumbnailImage(props: {
   const thumbnail =
     (loaded._tag === "Success" ? loaded.value : null) ?? cachedVideoThumbnail(cacheKey);
 
-  // iOS draws a frame object the moment its prop is set, with the contentFit the view has then,
-  // and a later contentFit never refits it. Send the frame after mount so contentFit is set first.
-  const [laidOut, setLaidOut] = useState(false);
   return (
     <Image
-      onLayout={() => setLaidOut(true)}
-      source={laidOut ? thumbnail : null}
+      source={thumbnail}
       style={StyleSheet.absoluteFill}
       contentFit={props.contentFit ?? "cover"}
       recyclingKey={cacheKey}

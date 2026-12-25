@@ -117,13 +117,19 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type PointerEvent,
 } from "react";
 import { useGT, useLocale, useMessages, plural, part } from "gt-react";
 
-import { AppState, Keyboard, useWindowDimensions, type LayoutChangeEvent } from "@bake-native/react";
+import {
+  AppState,
+  Keyboard,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+} from "@bake-native/react";
 import { Platform } from "../../platform/host-platform";
 import { View } from "../../platform/views";
-import { type GestureResponderEvent } from "../../platform/react-native-gaps";
+import { PRESS_CHILDREN_ONLY } from "../../lib/pressChildrenOnly";
 import {
   KeyboardController,
   KeyboardStickyView,
@@ -685,9 +691,7 @@ function ThreadDetailBody(
     return () => cancelAnimationFrame(frame);
   }, [editingRunId, composerEditorRef]);
   const listRef = useRef<LegendListRef>(null);
-  const feedTouchStartRef = useRef<{ pageX: number; pageY: number; timestamp: number } | null>(
-    null,
-  );
+  const feedPointerStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const feedLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Aborted when this thread's body unmounts, so async work started for it
   // stops touching a list or composer that now shows another thread.
@@ -1302,8 +1306,8 @@ function ThreadDetailBody(
       : !keyboardStateSuspect;
   const estimatedOverlayHeight = composerOverlapHeight;
   const contentInsetEndAdjustment = useSharedValue(estimatedOverlayHeight);
-  const composerOverlayRef = useAnimatedRef<Animated.View>();
-  const composerRowRef = useAnimatedRef<Animated.View>();
+  const composerOverlayRef = useAnimatedRef();
+  const composerRowRef = useAnimatedRef();
   // Null until the composer publishes it, which can be after the overlay's first layout.
   const composerRowHeight = useSharedValue<number | null>(null);
   // Android lays the screen out below its opaque header and reports a zero
@@ -1762,11 +1766,11 @@ function ThreadDetailBody(
     list?.anchorVisibleContent();
   };
 
-  const handleFeedTouchStart = (event: GestureResponderEvent) => {
-    feedTouchStartRef.current = {
-      pageX: event.nativeEvent.pageX,
-      pageY: event.nativeEvent.pageY,
-      timestamp: event.nativeEvent.timestamp,
+  const handleFeedPointerDown = (event: PointerEvent) => {
+    feedPointerStartRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
     };
     clearFeedLongPress();
     if (Platform.OS === "android") {
@@ -1777,26 +1781,26 @@ function ThreadDetailBody(
     }
   };
 
-  const handleFeedTouchMove = (event: GestureResponderEvent) => {
-    const start = feedTouchStartRef.current;
+  const handleFeedPointerMove = (event: PointerEvent) => {
+    const start = feedPointerStartRef.current;
     if (!start) {
       return;
     }
-    const deltaX = event.nativeEvent.pageX - start.pageX;
-    const deltaY = event.nativeEvent.pageY - start.pageY;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
     if (Math.hypot(deltaX, deltaY) > 8) {
-      feedTouchStartRef.current = null;
+      feedPointerStartRef.current = null;
       clearFeedLongPress();
     }
   };
 
-  const handleFeedTouchEnd = (event: GestureResponderEvent) => {
-    const start = feedTouchStartRef.current;
+  const handleFeedPointerUp = (event: PointerEvent) => {
+    const start = feedPointerStartRef.current;
     // A busy JS thread can deliver the release before the timer runs; native timestamps still tell.
     if (
       feedLongPressTimerRef.current !== null &&
       start &&
-      event.nativeEvent.timestamp - start.timestamp >= ANDROID_LONG_PRESS_MS
+      event.timeStamp - start.time >= ANDROID_LONG_PRESS_MS
     ) {
       releaseEndFollowForSelection();
     }
@@ -1804,12 +1808,12 @@ function ThreadDetailBody(
     if (start) {
       collapseComposer();
     }
-    feedTouchStartRef.current = null;
+    feedPointerStartRef.current = null;
   };
 
-  const handleFeedTouchCancel = () => {
+  const handleFeedPointerCancel = () => {
     clearFeedLongPress();
-    feedTouchStartRef.current = null;
+    feedPointerStartRef.current = null;
   };
 
   const feedProps = {
@@ -1903,10 +1907,10 @@ function ThreadDetailBody(
       ) : showContent ? (
         <View
           style={{ flex: 1 }}
-          onTouchStart={handleFeedTouchStart}
-          onTouchMove={handleFeedTouchMove}
-          onTouchEnd={handleFeedTouchEnd}
-          onTouchCancel={handleFeedTouchCancel}
+          onPointerDown={handleFeedPointerDown}
+          onPointerMove={handleFeedPointerMove}
+          onPointerUp={handleFeedPointerUp}
+          onPointerCancel={handleFeedPointerCancel}
         >
           <View
             pointerEvents="none"
@@ -1961,7 +1965,7 @@ function ThreadDetailBody(
       {showContent ? (
         <KeyboardStickyView
           enabled={keyboardStickyEnabled}
-          pointerEvents="box-none"
+          className={PRESS_CHILDREN_ONLY}
           style={
             questionInFlow
               ? {

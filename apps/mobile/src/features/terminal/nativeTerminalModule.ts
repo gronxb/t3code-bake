@@ -26,7 +26,7 @@ interface TerminalResizeEvent {
   readonly rows: number;
 }
 
-export interface NativeTerminalSurfaceProps extends ViewProps {
+export interface NativeTerminalSurfaceProps extends Omit<ViewProps, "ref"> {
   readonly ref?: Ref<NativeTerminalSurfaceHandle>;
   readonly appearanceScheme?: "light" | "dark";
   readonly autoFocus?: boolean;
