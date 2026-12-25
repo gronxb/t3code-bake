@@ -1,5 +1,6 @@
+import { Dynamic } from "./Dynamic";
 import { ScreenStack } from "@bake-native/react/screens";
-import { View } from "@bake-native/react";
+import { View } from "./views";
 import {
   createNavigatorFactory,
   NavigationProvider,
@@ -129,14 +130,14 @@ function NativeStackNavigator({
     UNSTABLE_router,
   });
   return (
-    <NavigationContent>
+    <Dynamic as={NavigationContent}>
       <NativeStackView
         state={state}
         describe={describe}
         descriptors={descriptors}
         navigation={navigation}
       />
-    </NavigationContent>
+    </Dynamic>
   );
 }
 

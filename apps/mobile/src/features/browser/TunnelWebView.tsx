@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { requireNativeModule, requireNativeView } from "../../platform/native-modules";
 import { useRef, type Ref } from "react";
@@ -96,7 +97,7 @@ export function TunnelWebView({
   // Styling goes on a plain View: a native view from `requireNativeView` ignores className.
   return (
     <View {...props}>
-      <NativeTunnelWebView
+      <Dynamic as={NativeTunnelWebView}
         style={StyleSheet.absoluteFill}
         ref={ref}
         environmentId={environmentId}

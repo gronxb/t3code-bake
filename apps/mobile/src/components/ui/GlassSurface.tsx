@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effect";
 import type { ReactNode, Ref } from "react";
 import { Platform } from "../../platform/host-platform";
@@ -58,7 +59,7 @@ export function GlassSurface({
 
   if (supportsGlass) {
     return (
-      <ThemedGlassView
+      <Dynamic as={ThemedGlassView}
         {...props}
         ref={ref}
         className={cn(
@@ -76,7 +77,7 @@ export function GlassSurface({
         style={[surfaceStyle, style]}
       >
         {children}
-      </ThemedGlassView>
+      </Dynamic>
     );
   }
 

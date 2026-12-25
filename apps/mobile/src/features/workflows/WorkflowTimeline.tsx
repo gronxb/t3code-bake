@@ -236,11 +236,10 @@ function Rail(props: { readonly first: boolean; readonly last: boolean }) {
 function BranchOut(props: { readonly palette: Palette }) {
   return (
     <svg
-      pointerEvents="none"
       width={32}
       height={24}
       viewBox="0 0 32 24"
-      style={[styles.absolute, { left: 9, top: ROW / 2 + 10 }]}
+      style={{ position: "absolute", left: 9, top: ROW / 2 + 10 }}
     >
       <path
         d="M1 0V3Q1 10 8 10H23Q30 10 30 17V24"
@@ -256,11 +255,10 @@ function BranchBack(props: { readonly palette: Palette }) {
   return (
     <>
       <svg
-        pointerEvents="none"
         width={32}
         height={16}
         viewBox="0 0 32 16"
-        style={[styles.absolute, { left: 9, top: SUB_ROW / 2 }]}
+        style={{ position: "absolute", left: 9, top: SUB_ROW / 2 }}
       >
         <path
           d="M30 0Q30 8 23 8H8Q1 8 1 15V16"
@@ -610,7 +608,7 @@ export function WorkflowTimeline(props: {
       {ended ? null : (
         <View
           pointerEvents="none"
-          className="h-5 w-0 border-l-2 border-dashed border-border"
+          className="h-5 w-0 border-l-2 border-border"
           style={{ marginLeft: 9 }}
         />
       )}

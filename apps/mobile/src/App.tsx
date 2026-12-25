@@ -1,5 +1,6 @@
 // The launch order matters. Languages load before anything that formats a text, and errors are
 // recorded while the rest of the app loads.
+import { Dynamic } from "./platform/Dynamic";
 import "./i18n/intl-polyfills";
 import "./features/files/text-decoder-polyfill";
 import "./i18n/initializeI18n";
@@ -35,5 +36,5 @@ export default function App() {
       active = false;
     };
   }, [Loaded]);
-  return Loaded === null ? null : <Loaded />;
+  return Loaded === null ? null : <Dynamic as={Loaded} />;
 }

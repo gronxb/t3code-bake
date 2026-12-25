@@ -17,8 +17,6 @@ import { WorkspacePaneDivider } from "./workspace-pane-divider";
 import { InspectorPanes } from "./inspector-host";
 import type { InspectorContent } from "./inspector-panes";
 
-// CSS form of WORKSPACE_PANE_TIMING's Easing.inOut(Easing.cubic).
-const PANE_TRANSITION = "transition-[width] duration-[260ms] ease-[cubic-bezier(0.65,0,0.35,1)]";
 
 /** Pass layout props to avoid an import cycle with AdaptiveWorkspaceLayout. */
 export function WorkspaceInspectorPane(props: {
@@ -75,7 +73,6 @@ export function WorkspaceInspectorPane(props: {
     [],
   );
   // A hidden or resizing pane takes its width at once; a visible one eases with the column.
-  const easesWidth = inspectorVisible && !resizing && !reduceMotion;
   const beginResize = () => {
     resizeStartWidth.current = inspectorWidth ?? 0;
     setResizing(true);
@@ -109,7 +106,7 @@ export function WorkspaceInspectorPane(props: {
           style={inspectorStyle}
         >
           <View
-            className={cn("flex-1", easesWidth && PANE_TRANSITION)}
+            className="flex-1"
             style={{ width: inspectorWidth ?? 0 }}
           >
             <InspectorPanes content={props.content} onClose={props.onClose} />

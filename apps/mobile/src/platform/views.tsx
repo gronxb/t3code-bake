@@ -242,7 +242,7 @@ export function ScrollView(props: ScrollViewProps) {
       ref={scroll}
       horizontal={horizontal}
       className={className}
-      style={[style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
+      style={[props.style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
       contentContainerStyle={FILL}
       showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       showsHorizontalScrollIndicator={showsHorizontalScrollIndicator}
@@ -417,7 +417,7 @@ export function TextInput(props: TextInputProps) {
       {...(rest as HostTextInputProps)}
       ref={input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
-      style={[textAlign ? { textAlign } : undefined, style]}
+      style={[textAlign ? { textAlign } : undefined, props.style]}
       onFocus={(event: unknown) => {
         focused.current = true;
         if (selectTextOnFocus) browserInput(input.current)?.select();

@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { LegendList, type LegendListRef } from "../../platform/list";
 import { useGT } from "gt-react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
@@ -76,7 +77,7 @@ const HighlightedSourceLine = function HighlightedSourceLine(props: {
       style={{ minHeight: props.codeSurface.rowHeight }}
     >
       <NativeText
-        className="select-none pr-3 text-right font-mono text-foreground-tertiary"
+        className="pr-3 text-right font-mono text-foreground-tertiary"
         style={{
           width: props.codeSurface.gutterWidth,
           fontSize: props.codeSurface.lineNumberFontSize,
@@ -240,7 +241,7 @@ function NativeSourceFileSurface(
   return (
     <View className="relative flex-1 bg-sheet">
       <SourceHighlightStatusView status={status} />
-      <NativeView
+      <Dynamic as={NativeView}
         collapsable={false}
         testID="source-native-code-view"
         style={{ flex: 1 }}

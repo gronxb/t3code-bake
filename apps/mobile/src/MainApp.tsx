@@ -1,3 +1,4 @@
+import { Dynamic } from "./platform/Dynamic";
 import { installPermissionUpdateNotice } from "./features/connection/permissionUpdateNotice";
 import { installComposerAttachmentUploads } from "./state/composer-attachment-uploads";
 import { installThreadOutboxDelivery } from "./state/threadOutboxDelivery";
@@ -432,7 +433,7 @@ function AppContent() {
             {/* native-stack needs the theme's dark flag to select dark native headers. */}
             <GlobalVoiceInputControl>
               <NativeLayoutMetricsProvider>
-                <Navigation
+                <Dynamic as={Navigation}
                   ref={attachRootNavigation}
                   linking={appLinking}
                   onReady={handleNavigationReady}

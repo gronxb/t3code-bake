@@ -1,4 +1,5 @@
-import { View, type StyleProp, type ViewStyle } from "@bake-native/react";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
+import { View } from "./views";
 import { useImperativeHandle, type ReactNode, type Ref } from "react";
 
 import { GestureDetector, usePanGesture, type AnyGesture } from "./gestures";

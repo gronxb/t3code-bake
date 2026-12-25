@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { createNavigatorFactory, NavigationIndependentTree, StackRouter, useNavigation, useNavigationBuilder, type NavigatorTypeBagBase, type ParamListBase, type RouteProp, type StackActionHelpers, type StackNavigationState, type StackRouterOptions, type StaticConfig, type TypedNavigator } from "@react-navigation/core";
 import { NavigationContainer } from "../../platform/navigation";
 import type {
@@ -39,7 +40,7 @@ function ThreadPreviewNavigator({
     UNSTABLE_router,
   });
   const route = state.routes[state.index];
-  return <NavigationContent>{route ? descriptors[route.key]?.render() : null}</NavigationContent>;
+  return <Dynamic as={NavigationContent}>{route ? descriptors[route.key]?.render() : null}</Dynamic>;
 }
 
 type ThreadPreviewTypeBag<ParamList extends ParamListBase> = Omit<

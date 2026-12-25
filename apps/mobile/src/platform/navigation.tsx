@@ -1,3 +1,4 @@
+import { Dynamic } from "./Dynamic";
 import {
   BaseNavigationContainer,
   createComponentForStaticNavigation,
@@ -116,7 +117,7 @@ export function createStaticNavigation(tree: Parameters<typeof createComponentFo
     if (!start) return null;
     return (
       <NavigationContainer {...props} initialState={start.state}>
-        <Root />
+        <Dynamic as={Root} />
       </NavigationContainer>
     );
   };

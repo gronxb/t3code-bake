@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import {
   isFileDiffCollapsed,
   withFileDiffFold,
@@ -1700,7 +1701,7 @@ function PullRequestFileRouteContent({ route }: PullRequestFileRouteProps) {
           ) : null}
           {NativeDiffView && data.rows.length && !seekingFile ? (
             <View className="flex-1" collapsable={false}>
-              <NativeDiffView
+              <Dynamic as={NativeDiffView}
                 {...pullRequestDiffInitialPosition(targetFile?.id, focusIndex)}
                 nativeViewRef={nativeView}
                 refreshing={result.refreshing}

@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { createNavigatorFactory, StackRouter, useNavigationBuilder, type NavigatorTypeBagBase, type ParamListBase, type StackActionHelpers, type StackNavigationState, type StackRouterOptions, type StaticConfig, type TypedNavigator } from "@react-navigation/core";
 import {
   NativeStackView,
@@ -109,7 +110,7 @@ function WorkspaceStackNavigator({
   });
   return (
     <WorkspacePresentationHostContext value>
-      <NavigationContent>
+      <Dynamic as={NavigationContent}>
         <WorkspaceStackView
           {...rest}
           state={state}
@@ -138,7 +139,7 @@ function WorkspaceStackNavigator({
           )}
           navigation={navigation}
         />
-      </NavigationContent>
+      </Dynamic>
     </WorkspacePresentationHostContext>
   );
 }

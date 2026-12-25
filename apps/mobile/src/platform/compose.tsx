@@ -853,8 +853,7 @@ export function Switch(props: {
   readonly colors: Readonly<Record<string, Color>>;
 }) {
   const { value, colors } = props;
-  const thumb = value ? 24 : 16;
-  return (
+    return (
     <View style={{ width: 52, height: 48, justifyContent: "center" }}>
       <View
         style={{
@@ -869,11 +868,12 @@ export function Switch(props: {
         }}
       >
         <View
-          className={`${value ? "ms-[22px]" : "ms-[6px]"} transition-[margin,width,height] duration-150`}
+          // 24 wide when on, 16 when off: a transform, because a native target eases no margin or width.
+          className={`ms-[2px] transition-[transform] duration-150 ${value ? "[transform:translateX(20px)_scale(1)] rtl:[transform:translateX(-20px)_scale(1)]" : "[transform:translateX(0px)_scale(0.6667)]"}`}
           style={{
-            width: thumb,
-            height: thumb,
-            borderRadius: thumb / 2,
+            width: 24,
+            height: 24,
+            borderRadius: 12,
             backgroundColor: value ? colors.checkedThumbColor : colors.uncheckedThumbColor,
           }}
         />

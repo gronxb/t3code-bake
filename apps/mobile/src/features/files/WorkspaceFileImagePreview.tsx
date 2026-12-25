@@ -23,7 +23,6 @@ function ResolvedWorkspaceFileImagePreview(props: {
   const [preview, setPreview] = useState<FilePreviewSource | null>(null);
   const sourceIdentifier = useId();
   const mediaActions = useMediaActions(props.actionsSource);
-  const imageSource = { uri: props.uri, cache: "force-cache" as const };
 
   return (
     <View className="relative flex-1 bg-subtle" style={{ marginTop: barOverlap }}>
@@ -49,10 +48,9 @@ function ResolvedWorkspaceFileImagePreview(props: {
           <PresentationSource identifier={sourceIdentifier} style={{ flex: 1 }}>
             <Image
               accessible={false}
-              source={imageSource}
+              source={{ uri: props.uri }}
               className="h-full w-full"
               resizeMode="contain"
-              onLoadStart={() => setLoadError(null)}
               onError={(event) => {
                 setLoadError(event.nativeEvent.error || gt`The image could not be rendered.`);
               }}
@@ -85,6 +83,7 @@ export function WorkspaceFileImagePreview(props: {
 
   return (
     <ResolvedWorkspaceFileImagePreview
+      key={props.uri}
       accessibilityLabel={props.accessibilityLabel}
       uri={props.uri}
       actionsSource={props.actionsSource}
