@@ -8,6 +8,7 @@ import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
 
 import { MobileEnrichedMarkdownText } from "./EnrichedMarkdownText";
+import { useSameData } from "../platform/markdown";
 import { themeColorWithAlpha } from "../lib/mobileTheme";
 import { useUniwindTheme } from "../lib/useUniwindTheme";
 
@@ -29,10 +30,12 @@ export function SelectableMarkdownText(props: SelectableMarkdownTextProps) {
   const theme = useUniwindTheme();
   const selectionColor = themeColorWithAlpha(theme["--color-focus"], 0.32);
   const selectionHandleColor = theme["--color-focus"];
-  const textStyle =
+  // The feed makes this style again on every streaming tick, and a new one draws all code again.
+  const textStyle = useSameData(
     Platform.OS === "android"
       ? { selectionColor, selectionHandleColor, ...props.textStyle }
-      : props.textStyle;
+      : props.textStyle,
+  );
   return (
     <>
       <MobileEnrichedMarkdownText

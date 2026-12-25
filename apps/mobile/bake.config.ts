@@ -1,6 +1,12 @@
 import { defineConfig } from "bake-native";
 
-import { assetRequires, materialFiles, platformVariants, vectorDrawables } from "./scripts/bake-plugins.ts";
+import {
+  assetRequires,
+  entitiesWithoutDom,
+  materialFiles,
+  platformVariants,
+  vectorDrawables,
+} from "./scripts/bake-plugins.ts";
 
 export default defineConfig({
   renderer: "react",
@@ -16,5 +22,7 @@ export default defineConfig({
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Regular.ttf", weight: 400 },
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Bold.ttf", weight: 700 },
   ],
-  vite: { plugins: [materialFiles, assetRequires, platformVariants, vectorDrawables] },
+  vite: {
+    plugins: [materialFiles, assetRequires, entitiesWithoutDom, platformVariants, vectorDrawables],
+  },
 });

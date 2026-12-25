@@ -67,6 +67,7 @@ const MODULES = {
   "expo-network": "network",
   "expo-secure-store": "secure-store",
   "expo-splash-screen": "splash-screen",
+  "react-native-enriched-markdown": "markdown",
   "react-native-gesture-handler": "gestures",
   "react-native-keyboard-controller": "keyboard",
   "react-native-reanimated": "reanimated",

@@ -5,7 +5,7 @@ import {
   parseAssistantCitationHref,
 } from "@t3tools/shared/assistantCitations";
 import { Image } from "@bake-native/react";
-import type { LinkPillContent, MarkdownStyle } from "react-native-enriched-markdown";
+import type { LinkPillContent, MarkdownStyle } from "../platform/markdown";
 import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
 import type { MessageResolver } from "../i18n/messages";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";

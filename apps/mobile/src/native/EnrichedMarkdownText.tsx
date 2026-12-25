@@ -12,7 +12,7 @@ import {
   type MarkdownStyle,
   type SelectionCopyEvent,
   type TextSelectionMenuConfig,
-} from "react-native-enriched-markdown";
+} from "../platform/markdown";
 import { codeFenceRenderer } from "./codeBlockMarkdown";
 import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";
@@ -173,8 +173,8 @@ function enrichedStyle(
 }
 
 /**
- * Diagram and math fences, as web draws them, and code enriched-markdown cannot colour.
- * Diagrams and math stay native until the library reports them complete; fallback code keeps one block throughout.
+ * Diagram fences as web draws them, and every other fence as code: the Markdown component has no
+ * highlighter and no header of its own. Math shows its source until formulas can be drawn.
  */
 function codeBlockElement(
   block: MarkdownCodeBlock,
@@ -182,47 +182,23 @@ function codeBlockElement(
   markdownStyle: MarkdownStyle,
   mathRenderingEnabled: boolean,
   scheme: HighlightScheme,
-  accessibilityLabels: AccessibilityLabels,
-  selectionMenuConfig: TextSelectionMenuConfig,
 ): ReactElement | undefined {
   const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
   if (renderer.kind === "mermaid") {
-    return block.isComplete ? (
-      <MermaidCodeBlock code={block.code} textStyle={textStyle} />
-    ) : undefined;
+    return <MermaidCodeBlock code={block.code} textStyle={textStyle} />;
   }
-  if (renderer.kind === "math") {
-    return block.isComplete ? (
-      <EnrichedMarkdownText
-        // A blank line would end the paragraph, and so the math, early.
-        markdown={`$$\n${block.code.replace(/\n\s*\n/g, "\n").trim()}\n$$`}
-        markdownStyle={markdownStyle}
-        md4cFlags={{ latexMath: true }}
-        containerStyle={{ flexShrink: 1, minWidth: 0 }}
-        flavor="github"
-        selectable
-        selectionColor={textStyle.selectionColor}
-        selectionHandleColor={textStyle.selectionHandleColor}
-        onSelectionCopy={notifyClipboardWriteStart}
-        accessibilityLabels={accessibilityLabels}
-        selectionMenuConfig={selectionMenuConfig}
-      />
-    ) : undefined;
-  }
-  if (renderer.kind === "highlight" && markdownStyle.codeBlock) {
-    return (
-      <HighlightedCodeBlock
-        code={block.code}
-        fence={block.language}
-        language={renderer.language}
-        complete={block.isComplete}
-        scheme={scheme}
-        textStyle={textStyle}
-        codeStyle={markdownStyle.codeBlock}
-      />
-    );
-  }
-  return undefined;
+  if (!markdownStyle.codeBlock) return undefined;
+  return (
+    <HighlightedCodeBlock
+      code={block.code}
+      fence={block.language}
+      language={renderer.kind === "highlight" ? renderer.language : "text"}
+      complete={block.isComplete}
+      scheme={scheme}
+      textStyle={textStyle}
+      codeStyle={markdownStyle.codeBlock}
+    />
+  );
 }
 
 export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
@@ -380,33 +356,29 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     };
   }, [props.textStyle, props.textAlign, themeAppearance, fontScale]);
   // Link variants change as a message streams. The code renderer reads only the base style, so
-  // it stays the same function and the library keeps its rendered blocks.
+  // it stays the same function and the component keeps its rendered blocks.
   const markdownStyle = useMemo(
     () => ({ ...baseMarkdownStyle, linkVariants }),
     [baseMarkdownStyle, linkVariants],
   );
-  const renderers = {
-    image: renderImage
-      ? (block: MarkdownImageBlock) => {
-          const element = renderImage({
-            href: block.url,
-            alt: block.altText || null,
-            title: block.title || null,
-          });
-          return isValidElement(element) ? element : undefined;
-        }
-      : undefined,
-    code: (block: MarkdownCodeBlock) =>
-      codeBlockElement(
-        block,
-        props.textStyle,
-        baseMarkdownStyle,
-        mathEnabled,
-        themeAppearance,
-        accessibilityLabels,
-        selectionMenuConfig,
-      ),
-  };
+  // Memoized by hand: a new renderer draws its blocks again on every streaming tick.
+  const renderers = useMemo(
+    () => ({
+      image: renderImage
+        ? (block: MarkdownImageBlock) => {
+            const element = renderImage({
+              href: block.url,
+              alt: block.altText || null,
+              title: block.title || null,
+            });
+            return isValidElement(element) ? element : undefined;
+          }
+        : undefined,
+      code: (block: MarkdownCodeBlock) =>
+        codeBlockElement(block, props.textStyle, baseMarkdownStyle, mathEnabled, themeAppearance),
+    }),
+    [renderImage, props.textStyle, baseMarkdownStyle, mathEnabled, themeAppearance],
+  );
   const resolveNativeImageSource = useRetryingImageSource(resolveImageSource);
   const renderMarkdown = (openAndroidMenu?: () => void) => {
     const onLinkLongPress =
