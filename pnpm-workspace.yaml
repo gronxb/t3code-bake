@@ -246,6 +246,8 @@ overrides:
   "undici@^8": "catalog:"
   "ws@^8": "catalog:"
   vite: "catalog:"
+  # BakeNative bundles with plain Vite; the alias above is Vite+.
+  "@bake-native/bundler-vite>vite": 8.3.8
   vite-plus: "catalog:"
   yaml: "catalog:"
   # @vercel/routing-utils pins exactly 6.1.0, which has a ReDoS advisory (GHSA-9wv6-86v2-598j).
@@ -264,6 +266,9 @@ packageExtensions:
   "react-native-image-viewing@*":
     peerDependencies:
       expo-image: "*"
+
+# The port of apps/mobile to BakeNative no longer installs the React Native packages, so their patches are idle.
+allowUnusedPatches: true
 
 patchedDependencies:
   # Mobile's GB18030 TextDecoder polyfill imports these typings; their unused Node reference would
@@ -398,6 +403,8 @@ publicHoistPattern:
   - "@cursor/sdk-*"
 
 minimumReleaseAgeExclude:
+  - bake-native
+  - "@bake-native/*"
   - "@legendapp/list@3.9.0"
   - "@effect/tsgo-darwin-arm64@0.76.2"
   - "@effect/tsgo-darwin-x64@0.76.2"

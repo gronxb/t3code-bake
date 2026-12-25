@@ -1,0 +1,971 @@
+// Material 3 controls of the Android look, drawn with BakeNative's primitives. The names and props
+// are the ones the *.android.tsx files already use. Sizes come from the Material 3 specification.
+import {
+  Children,
+  createContext,
+  isValidElement,
+  use,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  Text as BaseText,
+  TextInput,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type TextStyle,
+  type ViewRef,
+  type ViewStyle,
+} from "@bake-native/react";
+
+import { deriveMenuVerticalPlacement } from "../lib/menu-placement";
+import { applyModifiers, type Modifier } from "./compose-modifiers";
+
+type Color = string | undefined;
+interface Common {
+  readonly modifiers?: readonly Modifier[];
+  readonly children?: ReactNode;
+}
+
+const ContentColor = createContext<Color>(undefined);
+const SHADOW = "0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3)";
+const FAB_SHADOW = "0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3)";
+
+/** The slots of a control are marker elements: `<TopAppBar.Title>`. */
+function slot(children: ReactNode, type: unknown): ReactNode {
+  const found = Children.toArray(children).find((child) => isValidElement(child) && child.type === type);
+  return found ? (found as ReactElement<{ children?: ReactNode }>).props.children : null;
+}
+const marker = () =>
+  function Slot(_props: { readonly children?: ReactNode }): ReactNode {
+    return null;
+  };
+
+// ─── Hosts and layout ──────────────────────────────────────────────────
+
+export interface HostProps {
+  readonly children?: ReactNode;
+  readonly style?: StyleProp<ViewStyle>;
+  readonly matchContents?: boolean | { vertical?: boolean; horizontal?: boolean };
+  readonly ignoreSafeAreaKeyboardInsets?: boolean;
+  readonly colorScheme?: "light" | "dark";
+  readonly colorOverrides?: unknown;
+}
+
+export function Host(props: HostProps) {
+  return <View style={[{ flexShrink: 0 }, props.style]}>{props.children}</View>;
+}
+
+export function RNHostView(props: Common & Pick<HostProps, "matchContents">) {
+  const { style } = applyModifiers(props.modifiers);
+  return <View style={style}>{props.children}</View>;
+}
+
+const ALIGN = { start: "flex-start", top: "flex-start", center: "center", end: "flex-end", bottom: "flex-end" } as const;
+const JUSTIFY = {
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
+  spaceEvenly: "space-evenly",
+  spaceBetween: "space-between",
+} as const;
+type Arrangement = keyof typeof JUSTIFY | { readonly spacedBy: number };
+const arrange = (value: Arrangement | undefined): ViewStyle =>
+  value === undefined
+    ? {}
+    : typeof value === "string"
+      ? { justifyContent: JUSTIFY[value] }
+      : { gap: value.spacedBy };
+
+export function Row(
+  props: Common & {
+    readonly verticalAlignment?: "top" | "center" | "bottom";
+    readonly horizontalArrangement?: Arrangement;
+  },
+) {
+  const { style, testID } = applyModifiers(props.modifiers);
+  return (
+    <View
+      {...(testID && { testID })}
+      style={[
+        { flexDirection: "row", alignItems: ALIGN[props.verticalAlignment ?? "top"] },
+        arrange(props.horizontalArrangement),
+        style,
+      ]}
+    >
+      {props.children}
+    </View>
+  );
+}
+
+export function FlowRow(props: Common) {
+  const { style } = applyModifiers(props.modifiers);
+  return (
+    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: 8 }, style]}>{props.children}</View>
+  );
+}
+
+export function Column(
+  props: Common & {
+    readonly horizontalAlignment?: "start" | "center" | "end";
+    readonly verticalArrangement?: Arrangement;
+  },
+) {
+  const { style, scroll } = applyModifiers(props.modifiers);
+  const layout: ViewStyle = {
+    alignItems: ALIGN[props.horizontalAlignment ?? "start"],
+    ...arrange(props.verticalArrangement),
+  };
+  if (scroll)
+    return (
+      <ScrollView style={[{ flexShrink: 1 }, style]} contentContainerStyle={layout}>
+        {props.children}
+      </ScrollView>
+    );
+  return <View style={[{ flexShrink: 1, minWidth: 0 }, layout, style]}>{props.children}</View>;
+}
+
+const BOX_ALIGN: Record<string, ViewStyle> = {
+  center: { alignItems: "center", justifyContent: "center" },
+  centerEnd: { alignItems: "flex-end", justifyContent: "center" },
+};
+export function Box(props: Common & { readonly contentAlignment?: "center" | "centerEnd" }) {
+  const { style } = applyModifiers(props.modifiers);
+  return (
+    <View style={[props.contentAlignment ? BOX_ALIGN[props.contentAlignment] : undefined, style]}>
+      {props.children}
+    </View>
+  );
+}
+
+// ─── Text and icons ────────────────────────────────────────────────────
+
+export function Text(props: {
+  readonly children?: ReactNode;
+  readonly color?: Color;
+  readonly maxLines?: number;
+  readonly overflow?: "ellipsis";
+  readonly style?: TextStyle & { readonly typography?: string };
+  readonly modifiers?: readonly Modifier[];
+}) {
+  const inherited = use(ContentColor);
+  const { style: layout, scroll, testID } = applyModifiers(props.modifiers);
+  const { typography: _typography, ...style } = props.style ?? {};
+  const color = props.color ?? inherited;
+  const text = (
+    <BaseText
+      className="font-sans"
+      {...(testID && { testID })}
+      {...(props.maxLines !== undefined && { numberOfLines: props.maxLines })}
+      style={[color ? { color } : undefined, style, layout]}
+    >
+      {props.children}
+    </BaseText>
+  );
+  return scroll ? <ScrollView style={{ flexShrink: 1 }}>{text}</ScrollView> : text;
+}
+
+/** An Android vector drawable; bake.config.ts turns the .xml file into this. */
+export interface VectorDrawable {
+  readonly viewBox: string;
+  readonly paths: readonly { readonly d: string; readonly evenOdd: boolean }[];
+}
+
+export function Icon(props: {
+  readonly source: VectorDrawable;
+  readonly size?: number;
+  readonly tint?: Color;
+  readonly modifiers?: readonly Modifier[];
+}) {
+  const inherited = use(ContentColor);
+  const size = props.size ?? 24;
+  const { style } = applyModifiers(props.modifiers);
+  const fill = props.tint ?? inherited ?? "#000000";
+  return (
+    <View aria-hidden style={[{ width: size, height: size }, style]}>
+      <svg width={size} height={size} viewBox={props.source.viewBox}>
+        {props.source.paths.map((path) => (
+          <path key={path.d} d={path.d} fill={fill} fillRule={path.evenOdd ? "evenodd" : "nonzero"} />
+        ))}
+      </svg>
+    </View>
+  );
+}
+
+// ─── Buttons ───────────────────────────────────────────────────────────
+
+export interface ButtonColors {
+  readonly containerColor?: Color;
+  readonly contentColor?: Color;
+  readonly disabledContainerColor?: Color;
+  readonly disabledContentColor?: Color;
+}
+interface ButtonProps extends Common {
+  readonly enabled?: boolean;
+  readonly onClick?: (() => void) | undefined;
+  readonly colors?: ButtonColors | undefined;
+}
+
+const PRESSED = "active:opacity-80";
+
+function Touch(
+  props: ButtonProps & { readonly base: ViewStyle; readonly role?: "button" | "menuitem" },
+) {
+  const { style, label, testID, onSize } = applyModifiers(props.modifiers);
+  const enabled = props.enabled ?? true;
+  const { colors } = props;
+  const background = enabled
+    ? colors?.containerColor
+    : (colors?.disabledContainerColor ?? colors?.containerColor);
+  const content = enabled
+    ? colors?.contentColor
+    : (colors?.disabledContentColor ?? colors?.contentColor);
+  const inherited = use(ContentColor);
+  return (
+    <Pressable
+      accessibilityRole={props.role ?? "button"}
+      {...(label !== undefined && { accessibilityLabel: label })}
+      {...(testID && { testID })}
+      {...(onSize && {
+        onLayout: (event: { nativeEvent: { layout: { width: number; height: number } } }) =>
+          onSize(event.nativeEvent.layout),
+      })}
+      disabled={!enabled}
+      onPress={() => props.onClick?.()}
+      className={PRESSED}
+      style={[props.base, background ? { backgroundColor: background } : undefined, style]}
+    >
+      <ContentColor value={content ?? inherited}>{props.children}</ContentColor>
+    </Pressable>
+  );
+}
+
+const button = (paddingInline: number, extra?: ViewStyle): ViewStyle => ({
+  minHeight: 40,
+  minWidth: 58,
+  borderRadius: 999,
+  paddingInline,
+  paddingBlock: 8,
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  ...extra,
+});
+
+export const Button = (props: ButtonProps) => <Touch {...props} base={button(24)} />;
+export const FilledTonalButton = Button;
+export const TextButton = (props: ButtonProps) => <Touch {...props} base={button(12)} />;
+export const OutlinedButton = (props: ButtonProps) => (
+  <Touch
+    {...props}
+    base={button(24, {
+      borderWidth: 1,
+      borderStyle: "solid",
+      borderColor: "rgba(128, 128, 128, 0.5)",
+    })}
+  />
+);
+
+const ICON_BUTTON: ViewStyle = {
+  width: 40,
+  height: 40,
+  borderRadius: 999,
+  alignItems: "center",
+  justifyContent: "center",
+};
+export const IconButton = (props: ButtonProps) => <Touch {...props} base={ICON_BUTTON} />;
+export const FilledIconButton = IconButton;
+export const FilledTonalIconButton = IconButton;
+
+interface FabProps extends Common {
+  readonly containerColor?: Color;
+  readonly onClick?: () => void;
+  readonly expanded?: boolean | undefined;
+}
+const FabIcon = marker();
+const FabText = marker();
+function fab(radius: number) {
+  return Object.assign(
+    function Fab({ containerColor, onClick, expanded, modifiers, children }: FabProps) {
+      const text = slot(children, FabText);
+      return (
+        <Touch
+          {...(modifiers && { modifiers })}
+          onClick={onClick}
+          colors={{ containerColor }}
+          base={{
+            borderRadius: radius,
+            boxShadow: FAB_SHADOW,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            ...(text && expanded !== false && { paddingInlineStart: 16, paddingInlineEnd: 20, gap: 12 }),
+          }}
+        >
+          {slot(children, FabIcon)}
+          {text && expanded !== false ? text : null}
+        </Touch>
+      );
+    },
+    { Icon: FabIcon, Text: FabText },
+  );
+}
+export const FloatingActionButton = fab(16);
+export const LargeFloatingActionButton = fab(28);
+export const ExtendedFloatingActionButton = fab(16);
+
+const Leading = marker();
+const Trailing = marker();
+export const SplitButtonLayout = Object.assign(
+  function SplitButtonLayout(props: Common) {
+    const { style } = applyModifiers(props.modifiers);
+    return (
+      <View style={[{ flexDirection: "row", gap: 2 }, style]}>
+        <View style={{ flex: 1 }}>{slot(props.children, Leading)}</View>
+        {slot(props.children, Trailing)}
+      </View>
+    );
+  },
+  { LeadingButton: Leading, TrailingButton: Trailing },
+);
+export const SplitButtonLeadingButton = (props: ButtonProps) => (
+  <Touch
+    {...props}
+    base={button(16, { borderStartEndRadius: 4, borderEndEndRadius: 4 })}
+  />
+);
+export function SplitButtonTrailingButton({
+  checked,
+  onCheckedChange,
+  ...props
+}: ButtonProps & {
+  readonly checked: boolean;
+  readonly onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <Touch
+      {...props}
+      onClick={() => onCheckedChange(!checked)}
+      base={button(12, { minWidth: 48, borderStartStartRadius: 4, borderEndStartRadius: 4 })}
+    />
+  );
+}
+
+// ─── Bars and surfaces ─────────────────────────────────────────────────
+
+const Title = marker();
+const NavigationIcon = marker();
+const Actions = marker();
+export const TopAppBar = Object.assign(
+  function TopAppBar(
+    props: Common & {
+      readonly windowInsets?: object;
+      readonly colors?: {
+        readonly containerColor?: Color;
+        readonly titleContentColor?: Color;
+        readonly navigationIconContentColor?: Color;
+        readonly actionIconContentColor?: Color;
+      };
+    },
+  ) {
+    const { style } = applyModifiers(props.modifiers);
+    const navigation = slot(props.children, NavigationIcon);
+    return (
+      <View
+        style={[
+          {
+            height: 64,
+            flexDirection: "row",
+            alignItems: "center",
+            paddingInline: 4,
+            backgroundColor: props.colors?.containerColor,
+          },
+          style,
+        ]}
+      >
+        {navigation}
+        <ContentColor value={props.colors?.titleContentColor}>
+          <View style={{ flex: 1, minWidth: 0, marginInlineStart: navigation ? 0 : 12 }}>
+            {slot(props.children, Title)}
+          </View>
+        </ContentColor>
+        <ContentColor value={props.colors?.actionIconContentColor}>
+          <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
+            {slot(props.children, Actions)}
+          </View>
+        </ContentColor>
+      </View>
+    );
+  },
+  { Title, NavigationIcon, Actions },
+);
+
+export function HorizontalFloatingToolbar(
+  props: Common & {
+    readonly colors?: { toolbarContainerColor?: Color; toolbarContentColor?: Color };
+  },
+) {
+  return (
+    <ContentColor value={props.colors?.toolbarContentColor}>
+      <View
+        style={{
+          minHeight: 64,
+          borderRadius: 999,
+          paddingInline: 8,
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: props.colors?.toolbarContainerColor,
+          boxShadow: SHADOW,
+        }}
+      >
+        {props.children}
+      </View>
+    </ContentColor>
+  );
+}
+
+export const Shape = {
+  RoundedCorner: (shape: {
+    readonly cornerRadii: {
+      topStart: number;
+      topEnd: number;
+      bottomStart: number;
+      bottomEnd: number;
+    };
+  }): ViewStyle => ({
+    borderStartStartRadius: shape.cornerRadii.topStart,
+    borderStartEndRadius: shape.cornerRadii.topEnd,
+    borderEndStartRadius: shape.cornerRadii.bottomStart,
+    borderEndEndRadius: shape.cornerRadii.bottomEnd,
+  }),
+};
+
+export function Surface(
+  props: Common & {
+    readonly color?: Color;
+    readonly contentColor?: Color;
+    readonly shape?: ViewStyle;
+  },
+) {
+  return (
+    <ContentColor value={props.contentColor}>
+      <View
+        style={[{ backgroundColor: props.color, overflow: "hidden", flexShrink: 1 }, props.shape]}
+      >
+        {props.children}
+      </View>
+    </ContentColor>
+  );
+}
+
+// ─── Menus and dialogs ─────────────────────────────────────────────────
+
+const ItemText = marker();
+const LeadingIcon = marker();
+const TrailingIcon = marker();
+export const DropdownMenuItem = Object.assign(
+  function DropdownMenuItem(props: ButtonProps) {
+    const leading = slot(props.children, LeadingIcon);
+    const trailing = slot(props.children, TrailingIcon);
+    return (
+      <Touch
+        {...props}
+        role="menuitem"
+        base={{
+          minHeight: 48,
+          paddingInline: 12,
+          gap: 12,
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        {leading ? <View style={{ minWidth: 24 }}>{leading}</View> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>{slot(props.children, ItemText)}</View>
+        {trailing ? <View style={{ minWidth: 24 }}>{trailing}</View> : null}
+      </Touch>
+    );
+  },
+  { Text: ItemText, LeadingIcon, TrailingIcon },
+);
+
+const Trigger = marker();
+const Items = marker();
+interface Anchor {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+export const DropdownMenu = Object.assign(
+  function DropdownMenu(
+    props: Common & {
+      readonly expanded: boolean;
+      readonly onDismissRequest: () => void;
+      readonly color?: Color;
+    },
+  ) {
+    const anchorRef = useRef<ViewRef | null>(null);
+    const [anchor, setAnchor] = useState<Anchor | null>(null);
+    const window = useWindowDimensions();
+    const measure = () =>
+      anchorRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+    if (!props.expanded && anchor !== null) setAnchor(null);
+    return (
+      <>
+        <View ref={anchorRef} onLayout={props.expanded ? measure : undefined}>
+          {slot(props.children, Trigger)}
+        </View>
+        {props.expanded ? (
+          <Modal transparent visible onRequestClose={props.onDismissRequest} onShow={measure}>
+            <Pressable
+              accessible={false}
+              style={{ position: "absolute", inset: 0 }}
+              onPress={props.onDismissRequest}
+            />
+            {anchor ? (
+              <MenuSurface anchor={anchor} window={window} color={props.color}>
+                {slot(props.children, Items)}
+              </MenuSurface>
+            ) : null}
+          </Modal>
+        ) : null}
+      </>
+    );
+  },
+  { Trigger, Items },
+);
+
+function MenuSurface(props: {
+  readonly anchor: Anchor;
+  readonly window: { width: number; height: number };
+  readonly color?: Color;
+  readonly children: ReactNode;
+}) {
+  const { anchor, window } = props;
+  const alignEnd = anchor.x + anchor.width / 2 > window.width / 2;
+  const vertical = deriveMenuVerticalPlacement({
+    anchorY: anchor.y,
+    anchorHeight: anchor.height,
+    overlayHeight: window.height,
+    keyboardInset: 0,
+    gap: 0,
+    margin: 8,
+    minHeight: 110,
+  });
+  return (
+    <View
+      accessibilityRole="menu"
+      style={{
+        position: "absolute",
+        ...(alignEnd
+          ? { right: Math.max(8, window.width - anchor.x - anchor.width) }
+          : { left: Math.max(8, anchor.x) }),
+        ...vertical,
+        minWidth: 112,
+        borderRadius: 4,
+        overflow: "hidden",
+        backgroundColor: props.color,
+        boxShadow: SHADOW,
+      }}
+    >
+      <ScrollView
+        contentContainerStyle={{ paddingBlock: 8 }}
+        style={{ flexShrink: 1 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {props.children}
+      </ScrollView>
+    </View>
+  );
+}
+
+interface DialogProps extends Common {
+  readonly onDismissRequest: () => void;
+  readonly properties?: {
+    readonly dismissOnBackPress?: boolean;
+    readonly dismissOnClickOutside?: boolean;
+    readonly usePlatformDefaultWidth?: boolean;
+  };
+}
+
+export function BasicAlertDialog(props: DialogProps) {
+  const { style } = applyModifiers(props.modifiers);
+  const { dismissOnBackPress = true, dismissOnClickOutside = true } = props.properties ?? {};
+  return (
+    <Modal
+      transparent
+      visible
+      animationType="fade"
+      onRequestClose={() => {
+        if (dismissOnBackPress) props.onDismissRequest();
+      }}
+    >
+      <View
+        style={{
+          position: "absolute",
+          inset: 0,
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          backgroundColor: "rgba(0, 0, 0, 0.32)",
+        }}
+      >
+        <Pressable
+          accessible={false}
+          style={{ position: "absolute", inset: 0 }}
+          onPress={() => {
+            if (dismissOnClickOutside) props.onDismissRequest();
+          }}
+        />
+        <View style={[{ maxWidth: "100%", maxHeight: "100%", flexShrink: 1 }, style]}>
+          {props.children}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const DialogTitle = marker();
+const DialogText = marker();
+const DismissButton = marker();
+const ConfirmButton = marker();
+export const AlertDialog = Object.assign(
+  function AlertDialog(
+    props: DialogProps & {
+      readonly tonalElevation?: number;
+      readonly colors?: {
+        readonly containerColor?: Color;
+        readonly titleContentColor?: Color;
+        readonly textContentColor?: Color;
+      };
+    },
+  ) {
+    const text = slot(props.children, DialogText);
+    const dismiss = slot(props.children, DismissButton);
+    const confirm = slot(props.children, ConfirmButton);
+    return (
+      <BasicAlertDialog
+        onDismissRequest={props.onDismissRequest}
+        {...(props.properties && { properties: props.properties })}
+        modifiers={[{ style: { width: 560, minWidth: 280 } }]}
+      >
+        <View
+          accessibilityRole="alertdialog"
+          style={{
+            flexShrink: 1,
+            alignSelf: "center",
+            minWidth: 280,
+            maxWidth: "100%",
+            borderRadius: 28,
+            padding: 24,
+            backgroundColor: props.colors?.containerColor,
+          }}
+        >
+          <ContentColor value={props.colors?.titleContentColor}>
+            {slot(props.children, DialogTitle)}
+          </ContentColor>
+          {text ? (
+            <ContentColor value={props.colors?.textContentColor}>
+              <View style={{ flexShrink: 1, minHeight: 0, marginTop: 16 }}>{text}</View>
+            </ContentColor>
+          ) : null}
+          <View
+            style={{
+              marginTop: 24,
+              gap: 8,
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              flexShrink: 0,
+            }}
+          >
+            {dismiss}
+            {confirm}
+          </View>
+        </View>
+      </BasicAlertDialog>
+    );
+  },
+  { Title: DialogTitle, Text: DialogText, DismissButton, ConfirmButton },
+);
+
+/** A value the control writes without rendering its owner again. */
+export interface NativeState<Value> {
+  readonly get: () => Value;
+  readonly set: (value: Value) => void;
+}
+export function useNativeState<Value>(initial: Value): NativeState<Value> {
+  return useState(() => {
+    let current = initial;
+    return {
+      get: () => current,
+      set: (value: Value) => {
+        current = value;
+      },
+    };
+  })[0];
+}
+
+const Label = marker();
+const Placeholder = marker();
+const plainText = (node: ReactNode): string =>
+  typeof node === "string"
+    ? node
+    : Children.toArray(node)
+        .map((child) =>
+          isValidElement<{ children?: ReactNode }>(child)
+            ? plainText(child.props.children)
+            : String(child),
+        )
+        .join("");
+export const OutlinedTextField = Object.assign(
+  function OutlinedTextField(props: {
+    readonly children?: ReactNode;
+    readonly autoFocus?: boolean;
+    readonly singleLine?: boolean;
+    readonly value: NativeState<string>;
+    readonly selection?: NativeState<{ start: number; end: number }>;
+    readonly textStyle?: TextStyle;
+    readonly keyboardOptions?: { readonly imeAction?: "done" };
+    readonly keyboardActions?: { readonly onDone?: () => void };
+    readonly colors?: {
+      readonly focusedTextColor?: Color;
+      readonly unfocusedTextColor?: Color;
+      readonly focusedIndicatorColor?: Color;
+      readonly unfocusedIndicatorColor?: Color;
+      readonly cursorColor?: Color;
+    };
+  }) {
+    const [focused, setFocused] = useState(props.autoFocus ?? false);
+    const [value, setValue] = useState(props.value.get);
+    const label = plainText(slot(props.children, Label));
+    return (
+      <View
+        style={{
+          alignSelf: "stretch",
+          minHeight: 56,
+          borderRadius: 4,
+          borderStyle: "solid",
+          borderWidth: focused ? 2 : 1,
+          borderColor: focused
+            ? props.colors?.focusedIndicatorColor
+            : props.colors?.unfocusedIndicatorColor,
+          justifyContent: "center",
+        }}
+      >
+        <TextInput
+          className="font-sans"
+          accessibilityLabel={label}
+          autoFocus={props.autoFocus}
+          selectTextOnFocus
+          multiline={!props.singleLine}
+          value={value}
+          placeholder={plainText(slot(props.children, Placeholder)) || undefined}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChangeText={(next) => {
+            props.value.set(next);
+            setValue(next);
+          }}
+          onSubmitEditing={() => props.keyboardActions?.onDone?.()}
+          returnKeyType={props.keyboardOptions?.imeAction ?? "done"}
+          style={[
+            {
+              padding: focused ? 14 : 15,
+              borderWidth: 0,
+              backgroundColor: "transparent",
+              color: focused ? props.colors?.focusedTextColor : props.colors?.unfocusedTextColor,
+            },
+            props.textStyle,
+          ]}
+        />
+      </View>
+    );
+  },
+  { Label, Placeholder },
+);
+
+// ─── Progress, switch, slider ──────────────────────────────────────────
+
+/** A soft nine-sided disc: Material's loading indicator, which turns while work is going on. */
+const LOADING_SHAPE = (() => {
+  const points = Array.from({ length: 72 }, (_, index) => {
+    const angle = (index / 72) * 2 * Math.PI;
+    const radius = 17.5 + 1.5 * Math.cos(angle * 9);
+    return `${(24 + radius * Math.sin(angle)).toFixed(2)} ${(24 - radius * Math.cos(angle)).toFixed(2)}`;
+  });
+  return `M${points.join("L")}Z`;
+})();
+export function LoadingIndicator(props: Common & { readonly color?: Color }) {
+  const inherited = use(ContentColor);
+  const { style } = applyModifiers(props.modifiers);
+  return (
+    <View className="animate-spin" style={[{ width: 48, height: 48 }, style]}>
+      <svg width="100%" height="100%" viewBox="0 0 48 48">
+        <path d={LOADING_SHAPE} fill={props.color ?? inherited ?? "#000000"} />
+      </svg>
+    </View>
+  );
+}
+
+export function LinearProgressIndicator(
+  props: Common & {
+    readonly progress?: number | undefined;
+    readonly color?: Color;
+    readonly trackColor?: Color;
+  },
+) {
+  const { style } = applyModifiers(props.modifiers);
+  const fraction = Math.min(1, Math.max(0, props.progress ?? 0));
+  const part: ViewStyle = { height: 4, borderRadius: 2 };
+  if (props.progress === undefined)
+    return (
+      <View style={[part, { backgroundColor: props.trackColor, overflow: "hidden" }, style]}>
+        <View
+          className="material-progress"
+          style={[part, { width: "40%", backgroundColor: props.color }]}
+        />
+      </View>
+    );
+  return (
+    <View style={[{ flexDirection: "row", gap: fraction > 0 && fraction < 1 ? 4 : 0 }, style]}>
+      <View style={[part, { flexGrow: fraction, flexBasis: 0, backgroundColor: props.color }]} />
+      <View
+        style={[part, { flexGrow: 1 - fraction, flexBasis: 0, backgroundColor: props.trackColor }]}
+      />
+    </View>
+  );
+}
+
+export function Switch(props: {
+  readonly value: boolean;
+  readonly enabled?: boolean;
+  readonly colors: Readonly<Record<string, Color>>;
+}) {
+  const { value, colors } = props;
+  const thumb = value ? 24 : 16;
+  return (
+    <View style={{ width: 52, height: 48, justifyContent: "center" }}>
+      <View
+        style={{
+          width: 52,
+          height: 32,
+          borderRadius: 16,
+          borderWidth: 2,
+          borderStyle: "solid",
+          justifyContent: "center",
+          backgroundColor: value ? colors.checkedTrackColor : colors.uncheckedTrackColor,
+          borderColor: value ? colors.checkedBorderColor : colors.uncheckedBorderColor,
+        }}
+      >
+        <View
+          style={{
+            width: thumb,
+            height: thumb,
+            borderRadius: thumb / 2,
+            marginInlineStart: value ? 22 : 6,
+            transitionProperty: "margin, width, height",
+            transitionDuration: "150ms",
+            backgroundColor: value ? colors.checkedThumbColor : colors.uncheckedThumbColor,
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+export function Slider(
+  props: Common & {
+    readonly min: number;
+    readonly max: number;
+    readonly value: number;
+    readonly steps: number;
+    readonly enabled?: boolean;
+    readonly colors?: {
+      thumbColor?: Color;
+      activeTrackColor?: Color;
+      inactiveTrackColor?: Color;
+    };
+    readonly onValueChange?: (value: number) => void;
+    readonly onValueChangeFinished?: () => void;
+  },
+) {
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [width, setWidth] = useState(0);
+  const track = useRef<ViewRef | null>(null);
+  const range = props.max - props.min;
+  const at = (offset: number) => {
+    const steps = props.steps + 1;
+    const fraction = Math.min(1, Math.max(0, offset / Math.max(1, width)));
+    return props.min + (Math.round(fraction * steps) / steps) * range;
+  };
+  const move = (clientX: number) =>
+    track.current?.measureInWindow((x) => {
+      const value = at(clientX - x);
+      setDragged(value);
+      props.onValueChange?.(value);
+    });
+  const finish = () => {
+    if (dragged === null) return;
+    setDragged(null);
+    props.onValueChangeFinished?.();
+  };
+  const fraction = range > 0 ? ((dragged ?? props.value) - props.min) / range : 0;
+  const { style } = applyModifiers(props.modifiers);
+  return (
+    <View
+      ref={track}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      onPointerDown={(event) => {
+        if (props.enabled === false) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        move(event.clientX);
+      }}
+      onPointerMove={(event) => {
+        if (dragged !== null) move(event.clientX);
+      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      style={[{ height: 48, flexDirection: "row", alignItems: "center", gap: 6 }, style]}
+    >
+      <View
+        style={{
+          height: 16,
+          flexGrow: fraction,
+          flexBasis: 0,
+          backgroundColor: props.colors?.activeTrackColor,
+          borderStartStartRadius: 8,
+          borderEndStartRadius: 8,
+          borderStartEndRadius: 2,
+          borderEndEndRadius: 2,
+        }}
+      />
+      <View
+        style={{ width: 4, height: 44, borderRadius: 2, backgroundColor: props.colors?.thumbColor }}
+      />
+      <View
+        style={{
+          height: 16,
+          flexGrow: 1 - fraction,
+          flexBasis: 0,
+          backgroundColor: props.colors?.inactiveTrackColor,
+          borderStartEndRadius: 8,
+          borderEndEndRadius: 8,
+          borderStartStartRadius: 2,
+          borderEndStartRadius: 2,
+        }}
+      />
+    </View>
+  );
+}
+
+/** The wallpaper's palette is Android's alone, and no module reads it yet. */
+export type MaterialColors = Readonly<Record<string, string>>;
+export const isDynamicColorAvailable = false;
+export const getMaterialColors = (_options?: unknown): MaterialColors => ({});

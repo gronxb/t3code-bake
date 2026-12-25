@@ -1,9 +1,23 @@
 {
-  "extends": ["expo/tsconfig.base.json", "../../tsconfig.effect.json"],
+  "extends": "../../tsconfig.effect.json",
   "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "moduleSuffixes": [".android", ""],
+    "jsx": "react-jsx",
+    "jsxImportSource": "@bake-native/react",
+    "types": [],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
     "strict": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
-  }
+  },
+  "include": ["src", "native", "assets.d.ts", "bake.config.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.ios.ts", "src/**/*.ios.tsx", "native/**/*.kt"]
 }

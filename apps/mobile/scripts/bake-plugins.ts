@@ -1,0 +1,85 @@
+import * as NodeFS from "node:fs";
+import * as NodePath from "node:path";
+
+const app = NodePath.resolve(import.meta.dirname, "..").replaceAll("\\", "/");
+const ownFile = (id: string) => {
+  const file = id.split("?")[0]!.replaceAll("\\", "/");
+  return file.startsWith(`${app}/`) && !file.includes("/node_modules/") ? file : undefined;
+};
+
+/**
+ * The app has two looks: iOS, and Android's Material one. Desktop and the browser take Android's,
+ * whose controls and icons this app draws itself. Android and iOS resolve their own files already.
+ */
+export const materialFiles = {
+  name: "app-material-files",
+  enforce: "pre" as const,
+  resolveId(source: string, importer: string | undefined) {
+    if (process.env.BAKE_TARGET === "ios" || !source.startsWith(".") || !importer) return;
+    const from = ownFile(importer);
+    if (from === undefined) return;
+    const base = NodePath.resolve(NodePath.dirname(from), source);
+    for (const suffix of [".android.tsx", ".android.ts"])
+      if (NodeFS.existsSync(base + suffix)) return (base + suffix).replaceAll("\\", "/");
+    return;
+  },
+};
+
+/** Turns the pictures and data upstream loads with `require("./x.png")` into imports. */
+export const assetRequires = {
+  name: "app-asset-requires",
+  enforce: "pre" as const,
+  transform(code: string, id: string) {
+    const file = ownFile(id);
+    if (file === undefined || !/\.tsx?$/.test(file) || !code.includes("require(")) return;
+    const names = new Map<string, string>();
+    const next = code.replace(
+      /\brequire\("([^"]+\.(?:png|jpg|json|xml))"\)/g,
+      (_whole, source: string) => {
+        if (!names.has(source)) names.set(source, `__asset${names.size}`);
+        return names.get(source)!;
+      },
+    );
+    if (names.size === 0) return;
+    const imports = [...names].map(([source, name]) => `import ${name} from "${source}";`);
+    // One line, so the lines of the file keep their numbers.
+    return { code: `${imports.join("")}${next}`, map: null };
+  },
+};
+
+/** Gives an Android vector drawable as `{ viewBox, paths }`, which src/platform/compose.tsx draws. */
+export const vectorDrawables = {
+  name: "app-vector-drawables",
+  enforce: "pre" as const,
+  load(id: string) {
+    const file = ownFile(id);
+    if (file === undefined || !file.endsWith(".xml")) return;
+    const xml = NodeFS.readFileSync(file, "utf8");
+    const attribute = (text: string, name: string) =>
+      new RegExp(`android:${name}="([^"]*)"`).exec(text)?.[1];
+    const drawable = {
+      viewBox: `0 0 ${attribute(xml, "viewportWidth")} ${attribute(xml, "viewportHeight")}`,
+      paths: [...xml.matchAll(/<path\b[^>]*>/g)].map(([path]) => ({
+        d: attribute(path, "pathData"),
+        evenOdd: attribute(path, "fillType") === "evenOdd",
+      })),
+    };
+    return { code: `export default ${JSON.stringify(drawable)};`, map: null };
+  },
+};
+
+/** Writes the `ios:` and `android:` variants of the target into global.css: one always applies. */
+export const platformVariants = {
+  name: "app-platform-variants",
+  enforce: "pre" as const,
+  transform(code: string, id: string) {
+    if (ownFile(id) !== `${app}/global.css`) return;
+    const ios = process.env.BAKE_TARGET === "ios";
+    const variant = (name: string, applies: boolean) =>
+      `@custom-variant ${name} (${applies ? "&" : "&.other-platform"});`;
+    return {
+      code: code.replace("@platform-variants;", `${variant("ios", ios)}\n${variant("android", !ios)}`),
+      map: null,
+    };
+  },
+};
