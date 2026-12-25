@@ -135,3 +135,14 @@ body,
 .material-progress {
   animation: material-progress 1.6s linear infinite;
 }
+
+/* The empty first screen, before the chosen theme is read: it goes by the device, as the original's
+   splash does. The colors are `--color-screen` of the two default themes. */
+.first-screen {
+  background-color: #fcfcfc;
+}
+@media (prefers-color-scheme: dark) {
+  .first-screen {
+    background-color: #0a0a0a;
+  }
+}

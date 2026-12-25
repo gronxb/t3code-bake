@@ -29,5 +29,5 @@ export default function App() {
       active = false;
     };
   }, [Loaded]);
-  return Loaded === null ? <View className="flex-1 bg-screen" /> : <Loaded />;
+  return Loaded === null ? <View className="first-screen flex-1" /> : <Loaded />;
 }

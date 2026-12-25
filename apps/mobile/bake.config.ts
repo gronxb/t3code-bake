@@ -20,6 +20,7 @@ export default defineConfig({
     name: "Thread Desk",
     appId: "dev.bakenative.threaddesk",
     icon: "./assets/brand/icon.png",
+    // Engine gap (#1170): the original has a dark one too; the config takes one color and picture.
     splash: { image: "./assets/brand/splash.png", backgroundColor: "#ffffff" },
     android: {
       adaptiveIcon: {

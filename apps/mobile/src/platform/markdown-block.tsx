@@ -419,7 +419,10 @@ function renderBlock(
             borderWidth: box?.borderWidth,
           }}
         >
-          <StyledText style={box}>{code}</StyledText>
+          {/* As in the table: a line longer than the box scrolls and does not wrap. */}
+          <View style={{ flexGrow: 1, flexShrink: 0 }}>
+            <StyledText style={box}>{code}</StyledText>
+          </View>
         </ScrollView>
       );
     }

@@ -10,7 +10,7 @@ export interface MarkdownTextStyle {
   readonly lineHeight?: number;
   readonly marginTop?: number;
   readonly marginBottom?: number;
-  readonly textAlign?: "auto" | "left" | "right" | "center" | "justify";
+  readonly textAlign?: "auto" | "left" | "right" | "center";
 }
 
 interface MarkdownFrameStyle extends MarkdownTextStyle {
