@@ -32,7 +32,7 @@ const MAX_DELAYED_REMOVAL_RETRIES = 10;
 /** Key-value storage that outlives a reload or restart; any call may throw. */
 export interface UnconfirmedSideChatForkStorage {
   readonly getItem: (key: string) => string | null;
-  readonly setItem: (key: string, value: string) => void;
+  readonly setItem: (key: string, value: string) => void | Promise<void>;
   readonly removeItem: (key: string) => void | Promise<void>;
 }
 
@@ -60,10 +60,17 @@ export const sideChatTurnKey = (message: {
  */
 export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatForkStorage) {
   const written = new Map<string, UnconfirmedSideChatFork | null>();
-  const removing = new Set<string>();
+  const busy = new Set<string>();
+  const waiting = new Map<string, Array<(failure?: { readonly cause: unknown }) => void>>();
   const keyOf = (parent: ScopedThreadRef, turnKey?: string) => {
     const key = `t3code.side-chat-unconfirmed-fork.${parent.environmentId}.${parent.threadId}`;
     return turnKey === undefined ? key : `${key}.${turnKey}`;
+  };
+
+  const settle = (key: string, failure?: { readonly cause: unknown }) => {
+    const waiters = waiting.get(key);
+    waiting.delete(key);
+    for (const done of waiters ?? []) done(failure);
   };
 
   const persist = (key: string, removalRetries = 0): void => {
@@ -75,33 +82,37 @@ export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatF
       // oxlint-disable-next-line effecttsgo/global-timers -- Clients call this outside an Effect runtime.
       setTimeout(
         () => {
-          if (written.get(key) === null && !removing.has(key)) persist(key, removalRetries + 1);
+          if (written.get(key) === null && !busy.has(key)) persist(key, removalRetries + 1);
         },
         1_000 * 2 ** (removalRetries - 1),
       );
     };
-    try {
-      if (fork !== null) return storage().setItem(key, encode(fork));
-      const removal = storage().removeItem(key);
-      if (removal === undefined) {
-        written.delete(key);
-        return;
+    const finish = (failure?: { readonly cause: unknown }) => {
+      // A newer value waited for this one to settle.
+      if ((written.get(key) ?? null) !== fork) return persist(key);
+      if (fork === null) {
+        if (failure) retryRemoval();
+        else written.delete(key);
       }
-      // Expo deletes asynchronously. Mask the old value until deletion succeeds, and hold back a
-      // newer fork until it settles: the deletion can erase that fork or make storing it throw.
-      removing.add(key);
-      const settle = (removed: boolean) => {
-        removing.delete(key);
-        if (written.get(key) !== null) persist(key);
-        else if (removed) written.delete(key);
-        else retryRemoval();
+      settle(key, failure);
+    };
+    try {
+      const pending =
+        fork !== null ? storage().setItem(key, encode(fork)) : storage().removeItem(key);
+      if (pending === undefined) return finish();
+      // A phone stores asynchronously. Mask the old value until a deletion succeeds, and hold back
+      // a newer value until this one settles: the deletion can erase it or make storing it throw.
+      busy.add(key);
+      const settled = (failure?: { readonly cause: unknown }) => {
+        busy.delete(key);
+        finish(failure);
       };
-      removal.then(
-        () => settle(true),
-        () => settle(false),
+      pending.then(
+        () => settled(),
+        (cause: unknown) => settled({ cause }),
       );
-    } catch {
-      if (fork === null) retryRemoval();
+    } catch (cause) {
+      finish({ cause });
     }
   };
 
@@ -112,8 +123,23 @@ export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatF
   ) => {
     const key = keyOf(parent, turnKey);
     written.set(key, fork);
-    if (!removing.has(key)) persist(key);
+    if (!busy.has(key)) persist(key);
   };
+
+  /** Like `write`, and settles once the storage has the fork or has refused it. */
+  const store = (
+    parent: ScopedThreadRef,
+    fork: UnconfirmedSideChatFork,
+    turnKey?: string,
+  ): Promise<void> =>
+    new Promise((resolve, reject) => {
+      const key = keyOf(parent, turnKey);
+      waiting.set(key, [
+        ...(waiting.get(key) ?? []),
+        (failure) => (failure ? reject(failure.cause) : resolve()),
+      ]);
+      write(parent, fork, turnKey);
+    });
 
   const read = (parent: ScopedThreadRef, turnKey?: string): UnconfirmedSideChatFork | null => {
     const key = keyOf(parent, turnKey);
@@ -147,5 +173,5 @@ export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatF
     return null;
   };
 
-  return { write, clear, readReusable };
+  return { write, store, clear, readReusable };
 }

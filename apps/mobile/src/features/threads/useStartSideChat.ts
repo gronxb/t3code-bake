@@ -38,7 +38,7 @@ const deviceOnly = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_O
 const secureKey = (key: string) => key.replace(/[^\w.-]/g, "_");
 const unconfirmedForks = makeUnconfirmedSideChatForks(() => ({
   getItem: (key) => SecureStore.getItem(secureKey(key), deviceOnly),
-  setItem: (key, value) => SecureStore.setItem(secureKey(key), value, deviceOnly),
+  setItem: (key, value) => SecureStore.setItemAsync(secureKey(key), value, deviceOnly),
   removeItem: (key) => SecureStore.deleteItemAsync(secureKey(key), deviceOnly),
 }));
 
@@ -66,6 +66,22 @@ export function useStartSideChat() {
   const setRuntimeMode = useAtomCommand(threadEnvironment.setRuntimeMode, { reportFailure: false });
   const startTurn = useAtomCommand(threadEnvironment.startTurn, { reportFailure: false });
   const openLinkedThread = useOpenLinkedThread();
+
+  /** Without the stored fork a restart could send twice, so nothing is sent then. */
+  const storeFork = async (...fork: Parameters<typeof unconfirmedForks.store>) => {
+    try {
+      await unconfirmedForks.store(...fork);
+      return true;
+    } catch {
+      const [source, { commandId }, turnKey] = fork;
+      unconfirmedForks.clear(source, commandId, turnKey);
+      Dialog.alert(
+        gt`Side chat not started`,
+        gt`Could not save it on this device. Check device storage and try again.`,
+      );
+      return false;
+    }
+  };
 
   const alertFailure = (
     failure: Extract<AtomCommandResult<unknown, unknown>, { readonly _tag: "Failure" }>,
@@ -136,7 +152,8 @@ export function useStartSideChat() {
       return true;
     }
     // Stored before sending so an app restart while the fork is in flight still resends it.
-    unconfirmedForks.write(source, { targetThreadId, commandId });
+    // A reused fork is stored already, and clearing it after a failure could send it twice.
+    if (reused === null && !(await storeFork(source, { targetThreadId, commandId }))) return false;
     const fork = await forkSideChat({
       environmentId: source.environmentId,
       input: {
@@ -198,7 +215,10 @@ export function useStartSideChat() {
     const turnId = CommandId.make(uuidv4());
     const messageId = MessageId.make(uuidv4());
 
-    unconfirmedForks.write(source, { targetThreadId, commandId: turnId, messageId }, turnKey);
+    if (!(await storeFork(source, { targetThreadId, commandId: turnId, messageId }, turnKey))) {
+      discard();
+      return false;
+    }
     const turn = await startTurn({
       environmentId: source.environmentId,
       input: {

@@ -24,6 +24,3 @@ export const setItemAsync = (key: string, value: string, options?: SecureStoreOp
 
 export const deleteItemAsync = (key: string, options?: SecureStoreOptions) =>
   SecureStorage.deleteItem(key, hostOptions(options));
-
-// Engine gap: SecureStorage has no synchronous write. `setItem` stays missing here, so its two
-// callers (useStartSideChat, voiceGrantStorage) do not compile instead of losing a failed write.

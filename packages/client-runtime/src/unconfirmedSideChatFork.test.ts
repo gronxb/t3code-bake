@@ -70,3 +70,65 @@ it("keeps cleared forks cleared across a restart when the first removal fails", 
   const afterRestart = makeUnconfirmedSideChatForks(() => storage);
   expect(afterRestart.readReusable(parent, () => null)).toBeNull();
 });
+
+const slowStorage = () => {
+  const stored = new Map<string, string>();
+  const log: Array<string> = [];
+  const steps: Array<PromiseWithResolvers<void>> = [];
+  const step = (name: string, run: () => void) => {
+    log.push(name);
+    const gate = Promise.withResolvers<void>();
+    steps.push(gate);
+    return gate.promise.then(run);
+  };
+  return {
+    log,
+    steps,
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => step("set", () => void stored.set(key, value)),
+    removeItem: (key: string) => step("remove", () => void stored.delete(key)),
+  };
+};
+const parent = {
+  environmentId: EnvironmentId.make("environment"),
+  threadId: ThreadId.make("parent"),
+};
+const fork = { targetThreadId: ThreadId.make("side"), commandId: CommandId.make("fork") };
+
+it("tells when an asynchronous storage has the fork, and when it refused it", async () => {
+  const storage = slowStorage();
+  const forks = makeUnconfirmedSideChatForks(() => storage);
+  let done = false;
+  const first = forks.store(parent, fork).then(() => {
+    done = true;
+  });
+  await Promise.resolve();
+  expect(done).toBe(false);
+  storage.steps[0]!.resolve();
+  await first;
+  expect(makeUnconfirmedSideChatForks(() => storage).readReusable(parent, () => null)).toEqual(
+    fork,
+  );
+
+  const second = forks.store(parent, { ...fork, commandId: CommandId.make("again") });
+  storage.steps[1]!.reject(new Error("storage is full"));
+  await expect(second).rejects.toThrow("storage is full");
+
+  const broken = makeUnconfirmedSideChatForks(() => {
+    throw new Error("no storage");
+  });
+  await expect(broken.store(parent, fork)).rejects.toThrow("no storage");
+});
+
+it("removes a fork only after its slow write, so it cannot come back", async () => {
+  const storage = slowStorage();
+  const forks = makeUnconfirmedSideChatForks(() => storage);
+  const written = forks.store(parent, fork);
+  forks.clear(parent, fork.commandId);
+  expect(storage.log).toEqual(["set"]);
+  storage.steps[0]!.resolve();
+  await expect.poll(() => storage.log).toEqual(["set", "remove"]);
+  storage.steps[1]!.resolve();
+  await written;
+  expect(makeUnconfirmedSideChatForks(() => storage).readReusable(parent, () => null)).toBeNull();
+});

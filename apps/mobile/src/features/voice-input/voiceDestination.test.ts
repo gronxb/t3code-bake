@@ -20,8 +20,7 @@ vi.mock("../../platform/fetch", () => ({ fetch: mocks.fetch }));
 vi.mock("../../platform/file-system", () => ({
   Paths: { document: "file:///app/" },
   File: class {
-    textSync = mocks.markerRead;
-    writeSync = mocks.markerWrite;
+    text = async () => mocks.markerRead();
     write(id: string) {
       return Promise.resolve().then(() => mocks.markerWrite(id));
     }
@@ -29,7 +28,7 @@ vi.mock("../../platform/file-system", () => ({
 }));
 vi.mock("../../platform/secure-store", () => ({
   getItemAsync: mocks.read,
-  setItem: mocks.write,
+  setItemAsync: async (key: string, value: string) => mocks.write(key, value),
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
 }));
 vi.mock("../../lib/uuid", () => {
@@ -89,7 +88,7 @@ it.each(["secure store", "marker"])(
     });
     const host = EnvironmentId.make("my-server");
     try {
-      chooseVoiceDestination(host);
+      await chooseVoiceDestination(host);
       expect(marker).toBe(appAtomRegistry.get(voiceGrantAtom)?.id);
       expect((await readVoiceGrant())?.destination.environmentId).toBe(host);
       mocks.markerRead.mockReturnValueOnce("");
@@ -99,16 +98,16 @@ it.each(["secure store", "marker"])(
       failedWrite.mockImplementationOnce(() => {
         throw new Error("storage unavailable");
       });
-      chooseVoiceDestination(null);
+      await chooseVoiceDestination(null);
       expect(failedStore === "secure store" ? saved : marker).toBe(
         failedStore === "secure store" ? old.saved : old.marker,
       );
       expect(await readVoiceGrant()).toBeNull();
-      chooseVoiceDestination(host);
+      await chooseVoiceDestination(host);
       failedWrite.mockImplementationOnce(() => {
         throw new Error("storage unavailable");
       });
-      expect(() => chooseVoiceDestination(EnvironmentId.make("other-host"))).toThrow();
+      await expect(chooseVoiceDestination(EnvironmentId.make("other-host"))).rejects.toThrow();
       expect(appAtomRegistry.get(voiceGrantAtom)).toBeNull();
       expect(await readVoiceGrant()).toBeNull();
     } finally {
@@ -121,20 +120,45 @@ it.each(["secure store", "marker"])(
   },
 );
 
+it("keeps both stores on the last choice when choices follow each other quickly", async () => {
+  const stored = { secure: "null", marker: "" };
+  mocks.read.mockImplementation(async () => stored.secure);
+  mocks.write.mockImplementation((_key: string, value: string) => void (stored.secure = value));
+  mocks.markerRead.mockImplementation(() => stored.marker);
+  mocks.markerWrite.mockImplementation((id) => void (stored.marker = id));
+  try {
+    const first = chooseVoiceDestination(EnvironmentId.make("first"));
+    expect(appAtomRegistry.get(voiceGrantAtom)).toBeNull();
+    const second = chooseVoiceDestination(EnvironmentId.make("second"));
+    await first;
+    // The first choice is stored by now, but it is no longer the user's.
+    expect(appAtomRegistry.get(voiceGrantAtom)).toBeNull();
+    await second;
+    expect(appAtomRegistry.get(voiceGrantAtom)?.destination.environmentId).toBe("second");
+    expect((await readVoiceGrant())?.destination.environmentId).toBe("second");
+  } finally {
+    mocks.read.mockReset();
+    mocks.write.mockReset();
+    mocks.markerRead.mockReset();
+    mocks.markerWrite.mockReset();
+    appAtomRegistry.reset();
+  }
+});
+
 it("keeps local as the default and never reuses consent for an offline or reselected host", async () => {
   const unmount = appAtomRegistry.mount(voiceRouteAtom);
   try {
     expect(appAtomRegistry.get(voiceRouteAtom)).toBeNull();
     expect(mocks.probe).not.toHaveBeenCalled();
-    chooseVoiceDestination(EnvironmentId.make("offline"));
+    await chooseVoiceDestination(EnvironmentId.make("offline"));
     expect(appAtomRegistry.get(voiceRouteAtom)).toEqual({ transcriber: null });
     const host = EnvironmentId.make("my-server");
-    chooseVoiceDestination(host);
+    await chooseVoiceDestination(host);
     const first = appAtomRegistry.get(voiceRouteAtom)?.transcriber;
     expect(first).toBeTruthy();
-    chooseVoiceDestination(null);
+    await chooseVoiceDestination(null);
     expect(appAtomRegistry.get(voiceRouteAtom)).toBeNull();
-    chooseVoiceDestination(host);
+    await chooseVoiceDestination(host);
     const current = appAtomRegistry.get(voiceRouteAtom)?.transcriber;
     await expect(first!.prepare({ signal: new AbortController().signal })).rejects.toThrow(
       "Your transcription choice changed.",
@@ -164,7 +188,7 @@ it("keeps local as the default and never reuses consent for an offline or resele
       ["https://my-server.test/api/voice/status", "error"],
       ["https://my-server.test/api/voice/transcribe", "error"],
     ]);
-    chooseVoiceDestination(host, "openai");
+    await chooseVoiceDestination(host, "openai");
     const cloud = appAtomRegistry.get(voiceRouteAtom)!.transcriber!;
     mocks.fetch.mockResolvedValueOnce(Response.json({ openai: false, xai: true }));
     const missingKey = await cloud.prepare(options);
@@ -174,7 +198,7 @@ it("keeps local as the default and never reuses consent for an offline or resele
     });
     mocks.fetch.mockResolvedValueOnce(Response.json({ openai: true, xai: true }));
     const recorded = await cloud.prepare(options);
-    chooseVoiceDestination(host, "xai");
+    await chooseVoiceDestination(host, "xai");
     await expect(recorded.transcribe("file:///voice.m4a", options)).rejects.toThrow(
       "Your transcription choice changed.",
     );
@@ -206,9 +230,9 @@ it("keeps local as the default and never reuses consent for an offline or resele
       "/api/voice/cloud/xai/transcribe",
     ]);
     // OpenRouter without a model is no destination; with one, the exact id travels with the audio.
-    chooseVoiceDestination(host, "openrouter");
+    await chooseVoiceDestination(host, "openrouter");
     expect(appAtomRegistry.get(voiceRouteAtom)).toBeNull();
-    chooseVoiceDestination(host, "openrouter", "acme/transcribe-1");
+    await chooseVoiceDestination(host, "openrouter", "acme/transcribe-1");
     mocks.fetch
       .mockResolvedValueOnce(Response.json({ openai: true, xai: true, openrouter: true }))
       .mockResolvedValueOnce(Response.json({ text: "routed" }));
@@ -222,7 +246,7 @@ it("keeps local as the default and never reuses consent for an offline or resele
     };
     mocks.markerWrite.mockImplementationOnce(failWrite);
     mocks.write.mockImplementationOnce(failWrite);
-    expect(() => chooseVoiceDestination(null)).toThrow("Device storage is unavailable");
+    await expect(chooseVoiceDestination(null)).rejects.toThrow("Device storage is unavailable");
     expect(appAtomRegistry.get(voiceGrantAtom)).toBeNull();
     await expect(current!.prepare(options)).rejects.toThrow("Your transcription choice changed.");
   } finally {
