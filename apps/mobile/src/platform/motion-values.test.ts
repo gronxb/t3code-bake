@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
+  cssTransform,
   cubicBezier,
   Easing,
   interpolate,
@@ -94,4 +95,16 @@ describe("curves", () => {
     expect(interpolate(2, [0, 1], [0, 10])).toBe(20);
     expect(interpolate(1.5, [0, 1, 2], [0, 10, 0])).toBe(5);
   });
+});
+
+it("writes a list of transform steps as CSS, in their order", () => {
+  expect(
+    cssTransform([
+      { translateX: 4.5 },
+      { translateY: "-50%" },
+      { scale: 0.9 },
+      { rotate: "45deg" },
+    ]),
+  ).toBe("translateX(4.5px) translateY(-50%) scale(0.9) rotate(45deg)");
+  expect(cssTransform([])).toBe("none");
 });

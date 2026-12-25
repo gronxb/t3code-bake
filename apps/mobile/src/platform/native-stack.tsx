@@ -136,7 +136,8 @@ export function NativeStackView({
         const content = (
           <View
             style={[
-              { flex: 1 },
+              // Engine gap (#1170): the web box of a screen is no flex container, so it needs the height.
+              { flex: 1, height: "100%" },
               descriptor.options.contentStyle as object,
               target === "ios" && hold !== "free" && { touchAction: "pan-y" },
             ]}

@@ -31,10 +31,11 @@ export function requireNativeModule<Module = any>(name: string): Module {
 
 /**
  * A view without content of its own shows that it is absent. One that wraps a part of the screen
- * only adds to it, so that part still draws.
+ * only adds to it, so that part still draws, and a development build names the view in its log.
  */
 export function requireNativeView<Props>(module: string, view?: string): ComponentType<Props> {
   const name = view ?? module;
+  if (__DEV__) console.error(`The native view ${name} is not in this version.`);
   return function AbsentNativeView({
     children,
     className,
