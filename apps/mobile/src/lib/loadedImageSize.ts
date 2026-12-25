@@ -5,10 +5,7 @@ export interface LoadedImageSize {
 
 const positive = (value: unknown): value is number => typeof value === "number" && value > 0;
 
-/**
- * The picture's own size from its load event, as on an `img`.
- * Engine gap (#1170): on Android the event does not tell the size, so this is `null` there.
- */
+/** The picture's own size from its load event, as on an `img`. */
 export function loadedImageSize(event: unknown): LoadedImageSize | null {
   if (typeof event !== "object" || event === null || !("target" in event)) return null;
   const { target } = event;
