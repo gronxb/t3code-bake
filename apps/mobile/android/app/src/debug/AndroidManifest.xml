@@ -1,3 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:name="com.bakenative.debug.DebugApplication" />
+    <application
+        android:name="com.bakenative.debug.DebugApplication"
+        android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>

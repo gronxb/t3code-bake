@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug only: http:// and ws:// work, for a server on this computer or in its network. A release has no such file
+     and stays HTTPS only, which `checkReleaseHttpsOnly` in app/build.gradle.kts tests. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

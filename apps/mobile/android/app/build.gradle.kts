@@ -1,4 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
@@ -88,6 +90,41 @@ if (permissions.isFile) {
 }
 
 tasks.named("preBuild") { dependsOn(copyBundle) }
+
+// Reads the merged release manifest, so a library cannot open clear text either. From targetSdk 28 on, Android's
+// default is HTTPS only; both attributes below could change that.
+abstract class CheckHttpsOnly : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val file = manifest.get().asFile
+        val root = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(file)
+        fun attribute(tag: String, name: String): String {
+            val elements = root.getElementsByTagName(tag)
+            check(elements.length == 1) { "$file has ${elements.length} <$tag>, expected 1" }
+            return elements.item(0).attributes.getNamedItemNS("http://schemas.android.com/apk/res/android", name)?.nodeValue.orEmpty()
+        }
+        val clearText = attribute("application", "usesCleartextTraffic")
+        check(clearText in listOf("", "false")) { "The release manifest permits clear text: usesCleartextTraffic=\"$clearText\"" }
+        val config = attribute("application", "networkSecurityConfig")
+        check(config.isEmpty()) { "The release manifest names a network security config, only debug may: $config" }
+        val target = attribute("uses-sdk", "targetSdkVersion")
+        check((target.toIntOrNull() ?: 0) >= 28) { "Clear text is off by default only from targetSdk 28 on, not at \"$target\"" }
+        logger.lifecycle("The merged release manifest is HTTPS only (targetSdk $target).")
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    val httpsOnly = tasks.register<CheckHttpsOnly>("checkReleaseHttpsOnly") {
+        group = "verification"
+        description = "Fails when the merged release manifest permits clear text."
+        manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+    }
+    tasks.matching { it.name in setOf("check", "assembleRelease", "bundleRelease") }.configureEach { dependsOn(httpsOnly) }
+}
 
 dependencies {
     providers.fileContents(layout.projectDirectory.file(registryDir.resolve("maven.txt").canonicalPath))
