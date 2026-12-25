@@ -52,18 +52,20 @@ const state = vi.hoisted(() => ({
   waitBeforeProgress: null as Promise<void> | null,
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   ActivityIndicator: () => {
     state.loading = true;
     return null;
   },
+}));
+vi.mock("../../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => children,
   Pressable: (props: PressProps & { children: ReactNode }) => {
     state.pressables.push(props);
     return null;
   },
 }));
-vi.mock("@react-navigation/native", () => ({ useNavigation: () => ({ goBack: () => {} }) }));
+vi.mock("@react-navigation/core", () => ({ useNavigation: () => ({ goBack: () => {} }) }));
 vi.mock("../../../components/ui/SheetHeader", () => ({
   SheetHeader: ({ subtitle }: { readonly subtitle?: string }) => {
     state.headerSubtitle = subtitle;

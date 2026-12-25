@@ -22,15 +22,12 @@ vi.mock("../../state/assets", () => ({
   useFreshAssetUrl: () => AsyncResult.success({ url: "file:///first.zip", authorizedAt: 0 }),
 }));
 
-vi.mock("react-native", () => {
+vi.mock("../../platform/views", () => {
   const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
   return {
     View: Slot,
     Text: Slot,
     ScrollView: Slot,
-    ActivityIndicator: () => null,
-    Platform: { OS: "ios" },
-    Keyboard: { dismiss: vi.fn() },
     Pressable: (props: {
       readonly children?: ReactNode;
       readonly accessibilityLabel?: string;
@@ -58,7 +55,15 @@ vi.mock("react-native", () => {
     ),
   };
 });
-vi.mock("@legendapp/list/react-native", () => ({
+vi.mock("@bake-native/react", () => {
+  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
+  return { ActivityIndicator: () => null, Keyboard: { dismiss: vi.fn() } };
+});
+vi.mock("../../platform/host-platform", () => {
+  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
+  return { Platform: { OS: "ios" } };
+});
+vi.mock("../../platform/list", () => ({
   LegendList: (props: {
     readonly data: ZipTreeRow[];
     readonly ListHeaderComponent: ReactNode;
@@ -75,7 +80,7 @@ vi.mock("@legendapp/list/react-native", () => ({
     </div>
   ),
 }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   Directory: class {
     create() {}
   },
@@ -95,9 +100,9 @@ vi.mock("expo-file-system", () => ({
     }
   },
 }));
-vi.mock("expo/fetch", () => ({ fetch: vi.fn() }));
-vi.mock("expo-crypto", () => ({ randomUUID: vi.fn() }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("../../platform/fetch", () => ({ fetch: vi.fn() }));
+vi.mock("../../platform/crypto", () => ({ randomUUID: vi.fn() }));
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ canGoBack: () => false }),
   usePreventRemove: (enabled: boolean, remove: () => void) => {
     navigation.remove = enabled ? remove : null;
@@ -222,7 +227,7 @@ it("opens an oversized ZIP chat attachment after the user confirms", async () =>
     attachmentUploads: true,
     fileAttachments: { maxUploadBytes: 1024 },
   };
-  const { fetch } = await import("expo/fetch");
+  const { fetch } = await import("../../platform/fetch");
   const archive = Uint8Array.from(files.get("file:///first.zip")!);
   vi.mocked(fetch, { partial: true }).mockImplementation(async () => ({
     ok: true,

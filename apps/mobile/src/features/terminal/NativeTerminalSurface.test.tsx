@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/terminal";
 import { act, useImperativeHandle, useLayoutEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { NativeSyntheticEvent } from "react-native";
+import type { NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { expect, it, vi } from "vite-plus/test";
 
 import type { NativeTerminalSurfaceProps } from "./nativeTerminalModule";
@@ -38,12 +38,14 @@ function RawView({ ref: nativeRef, initialBuffer, onResize }: NativeTerminalSurf
   return null;
 }
 
-vi.mock("expo", () => ({
+vi.mock("../../platform/native-modules", () => ({
   requireNativeView: () => RawView,
   requireOptionalNativeModule: () =>
     mocks.revision === null ? {} : { outputRevision: mocks.revision },
 }));
-vi.mock("react-native", () => ({ View: ({ children }: { children: ReactNode }) => children }));
+vi.mock("../../platform/views", () => ({
+  View: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock("../../components/ui/AppText", () => ({ AppText: () => null }));
 vi.mock("../../lib/typography", () => ({ MOBILE_TYPOGRAPHY: { label: { fontSize: 10 } } }));
 vi.mock("../settings/appearance/AppearancePreferencesProvider", () => ({

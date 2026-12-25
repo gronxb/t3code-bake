@@ -20,7 +20,7 @@ import * as MobileStorage from "../../persistence/mobile-storage";
 
 import { linkEnvironmentToCloudWithPreference } from "./linkEnvironment";
 
-vi.mock("expo-constants", () => ({
+vi.mock("../../platform/constants", () => ({
   default: {
     expoConfig: {
       extra: {
@@ -32,7 +32,7 @@ vi.mock("expo-constants", () => ({
   },
 }));
 
-vi.mock("expo-device", () => ({
+vi.mock("../../platform/device", () => ({
   deviceType: 1,
   DeviceType: {
     UNKNOWN: 0,
@@ -45,13 +45,13 @@ vi.mock("expo-device", () => ({
   modelName: "iPhone 15 Pro",
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/host-platform", () => ({
   Platform: {
     OS: "ios",
   },
 }));
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   deleteItemAsync: vi.fn(),
   getItemAsync: vi.fn(),
   setItemAsync: vi.fn(),

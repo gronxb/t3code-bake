@@ -2,7 +2,7 @@ import { expect, it, vi } from "vite-plus/test";
 
 import { createNativeReviewDiffSourceLoader } from "./nativeReviewDiffSource";
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   Paths: { document: "test-documents" },
   File: class {
     create() {}

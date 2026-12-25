@@ -97,9 +97,9 @@ function RawView({
   );
 }
 
-vi.mock("expo", () => ({ requireNativeView: () => RawView }));
-vi.mock("react-native", () => ({
-  StyleSheet: { absoluteFill: {} },
+vi.mock("../../platform/native-modules", () => ({ requireNativeView: () => RawView }));
+vi.mock("../../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
+vi.mock("../../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../components/ui/AppActivityIndicator", () => ({

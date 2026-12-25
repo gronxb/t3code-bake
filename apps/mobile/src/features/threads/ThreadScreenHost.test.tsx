@@ -10,7 +10,7 @@ const screen = vi.hoisted(() => ({
   props: null as null | Record<string, unknown>,
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../components/ui/ScreenContent", () => ({

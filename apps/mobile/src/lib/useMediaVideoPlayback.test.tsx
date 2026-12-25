@@ -2,7 +2,7 @@ import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { AppStateStatus } from "react-native";
+import type { AppStateStatus } from "@bake-native/react";
 import { expect, it, vi } from "vite-plus/test";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
@@ -15,10 +15,10 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn<() => Promise<void>>(),
   thumbnail: vi.fn<(key: string, source: unknown, signal: AbortSignal) => Promise<null>>(),
 }));
-vi.mock("@react-navigation/native", () => ({ useIsFocused: () => mocks.focused }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
-  StyleSheet: { absoluteFill: {} },
+vi.mock("@react-navigation/core", () => ({ useIsFocused: () => mocks.focused }));
+vi.mock("../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
+vi.mock("../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   Pressable: ({
     children,
@@ -33,6 +33,8 @@ vi.mock("react-native", () => ({
       {children}
     </button>
   ),
+}));
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return mocks.appState;
@@ -43,7 +45,7 @@ vi.mock("react-native", () => ({
     },
   },
 }));
-vi.mock("expo", async () => {
+vi.mock("../platform/native-modules", async () => {
   const { useSyncExternalStore } = await import("react");
   return {
     requireOptionalNativeModule: () => null,
@@ -53,8 +55,8 @@ vi.mock("expo", async () => {
     },
   };
 });
-vi.mock("expo/fetch", () => ({ fetch: vi.fn() }));
-vi.mock("expo-video", async () => {
+vi.mock("../platform/fetch", () => ({ fetch: vi.fn() }));
+vi.mock("../platform/absent/video", async () => {
   const { useState } = await import("react");
   return {
     useVideoPlayer: (
@@ -75,12 +77,12 @@ vi.mock("expo-video", async () => {
     ),
   };
 });
-vi.mock("expo-audio", () => ({
+vi.mock("../platform/absent/audio", () => ({
   AudioModule: { setAudioSessionOwner: vi.fn() },
   setAudioModeAsync: vi.fn().mockResolvedValue(undefined),
   setIsAudioActiveAsync: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock("expo-image", () => ({ Image: () => null }));
+vi.mock("../platform/image", () => ({ Image: () => null }));
 vi.mock("../components/ui/AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 vi.mock("../components/ui/AppSymbol", () => ({ SymbolView: () => null }));
 vi.mock("../components/ui/AppText", () => ({

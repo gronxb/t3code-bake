@@ -1,4 +1,4 @@
-import type { NavigationState, PartialState } from "@react-navigation/native";
+import type { NavigationState, PartialState } from "@react-navigation/core";
 import { expect, it, vi } from "vite-plus/test";
 
 const harness = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ const harness = vi.hoisted(() => ({
   deferred: null as Array<() => void> | null,
 }));
 
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   StackActions: { replace: vi.fn() },
   CommonActions: {
     replaceParams: (params: object) => ({ type: "REPLACE_PARAMS", payload: { params } }),

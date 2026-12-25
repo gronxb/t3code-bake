@@ -5,7 +5,7 @@ import { vi } from "vite-plus/test";
 
 const openDatabaseAsync = vi.hoisted(() => vi.fn());
 
-vi.mock("expo-sqlite", () => ({ openDatabaseAsync }));
+vi.mock("../platform/sqlite", () => ({ openDatabaseAsync }));
 
 import * as MobileDatabase from "./mobile-database";
 

@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   navigation: { setParams: vi.fn<(params: Partial<PullRequestEnvironmentTarget>) => void>() },
 }));
 
-vi.mock("@react-navigation/native", async () => {
+vi.mock("@react-navigation/core", async () => {
   const { useEffect } = await import("react");
   return {
     useNavigation: () => mocks.navigation,

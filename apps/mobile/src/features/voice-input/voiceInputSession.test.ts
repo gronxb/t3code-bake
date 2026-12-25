@@ -12,7 +12,7 @@ const audio = vi.hoisted(() => ({
   setMode: vi.fn(async (_mode: unknown) => {}),
   setActive: vi.fn(async (_active: boolean) => {}),
 }));
-vi.mock("expo-audio", () => ({
+vi.mock("../../platform/absent/audio", () => ({
   AudioModule: {},
   setAudioModeAsync: audio.setMode,
   setIsAudioActiveAsync: audio.setActive,

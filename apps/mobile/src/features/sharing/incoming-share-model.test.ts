@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
-import type { ResolvedSharePayload, SharePayload } from "expo-sharing";
+import type { ResolvedSharePayload, SharePayload } from "../../platform/absent/sharing";
 
 import {
   buildIncomingShareDraft,
@@ -15,7 +15,7 @@ const nativeImage = vi.hoisted(() => ({
   resize: vi.fn(),
 }));
 
-vi.mock("expo-image-manipulator", () => ({
+vi.mock("../../platform/absent/pickers", () => ({
   SaveFormat: { PNG: "png", JPEG: "jpeg" },
   ImageManipulator: {
     manipulate: (source: string | { width: number; height: number }) => {

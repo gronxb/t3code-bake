@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
-import type { ImagePickerAsset } from "expo-image-picker";
+import type { ImagePickerAsset } from "../platform/absent/pickers";
 
 // Bytes of image files the tests create, so stored attachments can be read back and measured.
 const imageFiles = new Map<string, string>();
@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   release: vi.fn(),
 }));
 
-vi.mock("expo-file-system", () => {
+vi.mock("../platform/file-system", () => {
   class Directory {
     readonly uri: string;
 
@@ -89,9 +89,9 @@ vi.mock("expo-file-system", () => {
   };
 });
 
-vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: mocks.pickMedia }));
-vi.mock("expo-document-picker", () => ({ getDocumentAsync: mocks.pickFile }));
-vi.mock("expo-image-manipulator", () => ({
+vi.mock("../platform/absent/pickers", () => ({ launchImageLibraryAsync: mocks.pickMedia }));
+vi.mock("../platform/absent/pickers", () => ({ getDocumentAsync: mocks.pickFile }));
+vi.mock("../platform/absent/pickers", () => ({
   SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
   ImageManipulator: { manipulate: mocks.manipulate },
 }));

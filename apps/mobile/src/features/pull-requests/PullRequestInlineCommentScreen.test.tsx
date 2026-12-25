@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => {
     markLoaded,
   };
 });
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   Directory: class {
     create() {}
   },
@@ -44,11 +44,11 @@ vi.mock("@t3tools/client-runtime/state/runtime", async (importOriginal) => {
       (mocks.saving = runtime.settlePromise(execute)),
   };
 });
-vi.mock("react-native", () => ({
-  AppState: { addEventListener: () => ({ remove() {} }) },
+vi.mock("@bake-native/react", () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
+vi.mock("../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ goBack: mocks.goBack, isFocused: mocks.isFocused }),
   useFocusEffect: () => {},
 }));

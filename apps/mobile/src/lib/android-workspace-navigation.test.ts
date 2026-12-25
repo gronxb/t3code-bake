@@ -15,9 +15,9 @@ const requireFromCore = NodeModule.createRequire(corePackage);
 const { CommonActions, StackActions, StackRouter } = requireFromCore(
   "@react-navigation/routers",
 ) as {
-  readonly CommonActions: typeof import("@react-navigation/native").CommonActions;
-  readonly StackActions: typeof import("@react-navigation/native").StackActions;
-  readonly StackRouter: typeof import("@react-navigation/native").StackRouter;
+  readonly CommonActions: typeof import("@react-navigation/core").CommonActions;
+  readonly StackActions: typeof import("@react-navigation/core").StackActions;
+  readonly StackRouter: typeof import("@react-navigation/core").StackRouter;
 };
 const router = StackRouter({});
 const options = {

@@ -16,8 +16,8 @@ const requireFromCore = NodeModule.createRequire(
   requireFromNative.resolve("@react-navigation/core/package.json"),
 );
 const { StackActions, StackRouter } = requireFromCore("@react-navigation/routers") as {
-  readonly StackActions: typeof import("@react-navigation/native").StackActions;
-  readonly StackRouter: typeof import("@react-navigation/native").StackRouter;
+  readonly StackActions: typeof import("@react-navigation/core").StackActions;
+  readonly StackRouter: typeof import("@react-navigation/core").StackRouter;
 };
 
 const base = StackRouter({});

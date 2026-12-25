@@ -120,10 +120,9 @@ const { Children, Nothing } = vi.hoisted(() => ({
   Children: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   Nothing: () => null,
 }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../platform/views", () => ({
   View: Children,
-  RefreshControl: Nothing,
   Pressable: ({
     children,
     onPress,
@@ -138,14 +137,15 @@ vi.mock("react-native", () => ({
     </button>
   ),
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
+vi.mock("../../platform/react-native-gaps", () => ({ RefreshControl: Nothing }));
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 vi.mock("../../native/NativeScrollViewMarker", () => ({ NativeScrollView: Nothing }));
 vi.mock("../../native/native-layout-metrics", () => ({ useNativeColumnLayoutMetrics: () => null }));
 vi.mock("../../components/ui/useBarInset", () => ({
   useContentTopInset: () => 0,
   useContentBottomInset: () => 0,
 }));
-vi.mock("@legendapp/list/react-native", () => ({
+vi.mock("../../platform/list", () => ({
   LegendList: <T,>(props: {
     data: ReadonlyArray<T>;
     keyExtractor: (item: T) => string;

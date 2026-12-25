@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   close: vi.fn(),
 }));
 vi.mock("./attachmentDownload", () => ({ downloadAttachmentForPreview: mocks.download }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   File: class {
     open() {
       return { readBytes: mocks.read, close: mocks.close };

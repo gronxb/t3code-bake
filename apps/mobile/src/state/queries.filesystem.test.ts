@@ -18,8 +18,8 @@ vi.mock("react", async (importOriginal) => ({
   useMemo: <A>(factory: () => A) => factory(),
   useState: <A>(value: A) => [value, vi.fn()],
 }));
-vi.mock("gt-react-native", async (importOriginal) => {
-  const gt = await importOriginal<typeof import("gt-react-native")>();
+vi.mock("gt-react", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react")>();
   // The testing entry renders the English source with no provider and no React.
   const sourceGT = await gt.getGT();
   return { ...gt, useGT: () => sourceGT, useMessages: () => gt.mSource };

@@ -13,7 +13,7 @@ type InputProps = {
 
 const inputs = vi.hoisted(() => new Map<string, InputProps>());
 
-vi.mock("react-native", () => ({
+vi.mock("../../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../../components/ui/AppText", () => ({

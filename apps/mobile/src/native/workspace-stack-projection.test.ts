@@ -1,5 +1,5 @@
 import * as NodeModule from "node:module";
-import type { ParamListBase, StackNavigationState } from "@react-navigation/native";
+import type { ParamListBase, StackNavigationState } from "@react-navigation/core";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -20,7 +20,7 @@ const requireNavigation = NodeModule.createRequire(
   NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
 );
 const { StackRouter } = requireNavigation("@react-navigation/routers") as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
+  StackRouter: typeof import("@react-navigation/core").StackRouter;
 };
 
 const home = { key: "home", name: "Home" };

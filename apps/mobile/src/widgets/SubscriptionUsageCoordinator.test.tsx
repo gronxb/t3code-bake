@@ -14,11 +14,11 @@ const harness = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: { OS: "ios" },
 }));
 
-vi.mock("expo-linking", () => ({
+vi.mock("../platform/linking", () => ({
   createURL: (path: string) => `t3://${path}`,
 }));
 

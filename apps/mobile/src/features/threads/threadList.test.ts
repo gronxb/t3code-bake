@@ -35,8 +35,8 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { MenuAction } from "@react-native-menu/menu";
-import { mSource } from "gt-react-native";
+import type { MenuAction } from "../../platform/menu";
+import { mSource } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { MessageResolver } from "../../i18n/messages";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";

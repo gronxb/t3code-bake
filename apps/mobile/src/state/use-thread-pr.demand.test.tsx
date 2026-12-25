@@ -30,7 +30,7 @@ const fixture = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return fixture.active;

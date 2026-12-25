@@ -8,7 +8,7 @@ const nativeInput = vi.hoisted(() => ({
 }));
 // Mirrors React Native's TextInput: a commit whose `value` differs from the last native text
 // writes that value to the native field.
-vi.mock("react-native", async () => {
+vi.mock("../../platform/views", async () => {
   const { useLayoutEffect, useState } = await import("react");
   return {
     View: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

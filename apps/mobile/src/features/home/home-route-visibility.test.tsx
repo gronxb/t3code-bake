@@ -11,7 +11,7 @@ import {
 } from "../../native/v5-workspace-context";
 
 // The Thread in the detail column is the focused route on iPad split view.
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ isFocused: () => false }),
 }));
 

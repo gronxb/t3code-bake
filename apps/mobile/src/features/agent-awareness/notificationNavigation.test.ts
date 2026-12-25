@@ -1,5 +1,5 @@
-import type { NotificationResponse } from "expo-notifications";
-import * as Notifications from "expo-notifications";
+import type { NotificationResponse } from "../../platform/absent/notifications";
+import * as Notifications from "../../platform/absent/notifications";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { consumeAndroidLaunchIntent } from "../../native/androidLaunchIntent";
@@ -13,7 +13,7 @@ import {
 
 const readyQueue = vi.hoisted(() => [] as Array<() => void>);
 
-vi.mock("expo-notifications", () => ({
+vi.mock("../../platform/absent/notifications", () => ({
   setNotificationHandler: vi.fn(),
   addNotificationResponseReceivedListener: vi.fn(() => ({ remove: vi.fn() })),
   getLastNotificationResponseAsync: vi.fn(),

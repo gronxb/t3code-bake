@@ -2,11 +2,11 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import { vi } from "vite-plus/test";
 
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: { OS: "ios" },
 }));
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../platform/secure-store", () => ({
   deleteItemAsync: vi.fn(),
   getItemAsync: vi.fn(),
   setItemAsync: vi.fn(),

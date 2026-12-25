@@ -137,7 +137,7 @@ const composerAttachmentCleanupMocks = vi.hoisted(() => ({
 }));
 
 const pickMedia = vi.hoisted(() => vi.fn());
-vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: pickMedia }));
+vi.mock("../platform/absent/pickers", () => ({ launchImageLibraryAsync: pickMedia }));
 
 const incomingShareStorageMocks = vi.hoisted(() => ({
   load: vi.fn<typeof import("../features/sharing/incoming-share-storage").loadIncomingShareDrafts>(
@@ -145,7 +145,7 @@ const incomingShareStorageMocks = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   Directory: composerDraftFileMocks.Directory,
   File: composerDraftFileMocks.File,
   FileMode: {},

@@ -32,7 +32,7 @@ vi.mock("./threads", () => ({
   threadEnvironment: { setModelSelection: {} },
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   Directory: class {
     create() {}
   },

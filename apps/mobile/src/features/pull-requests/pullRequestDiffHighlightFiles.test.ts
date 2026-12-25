@@ -14,7 +14,7 @@ import {
   createPullRequestDiffHighlightFiles,
 } from "./pullRequestDiffHighlightFiles";
 
-vi.mock("react-native-nitro-modules", async () => {
+vi.mock("../../platform/absent/nitro", async () => {
   const { createWasmHighlightsModule } = await import("../../lib/highlights.testing");
   const highlights = createWasmHighlightsModule();
   return { NitroModules: { hasHybridObject: () => true, createHybridObject: () => highlights } };

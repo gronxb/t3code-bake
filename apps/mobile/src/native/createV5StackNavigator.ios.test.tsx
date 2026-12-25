@@ -1,17 +1,17 @@
-import type { ParamListBase, StackNavigationState } from "@react-navigation/native";
+import type { ParamListBase, StackNavigationState } from "@react-navigation/core";
 import { act, createContext, type ComponentProps, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { Stack as NativeStack } from "react-native-screens";
+import type { Stack as NativeStack } from "../platform/screens";
 import { expect, it, vi } from "vite-plus/test";
 
 type ScreenProps = ComponentProps<typeof NativeStack.Screen>;
 const screens = vi.hoisted(() => new Map<string, ScreenProps>());
 
-vi.mock("react-native", () => ({
-  StyleSheet: { flatten: (style: unknown) => style },
+vi.mock("../platform/style", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => children,
 }));
-vi.mock("react-native-screens", () => ({
+vi.mock("../platform/screens", () => ({
   Stack: {
     Host: ({ children }: { children?: ReactNode }) => children,
     Screen: (props: ScreenProps) => {
@@ -20,12 +20,12 @@ vi.mock("react-native-screens", () => ({
     },
   },
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   NavigationContext: createContext(undefined),
   NavigationRouteContext: createContext(undefined),
   usePreventRemoveContext: () => ({ preventedRoutes: {} }),
 }));
-vi.mock("@react-navigation/native-stack", () => ({ NativeStackView: () => null }));
+vi.mock("../platform/native-stack", () => ({ NativeStackView: () => null }));
 vi.mock("./V5StackHeader.ios", () => ({ V5StackHeader: () => null }));
 vi.mock("./NativeColumnContent.ios", () => ({ NativeColumnContent: () => null }));
 vi.mock("./NativeScrollViewMarker", () => ({

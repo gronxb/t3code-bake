@@ -12,7 +12,7 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import { OrchestrationDispatchCommandError } from "@t3tools/contracts/orchestrationDispatch";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as RpcClientError from "effect/rpc/RpcClientError";
 import * as Socket from "effect/socket/Socket";
@@ -20,7 +20,7 @@ import { onTestFinished, vi } from "vite-plus/test";
 
 const outboxFiles = vi.hoisted(() => new Map<string, string | Error>());
 
-vi.mock("expo-file-system", () => {
+vi.mock("../platform/file-system", () => {
   class Directory {
     create() {}
 

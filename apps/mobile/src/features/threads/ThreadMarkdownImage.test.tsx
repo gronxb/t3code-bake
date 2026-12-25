@@ -18,23 +18,33 @@ const harness = vi.hoisted(() => ({
   presentationSources: [] as string[],
 }));
 
-vi.mock("react-native", () => {
+vi.mock("../../platform/host-platform", () => {
+  const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
+    <div data-style={JSON.stringify(style)}>{children}</div>
+  );
+  return { Platform: { OS: "ios" } };
+});
+vi.mock("../../platform/views", () => {
   const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
     <div data-style={JSON.stringify(style)}>{children}</div>
   );
   return {
-    Platform: { OS: "ios" },
     Pressable: (props: HandlerProps & { children?: ReactNode; style?: unknown }) => {
       harness.pressable = props;
       const label = (props as { accessibilityLabel?: string }).accessibilityLabel;
       if (label) harness.pressablesByLabel[label] = props;
       return <View style={props.style}>{props.children}</View>;
     },
-    StyleSheet: { absoluteFill: {} },
     View,
   };
 });
-vi.mock("react-native-gesture-handler", () => {
+vi.mock("../../platform/style", () => {
+  const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
+    <div data-style={JSON.stringify(style)}>{children}</div>
+  );
+  return { StyleSheet: { absoluteFill: {} } };
+});
+vi.mock("../../platform/gestures", () => {
   // Records each gesture's callbacks so a test can drive the worklets with native-shaped events.
   const builder = (kind: string) => () => {
     const handlers: GestureHandlers = {};
@@ -55,7 +65,7 @@ vi.mock("react-native-gesture-handler", () => {
     GestureDetector: ({ children }: { children?: ReactNode }) => children,
   };
 });
-vi.mock("react-native-reanimated", async () => {
+vi.mock("../../platform/reanimated", async () => {
   const { useState } = await import("react");
   return {
     default: { View: ({ children }: { children?: ReactNode }) => <div>{children}</div> },
@@ -72,7 +82,7 @@ vi.mock("react-native-reanimated", async () => {
       })[0],
   };
 });
-vi.mock("expo-image", () => ({
+vi.mock("../../platform/image", () => ({
   Image: (props: {
     onError: () => void;
     onLoad: (event: { source: { width: number; height: number } }) => void;
@@ -82,10 +92,10 @@ vi.mock("expo-image", () => ({
     return <img alt="" />;
   },
 }));
-vi.mock("expo/fetch", () => ({ fetch: vi.fn() }));
-vi.mock("react-native-svg", () => ({ parse: vi.fn(), SvgAst: () => null }));
+vi.mock("../../platform/fetch", () => ({ fetch: vi.fn() }));
+vi.mock("../../platform/svg", () => ({ parse: vi.fn(), SvgAst: () => null }));
 // The published build of the CSS middleware requires React Native itself; its source runs on the mocks.
-vi.mock("react-native-svg/css", () => vi.importActual("react-native-svg/src/css/css.tsx"));
+vi.mock("../../platform/svg-css", () => vi.importActual("react-native-svg/src/css/css.tsx"));
 vi.mock("../../components/ui/AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
@@ -100,7 +110,7 @@ vi.mock("../../components/ui/NativePresentation", () => ({
 vi.mock("../../state/mediaActions", () => ({ useMediaActions: () => ({ actions: [] }) }));
 vi.mock("../../state/assets", () => ({ useImageAssetUrlState: vi.fn() }));
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { parse, type JsxAST, type XmlAST } from "react-native-svg";
+import { parse, type JsxAST, type XmlAST } from "../../platform/svg";
 
 import { FilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { filePreviewSourceIdentifier } from "../../lib/filePreviewGallery";

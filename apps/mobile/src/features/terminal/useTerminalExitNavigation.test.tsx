@@ -5,7 +5,7 @@ import { expect, it, vi } from "vite-plus/test";
 
 const harness = vi.hoisted(() => ({ navigation: undefined as unknown }));
 
-vi.mock("@react-navigation/native", async () => {
+vi.mock("@react-navigation/core", async () => {
   const { createRequire } = await import("node:module");
   const requireNavigation = createRequire(
     createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
@@ -24,9 +24,9 @@ const requireNavigation = NodeModule.createRequire(
 const { StackRouter, StackActions, CommonActions } = requireNavigation(
   "@react-navigation/routers",
 ) as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-  StackActions: typeof import("@react-navigation/native").StackActions;
-  CommonActions: typeof import("@react-navigation/native").CommonActions;
+  StackRouter: typeof import("@react-navigation/core").StackRouter;
+  StackActions: typeof import("@react-navigation/core").StackActions;
+  CommonActions: typeof import("@react-navigation/core").CommonActions;
 };
 
 type Action = Parameters<ReturnType<typeof StackRouter>["getStateForAction"]>[1];

@@ -4,7 +4,7 @@ import * as NodeCrypto from "node:crypto";
 
 import { beforeEach, vi } from "vite-plus/test";
 import { describe, expect, it } from "@effect/vitest";
-import Constants from "expo-constants";
+import Constants from "../../platform/constants";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Exit from "effect/Exit";
@@ -44,8 +44,8 @@ import {
   type AgentAwarenessRegistrationError,
   type AgentAwarenessRegistrationServices,
 } from "./remoteRegistration";
-import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
+import * as Notifications from "../../platform/absent/notifications";
+import { Platform } from "../../platform/host-platform";
 
 vi.mock("./androidNotifications", () => ({
   supportsAndroidAgentNotifications: vi.fn(() => true),
@@ -83,7 +83,7 @@ const registrationRecordStore = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock("expo-constants", () => ({
+vi.mock("../../platform/constants", () => ({
   default: {
     expoConfig: {
       version: "1.0.0",
@@ -92,7 +92,7 @@ vi.mock("expo-constants", () => ({
   },
 }));
 
-vi.mock("expo-widgets", () => ({
+vi.mock("../../platform/absent/widgets", () => ({
   addPushToStartTokenListener: vi.fn(() => ({ remove: vi.fn() })),
 }));
 
@@ -117,7 +117,7 @@ vi.mock("../../state/server", () => ({
   environmentServerConfigsAtom: Symbol("environmentServerConfigsAtom"),
 }));
 
-vi.mock("expo-notifications", () => ({
+vi.mock("../../platform/absent/notifications", () => ({
   AndroidImportance: { NONE: 0, HIGH: 4 },
   getNotificationChannelAsync: vi.fn(() => Promise.resolve(null)),
   addPushTokenListener: vi.fn(() => ({ remove: vi.fn() })),
@@ -125,7 +125,7 @@ vi.mock("expo-notifications", () => ({
   getPermissionsAsync: vi.fn(() => Promise.resolve({ granted: true })),
 }));
 
-vi.mock("expo-crypto", () => ({
+vi.mock("../../platform/crypto", () => ({
   CryptoDigestAlgorithm: {
     SHA1: "SHA-1",
     SHA256: "SHA-256",
@@ -145,13 +145,13 @@ vi.mock("expo-crypto", () => ({
   },
 }));
 
-vi.mock("expo", async () => {
+vi.mock("../../platform/native-modules", async () => {
   const { createNodeDpopKeysModule } = await import("../cloud/dpop.testing");
   const dpopKeys = createNodeDpopKeysModule();
   return { requireNativeModule: () => dpopKeys };
 });
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   getItemAsync: (key: string) => Promise.resolve(secureStore.get(key) ?? null),
   setItemAsync: (key: string, value: string) => {
     secureStore.set(key, value);
@@ -159,7 +159,7 @@ vi.mock("expo-secure-store", () => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/host-platform", () => ({
   Platform: {
     get OS() {
       return "ios";
@@ -168,6 +168,8 @@ vi.mock("react-native", () => ({
       return "18.0";
     },
   },
+}));
+vi.mock("@bake-native/react", () => ({
   AppState: {
     addEventListener: (_event: string, listener: (state: string) => void) => {
       appStateMock.listeners.push(listener);

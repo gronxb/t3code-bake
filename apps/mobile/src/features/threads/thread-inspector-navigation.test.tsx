@@ -12,11 +12,11 @@ const harness = vi.hoisted(() => ({
   inspectorSupported: true,
 }));
 
-vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
 vi.mock("../layout/AdaptiveWorkspaceLayout", () => ({
   useWorkspacePaneState: () => ({ fileInspector: { supported: harness.inspectorSupported } }),
 }));
-vi.mock("@react-navigation/native", async () => {
+vi.mock("@react-navigation/core", async () => {
   const { createRequire } = await import("node:module");
   const requireNavigation = createRequire(
     createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
@@ -39,8 +39,8 @@ const requireNavigation = NodeModule.createRequire(
   NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
 );
 const { StackRouter, StackActions } = requireNavigation("@react-navigation/routers") as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-  StackActions: typeof import("@react-navigation/native").StackActions;
+  StackRouter: typeof import("@react-navigation/core").StackRouter;
+  StackActions: typeof import("@react-navigation/core").StackActions;
 };
 
 function setup(fromAgents: boolean, fullscreen = false, inspectorSupported = true) {

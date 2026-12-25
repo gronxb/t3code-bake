@@ -10,9 +10,9 @@ const requireNavigation = NodeModule.createRequire(
   NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
 );
 const { StackRouter, CommonActions } = requireNavigation("@react-navigation/routers") as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-  CommonActions: typeof import("@react-navigation/native").CommonActions;
-  StackActions: typeof import("@react-navigation/native").StackActions;
+  StackRouter: typeof import("@react-navigation/core").StackRouter;
+  CommonActions: typeof import("@react-navigation/core").CommonActions;
+  StackActions: typeof import("@react-navigation/core").StackActions;
 };
 
 describe("draft thread handoff", () => {

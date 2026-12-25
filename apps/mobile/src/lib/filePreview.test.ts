@@ -72,7 +72,7 @@ vi.mock("../features/read-aloud/playback", () => ({
     stop: vi.fn(),
   },
 }));
-vi.mock("expo-audio", () => ({
+vi.mock("../platform/absent/audio", () => ({
   AudioModule: { setAudioSessionOwner: audio.setSessionOwner },
   useAudioPlayer: () => audio.player,
   createAudioPlayer: () => audio.player,
@@ -80,23 +80,23 @@ vi.mock("expo-audio", () => ({
   setAudioModeAsync: audio.setAudioMode,
   setIsAudioActiveAsync: audio.setActive,
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   createNavigationContainerRef: () => ({ isReady: () => false }),
   useIsFocused: () => true,
   useNavigation: () => ({ navigate: audio.navigate }),
   useRoute: () => ({ name: "Thread", params: {} }),
   useFocusEffect: (callback: () => (() => void) | undefined) => useEffect(callback, [callback]),
 }));
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: { OS: "android", select: (values: { android?: unknown }) => values.android },
-  StyleSheet: { create: (styles: unknown) => styles },
+}));
+vi.mock("../platform/style", () => ({ StyleSheet: { create: (styles: unknown) => styles } }));
+vi.mock("@bake-native/react", () => ({
   useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
-  Text: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
   AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) },
-  AccessibilityInfo: {
-    isReduceMotionEnabled: async () => true,
-    addEventListener: () => ({ remove() {} }),
-  },
+}));
+vi.mock("../platform/views", () => ({
+  Text: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
   View: ({ children }: { children?: ReactNode }) => createElement("div", null, children),
   ScrollView: ({ children }: { children?: ReactNode }) => createElement("div", null, children),
   Pressable: (props: {
@@ -117,6 +117,12 @@ vi.mock("react-native", () => ({
       props.children,
     ),
 }));
+vi.mock("../platform/react-native-gaps", () => ({
+  AccessibilityInfo: {
+    isReduceMotionEnabled: async () => true,
+    addEventListener: () => ({ remove() {} }),
+  },
+}));
 vi.mock("../components/PierreEntryIcon", () => ({ PierreEntryIcon: () => null }));
 vi.mock("../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
@@ -126,7 +132,7 @@ vi.mock("../components/ui/Button", () => ({
   Button: (props: { label: string; onPress(): void; disabled?: boolean }) =>
     createElement("button", { onClick: props.onPress, disabled: props.disabled }, props.label),
 }));
-vi.mock("expo", () => ({
+vi.mock("../platform/native-modules", () => ({
   requireNativeModule: () => ({ is24HourFormat: () => true }),
   useEvent: (_player: unknown, _event: unknown, initial: unknown) => initial,
   useReleasingSharedObjectWithLifecycle: (
@@ -141,7 +147,7 @@ vi.mock("expo", () => ({
     return player;
   },
 }));
-vi.mock("expo-video", () => ({
+vi.mock("../platform/absent/video", () => ({
   useVideoPlayer: () => audio.video,
   VideoView: () => null,
 }));
@@ -239,7 +245,7 @@ vi.mock("../native/SelectableMarkdownText", () => ({
     );
   },
 }));
-vi.mock("@legendapp/list/keyboard", () => ({
+vi.mock("../platform/list", () => ({
   KeyboardAwareLegendList: (props: {
     data: ThreadFeedEntry[];
     renderItem(info: { item: ThreadFeedEntry; index: number }): ReactNode;
@@ -248,17 +254,17 @@ vi.mock("@legendapp/list/keyboard", () => ({
       createElement("div", { key: item.id }, props.renderItem({ item, index })),
     ),
 }));
-vi.mock("react-native-keyboard-controller", () => ({
+vi.mock("../platform/keyboard", () => ({
   KeyboardController: { dismiss: vi.fn() },
 }));
-vi.mock("react-native-nitro-modules", () => ({
+vi.mock("../platform/absent/nitro", () => ({
   NitroModules: { hasHybridObject: () => false },
 }));
-vi.mock("@legendapp/list/react-native", () => ({
+vi.mock("../platform/list", () => ({
   useViewabilityAmount: (callback: (token: { sizeVisible: number }) => void) =>
     useEffect(() => callback({ sizeVisible: 1 }), [callback]),
 }));
-vi.mock("react-native-reanimated", () => {
+vi.mock("../platform/reanimated", () => {
   const transition = { delay: () => transition, duration: () => transition };
   return {
     default: { View: ({ children }: { children?: ReactNode }) => children },
@@ -267,14 +273,14 @@ vi.mock("react-native-reanimated", () => {
     FadeInUp: transition,
   };
 });
-vi.mock("react-native-safe-area-context", () => ({
+vi.mock("../platform/safe-area", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
-vi.mock("expo-haptics", () => ({ selectionAsync: async () => {} }));
-vi.mock("expo-image", () => ({ Image: () => null }));
-vi.mock("expo/fetch", () => ({}));
-vi.mock("react-native-svg", () => ({}));
-vi.mock("uniwind", () => ({}));
+vi.mock("../platform/haptics", () => ({ selectionAsync: async () => {} }));
+vi.mock("../platform/image", () => ({ Image: () => null }));
+vi.mock("../platform/fetch", () => ({}));
+vi.mock("../platform/svg", () => ({}));
+vi.mock("../platform/uniwind", () => ({}));
 vi.mock("../components/ui/Dialog", () => ({}));
 vi.mock("../components/ui/Sheet", () => ({
   Sheet: ({ children }: { children?: ReactNode }) => children,
@@ -362,12 +368,12 @@ vi.mock("../features/layout/AdaptiveWorkspaceLayout", () => ({
 vi.mock("../features/threads/thread-workflow-opening", () => ({ useWorkflowOpening: () => null }));
 vi.mock("../features/threads/useFileChipShare", () => ({ useFileChipShare: () => vi.fn() }));
 vi.mock("../features/threads/ZoomableImagePressable", async () => {
-  const { Pressable } = await import("react-native");
+  const { Pressable } = await import("../platform/react-native-gaps");
   return { ZoomableImagePressable: Pressable };
 });
 vi.mock("../features/review/ReviewCommentCard", () => ({ useReviewCommentColors: () => ({}) }));
 vi.mock("../features/prompt-links/prompt-link-actions", () => ({}));
-vi.mock("@react-navigation/elements", async () => {
+vi.mock("../platform/native-stack", async () => {
   const { createContext } = await import("react");
   return { HeaderHeightContext: createContext(0) };
 });

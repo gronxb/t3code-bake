@@ -116,7 +116,7 @@ const fileSystemMocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   Directory: fileSystemMocks.Directory,
   File: fileSystemMocks.File,
   Paths: { document: "/documents" },

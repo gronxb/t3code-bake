@@ -23,7 +23,7 @@ vi.mock("./subscriptionUsageWidgetPresence", () => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return fixture.appState;
@@ -33,6 +33,8 @@ vi.mock("react-native", () => ({
       return { remove: () => fixture.appStateListeners.delete(listener) };
     },
   },
+}));
+vi.mock("../platform/react-native-gaps", () => ({
   AccessibilityInfo: { addEventListener: vi.fn(), isReduceMotionEnabled: vi.fn() },
 }));
 

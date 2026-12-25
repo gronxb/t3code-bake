@@ -1,4 +1,4 @@
-import { AppState } from "react-native";
+import { AppState } from "@bake-native/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -10,14 +10,14 @@ import {
   type AppUpdateEnvironment,
 } from "./app-updates";
 
-vi.mock("expo-updates", () => ({
+vi.mock("../../platform/absent/updates", () => ({
   isEnabled: true,
   checkForUpdateAsync: vi.fn(),
   fetchUpdateAsync: vi.fn(),
   reloadAsync: vi.fn(),
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: {
     currentState: "active",
     addEventListener: vi.fn(() => ({ remove: vi.fn() })),

@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   collections: 0,
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: {
     addEventListener: (event: string, listener: (state?: string) => void) => {
       const listeners = mocks.listeners.get(event) ?? new Set();
@@ -15,7 +15,7 @@ vi.mock("react-native", () => ({
     },
   },
 }));
-vi.mock("react-native-worklets", () => ({
+vi.mock("../platform/worklets", () => ({
   scheduleOnUI: () => {
     mocks.collections += 1;
   },

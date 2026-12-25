@@ -21,18 +21,16 @@ vi.mock("react", () => ({
   useRef: <A>(current: A) => ({ current }),
   useState: <A>(initial: A) => [initial, () => {}],
 }));
-vi.mock("react-native", () => ({
-  Alert: { alert: vi.fn() },
-  Platform: { OS: "android" },
-  ToastAndroid: { show: state.toast, SHORT: 0 },
-}));
-vi.mock("gt-react-native", async (importOriginal) => {
-  const gt = await importOriginal<typeof import("gt-react-native")>();
+vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("../platform/host-platform", () => ({ Platform: { OS: "android" } }));
+vi.mock("../platform/react-native-gaps", () => ({ ToastAndroid: { show: state.toast, SHORT: 0 } }));
+vi.mock("gt-react", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react")>();
   // The testing entry renders the English source with no provider and no React.
   const sourceGT = await gt.getGT();
   return { ...gt, useGT: () => sourceGT, useMessages: () => gt.mSource };
 });
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ navigate: state.navigate }),
 }));
 vi.mock("./markdownLinks", () => ({
@@ -69,7 +67,7 @@ vi.mock("./saveToMediaLibrary", () => ({
     mimeType === "image/png" ? "image" : mimeType === "video/mp4" ? "video" : null,
   saveToMediaLibrary: state.saveImage,
 }));
-vi.mock("expo-haptics", () => ({
+vi.mock("../platform/haptics", () => ({
   notificationAsync: async () => {},
   NotificationFeedbackType: { Success: "success" },
 }));

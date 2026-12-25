@@ -1,6 +1,6 @@
 import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import type { KeyboardEventData } from "react-native-keyboard-controller";
+import type { KeyboardEventData } from "../../platform/keyboard";
 import { expect, it, vi } from "vite-plus/test";
 
 const listeners = vi.hoisted(() => new Map<string, Set<(event: KeyboardEventData) => void>>());
@@ -18,7 +18,7 @@ vi.mock("react-native-keyboard-controller/src/bindings", () => ({
   KeyboardControllerNative: { dismiss: () => {} },
 }));
 // Vite cannot load the package root, so serve its real module over the same bindings.
-vi.mock("react-native-keyboard-controller", async () => ({
+vi.mock("../../platform/keyboard", async () => ({
   ...(await import("react-native-keyboard-controller/src/bindings")),
   ...(await import("react-native-keyboard-controller/src/module")),
 }));

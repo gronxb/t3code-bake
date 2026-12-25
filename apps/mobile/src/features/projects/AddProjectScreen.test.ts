@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import * as NodeModule from "node:module";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { workspaceDetailRouter } from "../layout/workspace/workspace-detail-selection";
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
@@ -46,9 +46,9 @@ function loadRouters() {
     NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
   );
   return requireNavigation("@react-navigation/routers") as {
-    StackRouter: typeof import("@react-navigation/native").StackRouter;
-    StackActions: typeof import("@react-navigation/native").StackActions;
-    CommonActions: typeof import("@react-navigation/native").CommonActions;
+    StackRouter: typeof import("@react-navigation/core").StackRouter;
+    StackActions: typeof import("@react-navigation/core").StackActions;
+    CommonActions: typeof import("@react-navigation/core").CommonActions;
   };
 }
 
@@ -67,15 +67,17 @@ vi.mock("../../components/ui/Button", () => ({ Button: "Button" }));
 vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: "ScrollView" }));
 vi.mock("../settings/components/SettingsScreen", () => ({ SettingsScreen: "SettingsScreen" }));
 vi.mock("../../components/ui/ThemedSwitch", () => ({ ThemedSwitch: "Switch" }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("@bake-native/react", () => ({
   ActivityIndicator: "ActivityIndicator",
   Alert: { alert: state.alert },
+}));
+vi.mock("../../platform/views", () => ({
   Pressable: "Pressable",
   ScrollView: "ScrollView",
   View: "View",
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useRoute: () => state.navigationState?.routes[state.navigationState.index],
   useNavigation: () => ({
     dispatch: state.dispatch,
@@ -96,7 +98,7 @@ vi.mock("@react-navigation/native", () => ({
     push: (name: string, params: unknown) => ({ type: "PUSH", payload: { name, params } }),
   },
 }));
-vi.mock("react-native-safe-area-context", () => ({
+vi.mock("../../platform/safe-area", () => ({
   useSafeAreaInsets: () => ({ bottom: 0 }),
 }));
 vi.mock("../../components/ui/AppSymbol", () => ({ SymbolView: "SymbolView" }));
