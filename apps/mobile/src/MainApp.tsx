@@ -7,7 +7,7 @@ import * as SplashScreen from "./platform/splash-screen";
 import { requireNativeModule } from "./platform/native-modules";
 import { useLocale } from "gt-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AppState, StatusBar } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
 import { Platform } from "./platform/host-platform";
 import { GestureHandlerRootView } from "./platform/gestures";
 import { KeyboardProvider } from "./platform/keyboard";
@@ -412,7 +412,7 @@ function AppContent() {
   const { themeAppearance } = useAppearancePreferences();
   const navigationTheme = useMobileNavigationTheme();
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- matches the Android navigation bar to the app theme, as StatusBar does for the status bar
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- matches the Android navigation bar to the app theme
   useEffect(() => {
     if (Platform.OS !== "android") return;
     void requireNativeModule<{ setNavigationBarStyle(light: boolean): Promise<void> }>(
@@ -429,7 +429,6 @@ function AppContent() {
       <GestureHandlerRootView className="flex-1">
         <KeyboardProvider statusBarTranslucent>
           <SafeAreaProvider>
-            <StatusBar barStyle={themeAppearance === "dark" ? "light-content" : "dark-content"} />
             {/* native-stack needs the theme's dark flag to select dark native headers. */}
             <GlobalVoiceInputControl>
               <NativeLayoutMetricsProvider>

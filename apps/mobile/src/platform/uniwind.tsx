@@ -37,6 +37,8 @@ export function ScopedTheme(props: { readonly theme: string; readonly children: 
 /** Puts the theme's class around its children; `variables` are its values for useResolveClassNames(). */
 export function ScopedVariables(props: {
   readonly variables: ThemeVariables;
+  /** On the app's top box: its color is also what the system bars go by. */
+  readonly className?: string;
   readonly children: ReactNode;
 }) {
   const theme = use(ThemeName);
@@ -52,7 +54,9 @@ export function ScopedVariables(props: {
   );
   return (
     <Variables value={variables}>
-      <View className={`flex-1 theme-${theme} ${dark ? "dark" : ""} ${text}`}>
+      <View
+        className={`flex-1 theme-${theme} ${dark ? "dark" : ""} ${text} ${props.className ?? ""}`}
+      >
         {props.children}
       </View>
     </Variables>

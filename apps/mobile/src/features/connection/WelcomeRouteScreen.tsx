@@ -6,7 +6,7 @@ import type { NativeStackNavigationProp } from "../../platform/native-stack";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "../../platform/views";
-import { StatusBar, StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
 import Animated, { FadeIn } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
@@ -28,13 +28,11 @@ const palettes = {
     background: "#000000",
     foreground: "#ffffff",
     muted: "#aaa9b2",
-    statusBar: "light-content",
   },
   light: {
     background: "#ffffff",
     foreground: "#000000",
     muted: "#6c6b74",
-    statusBar: "dark-content",
   },
 } as const;
 
@@ -98,7 +96,6 @@ export function WelcomeRouteScreen() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {focused ? <StatusBar barStyle={colors.statusBar} /> : null}
       <ScreenScrollView
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
