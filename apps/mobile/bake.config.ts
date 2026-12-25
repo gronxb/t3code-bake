@@ -11,6 +11,7 @@ import {
   platformVariants,
   vectorDrawables,
 } from "./scripts/bake-plugins.ts";
+import { iosInfoPlist } from "./scripts/ios-info-plist.ts";
 
 export default defineConfig({
   renderer: "react",
@@ -29,7 +30,7 @@ export default defineConfig({
   },
   targets: [
     "web",
-    "ios",
+    { target: "ios", infoPlist: iosInfoPlist(process.argv) },
     {
       target: "android",
       // Without the first one, no server connects: the connection listens to the network.

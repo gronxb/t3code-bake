@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
+import { getDeviceLocales } from "../platform/device-locales";
 import { requireOptionalNativeModule } from "../platform/native-modules";
-import { getNativeLocales, msg } from "gt-react";
+import { msg } from "gt-react";
 import { translatableMessage } from "@t3tools/client-runtime/errors";
 
 import {
@@ -36,7 +37,7 @@ export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | nul
   // Availability is a device and OS check; which languages have a model only `prepare` knows.
   if (!native?.isAppleSpeechAvailable?.()) return null;
   const locales = [
-    ...new Set([...getNativeLocales(), Intl.DateTimeFormat().resolvedOptions().locale]),
+    ...new Set([...getDeviceLocales(), Intl.DateTimeFormat().resolvedOptions().locale]),
   ];
   return { prepare: (options) => prepareVoiceTranscription(native, locales, options) };
 }
