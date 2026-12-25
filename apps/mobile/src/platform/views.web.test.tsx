@@ -41,3 +41,28 @@ it("marks a view that only its children take presses for, and adds nothing witho
   expect(at("through").style.pointerEvents).toBe("");
   expect(at("plain").style.pointerEvents).toBe("");
 });
+
+it("gives a press to the inner of two press views only, and through a disabled one", () => {
+  const heard: string[] = [];
+  const at = render(
+    <Pressable onPress={() => heard.push("outer")}>
+      <Pressable testID="inner" onPress={() => heard.push("inner")} />
+      <Pressable testID="held" onLongPress={() => {}} onPress={() => heard.push("held")} />
+      <Pressable testID="silent" />
+      <Pressable testID="off" disabled onPress={() => heard.push("off")}>
+        <View testID="off-content" />
+      </Pressable>
+      <View testID="plain" />
+    </Pressable>,
+  );
+  const press = (name: string) => {
+    heard.length = 0;
+    act(() => at(name).dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    return [...heard];
+  };
+  expect(press("inner")).toEqual(["inner"]);
+  expect(press("held")).toEqual(["held"]);
+  expect(press("silent")).toEqual([]);
+  expect(press("off-content")).toEqual(["outer"]);
+  expect(press("plain")).toEqual(["outer"]);
+});

@@ -116,6 +116,12 @@ export interface PressableProps extends Omit<HostPressableProps, "style">, Omit<
   readonly cancelable?: boolean;
   readonly unstable_pressDelay?: number;
 }
+const keepPress = (event: { stopPropagation(): void }) => event.stopPropagation();
+
+/**
+ * Of two press views, one inside the other, only the inner one hears a press, as the screens were
+ * written for. A click alone would go up to the outer one as well. A disabled one lets it through.
+ */
 export function Pressable(props: PressableProps) {
   const {
     android_ripple: _1,
@@ -123,7 +129,7 @@ export function Pressable(props: PressableProps) {
     unstable_pressDelay: _3,
     ...rest
   } = toHost(props as any) as any;
-  return <HostPressable {...rest} />;
+  return <HostPressable onClick={keepPress} {...rest} />;
 }
 
 export interface TextProps extends Omit<HostTextProps, "style">, Omit<Shared, "style"> {
