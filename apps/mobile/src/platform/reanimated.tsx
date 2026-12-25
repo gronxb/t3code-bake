@@ -20,6 +20,7 @@ import {
 } from "react";
 
 import {
+  cssTransform,
   Easing,
   hostClock,
   interpolate,
@@ -412,7 +413,9 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
       ...props,
       ...(placed ? { onLayout: place } : null),
       ref: attach,
-      style: drawn,
+      style: Array.isArray(drawn.transform)
+        ? { ...drawn, transform: cssTransform(drawn.transform) }
+        : drawn,
     } as any);
   };
 }

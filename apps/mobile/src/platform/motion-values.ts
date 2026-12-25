@@ -218,3 +218,13 @@ export function interpolate(
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
+
+/** Upstream writes a transform as a list of steps; a style takes the CSS text of it. */
+export const cssTransform = (steps: ReadonlyArray<Readonly<Record<string, unknown>>>): string =>
+  steps
+    .flatMap((step) => Object.entries(step))
+    .map(
+      ([name, amount]) =>
+        `${name}(${typeof amount === "number" && name.startsWith("translate") ? `${amount}px` : String(amount)})`,
+    )
+    .join(" ") || "none";
