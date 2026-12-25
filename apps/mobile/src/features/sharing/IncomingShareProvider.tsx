@@ -10,11 +10,11 @@ import {
   getSharedPayloads,
   type ResolvedSharePayload,
   type SharePayload,
-} from "expo-sharing";
+} from "../../platform/absent/sharing";
 import { type M, getMessages, msg } from "gt-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useSyncExternalStore } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { CommonActions } from "@react-navigation/core";
 
 import {
@@ -91,12 +91,12 @@ async function incomingShareIdForPayloads(payloads: ReadonlyArray<SharePayload>)
 }
 
 async function readBase64(uri: string): Promise<string> {
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../../platform/file-system");
   return new File(uri).base64();
 }
 
 async function readFileSize(uri: string): Promise<number | null> {
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../../platform/file-system");
   return new File(uri).size ?? null;
 }
 
@@ -106,7 +106,7 @@ async function removeOwnedFile(uri: string, persisted = false): Promise<void> {
     return;
   }
   try {
-    const { File, Paths } = await import("expo-file-system");
+    const { File, Paths } = await import("../../platform/file-system");
     // Delete only app-owned files; iOS open-in-place shares can reference the sender's original.
     const owned =
       persisted ||

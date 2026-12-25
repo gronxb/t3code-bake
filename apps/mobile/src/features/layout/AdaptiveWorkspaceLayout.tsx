@@ -30,7 +30,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BackHandler, Keyboard, Platform, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import { BackHandler, Keyboard, useWindowDimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import Animated, {
   runOnJS,
   useAnimatedStyle,

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { FormSheet } from "react-native-screens";
+import type { FormSheet } from "../../platform/screens";
 
 export type PaneSheetProps = Omit<
   ComponentProps<typeof FormSheet>,

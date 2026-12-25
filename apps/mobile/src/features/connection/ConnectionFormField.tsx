@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText, AppTextInput, type AppTextInputProps } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";

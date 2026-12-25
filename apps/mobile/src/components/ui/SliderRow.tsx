@@ -7,7 +7,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import * as Haptics from "../../platform/haptics";
 import { useRef } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText } from "./AppText";
 import { SymbolView } from "./AppSymbol";

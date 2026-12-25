@@ -2,7 +2,10 @@ import { decodeComposerContextFragment } from "@t3tools/shared/composerContextCl
 import { nativeMarkdown } from "../lib/nativeMarkdownStream";
 import { useGT } from "gt-react";
 import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { Platform, Share, StyleSheet, useWindowDimensions, View } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { Share } from "../platform/share";
+import { StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { View } from "../platform/views";
 import {
   EnrichedMarkdownText,
   type AccessibilityLabels,
@@ -12,7 +15,7 @@ import {
   type MarkdownStyle,
   type SelectionCopyEvent,
   type TextSelectionMenuConfig,
-} from "react-native-enriched-markdown";
+} from "../platform/enriched-markdown";
 import { codeFenceRenderer } from "./codeBlockMarkdown";
 import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";

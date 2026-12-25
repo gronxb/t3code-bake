@@ -1,8 +1,8 @@
 import { epubPreviewUrl } from "@t3tools/shared/filePreview";
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { View } from "@bake-native/react";
-import { WebView } from "react-native-webview";
+import { View } from "../../platform/views";
+import { WebView } from "../../platform/absent/web-view";
 import { useContentBottomInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { tryOpenWebLink } from "../../lib/openExternalUrl";
 import { useCutWebViewLoad } from "../../lib/useCutWebViewLoad";

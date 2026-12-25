@@ -31,7 +31,8 @@ import {
 import { msg, useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
 import { StandaloneStack } from "../layout/nested-stacks";
-import { ScrollView, useWindowDimensions, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 

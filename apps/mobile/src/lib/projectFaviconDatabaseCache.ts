@@ -31,8 +31,8 @@ export async function downscaleProjectFavicon(
   signal: AbortSignal,
 ) {
   const [{ Image }, { File }] = await Promise.all([
-    import("expo-image"),
-    import("expo-file-system"),
+    import("../platform/image"),
+    import("../platform/file-system"),
   ]);
   for (const size of [PROJECT_FAVICON_THUMBNAIL_SIZE, PROJECT_FAVICON_THUMBNAIL_SIZE / 2]) {
     signal.throwIfAborted();

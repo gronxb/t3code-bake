@@ -1,5 +1,5 @@
 import { useGT, plural, part } from "gt-react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";

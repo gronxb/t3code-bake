@@ -1,4 +1,4 @@
-import { AudioModule, setAudioModeAsync, setIsAudioActiveAsync } from "expo-audio";
+import { AudioModule, setAudioModeAsync, setIsAudioActiveAsync } from "../platform/absent/audio";
 
 type AudioSessionToken = {
   readonly kind: "playback" | "recording";

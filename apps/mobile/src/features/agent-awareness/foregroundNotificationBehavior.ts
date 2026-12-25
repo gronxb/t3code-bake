@@ -1,4 +1,4 @@
-import type { Notification, NotificationBehavior } from "expo-notifications";
+import type { Notification, NotificationBehavior } from "../../platform/absent/notifications";
 
 import { extractAgentNotificationDeepLink } from "./notificationPayload";
 

@@ -4,7 +4,7 @@ import type { FileDiffMetadata } from "@pierre/diffs";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../../platform/views";
 import { AppBar } from "../../../components/ui/AppBar";
 import { useSafeAreaInsets } from "../../../platform/safe-area";
 import {

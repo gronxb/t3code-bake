@@ -3,7 +3,8 @@ import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts/bas
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@t3tools/shared/terminalOutput";
 import type React from "react";
 import { useMemo, useRef, useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { GestureDetector, usePanGesture } from "../../platform/gestures";
 import Animated, { clamp, useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 

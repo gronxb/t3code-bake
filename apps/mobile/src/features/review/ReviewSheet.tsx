@@ -17,7 +17,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
 import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "../../platform/safe-area";

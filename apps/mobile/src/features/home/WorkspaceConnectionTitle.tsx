@@ -1,5 +1,7 @@
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
-import { Animated, Platform, Pressable, View } from "@bake-native/react";
+import { Animated } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react";
 

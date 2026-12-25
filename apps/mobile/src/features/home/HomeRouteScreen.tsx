@@ -4,7 +4,7 @@ import { use, useEffect } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useNavigation } from "@react-navigation/core";
 import { useMemo, useState } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { useGT, useMessages } from "gt-react";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";

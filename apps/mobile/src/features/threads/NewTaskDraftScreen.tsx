@@ -27,7 +27,8 @@ import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-gro
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { CommonActions, StackActions, useIsFocused, useNavigation, usePreventRemove, useRoute } from "@react-navigation/core";
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { KeyboardController, KeyboardStickyView } from "../../platform/keyboard";
 

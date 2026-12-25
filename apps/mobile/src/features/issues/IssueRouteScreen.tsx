@@ -18,7 +18,9 @@ import type {
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import { useContext, useState } from "react";
-import { Platform, Pressable, Share, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
+import { Share } from "../../platform/share";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { KeyboardStickyView } from "../../platform/keyboard";
 

@@ -32,9 +32,10 @@ import Constants from "../../platform/constants";
 import { type M, msg, T, useGT, Var, useMessages } from "gt-react";
 import { useNavigation } from "@react-navigation/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
-import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import { WebView, type WebViewMessageEvent } from "../../platform/absent/web-view";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { shareGeneratedAttachment } from "../../lib/attachmentDownload";

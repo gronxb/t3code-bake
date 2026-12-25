@@ -1,5 +1,5 @@
 import { msg, useMessages } from "gt-react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import type { PullRequestDetail } from "@t3tools/contracts/pullRequest";
 import {
   pullRequestAgentThread,

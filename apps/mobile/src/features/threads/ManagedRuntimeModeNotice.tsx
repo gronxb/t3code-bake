@@ -5,7 +5,7 @@ import {
 } from "@t3tools/contracts/managedPolicy";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { useGT, useMessages } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

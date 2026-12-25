@@ -22,7 +22,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { serverEnvironment } from "../../state/server";
 import { useRef, useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import {

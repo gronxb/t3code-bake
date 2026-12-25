@@ -12,7 +12,8 @@ import {
 } from "@t3tools/client-runtime/text-generators";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";

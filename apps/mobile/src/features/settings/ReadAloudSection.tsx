@@ -2,9 +2,9 @@ import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as Option from "effect/Option";
-import * as Speech from "expo-speech";
+import * as Speech from "../../platform/absent/speech";
 import { plural, part, T, useGT } from "gt-react";
-import { ScrollView, TextInput, View } from "@bake-native/react";
+import { ScrollView, TextInput, View } from "../../platform/views";
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {

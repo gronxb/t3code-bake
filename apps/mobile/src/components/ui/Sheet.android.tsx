@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { View } from "@bake-native/react";
-import { FormSheet } from "react-native-screens";
+import { View } from "../../platform/views";
+import { FormSheet } from "../../platform/screens";
 import { useResolveClassNames } from "../../platform/uniwind";
 import { AppBar } from "./AppBar";
 import { BottomSheetContext } from "./BottomSheetContext";

@@ -3,7 +3,7 @@ import { SymbolView } from "./ui/AppSymbol";
 import { AppText } from "./ui/AppText";
 import { Image } from "../platform/image";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../platform/views";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ProjectIconOverride } from "@t3tools/contracts/project";

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import { type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { SymbolView } from "./AppSymbol";

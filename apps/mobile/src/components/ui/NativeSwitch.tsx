@@ -1,1 +1,1 @@
-export { Switch as NativeSwitch } from "react-native";
+export { Switch as NativeSwitch } from "../../platform/react-native-gaps";

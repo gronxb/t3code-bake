@@ -1,5 +1,6 @@
-import { requestRecordingPermissionsAsync } from "expo-audio";
-import { AppState, Platform } from "@bake-native/react";
+import { requestRecordingPermissionsAsync } from "../../platform/absent/audio";
+import { AppState } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 
 export function createVoiceRecordingPermission(onBackground: () => void) {
   let requesting = false;

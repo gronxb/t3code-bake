@@ -8,7 +8,7 @@ import {
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { ListActionRow } from "../../../components/ui/ListActionRow";

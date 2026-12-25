@@ -5,7 +5,7 @@ import { previewPdfAssetUrl } from "@t3tools/shared/preview";
 import * as Option from "effect/Option";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

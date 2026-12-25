@@ -20,7 +20,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useNavigation } from "@react-navigation/core";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { RelativeTime } from "../../components/RelativeTime";

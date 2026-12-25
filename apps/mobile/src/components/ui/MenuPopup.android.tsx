@@ -6,10 +6,10 @@ import {
   DropdownMenuItem,
   RNHostView,
   Text,
-} from "@expo/ui/jetpack-compose";
-import { defaultMinSize, padding, size, width } from "@expo/ui/jetpack-compose/modifiers";
-import type { MenuAction } from "@react-native-menu/menu";
-import { Pressable } from "@bake-native/react";
+} from "../../platform/compose";
+import { defaultMinSize, padding, size, width } from "../../platform/compose-modifiers";
+import type { MenuAction } from "../../platform/menu";
+import { Pressable } from "../../platform/views";
 import { resolveScaledTextRole } from "../../lib/appearancePreferences";
 
 import { useAndroidControlSizing } from "./useAndroidControlSizing";

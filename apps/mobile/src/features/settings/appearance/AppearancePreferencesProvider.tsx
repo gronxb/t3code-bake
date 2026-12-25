@@ -1,5 +1,6 @@
 import { createContext, startTransition, use, useMemo, type ReactNode } from "react";
-import { AppState, Appearance, Platform, useColorScheme } from "@bake-native/react";
+import { AppState, Appearance, useColorScheme } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 
 import { manufacturer } from "../../../platform/device";
 import {

@@ -9,7 +9,7 @@ import { threadAwaitsAdoption } from "@t3tools/client-runtime/state/peerLinks";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { useGT } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

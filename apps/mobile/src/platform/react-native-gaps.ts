@@ -9,7 +9,8 @@ import type {
   ViewRef,
   ViewStyle,
 } from "@bake-native/react";
-import { dir } from "@bake-native/react";
+import { Alert, Animated, dir } from "@bake-native/react";
+import { useState } from "react";
 
 // Types that upstream takes from its renderer, in terms of BakeNative's.
 export type ColorValue = string;
@@ -57,7 +58,38 @@ export const I18nManager = {
   },
 };
 
-// Still missing, so their users do not compile yet:
-// - AccessibilityInfo (say a text aloud, read "reduce motion"), RefreshControl (pull to refresh),
-//   ToastAndroid: no BakeNative counterpart found so far.
-// - processColor, useAnimatedValue: used by two Android-only files that are ported by hand.
+// Engine gaps. Say a text aloud: a live region does it for text on the screen, so nothing is lost
+// where upstream has both. Pull to refresh: the screens load again when they open.
+export const AccessibilityInfo = {
+  announceForAccessibility(_message: string): void {},
+  announceForAccessibilityWithOptions(_message: string, _options: object): void {},
+  isReduceMotionEnabled: async (): Promise<boolean> =>
+    globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+  addEventListener(_name: "reduceMotionChanged", listener: (reduced: boolean) => void) {
+    const query = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const report = () => listener(query?.matches ?? false);
+    query?.addEventListener("change", report);
+    return { remove: () => query?.removeEventListener("change", report) };
+  },
+};
+export interface RefreshControlProps {
+  readonly refreshing: boolean;
+  readonly onRefresh?: () => void;
+  readonly [prop: string]: any;
+}
+export const RefreshControl = (_props: RefreshControlProps): null => null;
+
+// Engine gap: no short system message (Android's toast). A dialog says the same instead.
+export const ToastAndroid = {
+  SHORT: 0,
+  LONG: 1,
+  show(message: string, _duration: number): void {
+    Alert.alert(message);
+  },
+};
+
+/** One animated value for the life of the component. */
+export function useAnimatedValue(initial: number, _config?: object): Animated.Value {
+  const [value] = useState(() => new Animated.Value(initial));
+  return value;
+}

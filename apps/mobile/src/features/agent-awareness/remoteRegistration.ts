@@ -1,15 +1,16 @@
-import { type LiveActivity } from "expo-widgets";
+import { type LiveActivity } from "../../platform/absent/widgets";
 import {
   configureAndroidAgentNotifications,
   clearAndroidAgentNotifications,
 } from "./androidNotifications";
 import Constants from "../../platform/constants";
-import * as Notifications from "expo-notifications";
+import * as Notifications from "../../platform/absent/notifications";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { AppState, Platform } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { getMessages, msg } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {

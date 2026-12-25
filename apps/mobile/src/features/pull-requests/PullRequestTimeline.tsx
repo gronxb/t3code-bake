@@ -5,7 +5,7 @@ import {
 import { PullRequestEntryRow } from "./PullRequestEntryRow";
 import { PullRequestBodyToggle } from "./PullRequestBodyToggle";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import IconGitCommit from "@tabler/icons-react-native/IconGitCommit";
+import { IconGitCommit } from "../../platform/tabler-icons.generated";
 import {
   pullRequestConversationThreads,
   type PullRequestActivity,
@@ -15,7 +15,7 @@ import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl
 import { StackActions, type NavigationProp } from "@react-navigation/core";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { parseMarkdownDocument } from "../../lib/markdownDocument";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

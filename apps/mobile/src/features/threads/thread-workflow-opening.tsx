@@ -14,7 +14,7 @@ import type { EnvironmentThread } from "@t3tools/client-runtime/state/shell";
 import * as Atom from "effect/reactivity/Atom";
 import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { environmentThreadDetails } from "../../state/threads";

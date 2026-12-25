@@ -9,7 +9,7 @@ import {
 import * as Haptics from "../../platform/haptics";
 import { useGT, useMessages } from "gt-react";
 import { useEffectEvent, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { Gesture, GestureDetector } from "../../platform/gestures";
 import Reanimated, { useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 

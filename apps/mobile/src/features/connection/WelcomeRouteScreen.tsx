@@ -1,10 +1,11 @@
-import { useAuth } from "@clerk/expo";
+import { useAuth } from "../../platform/absent/clerk";
 import { useAtomValue } from "@effect/atom-react";
 import { useIsFocused, useNavigation } from "@react-navigation/core";
 import type { NativeStackNavigationProp } from "../../platform/native-stack";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StatusBar, StyleSheet, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
+import { StatusBar, StyleSheet } from "@bake-native/react";
 import Animated, { FadeIn } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

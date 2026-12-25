@@ -9,8 +9,8 @@ import {
   OutlinedTextField,
   Text,
   useNativeState,
-} from "@expo/ui/jetpack-compose";
-import { verticalScroll } from "@expo/ui/jetpack-compose/modifiers";
+} from "../../platform/compose";
+import { verticalScroll } from "../../platform/compose-modifiers";
 
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";

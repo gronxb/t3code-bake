@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import { createContext, useContext, useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type ViewInstance } from "../../platform/react-native-gaps";
 import type { SharedValue } from "../../platform/reanimated";
 

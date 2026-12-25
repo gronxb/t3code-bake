@@ -6,9 +6,9 @@ import {
   FloatingActionButton as ComposeFloatingActionButton,
   LargeFloatingActionButton,
   Text,
-} from "@expo/ui/jetpack-compose";
-import { defaultMinSize, height, size, width } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "@bake-native/react";
+} from "../../platform/compose";
+import { defaultMinSize, height, size, width } from "../../platform/compose-modifiers";
+import { View } from "../../platform/views";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";

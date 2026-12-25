@@ -1,7 +1,7 @@
 import { T, useGT } from "gt-react";
 import { NavigationRouteContext } from "@react-navigation/core";
 import { Activity, useState, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText } from "../../components/ui/AppText";
 import { PaneContext } from "../../components/ui/Pane";

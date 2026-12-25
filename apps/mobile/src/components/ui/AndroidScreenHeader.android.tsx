@@ -1,8 +1,8 @@
 import { AppActivityIndicator } from "./AppActivityIndicator";
-import { Column, Text as NativeText, RNHostView } from "@expo/ui/jetpack-compose";
+import { Column, Text as NativeText, RNHostView } from "../../platform/compose";
 import { useGT } from "gt-react";
 import { use, useState, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import type { AppSymbolName } from "./AppSymbol";
 import { NativeAppBar } from "./NativeAppBar.android";

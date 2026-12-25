@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from "../platform/native-stack";
 import { use, useState, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../platform/views";
 import { type ColorValue } from "../platform/react-native-gaps";
 import { SafeAreaProvider, SafeAreaView } from "../platform/safe-area";
 import { NativeColumnLayoutMetricsContext } from "./native-layout-metrics";

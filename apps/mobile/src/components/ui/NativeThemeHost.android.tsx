@@ -1,4 +1,4 @@
-import { Host } from "@expo/ui/jetpack-compose";
+import { Host } from "../../platform/compose";
 import { type ComponentProps } from "react";
 import { createNativeThemeColors } from "../../lib/nativeTheme";
 import { useControlTheme } from "./useControlTheme";

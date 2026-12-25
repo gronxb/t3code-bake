@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/core";
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { openSettings } from "../../settings/settings-navigation";
 

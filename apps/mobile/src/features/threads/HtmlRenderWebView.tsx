@@ -20,9 +20,11 @@ import {
 } from "@t3tools/shared/htmlRender";
 import { T, useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Dimensions, Platform, Pressable, View } from "@bake-native/react";
+import { Dimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
-import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import { WebView, type WebViewMessageEvent } from "../../platform/absent/web-view";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import { SymbolView } from "../../components/ui/AppSymbol";

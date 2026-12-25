@@ -7,12 +7,11 @@ import {
   type RouteProp,
   type StackNavigationState,
 } from "@react-navigation/core";
-import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import type { NativeStackNavigationOptions } from "./native-stack-types";
 import { createContext, type ReactNode } from "react";
 
 import { screenEntry } from "./native-stack-screens";
 
-// Types only: upstream's screens are written against them, and nothing of the package is bundled.
 export type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
@@ -21,7 +20,7 @@ export type {
   NativeStackNavigationProp,
   NativeStackNavigatorProps,
   NativeStackTypeBag,
-} from "@react-navigation/native-stack";
+} from "./native-stack-types";
 
 /** The height of a native header over the screen. This app draws its own bars, so there is none. */
 export const HeaderHeightContext = createContext<number | undefined>(undefined);

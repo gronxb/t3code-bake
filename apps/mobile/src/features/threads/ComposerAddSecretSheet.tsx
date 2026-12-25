@@ -20,7 +20,7 @@ import type { SecretProviderId } from "@t3tools/contracts/secretReference";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

@@ -1,0 +1,285 @@
+import { FileSystem } from "../../native/file-system/FileSystem.native";
+import {
+  addDirectory,
+  childrenOf,
+  joinUri,
+  moveInIndex,
+  nameOfUri,
+  parentUri,
+  removeFromIndex,
+  type FileIndex,
+} from "./file-index";
+
+/**
+ * Files as upstream uses them: many of its calls answer at once, while the host's answer later.
+ * So the names and sizes of the app's own files are read before the first screen
+ * (`loadFileIndex`), the calls that answer at once use those, and the work runs in order behind
+ * them. Every call that returns a promise waits for the work before it. A call that answers at
+ * once and then fails on the disk fails the next call that waits.
+ */
+const index: FileIndex = new Map();
+let work: Promise<void> = Promise.resolve();
+let failure: { readonly error: unknown } | null = null;
+
+function enqueue(run: () => Promise<void>): Promise<void> {
+  const step = work.then(run);
+  work = step.catch((error) => {
+    failure ??= { error };
+  });
+  return step;
+}
+/** For work that nobody waits for: `settled` gives its error. */
+const later = (run: () => Promise<void>) => void enqueue(run).catch(() => undefined);
+
+async function settled(): Promise<void> {
+  await work;
+  const failed = failure;
+  failure = null;
+  if (failed) throw failed.error;
+}
+
+async function readTree(directory: string): Promise<void> {
+  index.set(directory, "directory");
+  const names = await FileSystem.readDirectory(directory).catch(() => [] as Array<string>);
+  await Promise.all(
+    names.map(async (name) => {
+      const uri = joinUri(directory, encodeURIComponent(name));
+      const info = await FileSystem.getInfo(uri);
+      if (info.isDirectory) await readTree(uri);
+      else if (info.exists) index.set(uri, info.size ?? 0);
+    }),
+  );
+}
+
+/** Call once before anything else here, and wait for it. */
+export async function loadFileIndex(): Promise<void> {
+  await Promise.all([readTree(Paths.document.uri), readTree(Paths.cache.uri)]);
+}
+
+type Part = string | File | Directory;
+const uriOf = ([base, ...parts]: ReadonlyArray<Part>) =>
+  joinUri(
+    typeof base === "string" ? base : base!.uri,
+    ...parts.map((part) =>
+      // A name is written as an address, as Expo does; one that already is, stays.
+      typeof part === "string" ? encodeURI(part).replace(/%25([\da-f]{2})/gi, "%$1") : part.uri,
+    ),
+  );
+
+export interface CreateOptions {
+  readonly intermediates?: boolean;
+  readonly overwrite?: boolean;
+  readonly idempotent?: boolean;
+}
+
+abstract class Entry {
+  readonly uri: string;
+  constructor(...parts: Array<Part>) {
+    this.uri = uriOf(parts);
+  }
+  get name(): string {
+    return nameOfUri(this.uri);
+  }
+  get exists(): boolean {
+    return index.has(this.uri);
+  }
+  get parentDirectory(): Directory {
+    return new Directory(parentUri(this.uri));
+  }
+  delete(): void {
+    if (!this.exists) throw new Error(`${this.name} does not exist.`);
+    removeFromIndex(index, this.uri);
+    later(() => FileSystem.delete(this.uri, { idempotent: true }));
+  }
+  protected prepare(options: CreateOptions): void {
+    const parent = parentUri(this.uri);
+    if (index.get(parent) === "directory") return;
+    if (!options.intermediates) throw new Error(`The directory of ${this.name} does not exist.`);
+    addDirectory(index, parent);
+    later(() => FileSystem.makeDirectory(parent, { intermediates: true }));
+  }
+}
+
+export class Directory extends Entry {
+  create(options: CreateOptions = {}): void {
+    if (this.exists) {
+      if (options.idempotent) return;
+      if (!options.overwrite) throw new Error(`${this.name} already exists.`);
+      this.delete();
+    }
+    this.prepare(options);
+    index.set(this.uri, "directory");
+    later(() => FileSystem.makeDirectory(this.uri, { intermediates: true }));
+  }
+  list(): Array<File | Directory> {
+    return childrenOf(index, this.uri).map(([uri, entry]) =>
+      entry === "directory" ? new Directory(uri) : new File(uri),
+    );
+  }
+}
+
+export const FileMode = { ReadOnly: "r" } as const;
+export const UploadType = { BINARY_CONTENT: 0 } as const;
+
+interface MoveOptions {
+  readonly overwrite?: boolean;
+}
+interface UploadOptions {
+  readonly httpMethod?: string;
+  readonly uploadType?: number;
+  readonly headers?: Record<string, string>;
+  readonly signal?: AbortSignal;
+  readonly onProgress?: (event: { bytesSent: number; totalBytes: number }) => void;
+}
+
+const toBase64 = (bytes: Uint8Array) => {
+  let letters = "";
+  for (let at = 0; at < bytes.length; at += 0x8000)
+    letters += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+  return btoa(letters);
+};
+const fromBase64 = (text: string) =>
+  Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+
+export class File extends Entry {
+  /** Known for the app's own files; a file from elsewhere (a picker's) is known once it is read. */
+  get size(): number | null {
+    const entry = index.get(this.uri);
+    return typeof entry === "number" ? entry : null;
+  }
+  get type(): string {
+    return "";
+  }
+
+  create(options: CreateOptions = {}): void {
+    if (this.exists && !options.overwrite) throw new Error(`${this.name} already exists.`);
+    this.prepare(options);
+    index.set(this.uri, 0);
+    later(() => FileSystem.writeAsString(this.uri, ""));
+  }
+
+  async write(
+    contents: string | Uint8Array,
+    options: { readonly encoding?: "utf8" | "base64" } = {},
+  ): Promise<void> {
+    const binary = typeof contents !== "string";
+    await enqueue(async () => {
+      await FileSystem.writeAsString(this.uri, binary ? toBase64(contents) : contents, {
+        encoding: binary ? "base64" : (options.encoding ?? "utf8"),
+      });
+      await this.refresh();
+    });
+  }
+
+  private async refresh(): Promise<void> {
+    const info = await FileSystem.getInfo(this.uri);
+    if (info.exists) index.set(this.uri, info.size ?? 0);
+    else index.delete(this.uri);
+  }
+
+  async text(): Promise<string> {
+    await settled();
+    return FileSystem.readAsString(this.uri);
+  }
+  async base64(): Promise<string> {
+    await settled();
+    return FileSystem.readAsString(this.uri, { encoding: "base64" });
+  }
+  async bytes(): Promise<Uint8Array<ArrayBuffer>> {
+    return fromBase64(await this.base64());
+  }
+  readableStream(): ReadableStream<Uint8Array<ArrayBuffer>> {
+    return new ReadableStream({
+      start: async (controller) => {
+        controller.enqueue(await this.bytes());
+        controller.close();
+      },
+    });
+  }
+  /** Keeps the parts and writes them at the end: the host writes a file in one call. */
+  writableStream(): WritableStream<Uint8Array> {
+    const parts: Array<Uint8Array> = [];
+    return new WritableStream({
+      write: (part) => void parts.push(part),
+      close: async () => this.write(new Uint8Array(await new Blob(parts as Array<BlobPart>).arrayBuffer())),
+    });
+  }
+  open(_mode?: string) {
+    let position = 0;
+    let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined;
+    return {
+      readBytes: async (length: number) => {
+        const all = await (bytes ??= this.bytes());
+        position += length;
+        return all.slice(position - length, position);
+      },
+      close: () => {},
+    };
+  }
+
+  async copy(to: File | Directory, _options?: MoveOptions): Promise<void> {
+    await this.copySync(to);
+  }
+  /** Notes the copy at once; the promise tells when it is on the disk. */
+  copySync(to: File | Directory, _options?: MoveOptions): Promise<void> {
+    const target = to instanceof Directory ? new File(to, this.name) : to;
+    index.set(target.uri, this.size ?? 0);
+    return enqueue(async () => {
+      await FileSystem.delete(target.uri, { idempotent: true });
+      await FileSystem.copy(this.uri, target.uri);
+      await target.refresh();
+    });
+  }
+  move(to: File | Directory, options?: MoveOptions): Promise<void> {
+    return this.moveSync(to, options);
+  }
+  /** Notes the move at once; the promise tells when it is on the disk. */
+  moveSync(to: File | Directory, options: MoveOptions = {}): Promise<void> {
+    const target = to instanceof Directory ? new File(to, this.name) : to;
+    if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
+    removeFromIndex(index, target.uri);
+    moveInIndex(index, this.uri, target.uri);
+    // Engine gap: the host removes the old file and then moves, so a crash between the two loses it.
+    return enqueue(() => FileSystem.move(this.uri, target.uri));
+  }
+
+  /** The host sends a body from memory and tells no progress on the way, only the end. */
+  async upload(url: string, options: UploadOptions = {}): Promise<{ status: number; body: string }> {
+    const body = await this.bytes();
+    const response = await fetch(url, {
+      method: options.httpMethod ?? "POST",
+      headers: options.headers,
+      body,
+      signal: options.signal,
+    });
+    options.onProgress?.({ bytesSent: body.length, totalBytes: body.length });
+    return { status: response.status, body: await response.text() };
+  }
+
+  static async downloadFileAsync(
+    url: string,
+    to: File | Directory,
+    options: { readonly signal?: AbortSignal; readonly idempotent?: boolean } = {},
+  ): Promise<File> {
+    const target = to instanceof Directory ? new File(to, nameOfUri(new URL(url).pathname)) : to;
+    options.signal?.throwIfAborted();
+    await enqueue(async () => {
+      const { status } = await FileSystem.downloadFile(url, target.uri);
+      if (status < 200 || status >= 300) throw new Error(`The download failed (${status}).`);
+      await target.refresh();
+    });
+    options.signal?.throwIfAborted();
+    return target;
+  }
+}
+
+export const Paths = {
+  // Read when asked, not when this module loads: the first frame is drawn without native modules.
+  get document(): Directory {
+    return new Directory(FileSystem.documentDirectory);
+  },
+  get cache(): Directory {
+    return new Directory(FileSystem.cacheDirectory);
+  },
+  appleSharedContainers: undefined as Readonly<Record<string, Directory>> | undefined,
+};

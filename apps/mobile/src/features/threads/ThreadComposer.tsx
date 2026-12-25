@@ -40,7 +40,9 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { Keyboard, Platform, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { composerImageGallery } from "../../lib/composerImageGallery";
 import { filePreviewGallery } from "../../lib/filePreviewGallery";
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";

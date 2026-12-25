@@ -12,7 +12,7 @@ import { PROJECT_ICON_COLORS } from "@t3tools/shared/mobileTheme";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { SvgXml } from "../../platform/svg";
 
 import { ProjectIconGlyphView } from "../../components/ProjectFavicon";

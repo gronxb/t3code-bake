@@ -23,7 +23,7 @@ import {
 import type { ProviderInstanceConfig } from "@t3tools/contracts/providerInstance";
 import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

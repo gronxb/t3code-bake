@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { AppTextInput, PLAIN_INPUT_CLASS_NAME, PLAIN_INPUT_LINE_STYLE } from "./AppText";

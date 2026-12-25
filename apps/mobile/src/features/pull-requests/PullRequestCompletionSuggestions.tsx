@@ -1,5 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react";
-import { Pressable, ScrollView, StyleSheet, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { GlassSurface } from "../../components/ui/GlassSurface";

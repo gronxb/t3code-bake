@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { useComposerPopoverHost } from "./ComposerPopoverHost";
 

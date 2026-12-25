@@ -1,4 +1,4 @@
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../platform/views";
 
 import type { useMediaActions } from "../state/mediaActions";
 import { SymbolView } from "./ui/AppSymbol";

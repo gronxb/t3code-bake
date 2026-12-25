@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import type { ColorValue } from "../platform/react-native-gaps";
-import type { HeaderBarButtonSearchBarPlacementItem } from "react-native-screens";
+import type { HeaderBarButtonSearchBarPlacementItem } from "../platform/screens";
 import { NativeWorkspaceTabActivityContext } from "./v5-workspace-context";
 import { NativeStackScreenOptions, useScreenOptionsWriter } from "./StackHeader";
 

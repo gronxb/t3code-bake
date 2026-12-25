@@ -9,7 +9,7 @@ import {
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 import { useEnvironmentScope } from "../../state/session";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
 import Animated, { useAnimatedStyle, type DerivedValue } from "../../platform/reanimated";
 import { AppText } from "../../components/ui/AppText";
 import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";

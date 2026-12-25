@@ -1,7 +1,7 @@
 import type { ScopedSwitch } from "@t3tools/client-runtime/scoped-switch";
 import type { MatrixEnvironment } from "@t3tools/client-runtime/environment-matrix";
 import { useGT } from "gt-react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { useDelayedStatus } from "../../lib/useDelayedStatus";
 import { type AppSymbolName, SymbolView } from "./AppSymbol";

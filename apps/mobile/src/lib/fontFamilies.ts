@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 export type MobileFontId = "system" | "dm-sans";
 export type MobileMonoFontId = "system" | "meslo";

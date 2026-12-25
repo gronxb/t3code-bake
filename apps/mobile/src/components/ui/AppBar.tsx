@@ -7,10 +7,10 @@ import type {
   HeaderBarButtonMailSearchToolbarItem,
   SearchBarCommands,
   StackHeaderMenuIOS,
-} from "react-native-screens";
+} from "../../platform/screens";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/core";
 import { use, useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { createNativeHeaderMenu } from "./nativeHeaderMenu.ios";
 import { ScreenHeaderButton } from "./ScreenHeaderButton";
 import { NativeStackScreenOptions, useScreenOptionsWriter } from "../../native/StackHeader";

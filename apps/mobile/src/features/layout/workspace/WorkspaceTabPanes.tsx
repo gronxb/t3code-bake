@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { StyleSheet, View } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { NativeWorkspaceTabActivityContext } from "../../../native/v5-workspace-context";
 

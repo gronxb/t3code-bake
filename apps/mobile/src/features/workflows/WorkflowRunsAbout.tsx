@@ -3,7 +3,7 @@ import { readWorkflowQuestion, workflowRunState } from "@t3tools/client-runtime/
 import type { WorkflowRunsAboutInput } from "@t3tools/contracts/workflow";
 import { StackActions, useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

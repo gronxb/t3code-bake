@@ -6,7 +6,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { isOrchestrationV2WorkActive } from "@t3tools/contracts/orchestrationV2";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";

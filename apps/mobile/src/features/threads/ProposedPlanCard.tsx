@@ -9,7 +9,7 @@ import { proposedPlanTitle, stripDisplayedPlanMarkdown } from "@t3tools/shared/p
 import { useMessages, useGT } from "gt-react";
 
 import { useRef, useState, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

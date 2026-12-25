@@ -17,7 +17,7 @@ import {
 import * as Haptics from "../../platform/haptics";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { ScrollView } from "@bake-native/react";
+import { ScrollView } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";

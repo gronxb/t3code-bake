@@ -2,7 +2,7 @@ import { Chip } from "../../components/ui/Chip";
 import { PullRequestSectionHeading } from "./PullRequestSectionHeading";
 import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { PullRequestCardGroup, PullRequestCardRow } from "./PullRequestControls";
 import { PullRequestStackCard } from "./PullRequestStackCard";
 import type { PullRequestParams } from "./usePullRequestDiff";

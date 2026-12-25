@@ -9,7 +9,8 @@ import {
 } from "@t3tools/contracts/worktreeSetup";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
 import { formatDuration, formatLiveDuration } from "@t3tools/shared/orchestrationTimingCopy";
-import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

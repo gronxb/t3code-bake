@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { DEFAULT_BASE_FONT_SIZE } from "../../lib/appearancePreferences";

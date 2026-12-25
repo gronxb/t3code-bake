@@ -25,7 +25,8 @@ import { formatBytes } from "@t3tools/shared/formatBytes";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT, useMessages } from "gt-react";
 import { createContext, type ReactNode, use, useState } from "react";
-import { Pressable, ScrollView, View, useWindowDimensions } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 
 import { AppText } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";

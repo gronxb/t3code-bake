@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import type { RemoteClientConnectionState } from "../../lib/connection";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";

@@ -2,7 +2,9 @@ import { useGT } from "gt-react";
 import { cn } from "../../lib/cn";
 import { MOBILE_MOTION, MOBILE_SHAPE } from "../../lib/designTokens";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
+import { StyleSheet, useWindowDimensions } from "@bake-native/react";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 import { GestureDetector, usePanGesture } from "../../platform/gestures";
 import Animated, {

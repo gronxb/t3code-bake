@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { Progress } from "./Progress";
 
 export function LoadingStrip(props: { readonly progress?: number }) {

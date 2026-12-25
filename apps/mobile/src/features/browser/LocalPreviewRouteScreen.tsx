@@ -3,7 +3,7 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
 import { useMessages, msg, useGT } from "gt-react";
 import { useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { SafeAreaView } from "../../platform/safe-area";
 
 import { AppText } from "../../components/ui/AppText";

@@ -2,7 +2,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { READ_ALOUD_SPEEDS } from "@t3tools/contracts/readAloud";
 import { useGT } from "gt-react";
 import { memo, useEffect, useSyncExternalStore } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import Animated, {
   Easing,
   FadeInDown,

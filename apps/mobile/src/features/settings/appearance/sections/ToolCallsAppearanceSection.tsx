@@ -2,7 +2,7 @@ import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { View } from "@bake-native/react";
+import { View } from "../../../../platform/views";
 
 import { AppText as Text } from "../../../../components/ui/AppText";
 import { ListChoiceRow } from "../../../../components/ui/ListChoiceRow";

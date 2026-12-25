@@ -1,4 +1,4 @@
-import type { MenuAction } from "@react-native-menu/menu";
+import type { MenuAction } from "../../platform/menu";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   resolveThreadListSnoozeMenuSelection,
@@ -24,7 +24,8 @@ import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import * as Haptics from "../../platform/haptics";
 import { part, plural, useGT, useMessages } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText } from "../../components/ui/AppText";

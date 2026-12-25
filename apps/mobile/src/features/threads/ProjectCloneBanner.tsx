@@ -5,7 +5,7 @@ import {
 } from "@t3tools/contracts/projectClone";
 import { projectCloneProgressSummary } from "@t3tools/client-runtime/contract-labels";
 import { T, useGT, useMessages, Var } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { cn } from "../../lib/cn";

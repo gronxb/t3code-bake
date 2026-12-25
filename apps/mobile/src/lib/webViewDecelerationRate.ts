@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 // react-native-webview on Fabric leaves an unset rate at 0, which UIKit clamps to "fast"; Android crashes on the string.
 export const webViewDecelerationRate = Platform.OS === "ios" ? "normal" : undefined;

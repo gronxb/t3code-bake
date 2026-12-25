@@ -12,8 +12,8 @@ import * as Cause from "effect/Cause";
 import { useMessages, msg, T, useGT } from "gt-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import * as Haptics from "../../platform/haptics";
-import { Accelerometer } from "expo-sensors";
-import { Pressable, View } from "@bake-native/react";
+import { Accelerometer } from "../../platform/absent/sensors";
+import { Pressable, View } from "../../platform/views";
 import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

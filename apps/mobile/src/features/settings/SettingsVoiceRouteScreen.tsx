@@ -3,10 +3,12 @@ import { type M, msg, useGT, useMessages, type Msg } from "gt-react";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "../../platform/absent/audio";
 import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { Linking, Platform, useWindowDimensions, View } from "@bake-native/react";
+import { Linking, useWindowDimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

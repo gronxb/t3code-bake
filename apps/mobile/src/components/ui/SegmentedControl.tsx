@@ -1,5 +1,5 @@
-import { requireNativeView } from "expo";
-import { View, type ViewProps } from "@bake-native/react";
+import { requireNativeView } from "../../platform/native-modules";
+import { View, type ViewProps } from "../../platform/views";
 import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 import { SegmentedControl as FlatSegmentedControl } from "./SegmentedControl.shared";

@@ -12,7 +12,7 @@ import { PROJECT_TRACKED_FOLDERS_MAX, type ProjectTrackedFolder } from "@t3tools
 import type { WorkspaceFolderState } from "@t3tools/contracts/workspaceFolders";
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { useState } from "react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";

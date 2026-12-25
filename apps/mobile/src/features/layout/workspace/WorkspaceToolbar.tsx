@@ -7,7 +7,7 @@ import { isDuoDevice } from "../../../lib/device-type";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { createNativeHeaderMenu } from "../../../components/ui/nativeHeaderMenu.ios";
 import { useSettingsEnvironmentMenu } from "../../settings/components/SettingsEnvironmentFilterHeader";
-import type { SearchBarCommands } from "react-native-screens";
+import type { SearchBarCommands } from "../../../platform/screens";
 
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";

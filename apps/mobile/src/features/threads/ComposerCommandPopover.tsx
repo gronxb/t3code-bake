@@ -10,7 +10,8 @@ import type { ComposerTriggerKind } from "@t3tools/shared/composerTrigger";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import { type M, msg, useMessages } from "gt-react";
 import { memo } from "react";
-import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
+import { StyleSheet, type ViewStyle } from "@bake-native/react";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -7,7 +7,7 @@ import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { useCallback, useMemo } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { SheetHeader } from "../../../components/ui/SheetHeader";
 import { FitSheet } from "../../../components/ui/FitSheet";

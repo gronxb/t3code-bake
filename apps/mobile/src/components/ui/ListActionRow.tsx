@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { useResolveClassNames } from "../../platform/uniwind";
 
 import { AppActivityIndicator } from "./AppActivityIndicator";

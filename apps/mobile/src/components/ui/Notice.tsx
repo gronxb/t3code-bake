@@ -1,6 +1,7 @@
 import { useGT } from "gt-react";
 import { useEffect } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 
 import { cn } from "../../lib/cn";

@@ -7,7 +7,7 @@ import { useNavigationState } from "@react-navigation/core";
 import { useSafeAreaInsets } from "../../../platform/safe-area";
 import { useAndroidControlSizing } from "../../../components/ui/useAndroidControlSizing";
 import { FLOATING_TABS } from "./floating-workspace-tabs";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import { ScreenContent } from "../../../components/ui/ScreenContent";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
 import { ListSearchToolbar } from "./ListSearchToolbar.android";

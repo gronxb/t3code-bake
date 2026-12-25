@@ -7,7 +7,7 @@ import {
   BoundedThreadSnapshotLoader,
   ThreadHistoryController,
 } from "@t3tools/client-runtime/state/threads";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 import * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 

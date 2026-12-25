@@ -3,7 +3,7 @@ import { changeRequestTermKind } from "../../../lib/changeRequestTerm";
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { msg, plural, part, select } from "gt-react";
 import type { ComponentProps } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import { Button } from "../../../components/ui/Button";
 import type { MessageResolver } from "../../../i18n/messages";
 

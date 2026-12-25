@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from "../../platform/native-stack";
 import { use, useLayoutEffect } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 import { NATIVE_MAIL_SEARCH_TOOLBAR_CONTENT_INSET } from "../../features/layout/native-mail-search-toolbar";

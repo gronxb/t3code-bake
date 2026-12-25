@@ -26,7 +26,7 @@ import type { ServerSettings } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

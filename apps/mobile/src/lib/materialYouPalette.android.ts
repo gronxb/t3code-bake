@@ -1,4 +1,4 @@
-import { getMaterialColors, isDynamicColorAvailable } from "@expo/ui/jetpack-compose";
+import { getMaterialColors, isDynamicColorAvailable } from "../platform/compose";
 
 import type { MaterialYouPalettes } from "./materialYouPalette";
 

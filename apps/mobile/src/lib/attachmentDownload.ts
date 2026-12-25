@@ -1,7 +1,7 @@
 import type { ChatFileAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Schema from "effect/Schema";
 import type { Directory, File as ExpoFile } from "../platform/file-system";
-import type { SharingOptions } from "expo-sharing";
+import type { SharingOptions } from "../platform/absent/sharing";
 import { type M, getMessages, msg } from "gt-react";
 
 import { beginForegroundHandoff } from "./foreground-handoff";
@@ -84,7 +84,7 @@ export interface AttachmentPreviewFile {
 
 async function availableSharing(signal: AbortSignal) {
   if (signal.aborted) return null;
-  const Sharing = await import("expo-sharing");
+  const Sharing = await import("../platform/absent/sharing");
   const canShare = await Sharing.isAvailableAsync();
   if (signal.aborted) return null;
   if (!canShare) {
@@ -96,7 +96,7 @@ async function availableSharing(signal: AbortSignal) {
 }
 
 async function createCachedAttachmentFile(attachment: AttachmentFileMetadata) {
-  const { Directory, File, Paths } = await import("expo-file-system");
+  const { Directory, File, Paths } = await import("../platform/file-system");
   const cache = new Directory(Paths.cache, ATTACHMENT_DOWNLOAD_DIRECTORY);
   cache.create({ idempotent: true, intermediates: true });
   const now = Date.now();
@@ -217,7 +217,7 @@ export function isFileResponseMismatch(cause: unknown): boolean {
 /** Saves the file a web link names, unless the server answers with an error or a web page. */
 async function downloadWebLink(uri: string, file: ExpoFile, signal: AbortSignal): Promise<void> {
   // expo/fetch, not File.downloadFileAsync: that one does not return the Content-Type.
-  const { fetch } = await import("expo/fetch");
+  const { fetch } = await import("../platform/fetch");
   const response = await fetch(uri, { signal });
   const mimeType = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
   if (!response.ok) {
@@ -228,7 +228,7 @@ async function downloadWebLink(uri: string, file: ExpoFile, signal: AbortSignal)
   await response.body.pipeTo(file.writableStream(), { signal });
   if (mimeType !== "text/html" && mimeType !== "application/xhtml+xml") return;
   // Servers also label real documents text/html, so the bytes have to look like markup too.
-  const { FileMode } = await import("expo-file-system");
+  const { FileMode } = await import("../platform/file-system");
   const handle = file.open(FileMode.ReadOnly);
   try {
     const start = String.fromCharCode(...(await handle.readBytes(1024)));
@@ -246,8 +246,8 @@ export async function openAttachmentInViewer(input: {
   readonly signal: AbortSignal;
   readonly webLink?: boolean;
 }): Promise<void> {
-  const { File } = await import("expo-file-system");
-  const { requireNativeModule } = await import("expo");
+  const { File } = await import("../platform/file-system");
+  const { requireNativeModule } = await import("../platform/native-modules");
   if (input.signal.aborted) return;
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
@@ -284,7 +284,7 @@ export async function downloadAttachmentForPreview(input: {
   readonly allowInlineImage?: boolean;
 }): Promise<AttachmentPreviewFile | null> {
   if (input.signal.aborted) return null;
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../platform/file-system");
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
     if (input.signal.aborted) {
@@ -354,7 +354,7 @@ export async function shareLocalAttachment(input: {
   readonly sourceIdentifier?: string;
 }): Promise<void> {
   if ((await availableSharing(input.signal)) === null) return;
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../platform/file-system");
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
     if (input.signal.aborted) return;

@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppBar } from "./AppBar";
 import { NativeStackScreenOptions } from "../../native/StackHeader";

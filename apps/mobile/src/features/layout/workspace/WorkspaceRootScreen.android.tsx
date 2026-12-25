@@ -6,7 +6,7 @@ import { useEnabledNavigationTabs } from "./navigation-tabs";
 import { NAVIGATION_TAB_ORDER } from "./navigation-tab-order";
 import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
 import { useMemo, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "../../../platform/safe-area";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { AppBar } from "../../../components/ui/AppBar";

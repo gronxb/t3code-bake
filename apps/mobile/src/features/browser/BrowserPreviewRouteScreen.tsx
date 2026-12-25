@@ -7,7 +7,8 @@ import { normalizePreviewUrl, previewPdfAssetUrl } from "@t3tools/shared/preview
 import * as Option from "effect/Option";
 import { msg, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { SafeAreaView, useSafeAreaInsets } from "../../platform/safe-area";
 
 import { ControlPill } from "../../components/ui/ControlPill";

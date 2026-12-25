@@ -12,7 +12,7 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import Constants from "../../platform/constants";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../components/ui/AppText";

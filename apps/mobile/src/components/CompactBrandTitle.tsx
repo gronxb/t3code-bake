@@ -2,7 +2,8 @@ import { NATIVE_WORKSPACE_COLUMNS_SUPPORTED } from "../native/NativeWorkspaceCol
 import Constants from "../platform/constants";
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { View } from "../platform/views";
 
 import { AppText as Text } from "./ui/AppText";
 import { T3Wordmark } from "./T3Wordmark";

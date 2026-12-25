@@ -2,7 +2,7 @@ import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";

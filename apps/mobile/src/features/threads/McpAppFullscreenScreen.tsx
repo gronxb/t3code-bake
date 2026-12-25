@@ -5,7 +5,7 @@ import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-de
 import { mcpAppFromToolItem } from "@t3tools/shared/toolOutput";
 import { T, useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";

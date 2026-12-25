@@ -1,6 +1,6 @@
-import { TextInputWrapper } from "expo-paste-input";
+import { TextInputWrapper } from "../platform/absent/paste-input";
 import { useImperativeHandle, useRef } from "react";
-import { TextInput } from "@bake-native/react";
+import { TextInput } from "../platform/views";
 import { type TextInputInstance } from "../platform/react-native-gaps";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";

@@ -5,7 +5,8 @@ import {
 } from "@t3tools/client-runtime/state/terminal";
 import { useGT } from "gt-react";
 import { memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { Pressable, ScrollView, TextInput, View, type LayoutChangeEvent, type ViewProps } from "@bake-native/react";
+import { Pressable, ScrollView, TextInput, View, type ViewProps } from "../../platform/views";
+import { type LayoutChangeEvent } from "@bake-native/react";
 import { type NativeSyntheticEvent, type TextInputInstance } from "../../platform/react-native-gaps";
 
 import { AppText as Text } from "../../components/ui/AppText";

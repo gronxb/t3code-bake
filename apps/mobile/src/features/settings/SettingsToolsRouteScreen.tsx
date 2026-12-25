@@ -11,7 +11,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useIsFocused, useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { McpServerIcon } from "../../components/McpServerIcon";

@@ -16,7 +16,8 @@ import {
 } from "@t3tools/client-runtime/state/thread-inbox";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Modal, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import { Animated, useWindowDimensions } from "@bake-native/react";
+import { Modal, Pressable, View } from "../../platform/views";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "../../platform/gestures";
 import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
 import { threadDragGapOffset } from "./threadDragGap";

@@ -13,7 +13,7 @@ import {
   resolvePullRequestReviewAnchor,
 } from "@t3tools/shared/pullRequestAnchor";
 import { pullRequestArtifactDocument } from "@t3tools/shared/pullRequestArtifact";
-import { WebView } from "react-native-webview";
+import { WebView } from "../../platform/absent/web-view";
 import { T, useGT, useMessages, useLocale, plural, part, select } from "gt-react";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { Chip } from "../../components/ui/Chip";
@@ -81,7 +81,9 @@ import { PullRequestOverviewLoading } from "./PullRequestOverviewLoading";
 import { copyPullRequestLink, sharePullRequestLink } from "./pullRequestLink";
 import { pullRequestStatus } from "./pullRequestStatus";
 import { use, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";

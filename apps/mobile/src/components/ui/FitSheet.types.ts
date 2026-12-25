@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ScrollViewProps } from "@bake-native/react";
+import type { ScrollViewProps } from "../../platform/views";
 
 /** The body of a `sheetRoute({ androidFit: true })` screen: a header over one scrolling form. */
 export interface FitSheetProps extends Omit<

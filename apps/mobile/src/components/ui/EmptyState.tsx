@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import type { ReactNode } from "react";
 
 import { AppText as Text } from "./AppText";

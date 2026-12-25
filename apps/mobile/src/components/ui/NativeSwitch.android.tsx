@@ -1,6 +1,6 @@
 import { NativeThemeHost } from "./NativeThemeHost.android";
-import { Switch as ComposeSwitch } from "@expo/ui/jetpack-compose";
-import { Pressable, View } from "@bake-native/react";
+import { Switch as ComposeSwitch } from "../../platform/compose";
+import { Pressable, View } from "../../platform/views";
 import type { ThemedSwitchProps } from "./NativeSwitch.types";
 
 import { useControlTheme } from "./useControlTheme";

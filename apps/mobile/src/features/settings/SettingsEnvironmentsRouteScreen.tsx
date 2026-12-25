@@ -5,7 +5,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

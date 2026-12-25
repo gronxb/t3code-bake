@@ -1,6 +1,6 @@
 import { useNavigation, useRoute } from "@react-navigation/core";
 import { use, type ComponentProps } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 
 import { ListRow } from "../../../components/ui/ListRow";
 import { ListRowLayout } from "../../../components/ui/ListRowLayout";

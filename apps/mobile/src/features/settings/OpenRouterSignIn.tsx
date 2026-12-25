@@ -6,7 +6,8 @@ import {
 } from "@t3tools/client-runtime/voice-input";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
-import { AppState, TextInput, View } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { TextInput, View } from "../../platform/views";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { Button } from "../../components/ui/Button";

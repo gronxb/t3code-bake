@@ -14,9 +14,9 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import { type NativeSyntheticEvent } from "../../../platform/react-native-gaps";
-import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
+import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "../../../platform/screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
 import type { NavigationTab } from "./navigation-tab-order";

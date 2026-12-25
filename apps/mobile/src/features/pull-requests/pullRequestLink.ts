@@ -1,5 +1,6 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { Platform, Share } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Share } from "../../platform/share";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 
 interface PullRequestLink {

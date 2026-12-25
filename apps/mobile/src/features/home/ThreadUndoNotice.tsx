@@ -1,7 +1,8 @@
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
 import { type ReactNode, use, useRef, useState } from "react";
 import { useKeyboardState } from "../../platform/keyboard";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { part, plural, useGT } from "gt-react";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { Toast } from "../../components/ui/Toast";

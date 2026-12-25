@@ -1,6 +1,7 @@
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { Keyboard, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

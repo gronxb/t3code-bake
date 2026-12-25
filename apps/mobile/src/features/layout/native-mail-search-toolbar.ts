@@ -1,5 +1,5 @@
 import { mSource, msg } from "gt-react";
-import type { HeaderBarButtonMailSearchToolbarItem } from "react-native-screens";
+import type { HeaderBarButtonMailSearchToolbarItem } from "../../platform/screens";
 
 import type { MessageResolver } from "../../i18n/messages";
 

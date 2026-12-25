@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
-import { Box, Icon, RNHostView } from "@expo/ui/jetpack-compose";
-import { size } from "@expo/ui/jetpack-compose/modifiers";
-import type { MenuAction } from "@react-native-menu/menu";
+import { Box, Icon, RNHostView } from "../../platform/compose";
+import { size } from "../../platform/compose-modifiers";
+import type { MenuAction } from "../../platform/menu";
 import {
   createContext,
   use,
@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";

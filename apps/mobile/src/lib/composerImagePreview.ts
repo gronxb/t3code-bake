@@ -11,7 +11,7 @@ const PREVIEW_CACHE_DIRECTORY = "t3-composer-previews";
 async function materializeDataUrlPreview(id: string, dataUrl: string): Promise<string | null> {
   const comma = dataUrl.indexOf(",");
   if (comma < 0) return null;
-  const { Directory, File, Paths } = await import("expo-file-system");
+  const { Directory, File, Paths } = await import("../platform/file-system");
   const mimeType = /^data:([^;,]+)/.exec(dataUrl)?.[1] ?? "image/jpeg";
   const extension = (mimeType.split("/")[1] ?? "jpg").replace("jpeg", "jpg");
   const directory = new Directory(Paths.cache, PREVIEW_CACHE_DIRECTORY);

@@ -1,4 +1,4 @@
-import type { PasteEventPayload } from "expo-paste-input";
+import type { PasteEventPayload } from "../platform/absent/paste-input";
 import { useCallback } from "react";
 
 export function useNativePaste(onImages: (uris: ReadonlyArray<string>) => void) {

@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { Notice } from "../../components/ui/Notice";
 
 export function ComposerErrorNotice(props: {

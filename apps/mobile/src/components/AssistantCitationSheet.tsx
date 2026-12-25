@@ -5,7 +5,8 @@ import {
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useState } from "react";
 import { T, useGT } from "gt-react";
-import { Platform, ScrollView, TextInput, View } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { ScrollView, TextInput, View } from "../platform/views";
 import { useSafeAreaInsets } from "../platform/safe-area";
 import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
 import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";

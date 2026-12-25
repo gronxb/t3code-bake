@@ -3,7 +3,9 @@ import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/core";
 import { useGT } from "gt-react";
 import { memo, use, useEffect, useRef, useState } from "react";
-import { Linking, Platform, Pressable, View, type LayoutChangeEvent } from "@bake-native/react";
+import { Linking, type LayoutChangeEvent } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 import Animated, {
   Easing,

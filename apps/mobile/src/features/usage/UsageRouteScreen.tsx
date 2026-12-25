@@ -44,7 +44,7 @@ import {
   type Msg,
 } from "gt-react";
 import { use, useRef, useState, type ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import Animated, { FadeIn, ReduceMotion } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";

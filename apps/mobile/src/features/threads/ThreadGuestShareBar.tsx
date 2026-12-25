@@ -12,7 +12,7 @@ import type { ThreadGuestMessage, ThreadGuestShare } from "@t3tools/contracts/gu
 import * as Atom from "effect/reactivity/Atom";
 import { type M, useMessages, msg, useGT } from "gt-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { Button } from "../../components/ui/Button";
 import { AppText as Text } from "../../components/ui/AppText";

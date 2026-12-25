@@ -14,8 +14,10 @@ import {
   workspaceSelectionCheck,
 } from "./workspace/workspace-selection-store";
 import { workspaceTabColumns, workspaceTabPage } from "./workspace/workspace-tab-navigation";
-import { Platform, StyleSheet, View } from "@bake-native/react";
-import { Split, Stack, type SplitHostCommands } from "react-native-screens";
+import { Platform } from "../../platform/host-platform";
+import { StyleSheet } from "@bake-native/react";
+import { View } from "../../platform/views";
+import { Split, Stack, type SplitHostCommands } from "../../platform/screens";
 import { SafeAreaView } from "../../platform/safe-area";
 import { GestureHandlerRootView } from "../../platform/gestures";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";

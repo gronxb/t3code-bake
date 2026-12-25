@@ -1,4 +1,4 @@
-import type { Action } from "expo-quick-actions";
+import type { Action } from "../../platform/absent/quick-actions";
 import { type M, msg } from "gt-react";
 import type { NavigationState } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";

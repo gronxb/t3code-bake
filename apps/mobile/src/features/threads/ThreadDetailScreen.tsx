@@ -120,7 +120,9 @@ import {
 } from "react";
 import { useGT, useLocale, useMessages, plural, part } from "gt-react";
 
-import { AppState, Keyboard, Platform, useWindowDimensions, View, type LayoutChangeEvent } from "@bake-native/react";
+import { AppState, Keyboard, useWindowDimensions, type LayoutChangeEvent } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { type GestureResponderEvent } from "../../platform/react-native-gaps";
 import {
   KeyboardController,

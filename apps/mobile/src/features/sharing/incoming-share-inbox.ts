@@ -1,4 +1,4 @@
-import type { SharePayload } from "expo-sharing";
+import type { SharePayload } from "../../platform/absent/sharing";
 import { getMessages, msg } from "gt-react";
 
 import { SerializedAsyncQueue } from "../../lib/serialized-async-queue";

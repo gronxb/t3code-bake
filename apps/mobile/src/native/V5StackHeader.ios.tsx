@@ -22,7 +22,7 @@ import {
   type StackHeaderMenuIOS,
   type HeaderBarButtonItemWithMenu,
   type HeaderBarButtonSearchBarPlacementItem,
-} from "react-native-screens";
+} from "../platform/screens";
 
 // UIKit's bar margins, and the width of a glass bar button.
 const BAR_MARGINS = 32;

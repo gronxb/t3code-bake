@@ -7,7 +7,7 @@ import { type ChoiceTarget, scopedChoice } from "@t3tools/client-runtime/scoped-
 import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../../platform/views";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { ListRowLayout } from "../../../components/ui/ListRowLayout";

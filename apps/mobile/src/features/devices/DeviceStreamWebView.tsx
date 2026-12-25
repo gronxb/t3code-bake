@@ -10,8 +10,9 @@ import {
 } from "react";
 import { isMarked, type Marked } from "@t3tools/client-runtime/errors";
 import { useMessages, msg, useGT } from "gt-react";
-import { Platform, View } from "@bake-native/react";
-import { WebView } from "react-native-webview";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
+import { WebView } from "../../platform/absent/web-view";
 import type { DeviceStreamStatus } from "@t3tools/client-runtime/device/stream";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

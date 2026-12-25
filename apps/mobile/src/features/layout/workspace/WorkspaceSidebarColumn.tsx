@@ -1,6 +1,7 @@
 import { useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { StandaloneStack } from "../nested-stacks";
 import { pageRoute } from "../route-options";

@@ -6,7 +6,7 @@ import { maskMarkdownFrontmatter } from "@t3tools/shared/markdownFrontmatter";
 import { useGT } from "gt-react";
 import { useState } from "react";
 import { StackActions, useNavigation } from "@react-navigation/core";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { LegendList } from "../../platform/list";
 import {
   LARGE_MARKDOWN_CHUNK_MAX_CHARS,

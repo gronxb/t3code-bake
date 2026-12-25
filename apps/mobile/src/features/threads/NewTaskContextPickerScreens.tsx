@@ -21,7 +21,8 @@ import { T, useGT, useMessages, Var } from "gt-react";
 
 import { useRef, useState, type ReactNode } from "react";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
-import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppBar } from "../../components/ui/AppBar";

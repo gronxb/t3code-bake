@@ -1,9 +1,10 @@
-import { useEvent } from "expo";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useEvent } from "../platform/native-modules";
+import { useVideoPlayer, VideoView } from "../platform/absent/video";
 import { useIsFocused } from "@react-navigation/core";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { Pressable, View } from "../platform/views";
 
 import { AppActivityIndicator } from "./ui/AppActivityIndicator";
 import { AppText } from "./ui/AppText";

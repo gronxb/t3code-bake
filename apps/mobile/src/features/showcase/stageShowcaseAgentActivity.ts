@@ -1,5 +1,5 @@
-import * as Notifications from "expo-notifications";
-import { Platform } from "@bake-native/react";
+import * as Notifications from "../../platform/absent/notifications";
+import { Platform } from "../../platform/host-platform";
 
 import type { AgentActivityProps } from "../../widgets/AgentActivity";
 import {

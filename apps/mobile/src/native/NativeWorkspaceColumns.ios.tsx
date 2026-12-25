@@ -1,5 +1,5 @@
-import { requireOptionalNativeModule } from "expo";
-import { Platform } from "@bake-native/react";
+import { requireOptionalNativeModule } from "../platform/native-modules";
+import { Platform } from "../platform/host-platform";
 import { useDeadlinePassed } from "../lib/clock";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 import { useNativeLayoutMetrics, useNativeLayoutMetricsDeadline } from "./native-layout-metrics";

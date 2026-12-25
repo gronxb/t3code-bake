@@ -9,9 +9,10 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { StyleSheet, View, type ViewProps } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
+import { View, type ViewProps } from "../../platform/views";
 import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
-import { requireNativeView } from "expo";
+import { requireNativeView } from "../../platform/native-modules";
 import { msg, useMessages } from "gt-react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

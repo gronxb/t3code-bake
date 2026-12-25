@@ -1,6 +1,6 @@
 import { useGT } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

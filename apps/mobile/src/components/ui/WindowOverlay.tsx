@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { View } from "@bake-native/react";
-import { FullWindowOverlay } from "react-native-screens";
+import { View } from "../../platform/views";
+import { FullWindowOverlay } from "../../platform/screens";
 
 export function WindowOverlay(props: {
   background: ReactNode;

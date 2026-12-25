@@ -35,7 +35,8 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
-import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

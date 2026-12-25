@@ -1,4 +1,4 @@
-import { AudioModule } from "expo-audio";
+import { AudioModule } from "../platform/absent/audio";
 import { createLiveVoiceRecorder } from "./voiceTranscription.android";
 
 export function createVoiceRecorder(

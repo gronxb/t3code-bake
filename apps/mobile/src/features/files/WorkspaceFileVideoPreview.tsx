@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";

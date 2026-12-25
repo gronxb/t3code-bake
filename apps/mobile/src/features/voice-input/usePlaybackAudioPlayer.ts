@@ -1,5 +1,5 @@
-import { useReleasingSharedObjectWithLifecycle } from "expo";
-import { createAudioPlayer } from "expo-audio";
+import { useReleasingSharedObjectWithLifecycle } from "../../platform/native-modules";
+import { createAudioPlayer } from "../../platform/absent/audio";
 import { disposeAudioPlayer } from "../../lib/audioSession";
 
 export function usePlaybackAudioPlayer(uri: string | null) {

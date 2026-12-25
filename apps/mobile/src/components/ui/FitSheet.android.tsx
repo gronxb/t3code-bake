@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ScrollView, useWindowDimensions, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { KeyboardAvoidingView } from "../../platform/keyboard";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

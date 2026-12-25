@@ -1,6 +1,6 @@
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtomValue } from "@effect/atom-react";
-import type { MenuAction } from "@react-native-menu/menu";
+import type { MenuAction } from "../../platform/menu";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_PREVIEW_ZOOM_FACTOR,

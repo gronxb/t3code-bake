@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Socket from "effect/socket/Socket";
-import { requireOptionalNativeModule } from "expo";
+import { requireOptionalNativeModule } from "../platform/native-modules";
 
 type EventType = "open" | "message" | "error" | "close";
 

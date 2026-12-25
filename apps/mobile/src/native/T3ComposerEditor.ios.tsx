@@ -5,7 +5,7 @@ import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { fileDisplayName } from "@t3tools/shared/path";
 import { composerContextEditorTokens, composerSkillLabels } from "../lib/composerContext";
 import { useComposerModelTokens } from "./useComposerModelTokens";
-import { requireNativeView } from "expo";
+import { requireNativeView } from "../platform/native-modules";
 import { useGT, useMessages } from "gt-react";
 import {
   useEffect,
@@ -16,7 +16,8 @@ import {
   useState,
   type Ref,
 } from "react";
-import type { StyleProp, ViewProps, ViewStyle } from "@bake-native/react";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
+import type { ViewProps } from "../platform/views";
 import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
 import { StyleSheet } from "@bake-native/react";
 

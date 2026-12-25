@@ -1,5 +1,5 @@
-import { requireNativeModule } from "expo";
-import type { SharingOptions } from "expo-sharing";
+import { requireNativeModule } from "../platform/native-modules";
+import type { SharingOptions } from "../platform/absent/sharing";
 
 const NativeControls = requireNativeModule<{
   shareFileFromSource(uri: string, title: string, sourceIdentifier: string): Promise<void>;

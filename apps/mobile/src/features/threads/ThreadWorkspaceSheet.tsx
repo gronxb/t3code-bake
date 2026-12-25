@@ -8,7 +8,8 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { ProjectFavicon } from "../../components/ProjectFavicon";

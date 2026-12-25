@@ -1,5 +1,7 @@
 import { BlurView } from "../../platform/blur";
-import { Platform, StyleSheet, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { StyleSheet } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";

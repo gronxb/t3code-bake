@@ -3,7 +3,7 @@ import { errorDisplayMessage, gitCommandErrorDetail } from "@t3tools/client-runt
 import { CommonActions, useRoute, usePreventRemove, usePreventRemoveContext, type StaticScreenProps } from "@react-navigation/core";
 import { getMessages, msg, T, useGT } from "gt-react";
 import { useEffect, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useAtomValue } from "@effect/atom-react";
 import {
   isAtomCommandInterrupted,

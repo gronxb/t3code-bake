@@ -1,6 +1,7 @@
 import { T, useGT } from "gt-react";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { NewThreadButton } from "../../components/NewThreadButton";

@@ -1,4 +1,5 @@
-import { StatusBar, View } from "@bake-native/react";
+import { StatusBar } from "@bake-native/react";
+import { View } from "../platform/views";
 import { useSafeAreaInsets } from "../platform/safe-area";
 import { AppActivityIndicator } from "./ui/AppActivityIndicator";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";

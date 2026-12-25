@@ -36,7 +36,7 @@ export async function preparePdfPreview(uri: string, signal: AbortSignal) {
       });
   if (cached === null) return null;
   try {
-    const { File, FileMode } = await import("expo-file-system");
+    const { File, FileMode } = await import("../platform/file-system");
     const handle = new File(cached.uri).open(FileMode.ReadOnly);
     try {
       const header = await handle.readBytes(5);

@@ -15,7 +15,8 @@ import {
 import { useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

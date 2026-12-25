@@ -1,15 +1,16 @@
 import { NativeThemeHost } from "./ui/NativeThemeHost.android";
-import { Box, ExtendedFloatingActionButton, Icon, Text } from "@expo/ui/jetpack-compose";
+import { Box, ExtendedFloatingActionButton, Icon, Text } from "../platform/compose";
 import {
   defaultMinSize,
   fillMaxWidth,
   height,
   onSizeChanged,
   size,
-} from "@expo/ui/jetpack-compose/modifiers";
+} from "../platform/compose-modifiers";
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { Pressable, View, type StyleProp, type ViewStyle } from "@bake-native/react";
+import { Pressable, View } from "../platform/views";
+import { type StyleProp, type ViewStyle } from "@bake-native/react";
 import { I18nManager } from "../platform/react-native-gaps";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";

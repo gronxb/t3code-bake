@@ -1,11 +1,13 @@
 import { useIsFocused, useRoute } from "@react-navigation/core";
 import { fitImageAttachmentSize } from "@t3tools/client-runtime/image-attachment-size";
-import { Camera, CameraView, type CameraType } from "expo-camera";
-import type { ImageManipulatorContext, ImageRef } from "expo-image-manipulator";
-import type { ImagePickerResult } from "expo-image-picker";
+import { Camera, CameraView, type CameraType } from "../../platform/absent/camera";
+import type { ImageManipulatorContext, ImageRef } from "../../platform/absent/pickers";
+import type { ImagePickerResult } from "../../platform/absent/pickers";
 import { useGT } from "gt-react";
 import { use, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { AppState, Dimensions, Linking, Platform, Pressable, StyleSheet, View } from "@bake-native/react";
+import { AppState, Dimensions, Linking, StyleSheet } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { KeyboardController } from "../../platform/keyboard";
 
 import { CameraPanel } from "../../components/ui/CameraPanel";
@@ -96,7 +98,7 @@ async function capturePhoto(camera: CameraView, previewRatio: number) {
   let edit: ImageManipulatorContext | undefined;
   let framed: ImageRef | undefined;
   try {
-    const { ImageManipulator, SaveFormat } = await import("expo-image-manipulator");
+    const { ImageManipulator, SaveFormat } = await import("../../platform/absent/pickers");
     // CameraX rotates the photo with the phone even when the display is locked.
     const landscapePhoto = photo.width > photo.height;
     const ratio = landscapePhoto === landscapeScreen ? previewRatio : 1 / previewRatio;

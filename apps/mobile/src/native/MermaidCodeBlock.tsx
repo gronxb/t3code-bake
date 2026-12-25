@@ -4,7 +4,9 @@ import * as Haptics from "../platform/haptics";
 import { T, useGT, Var } from "gt-react";
 import type { DiagramType } from "pele/lazy";
 import { Suspense, use, useRef, useState } from "react";
-import { PixelRatio, Platform, Pressable, StyleSheet, Text, View } from "@bake-native/react";
+import { PixelRatio, StyleSheet } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { Pressable, Text, View } from "../platform/views";
 import { parse, Svg, SvgXml } from "../platform/svg";
 
 import { FilePreviewModal } from "../components/ui/FilePreviewModal";

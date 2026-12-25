@@ -1,6 +1,6 @@
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../platform/views";
 
 import { AppText } from "./AppText";
 import { ListRowLayout, type ListRowContentProps } from "./ListRowLayout";

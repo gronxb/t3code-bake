@@ -1,4 +1,4 @@
-import { requireNativeModule } from "expo";
+import { requireNativeModule } from "../platform/native-modules";
 import { getMessages, msg } from "gt-react";
 import { translatableError } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -282,7 +282,7 @@ async function persistImportedAttachment(
     await removePersistedComposerAttachmentFile(fileUri);
     checkAborted(signal);
   }
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../platform/file-system");
   const common = {
     id: uuidv4(),
     fileUri,

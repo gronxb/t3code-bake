@@ -7,7 +7,8 @@ import {
   type ComponentRef,
   type ReactNode,
 } from "react";
-import { useWindowDimensions, View } from "@bake-native/react";
+import { useWindowDimensions } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import Animated, {
   Easing,

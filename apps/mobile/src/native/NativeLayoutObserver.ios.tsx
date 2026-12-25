@@ -1,5 +1,5 @@
-import { requireNativeView, requireOptionalNativeModule } from "expo";
-import type { ViewProps } from "@bake-native/react";
+import { requireNativeView, requireOptionalNativeModule } from "../platform/native-modules";
+import type { ViewProps } from "../platform/views";
 import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 

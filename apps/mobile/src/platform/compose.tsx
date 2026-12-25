@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import {
-  Modal,
+
   Pressable,
   ScrollView,
   Text as BaseText,
@@ -24,6 +24,8 @@ import {
   type ViewStyle,
 } from "@bake-native/react";
 
+import { AbsentPart } from "./absent/AbsentPart";
+import { Modal } from "./views";
 import { deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
 
@@ -969,3 +971,15 @@ export function Slider(
 export type MaterialColors = Readonly<Record<string, string>>;
 export const isDynamicColorAvailable = false;
 export const getMaterialColors = (_options?: unknown): MaterialColors => ({});
+
+/** Not in this version: Material's calendar and clock. */
+export function DateTimePicker(_props: {
+  readonly initialDate: string | null;
+  readonly displayedComponents: "date" | "hourAndMinute";
+  readonly is24Hour?: boolean;
+  readonly showVariantToggle?: boolean;
+  readonly elementColors?: Readonly<Record<string, string>>;
+  readonly onDateSelected: (date: Date | null) => void;
+}) {
+  return <AbsentPart name="Choosing a date or time" />;
+}

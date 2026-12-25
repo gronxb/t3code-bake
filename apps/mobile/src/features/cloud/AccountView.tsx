@@ -1,11 +1,11 @@
-import { useAuth } from "@clerk/expo";
+import { useAuth } from "../../platform/absent/clerk";
 import {
   AuthView,
   type UserProfileCustomPage,
   UserProfileView,
-} from "@clerk/expo/native-components";
+} from "../../platform/absent/clerk";
 import { useEffect, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { T3ConnectProfilePage } from "./T3ConnectProfilePage";
 

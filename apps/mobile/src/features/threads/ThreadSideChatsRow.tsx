@@ -1,7 +1,7 @@
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { T, useGT } from "gt-react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

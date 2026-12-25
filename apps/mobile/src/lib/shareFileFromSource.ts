@@ -1,4 +1,4 @@
-import { shareAsync, type SharingOptions } from "expo-sharing";
+import { shareAsync, type SharingOptions } from "../platform/absent/sharing";
 
 export function shareFileFromSource(
   uri: string,

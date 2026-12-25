@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Platform } from "@bake-native/react";
-import type { WebViewProgressEvent } from "react-native-webview/lib/WebViewTypes";
+import { Platform } from "../platform/host-platform";
+import type { WebViewProgressEvent } from "../platform/absent/web-view";
 
 /**
  * Calls `onCut` when a page's download is cut after the page began to show, which

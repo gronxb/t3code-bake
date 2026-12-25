@@ -1,4 +1,4 @@
-import type { SharePayload } from "expo-sharing";
+import type { SharePayload } from "../../platform/absent/sharing";
 
 const IOS_APP_GROUP_UNAVAILABLE_ERROR_CODE = "ERR_FAILED_TO_RESOLVE_APP_GROUP_ID";
 

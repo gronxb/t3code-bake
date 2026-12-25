@@ -1,7 +1,7 @@
 import { use } from "react";
 // oxlint-disable-next-line eslint/no-restricted-imports -- The wrapper every screen must use.
 import { RefreshControl as NativeRefreshControl } from "../../platform/react-native-gaps";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type RefreshControlProps } from "../../platform/react-native-gaps";
 
 import { BottomSheetContext } from "./BottomSheetContext";

@@ -7,7 +7,8 @@ import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import { useCallback, useContext, useState } from "react";
-import { AppState, View } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { useEnvironmentServerConfig } from "../../state/entities";

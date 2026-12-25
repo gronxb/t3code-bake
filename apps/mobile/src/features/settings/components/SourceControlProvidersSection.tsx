@@ -17,7 +17,8 @@ import * as Option from "effect/Option";
 import { useNavigation } from "@react-navigation/core";
 import { type M, msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
+import { View } from "../../../platform/views";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../../components/ui/AppText";

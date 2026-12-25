@@ -1,4 +1,4 @@
-import { ScrollView } from "@bake-native/react";
+import { ScrollView } from "../platform/views";
 
 import { AppText } from "./ui/AppText";
 

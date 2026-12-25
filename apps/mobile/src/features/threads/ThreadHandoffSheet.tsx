@@ -7,7 +7,8 @@ import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/base
 import * as Haptics from "../../platform/haptics";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { Button } from "../../components/ui/Button";

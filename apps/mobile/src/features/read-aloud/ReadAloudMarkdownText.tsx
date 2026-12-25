@@ -1,13 +1,13 @@
 import { readAloudShownText } from "@t3tools/shared/read-aloud";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type ViewInstance } from "../../platform/react-native-gaps";
 import type {
   HighlightLayoutEvent,
   RenderedTextChangeEvent,
   TextHighlight,
-} from "react-native-enriched-markdown";
+} from "../../platform/enriched-markdown";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
 import type { SelectableMarkdownTextProps } from "../../native/SelectableMarkdownText.types";

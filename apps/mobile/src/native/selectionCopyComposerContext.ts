@@ -3,7 +3,7 @@ import {
   formatComposerContextReference,
   replaceComposerContextReferences,
 } from "@t3tools/shared/composerContextReferences";
-import type { SelectionCopyEvent } from "react-native-enriched-markdown";
+import type { SelectionCopyEvent } from "../platform/enriched-markdown";
 
 /**
  * Attaches T3 context metadata when a copied selection includes a context reference backed by

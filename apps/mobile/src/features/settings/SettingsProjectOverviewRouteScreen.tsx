@@ -21,7 +21,8 @@ import {
 } from "@t3tools/client-runtime/state/shell";
 import { useNavigation } from "@react-navigation/core";
 import { useRef, useState } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { projectEnvironment } from "../../state/projects";

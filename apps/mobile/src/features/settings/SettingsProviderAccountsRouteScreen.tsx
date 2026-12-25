@@ -8,7 +8,7 @@ import {
 } from "@t3tools/client-runtime/providers-matrix";
 import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";

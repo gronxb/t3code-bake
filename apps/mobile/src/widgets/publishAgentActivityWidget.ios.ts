@@ -1,4 +1,4 @@
-import { requireOptionalNativeModule } from "expo";
+import { requireOptionalNativeModule } from "../platform/native-modules";
 
 import { getMessages } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";

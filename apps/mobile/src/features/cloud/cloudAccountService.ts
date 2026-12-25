@@ -1,4 +1,4 @@
-import type { getClerkInstance } from "@clerk/expo";
+import type { getClerkInstance } from "../../platform/absent/clerk";
 import {
   createCloudAccountService,
   ManagedRelay,

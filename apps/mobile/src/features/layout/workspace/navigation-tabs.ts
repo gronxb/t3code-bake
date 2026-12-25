@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 import {
   NAVIGATION_TAB_LABELS,
   effectiveHiddenNavigationTabs,

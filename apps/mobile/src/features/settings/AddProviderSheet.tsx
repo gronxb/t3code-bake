@@ -47,7 +47,8 @@ import { useDebouncedValue } from "../../state/queries";
 import { acpAgentSearchAtom } from "./providers";
 import { useGT, useMessages } from "gt-react";
 import { Fragment, useState } from "react";
-import { Keyboard, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,6 +1,6 @@
 import { NativeHeaderToolbar } from "../../native/NativeHeaderToolbar";
 import { NativeThemeHost } from "./NativeThemeHost.android";
-import { HorizontalFloatingToolbar, RNHostView } from "@expo/ui/jetpack-compose";
+import { HorizontalFloatingToolbar, RNHostView } from "../../platform/compose";
 import type { ToolbarProps } from "./Toolbar.types";
 
 import { useControlTheme } from "./useControlTheme";

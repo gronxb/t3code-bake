@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 

@@ -1,7 +1,7 @@
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { BranchNamingMode, type ServerSettingsPatch } from "@t3tools/contracts/settings";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { AppText as Text, AppTextInput } from "../../../components/ui/AppText";
 import { ListChoiceRow as SettingsChoiceRow } from "../../../components/ui/ListChoiceRow";

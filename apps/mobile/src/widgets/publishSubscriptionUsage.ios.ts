@@ -1,5 +1,5 @@
 import { getMessages } from "gt-react";
-import { requireOptionalNativeModule } from "expo";
+import { requireOptionalNativeModule } from "../platform/native-modules";
 import {
   subscriptionUsageTimeline,
   type SubscriptionUsageSnapshot,

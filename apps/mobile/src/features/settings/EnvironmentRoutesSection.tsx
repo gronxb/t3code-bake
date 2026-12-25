@@ -26,7 +26,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import * as Option from "effect/Option";
 import { useState } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
 
 import { type AppSymbolName, SymbolView } from "../../components/ui/AppSymbol";

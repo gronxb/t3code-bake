@@ -1,5 +1,5 @@
-import { View } from "@bake-native/react";
-import { Text } from "@expo/ui/jetpack-compose";
+import { View } from "../../platform/views";
+import { Text } from "../../platform/compose";
 import { IconButton } from "../../components/ui/IconButton";
 import { NativeAppBar } from "../../components/ui/NativeAppBar.android";
 

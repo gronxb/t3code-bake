@@ -25,7 +25,7 @@ import {
 import type { PullRequestReviewerCandidate } from "@t3tools/contracts/pullRequest";
 import { msg, T, useGT, useMessages, select } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useContentTopInset, useSearchToolbarInset } from "../../components/ui/useBarInset";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";

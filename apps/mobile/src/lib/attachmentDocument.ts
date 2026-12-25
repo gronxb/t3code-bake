@@ -20,7 +20,7 @@ import {
   filePreviewKind,
   FILE_TEXT_PREVIEW_MAX_BYTES,
 } from "@t3tools/shared/filePreview";
-import { fetch } from "expo/fetch";
+import { fetch } from "../platform/fetch";
 import { File } from "../platform/file-system";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

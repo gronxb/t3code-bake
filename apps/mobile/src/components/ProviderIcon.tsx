@@ -1,6 +1,6 @@
 import { Image } from "../platform/image";
 import { Defs, LinearGradient, Path, Stop, Svg } from "../platform/svg";
-import { View } from "@bake-native/react";
+import { View } from "../platform/views";
 import {
   normalizeProviderAccentColor,
   providerAccentForegroundColor,

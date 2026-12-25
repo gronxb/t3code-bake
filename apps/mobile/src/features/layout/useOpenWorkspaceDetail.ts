@@ -1,5 +1,5 @@
 import { StackActions, useNavigation } from "@react-navigation/core";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 
 import { useSelectWorkspaceDetail } from "./workspace/useSelectWorkspaceDetail";
 import type { WorkspaceDetail, WorkspaceDetailSheet } from "./workspace/workspace-detail-selection";

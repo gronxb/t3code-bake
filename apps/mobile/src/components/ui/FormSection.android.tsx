@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text, AppTextInput as TextInput } from "./AppText";
 import type { FormFieldProps, FormSectionProps } from "./FormSection.types";

@@ -9,7 +9,8 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { IssueCommentAudience } from "@t3tools/contracts/issue";
 import { useMessages, useGT } from "gt-react";
 import { useContext, useRef, useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import Animated from "../../platform/reanimated";
 
 import {

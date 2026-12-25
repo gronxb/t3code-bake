@@ -2,7 +2,9 @@ import { BlurView } from "../../platform/blur";
 import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effect";
 import { useNavigation } from "@react-navigation/core";
 import { use, useEffect, useState, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, TextInput, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, TextInput, View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
 import Animated, {
   interpolate,
   useAnimatedStyle,

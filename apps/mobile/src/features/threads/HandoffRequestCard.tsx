@@ -20,7 +20,7 @@ import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orches
 import * as Result from "effect/Result";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

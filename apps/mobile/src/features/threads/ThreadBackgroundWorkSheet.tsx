@@ -18,7 +18,7 @@ import {
 import * as Haptics from "../../platform/haptics";
 import { T, Var, useGT, useMessages, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SheetHeader } from "../../components/ui/SheetHeader";

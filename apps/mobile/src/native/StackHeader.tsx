@@ -9,7 +9,7 @@ import {
   WorkspaceSlotOptionsContext,
 } from "./v5-workspace-context";
 import type { ColorValue } from "../platform/react-native-gaps";
-import type { StackHeaderMenuIOS } from "react-native-screens";
+import type { StackHeaderMenuIOS } from "../platform/screens";
 
 export {
   nativeHeaderScrollEdgeEffects,

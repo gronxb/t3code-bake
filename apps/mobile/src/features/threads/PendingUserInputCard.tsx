@@ -12,7 +12,9 @@ import {
 import { useNavigation } from "@react-navigation/core";
 import { T, useGT, plural, part } from "gt-react";
 import { useRef } from "react";
-import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, ScrollView, View } from "../../platform/views";
+import { type LayoutChangeEvent } from "@bake-native/react";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,

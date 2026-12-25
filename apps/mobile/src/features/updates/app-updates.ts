@@ -1,5 +1,5 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import * as Updates from "expo-updates";
+import * as Updates from "../../platform/absent/updates";
 // Metro namespace imports evaluate unrelated React Native getters, including unavailable native modules.
 import { AppState } from "@bake-native/react";
 import { type M, getMessages, msg } from "gt-react";

@@ -1,6 +1,7 @@
 import { T } from "gt-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, View, type LayoutChangeEvent } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
+import { type LayoutChangeEvent } from "@bake-native/react";
 import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { AppText as Text } from "../../components/ui/AppText";

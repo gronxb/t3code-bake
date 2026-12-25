@@ -1,7 +1,8 @@
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
-import { requireNativeView } from "expo";
+import { requireNativeView } from "../../../platform/native-modules";
 import { useGT, useMessages } from "gt-react";
-import { View, useWindowDimensions, type ViewProps } from "@bake-native/react";
+import { View, type ViewProps } from "../../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { type NativeSyntheticEvent } from "../../../platform/react-native-gaps";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { nativeSidebarColumnWidth } from "../../../lib/layout";

@@ -1,9 +1,10 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Button } from "../../components/ui/Button";
-import { useAudioPlayerStatus } from "expo-audio";
+import { useAudioPlayerStatus } from "../../platform/absent/audio";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
-import { AppState, View } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { AppText as Text } from "../../components/ui/AppText";
 import { useFullscreenVideoOpen, useMediaAudioSessionHold } from "../../lib/videoAudioSession";
 import { createAudioPlaybackSession } from "../../lib/audioSession";

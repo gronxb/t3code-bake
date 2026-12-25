@@ -4,7 +4,7 @@ import type {
   OrchestrationV2NativeChildWork,
 } from "@t3tools/contracts/orchestrationV2";
 import { T, useGT } from "gt-react";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";

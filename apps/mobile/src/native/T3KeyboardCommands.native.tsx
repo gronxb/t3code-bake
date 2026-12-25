@@ -1,6 +1,6 @@
-import { requireNativeView } from "expo";
+import { requireNativeView } from "../platform/native-modules";
 import type { PropsWithChildren } from "react";
-import type { ViewProps } from "@bake-native/react";
+import type { ViewProps } from "../platform/views";
 import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
 
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";

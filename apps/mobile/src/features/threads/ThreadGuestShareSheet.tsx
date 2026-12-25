@@ -11,7 +11,9 @@ import type { ThreadGuestShare } from "@t3tools/contracts/guestShare";
 import { msg, T, useGT, useMessages } from "gt-react";
 import * as DateTime from "effect/DateTime";
 import { useMemo, useState } from "react";
-import { Platform, ScrollView, Share, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { ScrollView, View } from "../../platform/views";
+import { Share } from "../../platform/share";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppBar } from "../../components/ui/AppBar";

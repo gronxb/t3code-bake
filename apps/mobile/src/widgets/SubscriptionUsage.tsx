@@ -14,7 +14,7 @@ import {
   tint,
   widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
-import { createWidget, type WidgetEnvironment } from "expo-widgets";
+import { createWidget, type WidgetEnvironment } from "../platform/absent/widgets";
 
 import type { SubscriptionUsageSnapshot as SubscriptionUsageProps } from "./subscriptionUsageSnapshot";
 

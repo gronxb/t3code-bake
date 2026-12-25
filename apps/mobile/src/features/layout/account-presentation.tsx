@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/core";
 import { useEffect, useState } from "react";
-import { View } from "@bake-native/react";
-import { FormSheet } from "react-native-screens";
+import { View } from "../../platform/views";
+import { FormSheet } from "../../platform/screens";
 import { useResolveClassNames } from "../../platform/uniwind";
 import * as Atom from "effect/reactivity/Atom";
 

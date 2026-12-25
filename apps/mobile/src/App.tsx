@@ -7,13 +7,15 @@ import "./features/observability/observe";
 import "../global.css";
 // Starts storage and the connections before the screens' code runs.
 import { waitForEarlyStartup } from "./startup";
+import { loadFileIndex } from "./platform/file-system";
 import { useEffect, useState, type ComponentType } from "react";
 
 let loadedApp: ComponentType | null = null;
 let loading: Promise<ComponentType> | null = null;
 
 function startAppLoad(): Promise<ComponentType> {
-  loading ??= waitForEarlyStartup()
+  // Upstream asks synchronously whether a file exists; BakeNative's file system only answers later.
+  loading ??= Promise.all([waitForEarlyStartup(), loadFileIndex()])
     .then(() => import("./MainApp"))
     .then((module) => (loadedApp = module.default));
   return loading;

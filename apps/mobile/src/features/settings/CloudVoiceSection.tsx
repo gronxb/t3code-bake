@@ -29,7 +29,7 @@ import {
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ReactNode, useState } from "react";
-import { ScrollView, TextInput, View } from "@bake-native/react";
+import { ScrollView, TextInput, View } from "../../platform/views";
 import { Sheet } from "../../components/ui/Sheet";
 import * as Dialog from "../../components/ui/Dialog";
 import { ProviderIcon } from "../../components/ProviderIcon";

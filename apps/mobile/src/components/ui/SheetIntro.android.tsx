@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppText as Text } from "./AppText";
 import type { SheetIntroProps } from "./SheetIntro.types";

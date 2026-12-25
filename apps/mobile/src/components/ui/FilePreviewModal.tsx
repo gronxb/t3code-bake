@@ -1,5 +1,5 @@
 import * as Dialog from "./Dialog";
-import { requireNativeModule } from "expo";
+import { requireNativeModule } from "../../platform/native-modules";
 import { useMessages, msg, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 

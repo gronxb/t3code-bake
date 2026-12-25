@@ -3,8 +3,8 @@ import { T, useGT } from "gt-react";
 import { Button } from "./Button";
 import * as Dialog from "./Dialog";
 import { createContext, useContext, useEffect, useEffectEvent } from "react";
-import { Modal, View } from "@bake-native/react";
-import ImageViewing from "react-native-image-viewing";
+import { Modal, View } from "../../platform/views";
+import ImageViewing from "../../platform/absent/image-viewing";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { openAttachmentInViewer } from "../../lib/attachmentDownload";

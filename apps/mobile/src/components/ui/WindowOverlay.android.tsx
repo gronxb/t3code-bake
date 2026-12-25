@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal } from "@bake-native/react";
+import { Modal } from "../../platform/views";
 import { OverlayPortal } from "./OverlayPortal";
 
 export function WindowOverlay(props: {

@@ -1,7 +1,8 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as SplashScreen from "./platform/splash-screen";
-import { Dimensions, Platform } from "@bake-native/react";
+import { Dimensions } from "@bake-native/react";
+import { Platform } from "./platform/host-platform";
 
 import { environmentCatalog } from "./connection/catalog";
 import { prewarmDpopProofKeyPair } from "./features/cloud/dpop";
@@ -68,9 +69,9 @@ function startRememberedThreadPreopen(): () => void {
     stop();
     const environmentId = thread.environmentId as EnvironmentId;
     if (catalog.entries.get(environmentId)?.enabled !== true) return;
-    const { startOpeningEnvironmentThread } =
-      require("./state/threads") as typeof import("./state/threads");
-    startOpeningEnvironmentThread(environmentId, thread.threadId as ThreadId);
+    void import("./state/threads").then(({ startOpeningEnvironmentThread }) =>
+      startOpeningEnvironmentThread(environmentId, thread.threadId as ThreadId),
+    );
   };
 
   unsubPrefs = appAtomRegistry.subscribe(mobilePreferencesAtom, tryOpen);

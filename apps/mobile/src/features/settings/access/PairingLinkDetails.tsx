@@ -21,7 +21,9 @@ import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, Pressable, Share, View } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
+import { Pressable, View } from "../../../platform/views";
+import { Share } from "../../../platform/share";
 import Svg, { Path } from "../../../platform/svg";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";

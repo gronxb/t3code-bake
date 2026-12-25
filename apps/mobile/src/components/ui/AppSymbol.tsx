@@ -1,19 +1,19 @@
-import IconGitBranch from "@tabler/icons-react-native/IconGitBranch";
-import IconGitMerge from "@tabler/icons-react-native/IconGitMerge";
-import IconGitCommit from "@tabler/icons-react-native/IconGitCommit";
-import IconGitPullRequestClosed from "@tabler/icons-react-native/IconGitPullRequestClosed";
-import IconGitPullRequestDraft from "@tabler/icons-react-native/IconGitPullRequestDraft";
-import type { SFSymbol } from "expo-symbols";
-import IconCircleDot from "@tabler/icons-react-native/IconCircleDot";
-import IconGitPullRequest from "@tabler/icons-react-native/IconGitPullRequest";
-import IconFileDiff from "@tabler/icons-react-native/IconFileDiff";
-import IconRobot from "@tabler/icons-react-native/IconRobot";
-import IconUserExclamation from "@tabler/icons-react-native/IconUserExclamation";
-import { SymbolView as ExpoSymbolView } from "expo-symbols";
+import { IconGitBranch } from "../../platform/tabler-icons.generated";
+import { IconGitMerge } from "../../platform/tabler-icons.generated";
+import { IconGitCommit } from "../../platform/tabler-icons.generated";
+import { IconGitPullRequestClosed } from "../../platform/tabler-icons.generated";
+import { IconGitPullRequestDraft } from "../../platform/tabler-icons.generated";
+import type { SFSymbol } from "../../platform/symbols";
+import { IconCircleDot } from "../../platform/tabler-icons.generated";
+import { IconGitPullRequest } from "../../platform/tabler-icons.generated";
+import { IconFileDiff } from "../../platform/tabler-icons.generated";
+import { IconRobot } from "../../platform/tabler-icons.generated";
+import { IconUserExclamation } from "../../platform/tabler-icons.generated";
+import { SymbolView as ExpoSymbolView } from "../../platform/symbols";
 import { withUniwind } from "../../platform/uniwind";
 import type { AppSymbolViewProps } from "./AppSymbol.android";
 
-export type { SFSymbol } from "expo-symbols";
+export type { SFSymbol } from "../../platform/symbols";
 export type { AppSymbolName, AppSymbolViewProps } from "./AppSymbol.android";
 
 const CUSTOM_ICONS = {

@@ -1,5 +1,5 @@
-import { View } from "@bake-native/react";
-import { FormSheet } from "react-native-screens";
+import { View } from "../../platform/views";
+import { FormSheet } from "../../platform/screens";
 import { useResolveClassNames } from "../../platform/uniwind";
 
 import { BottomSheetContext } from "./BottomSheetContext";

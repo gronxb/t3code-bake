@@ -37,7 +37,7 @@ import {
 } from "@t3tools/shared/filePreview";
 import { LegendList } from "../../platform/list";
 import * as Schema from "effect/Schema";
-import { fetch } from "expo/fetch";
+import { fetch } from "../../platform/fetch";
 import { File } from "../../platform/file-system";
 import { useNavigation, usePreventRemove } from "@react-navigation/core";
 import {
@@ -52,7 +52,8 @@ import {
   part,
 } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Keyboard, Pressable, ScrollView, TextInput, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { Pressable, ScrollView, TextInput, View } from "../../platform/views";
 
 import { PierreEntryIcon } from "../../components/PierreEntryIcon";
 import { AppBar } from "../../components/ui/AppBar";

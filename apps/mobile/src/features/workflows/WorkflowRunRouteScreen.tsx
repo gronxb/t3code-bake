@@ -18,7 +18,7 @@ import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { RelativeTime } from "../../components/RelativeTime";

@@ -15,7 +15,8 @@ import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@t3tools/contr
 import { chooseSetupSpeechModel, speechModelDownloadPercent } from "@t3tools/shared/speech";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ReactNode, useEffect, useState } from "react";
-import { Platform, Text as NativeText, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Text as NativeText, View } from "../../platform/views";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

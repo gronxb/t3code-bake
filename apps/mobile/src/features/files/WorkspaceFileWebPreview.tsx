@@ -6,8 +6,9 @@ import * as Atom from "effect/reactivity/Atom";
 import { File } from "../../platform/file-system";
 import { T, useGT } from "gt-react";
 import { useRef, useState } from "react";
-import { Platform, View } from "@bake-native/react";
-import { WebView } from "react-native-webview";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
+import { WebView } from "../../platform/absent/web-view";
 import { SafeAreaView } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

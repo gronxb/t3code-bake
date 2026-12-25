@@ -5,7 +5,7 @@ import { StackActions, useNavigation, type StaticScreenProps } from "@react-navi
 import type { PullRequestChangeBreakdown } from "@t3tools/contracts/pullRequest";
 import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react";
 import { memo, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import Animated from "../../platform/reanimated";
 import { PierreEntryIcon } from "../../components/PierreEntryIcon";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -15,7 +15,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Result from "effect/Result";
 import { T, useGT, useMessages, plural, part, n } from "gt-react";
 import { useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";

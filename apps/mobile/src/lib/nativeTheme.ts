@@ -1,4 +1,4 @@
-import type { MaterialColors } from "@expo/ui/jetpack-compose";
+import type { MaterialColors } from "../platform/compose";
 import { flattenThemeColor, type MobileThemeVariables } from "./mobileTheme";
 
 // Every native control host mounts with the same theme object, and flattening ~50 roles through

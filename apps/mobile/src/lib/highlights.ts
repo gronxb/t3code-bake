@@ -4,7 +4,7 @@ import {
   type SyntaxToken,
 } from "@t3tools/client-runtime/work-log/embedded-scripts";
 import type { T3Highlights } from "@t3tools/mobile-highlights-native";
-import { NitroModules } from "react-native-nitro-modules";
+import { NitroModules } from "../platform/absent/nitro";
 
 import { highlightLanguageId } from "./highlightLanguage";
 import { HIGHLIGHTS_THEME_STYLES } from "./highlights.generated";

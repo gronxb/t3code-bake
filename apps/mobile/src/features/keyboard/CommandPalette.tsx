@@ -25,7 +25,8 @@ import { POP_DIRECTIONAL_ISOLATE, textDirectionIsolate } from "@t3tools/shared/t
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, Text as NativeText, TextInput, useWindowDimensions, View } from "@bake-native/react";
+import { KeyboardAvoidingView, useWindowDimensions } from "@bake-native/react";
+import { Modal, Pressable, Text as NativeText, TextInput, View } from "../../platform/views";
 import { type TextInputInstance } from "../../platform/react-native-gaps";
 
 import { GestureHandlerRootView } from "../../platform/gestures";

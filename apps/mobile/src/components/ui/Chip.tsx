@@ -1,5 +1,5 @@
 import { GlassView } from "../../platform/glass-effect";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { withUniwind } from "../../platform/uniwind";
 
 import { cn } from "../../lib/cn";

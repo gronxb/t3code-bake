@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 
 import { GLASS_HEADER_OPTIONS, type AppScreenOptions } from "../../native/glass-header-options";
 import { formSheetDetents } from "../../native/sheet-surface";

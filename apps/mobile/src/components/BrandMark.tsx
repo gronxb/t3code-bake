@@ -1,7 +1,7 @@
 import Constants from "../platform/constants";
 import { Image } from "../platform/image";
 import { msg, T, useMessages } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../platform/views";
 
 import { AppText as Text } from "./ui/AppText";
 import { T3_CODE_BRAND_MARK_SOURCE } from "./brandAssets";

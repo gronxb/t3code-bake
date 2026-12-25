@@ -8,7 +8,8 @@ import {
 import { PullRequestSectionHeading } from "./PullRequestSectionHeading";
 import { T, useGT, useMessages } from "gt-react";
 import { useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
-import { Platform, ScrollView, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { ScrollView, View } from "../../platform/views";
 import { PullRequestBodyToggle } from "./PullRequestBodyToggle";
 import { pullRequestImageSource } from "./pullRequestMediaSource";
 import { markdownReferenceDefinitions, parseMarkdownDocument } from "../../lib/markdownDocument";

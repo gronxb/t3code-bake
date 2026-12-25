@@ -3,7 +3,7 @@ import {
   readAloudTapAtShown,
   type ReadAloudShownOptions,
 } from "@t3tools/shared/read-aloud";
-import type { RenderedTextChangeEvent, TextPressEvent } from "react-native-enriched-markdown";
+import type { RenderedTextChangeEvent, TextPressEvent } from "../../platform/enriched-markdown";
 
 /**
  * Where `text`, at `index` of one of the view's blocks, sits in the whole text the view shows.

@@ -24,11 +24,11 @@ import { Image } from "../../platform/image";
 import * as Haptics from "../../platform/haptics";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { GestureHandlerRootView } from "../../platform/gestures";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable";
+} from "../../platform/swipeable";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

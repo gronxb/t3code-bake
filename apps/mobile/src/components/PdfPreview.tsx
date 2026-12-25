@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { useState } from "react";
-import { View } from "@bake-native/react";
-import { WebView } from "react-native-webview";
+import { View } from "../platform/views";
+import { WebView } from "../platform/absent/web-view";
 
 import { FilePreviewLoading, FilePreviewNotice } from "../features/files/FilePreviewFeedback";
 import { webViewDecelerationRate } from "../lib/webViewDecelerationRate";

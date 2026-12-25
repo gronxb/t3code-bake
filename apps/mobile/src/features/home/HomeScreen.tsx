@@ -36,11 +36,13 @@ import {
   useState,
   type ComponentProps,
 } from "react";
-import { Platform, ScrollView, useWindowDimensions, View, type ScrollViewProps } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { ScrollView, View, type ScrollViewProps } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { NativeScrollViewMarker as ScrollViewMarker } from "../../native/NativeScrollViewMarker";
 import { GestureDetector, useNativeGesture } from "../../platform/gestures";
-import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
+import type { SwipeableMethods } from "../../platform/swipeable";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { cn } from "../../lib/cn";

@@ -1,4 +1,4 @@
-import type { LiveActivity } from "expo-widgets";
+import type { LiveActivity } from "../../platform/absent/widgets";
 import type { AgentActivityProps } from "../../widgets/AgentActivity";
 
 export function dismissEndedAgentLiveActivities(): void {}

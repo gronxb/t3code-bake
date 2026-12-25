@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Image } from "../platform/image";
 import { useIsFocused } from "@react-navigation/core";
-import type { VideoThumbnail } from "expo-video";
+import type { VideoThumbnail } from "../platform/absent/video";
 import { useState } from "react";
 import { StyleSheet } from "@bake-native/react";
 

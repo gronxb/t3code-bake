@@ -1,6 +1,6 @@
 import { useGT } from "gt-react";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { Split, Stack } from "react-native-screens";
+import { Split, Stack } from "../../platform/screens";
 
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import { PaneContext } from "../../components/ui/Pane";

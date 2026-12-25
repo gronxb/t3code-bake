@@ -7,7 +7,7 @@ import {
   Row,
   Spacer,
   Text,
-} from "@expo/ui/jetpack-compose";
+} from "../platform/compose";
 import {
   background,
   cornerRadius,
@@ -18,8 +18,8 @@ import {
   paddingAll,
   size,
   width,
-} from "@expo/ui/jetpack-compose/modifiers";
-import { createWidget, type WidgetEnvironment } from "expo-widgets";
+} from "../platform/compose-modifiers";
+import { createWidget, type WidgetEnvironment } from "../platform/absent/widgets";
 
 import type {
   SubscriptionUsageSnapshot as SubscriptionUsageProps,

@@ -15,7 +15,7 @@ import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffectEvent, useLayoutEffect, useState } from "react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../../platform/views";
 import { useSafeAreaInsets } from "../../../platform/safe-area";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";

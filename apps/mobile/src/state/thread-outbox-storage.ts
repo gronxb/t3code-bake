@@ -57,14 +57,14 @@ function messageFileName(messageId: MessageId): string {
 }
 
 async function getOutboxDirectory() {
-  const { Directory, Paths } = await import("expo-file-system");
+  const { Directory, Paths } = await import("../platform/file-system");
   const directory = new Directory(Paths.document, THREAD_OUTBOX_DIRECTORY);
   directory.create({ idempotent: true, intermediates: true });
   return directory;
 }
 
 async function getMessageFile(messageId: MessageId) {
-  const { File } = await import("expo-file-system");
+  const { File } = await import("../platform/file-system");
   return new File(await getOutboxDirectory(), messageFileName(messageId));
 }
 
@@ -73,7 +73,7 @@ export const expoThreadOutboxStorage: ThreadOutboxStorage = {
     const messages: QueuedThreadMessage[] = [];
     const errors: ThreadOutboxStorageError[] = [];
     try {
-      const { File } = await import("expo-file-system");
+      const { File } = await import("../platform/file-system");
       const directory = await getOutboxDirectory();
 
       for (const entry of directory.list()) {

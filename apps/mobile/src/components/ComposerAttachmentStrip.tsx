@@ -12,7 +12,8 @@ import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { Paths } from "../platform/file-system";
-import { Image, Pressable, ScrollView, View } from "@bake-native/react";
+import { Image } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../platform/views";
 
 import { AppText as Text } from "./ui/AppText";
 import { AppActivityIndicator } from "./ui/AppActivityIndicator";

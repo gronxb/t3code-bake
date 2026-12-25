@@ -15,7 +15,8 @@ import {
 import * as Haptics from "../../platform/haptics";
 import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from "@bake-native/react";
+import { Animated, StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ViewInstance } from "../../platform/react-native-gaps";
 import { Gesture, GestureDetector } from "../../platform/gestures";
 import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";

@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 /** A label's color mark in pickers; uncolored labels keep its room so names line up. */
 export function PullRequestLabelDot(props: { readonly color: string | null }) {

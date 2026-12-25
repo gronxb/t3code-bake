@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 import {
   createWidgetPresenceTracker,
@@ -20,7 +20,7 @@ async function checkSubscriptionUsageWidgetInstalled(): Promise<boolean> {
   // Load expo lazily so Node/Vitest unit suites importing useSubscriptionUsage do not evaluate Expo's RN setup.
   let requireOptionalNativeModule: (<T = unknown>(moduleName: string) => T | null) | undefined;
   try {
-    ({ requireOptionalNativeModule } = await import("expo"));
+    ({ requireOptionalNativeModule } = await import("../platform/native-modules"));
   } catch {
     return false;
   }

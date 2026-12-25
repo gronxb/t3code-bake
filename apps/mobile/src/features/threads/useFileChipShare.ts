@@ -9,7 +9,7 @@ import * as Haptics from "../../platform/haptics";
 import { useMessages, msg, useGT } from "gt-react";
 
 import { useEffect, useRef } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { AccessibilityInfo, ToastAndroid } from "../../platform/react-native-gaps";
 
 import {

@@ -1,6 +1,6 @@
 import type { NativeStackNavigationOptions } from "../../../platform/native-stack";
 import { mSource, msg } from "gt-react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 
 import { brandTitleOffset, CompactBrandTitle } from "../../../components/CompactBrandTitle";
 import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";

@@ -20,7 +20,7 @@ import { normalizeNativeMarkdownUrl } from "../lib/markdownLinks";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Haptics from "../platform/haptics";
 import { useEffect, useRef, useState } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 import { AccessibilityInfo, ToastAndroid } from "../platform/react-native-gaps";
 
 import { useRefreshAssetUrl } from "./assets";

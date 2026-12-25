@@ -1,6 +1,6 @@
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { memo, useId } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../../../platform/views";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "../../../../platform/svg";
 import { ScopedTheme, ScopedVariables } from "../../../../platform/uniwind";
 

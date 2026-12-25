@@ -1,6 +1,6 @@
 import { getMessages } from "gt-react";
-import * as QuickActions from "expo-quick-actions";
-import { Platform } from "@bake-native/react";
+import * as QuickActions from "../../platform/absent/quick-actions";
+import { Platform } from "../../platform/host-platform";
 import type { NavigationState } from "@react-navigation/core";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Atom from "effect/reactivity/Atom";

@@ -1,5 +1,5 @@
-import { requireOptionalNativeModule } from "expo";
-import { Platform } from "@bake-native/react";
+import { requireOptionalNativeModule } from "../platform/native-modules";
+import { Platform } from "../platform/host-platform";
 
 interface AndroidLaunchIntentControls {
   consumeLaunchIntent?(kind: "url" | "shortcut" | "notification"): Promise<boolean> | boolean;

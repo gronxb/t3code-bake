@@ -1,6 +1,6 @@
 import type { AuthClientPresentationMetadata } from "@t3tools/contracts/auth";
 import * as Device from "../platform/device";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 export function authClientMetadata(appVersion?: string): AuthClientPresentationMetadata {
   const osMajorVersion = Number.parseInt(Device.osVersion?.split(".")[0] ?? "", 10);

@@ -1,5 +1,5 @@
 import { createContext, use, type ComponentProps } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { ListSection } from "../../../components/ui/ListSection";

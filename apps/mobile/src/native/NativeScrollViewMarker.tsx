@@ -1,8 +1,9 @@
-import { requireNativeView, requireOptionalNativeModule } from "expo";
+import { requireNativeView, requireOptionalNativeModule } from "../platform/native-modules";
 import { createContext, use, type ComponentProps } from "react";
-import { Platform, ScrollView, type ViewProps } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { ScrollView, type ViewProps } from "../platform/views";
 // oxlint-disable-next-line eslint/no-restricted-imports -- The wrapper every screen must use.
-import { ScrollViewMarker } from "react-native-screens";
+import { ScrollViewMarker } from "../platform/screens";
 import { nativeHeaderScrollEdgeEffects } from "./scrollEdgeEffects";
 
 type ScrollEdgeEffects = ComponentProps<typeof ScrollViewMarker>["scrollEdgeEffects"];

@@ -8,7 +8,7 @@ import {
   IMAGE_DIMENSIONS_HEADER_BYTES,
   readImageDimensions,
 } from "@t3tools/shared/imageDimensions";
-import type { ImageManipulatorContext } from "expo-image-manipulator";
+import type { ImageManipulatorContext } from "../platform/absent/pickers";
 import { estimateBase64ByteSize } from "./base64";
 import { SerializedAsyncQueue } from "./serialized-async-queue";
 
@@ -29,7 +29,7 @@ function decodeBase64HeaderBytes(base64: string): Uint8Array {
 async function readLocalImageHeaderBytes(uri: string): Promise<Uint8Array | null> {
   if (!uri.startsWith("file:")) return null;
   try {
-    const { File, FileMode } = await import("expo-file-system");
+    const { File, FileMode } = await import("../platform/file-system");
     const reader = new File(uri).open(FileMode.ReadOnly);
     try {
       const bytes = new Uint8Array(IMAGE_DIMENSIONS_HEADER_READ_BYTES);
@@ -78,7 +78,7 @@ async function renderPhotoLoop(
   includeBase64: boolean,
   options?: { readonly resize?: boolean },
 ): Promise<{ base64: string | undefined; sizeBytes: number; uri: string }> {
-  const { ImageManipulator, SaveFormat } = await import("expo-image-manipulator");
+  const { ImageManipulator, SaveFormat } = await import("../platform/absent/pickers");
   const bounds = options?.resize === false ? undefined : decodeBounds;
   let image = await renderAndRelease(ImageManipulator.manipulate(uri, bounds));
   try {
@@ -97,7 +97,7 @@ async function renderPhotoLoop(
       });
       let sizeBytes = estimateBase64ByteSize(saved.base64 ?? "");
       if (!includeBase64) {
-        const { File } = await import("expo-file-system");
+        const { File } = await import("../platform/file-system");
         sizeBytes = new File(saved.uri).size ?? 0;
       }
       if (sizeBytes <= 0) {
@@ -109,7 +109,7 @@ async function renderPhotoLoop(
         return { base64: saved.base64, sizeBytes, uri: saved.uri };
       }
       try {
-        const { File } = await import("expo-file-system");
+        const { File } = await import("../platform/file-system");
         const discarded = new File(saved.uri);
         if (discarded.exists) discarded.delete();
       } catch (error) {
@@ -169,7 +169,7 @@ async function readImageFileHeaderBytes(uri: string): Promise<Uint8Array | null>
   try {
     const bytes = await readLocalImageHeaderBytes(uri);
     if (bytes !== null) return bytes;
-    const { File } = await import("expo-file-system");
+    const { File } = await import("../platform/file-system");
     return decodeBase64HeaderBytes(await new File(uri).base64());
   } catch {
     return null;
@@ -190,7 +190,7 @@ export async function fitComposerImageFile(image: {
   const dimensions = readImageDimensions(bytes);
   if (dimensions === null) {
     // Metadata can push a valid JPEG's dimensions past the header window, so decode before rejecting.
-    const { ImageManipulator } = await import("expo-image-manipulator");
+    const { ImageManipulator } = await import("../platform/absent/pickers");
     await photoRenders.run(async () => {
       (await renderAndRelease(ImageManipulator.manipulate(image.uri, decodeBounds))).release();
     });

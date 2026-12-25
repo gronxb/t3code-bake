@@ -1,7 +1,7 @@
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { useNavigation } from "@react-navigation/core";
 import type { ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { FitSheet } from "../../components/ui/FitSheet";
 
 export function PullRequestSheetContent(props: {

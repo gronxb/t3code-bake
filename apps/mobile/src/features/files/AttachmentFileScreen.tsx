@@ -9,7 +9,7 @@ import {
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { msg, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { AppBar, type AppBarMenu } from "../../components/ui/AppBar";
 

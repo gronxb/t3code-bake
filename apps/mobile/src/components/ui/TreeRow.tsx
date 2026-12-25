@@ -1,5 +1,5 @@
 import type { AccessibilityActionEvent } from "../../platform/react-native-gaps";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { SymbolView } from "./AppSymbol";

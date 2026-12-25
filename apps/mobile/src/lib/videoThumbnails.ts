@@ -1,4 +1,4 @@
-import type { VideoThumbnail } from "expo-video";
+import type { VideoThumbnail } from "../platform/absent/video";
 
 import type { AttachmentPreviewFile } from "./attachmentDownload";
 
@@ -11,7 +11,7 @@ export function cachedVideoThumbnail(key: string): VideoThumbnail | null {
 }
 
 async function extractFrame(uri: string) {
-  const { createVideoPlayer } = await import("expo-video");
+  const { createVideoPlayer } = await import("../platform/absent/video");
   const player = createVideoPlayer(null);
   let disposed = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;

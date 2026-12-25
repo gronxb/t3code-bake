@@ -1,7 +1,7 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { videoMimeType } from "@t3tools/shared/video";
 import { T, useGT, useMessages } from "gt-react";
-import { Modal, Pressable, View } from "@bake-native/react";
+import { Modal, Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "./AppActivityIndicator";

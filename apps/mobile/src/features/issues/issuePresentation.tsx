@@ -7,7 +7,7 @@ import {
 import type { IssueDetail, IssueLabel, IssueState } from "@t3tools/contracts/issue";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { mSource, msg, useMessages } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import type { AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

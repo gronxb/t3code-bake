@@ -3,10 +3,10 @@ import { AppBar } from "../../components/ui/AppBar";
 import { Button } from "../../components/ui/Button";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 
-import { useAuth } from "@clerk/expo";
+import { useAuth } from "../../platform/absent/clerk";
 import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

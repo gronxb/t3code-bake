@@ -11,7 +11,7 @@ import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
 import * as Haptics from "../../platform/haptics";
 import { useMemo, useState } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { Pressable, TextInput, View } from "@bake-native/react";
+import { Pressable, TextInput, View } from "../../platform/views";
 import { type TextInputInstance } from "../../platform/react-native-gaps";
 
 import { SymbolView } from "./AppSymbol";

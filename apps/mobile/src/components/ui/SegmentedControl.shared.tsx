@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { I18nManager } from "../../platform/react-native-gaps";
 import Animated, {
   useAnimatedStyle,

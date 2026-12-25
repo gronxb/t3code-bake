@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Platform, useWindowDimensions, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { useWindowDimensions } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { AppText } from "./AppText";

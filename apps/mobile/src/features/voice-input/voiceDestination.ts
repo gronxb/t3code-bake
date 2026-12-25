@@ -29,9 +29,9 @@ import * as Option from "effect/Option";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { requireOptionalNativeModule } from "expo";
+import { requireOptionalNativeModule } from "../../platform/native-modules";
 import { File } from "../../platform/file-system";
-import { fetch as expoFetch } from "expo/fetch";
+import { fetch as expoFetch } from "../../platform/fetch";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";

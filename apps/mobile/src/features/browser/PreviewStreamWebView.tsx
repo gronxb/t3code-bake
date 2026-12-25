@@ -23,9 +23,10 @@ import {
   type Ref,
 } from "react";
 import { type M, getMessages, msg, useGT, useMessages } from "gt-react";
-import { Platform, Pressable, TextInput, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, TextInput, View } from "../../platform/views";
 import { LegendList } from "../../platform/list";
-import { WebView } from "react-native-webview";
+import { WebView } from "../../platform/absent/web-view";
 import * as Clipboard from "../../platform/clipboard";
 
 import { AppText } from "../../components/ui/AppText";
@@ -76,7 +77,7 @@ async function sendFilesToPage(chooser: PreviewStreamFileChooser, pick: boolean)
   const body = new FormData();
   const stagedUris: string[] = [];
   if (pick) {
-    const { getDocumentAsync } = await import("expo-document-picker");
+    const { getDocumentAsync } = await import("../../platform/absent/pickers");
     const endHandoff = beginForegroundHandoff();
     let result: Awaited<ReturnType<typeof getDocumentAsync>>;
     try {

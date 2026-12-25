@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { useResolveClassNames } from "../../platform/uniwind";
 
 import { cn } from "../../lib/cn";

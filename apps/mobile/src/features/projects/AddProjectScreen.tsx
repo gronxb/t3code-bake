@@ -72,7 +72,8 @@ import { StackActions, useNavigation, useRoute, type NavigationState, type Param
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { type M, msg, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import * as Arr from "effect/Array";
 import * as Cause from "effect/Cause";

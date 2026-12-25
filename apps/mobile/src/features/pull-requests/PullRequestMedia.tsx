@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { mediaReferenceFileName, mediaUrlReference } from "@t3tools/client-runtime/media-reference";
 import { makePullRequestMediaKindAtom } from "@t3tools/client-runtime/pull-request-markdown";
 import { assetImageCacheKey } from "@t3tools/client-runtime/state/asset-image-cache-key";
-import { fetch } from "expo/fetch";
+import { fetch } from "../../platform/fetch";
 import { useGT } from "gt-react";
 import { createContext, useContext, useState } from "react";
 import {
@@ -13,7 +13,7 @@ import {
 } from "./pullRequestMediaSource";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { videoMimeType } from "@t3tools/shared/video";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { Image } from "../../platform/image";
 import { AppText } from "../../components/ui/AppText";
 import { useAssetUrlState, useRefreshAssetUrl } from "../../state/assets";

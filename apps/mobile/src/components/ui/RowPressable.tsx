@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Platform, Pressable, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
 import { GestureDetector } from "../../platform/gestures";
 
 import { cn } from "../../lib/cn";

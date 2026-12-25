@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type RefObject,
 } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 export const THREAD_LIST_SHELF_SPACER_KEY = "list-shelf-spacer";
 

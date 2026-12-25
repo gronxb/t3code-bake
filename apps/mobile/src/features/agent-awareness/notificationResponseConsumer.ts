@@ -1,4 +1,4 @@
-import type { NotificationResponse } from "expo-notifications";
+import type { NotificationResponse } from "../../platform/absent/notifications";
 import * as Schema from "effect/Schema";
 
 export class NotificationNavigationError extends Schema.TaggedError<NotificationNavigationError>()(

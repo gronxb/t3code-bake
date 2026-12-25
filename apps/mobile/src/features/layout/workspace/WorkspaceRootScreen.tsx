@@ -9,7 +9,8 @@ import { Toolbar } from "../../../components/ui/Toolbar";
 import { useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { use } from "react";
-import { View, useWindowDimensions } from "@bake-native/react";
+import { View } from "../../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { useKeyboardState } from "../../../platform/keyboard";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "../../../platform/safe-area";
 

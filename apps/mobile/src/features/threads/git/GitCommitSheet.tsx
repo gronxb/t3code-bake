@@ -6,7 +6,8 @@ import { Button } from "../../../components/ui/Button";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, View } from "@bake-native/react";
+import { ActivityIndicator } from "@bake-native/react";
+import { Pressable, View } from "../../../platform/views";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";

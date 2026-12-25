@@ -1,4 +1,4 @@
-import type { MenuAction } from "@react-native-menu/menu";
+import type { MenuAction } from "../../platform/menu";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";

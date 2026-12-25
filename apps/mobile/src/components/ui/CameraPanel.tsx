@@ -1,6 +1,8 @@
 import { useGT } from "gt-react";
 import { use, type ReactNode } from "react";
-import { Platform, Pressable, View, type ViewStyle } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
+import { type ViewStyle } from "@bake-native/react";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { WindowHingeContext } from "../../native/window-hinge-context";

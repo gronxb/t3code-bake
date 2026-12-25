@@ -1,4 +1,4 @@
-import { Screen, ScreenStackHeaderConfig } from "react-native-screens";
+import { Screen, ScreenStackHeaderConfig } from "../platform/screens";
 import { withUniwind } from "../platform/uniwind";
 
 export const NativeScreen = withUniwind(Screen);

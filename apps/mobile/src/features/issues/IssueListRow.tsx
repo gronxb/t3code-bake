@@ -2,7 +2,7 @@ import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { issueDisplayKey } from "@t3tools/client-runtime/issue-presentation";
 import { useGT, plural, part } from "gt-react";
 import { memo } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 
 import { RelativeTime } from "../../components/RelativeTime";
 import { SymbolView } from "../../components/ui/AppSymbol";

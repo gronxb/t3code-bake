@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../../../platform/views";
 
 import { ListChoiceRow as SettingsChoiceRow } from "../../../../components/ui/ListChoiceRow";
 import { SettingsSection } from "../../components/SettingsSection";

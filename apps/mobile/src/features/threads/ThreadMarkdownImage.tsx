@@ -9,9 +9,10 @@ import * as Atom from "effect/reactivity/Atom";
 import { Image } from "../../platform/image";
 import { T, useGT } from "gt-react";
 import { createContext, useContext, useId, useState, type ReactElement } from "react";
-import { fetch } from "expo/fetch";
+import { fetch } from "../../platform/fetch";
 import { parse, SvgAst, type JsxAST, type Middleware } from "../../platform/svg";
-import { Pressable, StyleSheet, View, type ViewStyle } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
+import { StyleSheet, type ViewStyle } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
@@ -97,7 +98,7 @@ const svgDocumentAtom = Atom.family((uri: string) =>
         // parse() ignores <style> without this middleware, which is loaded on demand because
         // its CSS parser is too large to evaluate at launch.
         const applyStylesheet = xml.includes("<style")
-          ? (await import("react-native-svg/css")).inlineStyles
+          ? (await import("../../platform/svg-css")).inlineStyles
           : undefined;
         signal.throwIfAborted();
         const ast = parseSvgXml(xml, applyStylesheet);

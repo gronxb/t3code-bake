@@ -1,4 +1,4 @@
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../../platform/views";
 import type { AppSymbolName } from "../../../components/ui/AppSymbol";
 import { Chip } from "../../../components/ui/Chip";
 import { Menu } from "../../../components/ui/Menu";

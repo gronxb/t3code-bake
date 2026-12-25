@@ -1,6 +1,6 @@
 import type { NavigationAction, NavigationState } from "@react-navigation/core";
 import { useEffect, useRef, type RefObject } from "react";
-import type { SplitHostCommands } from "react-native-screens";
+import type { SplitHostCommands } from "../../platform/screens";
 import {
   collapsedSplitTransition,
   type CollapsedSplitColumn,

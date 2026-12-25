@@ -3,7 +3,7 @@ import { Toast } from "../../components/ui/Toast";
 import { Progress } from "../../components/ui/Progress";
 import { useNavigation } from "@react-navigation/core";
 import { useRef, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { type TextInputInstance } from "../../platform/react-native-gaps";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

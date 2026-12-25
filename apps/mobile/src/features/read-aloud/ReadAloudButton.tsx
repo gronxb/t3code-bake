@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useGT } from "gt-react";
 import type { ReadAloudSettings } from "@t3tools/contracts/readAloud";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../platform/views";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import * as Dialog from "../../components/ui/Dialog";
 import { readAloudButtonAction, type ReadAloudHighlight } from "@t3tools/client-runtime/read-aloud";

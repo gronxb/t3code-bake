@@ -4,7 +4,7 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { useNavigation } from "@react-navigation/core";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Fragment, useState } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppBar } from "../../components/ui/AppBar";

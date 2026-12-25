@@ -1,7 +1,7 @@
-import { Observe } from "expo-observe";
+import { Observe } from "../platform/absent/observe";
 import { T, useGT } from "gt-react";
 import { Component, type ReactNode } from "react";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../platform/views";
 
 import { AppText as Text } from "./ui/AppText";
 import { Button } from "./ui/Button";

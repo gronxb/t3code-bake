@@ -22,7 +22,7 @@ export async function loadLocalAttachmentPreview(
   if (signal.aborted) return null;
   const release = retainComposerAttachmentFileForPreview(attachment);
   try {
-    const { File, Paths } = await import("expo-file-system");
+    const { File, Paths } = await import("../platform/file-system");
     if (signal.aborted) {
       release();
       return null;

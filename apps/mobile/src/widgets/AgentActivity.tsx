@@ -18,7 +18,7 @@ import {
   createLiveActivity,
   type LiveActivityComponent,
   type LiveActivityLayout,
-} from "expo-widgets";
+} from "../platform/absent/widgets";
 
 type LiveActivityEnvironment = Parameters<LiveActivityComponent<AgentActivityProps>>[1];
 

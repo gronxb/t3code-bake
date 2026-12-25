@@ -9,16 +9,16 @@ import {
   SplitButtonLeadingButton,
   SplitButtonTrailingButton,
   Text,
-} from "@expo/ui/jetpack-compose";
+} from "../../platform/compose";
 import {
   defaultMinSize,
   fillMaxWidth,
   rotate,
   semantics,
   size,
-} from "@expo/ui/jetpack-compose/modifiers";
+} from "../../platform/compose-modifiers";
 import { useState } from "react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../platform/views";
 
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
 import { SymbolView } from "./AppSymbol";

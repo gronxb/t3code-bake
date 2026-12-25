@@ -11,7 +11,7 @@ import {
   Surface,
   Text,
   TextButton,
-} from "@expo/ui/jetpack-compose";
+} from "../../platform/compose";
 import {
   padding,
   size,
@@ -19,14 +19,14 @@ import {
   fillMaxWidth,
   testID,
   verticalScroll,
-} from "@expo/ui/jetpack-compose/modifiers";
+} from "../../platform/compose-modifiers";
 import {
   localSnoozeDate,
   localSnoozeTime,
   resolveCustomSnooze,
   type CustomSnoozeInput,
 } from "@t3tools/client-runtime/state/thread-settled";
-import { requireNativeModule } from "expo";
+import { requireNativeModule } from "../../platform/native-modules";
 import { msg, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 import { AppState, useWindowDimensions } from "@bake-native/react";

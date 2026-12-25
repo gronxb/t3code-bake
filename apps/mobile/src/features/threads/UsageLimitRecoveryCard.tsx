@@ -17,7 +17,7 @@ import * as Clipboard from "../../platform/clipboard";
 import { useMessages, T, useGT } from "gt-react";
 
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";

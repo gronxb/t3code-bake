@@ -1,7 +1,8 @@
 import { NativeThemeHost } from "./NativeThemeHost.android";
-import { LoadingIndicator } from "@expo/ui/jetpack-compose";
-import { size as composeSize } from "@expo/ui/jetpack-compose/modifiers";
-import { StyleSheet, View, type ActivityIndicatorProps } from "@bake-native/react";
+import { LoadingIndicator } from "../../platform/compose";
+import { size as composeSize } from "../../platform/compose-modifiers";
+import { StyleSheet, type ActivityIndicatorProps } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useResolveClassNames, withUniwind } from "../../platform/uniwind";
 
 function AndroidActivityIndicator({

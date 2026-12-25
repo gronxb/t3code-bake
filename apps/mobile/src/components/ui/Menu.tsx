@@ -1,4 +1,4 @@
-import { MenuView } from "@react-native-menu/menu";
+import { MenuView } from "../../platform/menu";
 import {
   cloneElement,
   isValidElement,
@@ -7,7 +7,7 @@ import {
   type ComponentProps,
   type ReactElement,
 } from "react";
-import type { PressableProps } from "@bake-native/react";
+import type { PressableProps } from "../../platform/views";
 import type { ColorValue } from "../../platform/react-native-gaps";
 import { withUniwind } from "../../platform/uniwind";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";

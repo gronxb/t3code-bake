@@ -34,7 +34,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";

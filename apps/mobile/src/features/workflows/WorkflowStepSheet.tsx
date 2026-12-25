@@ -7,7 +7,7 @@ import {
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { useGT } from "gt-react";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";

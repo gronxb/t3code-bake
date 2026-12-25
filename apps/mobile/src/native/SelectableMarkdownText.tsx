@@ -1,4 +1,4 @@
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 import { useState } from "react";
 import { useGT } from "gt-react";
 import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";

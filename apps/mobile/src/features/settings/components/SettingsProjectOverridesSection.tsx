@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import { Button } from "../../../components/ui/Button";
 import { AppText as Text } from "../../../components/ui/AppText";

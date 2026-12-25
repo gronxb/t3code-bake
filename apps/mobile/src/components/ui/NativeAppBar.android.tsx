@@ -1,5 +1,5 @@
-import { RNHostView, TopAppBar } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth, height } from "@expo/ui/jetpack-compose/modifiers";
+import { RNHostView, TopAppBar } from "../../platform/compose";
+import { fillMaxWidth, height } from "../../platform/compose-modifiers";
 import type { ReactElement } from "react";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import { useControlTheme } from "./useControlTheme";

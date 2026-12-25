@@ -1,6 +1,6 @@
 import { ProgressView } from "@expo/ui/swift-ui";
 import { progressViewStyle, tint } from "@expo/ui/swift-ui/modifiers";
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useReducedMotion } from "../../platform/reanimated";
 import { NativeThemeHost } from "./NativeThemeHost";
 import { useControlTheme } from "./useControlTheme";

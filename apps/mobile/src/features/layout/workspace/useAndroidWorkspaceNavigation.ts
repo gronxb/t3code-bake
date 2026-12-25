@@ -1,6 +1,7 @@
 import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/core";
 import { useCallback } from "react";
-import { BackHandler, Keyboard, Platform } from "@bake-native/react";
+import { BackHandler, Keyboard } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 import { returnToAndroidWorkspaceList } from "../../../lib/android-workspace-navigation";
 
 export function useWorkspaceBackNavigation() {

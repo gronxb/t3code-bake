@@ -14,7 +14,8 @@ import {
 import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
+import { StyleSheet } from "@bake-native/react";
 import Animated, { FadeIn } from "../../platform/reanimated";
 import Svg, { Circle, Path } from "../../platform/svg";
 import { useResolveClassNames } from "../../platform/uniwind";

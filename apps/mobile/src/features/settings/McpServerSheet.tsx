@@ -35,7 +35,8 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ListActionRow } from "../../components/ui/ListActionRow";

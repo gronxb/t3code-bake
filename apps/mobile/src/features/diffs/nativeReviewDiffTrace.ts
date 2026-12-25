@@ -5,7 +5,7 @@ let nextId = 0;
 // Diagnostics must not keep requests, source loaders, or their row graphs alive.
 const objectIds = new WeakMap<object, number>();
 const primitiveIds = new Map<unknown, number>();
-let fileSink: Promise<import("expo-file-system").File | null> | undefined;
+let fileSink: Promise<import("../../platform/file-system").File | null> | undefined;
 
 export function diffHighlightTraceHash(value: string): number {
   let hash = 2166136261;
@@ -15,7 +15,7 @@ export function diffHighlightTraceHash(value: string): number {
 }
 
 function appendTraceLine(line: string) {
-  fileSink ??= import("expo-file-system")
+  fileSink ??= import("../../platform/file-system")
     .then(({ File, Paths }) => {
       const file = new File(Paths.document, "t3-diff-highlight-trace.jsonl");
       file.create({ overwrite: true, intermediates: true });

@@ -2,7 +2,7 @@ import { msg, useMessages } from "gt-react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
-import type { MenuAction } from "@react-native-menu/menu";
+import type { MenuAction } from "../../platform/menu";
 import * as Haptics from "../../platform/haptics";
 import {
   createContext,
@@ -19,10 +19,12 @@ import {
 } from "react";
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from "@bake-native/react";
 import type { AccessibilityActionEvent, AccessibilityActionInfo, ColorValue, NativeScrollEvent, NativeSyntheticEvent } from "../../platform/react-native-gaps";
-import { Platform, Pressable, View, useWindowDimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable";
+} from "../../platform/swipeable";
 import Animated, {
   cancelAnimation,
   Easing,

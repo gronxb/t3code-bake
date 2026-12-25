@@ -317,13 +317,13 @@ installCommitHook();
 Object.assign(globalThis, {
   __t3Behavior: {
     open(url: string) {
-      const { Linking } = require("react-native") as typeof import("react-native");
+      const { Linking } = require("react-native") as typeof import("../../platform/react-native-gaps");
       void Linking.openURL(url);
       return true;
     },
     /** Restarts the JS app; deferred so the inspector call can reply first. */
     reload() {
-      const { DevSettings } = require("react-native") as typeof import("react-native");
+      const { DevSettings } = require("react-native") as typeof import("../../platform/react-native-gaps");
       setTimeout(() => DevSettings.reload(), 100);
       return true;
     },
@@ -353,7 +353,7 @@ Object.assign(globalThis, {
     /** Records JS and UI frame times, and the visible feed on every JS frame. */
     recordStart(withFeed: boolean) {
       const { scheduleOnUI } =
-        require("react-native-worklets") as typeof import("react-native-worklets");
+        require("react-native-worklets") as typeof import("../../platform/worklets");
       frames.js = [];
       frames.on = true;
       requestAnimationFrame(jsFrame);
@@ -365,7 +365,7 @@ Object.assign(globalThis, {
     },
     recordStop() {
       const { runOnUISync } =
-        require("react-native-worklets") as typeof import("react-native-worklets");
+        require("react-native-worklets") as typeof import("../../platform/worklets");
       frames.on = false;
       sampled = null;
       return JSON.stringify({ js: frames.js, ui: runOnUISync(uiFramesStop), feed: samples });

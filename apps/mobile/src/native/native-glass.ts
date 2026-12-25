@@ -1,5 +1,5 @@
 import { isGlassEffectAPIAvailable } from "../platform/glass-effect";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 import { supportsNativeLiquidGlass } from "../lib/native-glass-capability";
 

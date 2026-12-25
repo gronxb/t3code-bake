@@ -1,16 +1,5 @@
-interface NativeTextCompression {
-  compressText(text: string): Promise<Uint8Array>;
-  decompressText(data: Uint8Array): Promise<string | null>;
-}
-
-// Imported lazily: loading `expo` at module scope breaks Node tests that import the cache.
-const nativeTextCompression = async () =>
-  (await import("expo")).requireNativeModule<NativeTextCompression>("T3NativeControls");
-
-export const compressText = async (text: string) =>
-  (await nativeTextCompression()).compressText(text);
-/** Null when the data is damaged. */
-export const decompressText = async (data: Uint8Array) => {
-  const native = await nativeTextCompression();
-  return native.decompressText(data).catch(() => null);
-};
+// Upstream packs cached text with a native module. BakeNative's SQLite takes no bytes, so the
+// cache keeps the text itself; the reader already accepts both.
+export const compressText = async (text: string): Promise<string | Uint8Array> => text;
+/** Null when the data is damaged. Nothing here writes packed text, so any is. */
+export const decompressText = async (_data: Uint8Array): Promise<string | null> => null;

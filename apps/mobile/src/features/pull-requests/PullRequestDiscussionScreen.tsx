@@ -18,7 +18,7 @@ import {
 } from "@t3tools/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { ScrollView, View } from "@bake-native/react";
+import { ScrollView, View } from "../../platform/views";
 import { type ScrollViewInstance } from "../../platform/react-native-gaps";
 import { KeyboardAvoidingView, useKeyboardState } from "../../platform/keyboard";
 import { NativeScrollViewMarker as ScrollViewMarker } from "../../native/NativeScrollViewMarker";

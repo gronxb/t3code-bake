@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { type LayoutChangeEvent, useWindowDimensions, View } from "@bake-native/react";
+import { type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { AppText } from "./AppText";

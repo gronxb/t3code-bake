@@ -1,4 +1,4 @@
-import { View } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { KeyboardAvoidingView, useKeyboardState } from "../../platform/keyboard";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

@@ -19,7 +19,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

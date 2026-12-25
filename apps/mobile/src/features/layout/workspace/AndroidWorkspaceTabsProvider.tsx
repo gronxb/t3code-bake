@@ -1,6 +1,6 @@
 import type { NavigationState } from "@react-navigation/core";
 import { createContext, use, type ReactNode } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../../platform/host-platform";
 import { androidWorkspaceSettingsOpen } from "./android-workspace-tabs";
 import { WorkspaceTabsProvider } from "./WorkspaceTabsContext";
 import { workspaceTabOf } from "./workspace-tabs-state";

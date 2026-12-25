@@ -7,7 +7,8 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { speechModelMatchesSearch } from "@t3tools/client-runtime/speech-model-search";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

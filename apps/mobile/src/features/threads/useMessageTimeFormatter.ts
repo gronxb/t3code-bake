@@ -1,6 +1,7 @@
-import { requireNativeModule } from "expo";
+import { requireNativeModule } from "../../platform/native-modules";
 import { useEffect, useMemo, useState } from "react";
-import { AppState, Platform } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { createMessageTimeFormatter } from "@t3tools/shared/messageTimestamp";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 

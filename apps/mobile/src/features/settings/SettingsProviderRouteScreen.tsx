@@ -42,7 +42,8 @@ import { PROJECT_ICON_COLORS } from "@t3tools/shared/mobileTheme";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { Keyboard, Pressable, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ScrollViewInstance } from "../../platform/react-native-gaps";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

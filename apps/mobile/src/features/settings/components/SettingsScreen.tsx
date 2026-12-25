@@ -1,6 +1,6 @@
 import { useRoute } from "@react-navigation/core";
 import type { ReactNode } from "react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 
 import type { AppBarProps } from "../../../components/ui/AppBar.types";
 import { AppBar } from "../../../components/ui/AppBar";

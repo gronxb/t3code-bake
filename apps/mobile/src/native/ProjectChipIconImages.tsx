@@ -10,9 +10,10 @@ import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { Component, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
+import { View } from "../platform/views";
 import Svg, { parse, Rect, SvgAst, Text, type JsxAST } from "../platform/svg";
-import { inlineStyles } from "react-native-svg/css";
+import { inlineStyles } from "../platform/svg-css";
 import { useResolveClassNames } from "../platform/uniwind";
 
 import { resolveSvgImageSize } from "../features/threads/markdownImageSize";

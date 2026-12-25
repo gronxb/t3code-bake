@@ -1,7 +1,5 @@
-import { requireNativeView } from "expo";
-import { useState, type Ref } from "react";
-import { View, type ViewProps } from "@bake-native/react";
-import { processColor, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import { useState } from "react";
+import { TextInput, View } from "../../platform/views";
 
 import { cn } from "../../lib/cn";
 import { flattenThemeColor } from "../../lib/mobileTheme";
@@ -9,41 +7,10 @@ import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { SecretRevealButton } from "./SecretRevealButton";
 import type { SecretTextInputProps } from "./SecretTextInput.types";
 
-interface NativeSecretInputRef {
-  focus: () => Promise<void>;
-}
-
-interface NativeSecretInputProps extends ViewProps {
-  readonly ref?: Ref<NativeSecretInputRef>;
-  readonly inputLabel: string;
-  readonly value: string;
-  readonly placeholder: string;
-  readonly textColor: number;
-  readonly placeholderColor: number;
-  readonly cursorColor: number;
-  readonly fontSize: number;
-  readonly editable: boolean;
-  readonly revealed: boolean;
-  readonly returnKey: "next" | "done";
-  readonly onChangeText: (event: NativeSyntheticEvent<{ readonly value: string }>) => void;
-  readonly onSubmit: (event: NativeSyntheticEvent<{ readonly value: string }>) => void;
-}
-
-const NativeSecretInput = requireNativeView<NativeSecretInputProps>("T3SecretInput");
-
 const FONT_SIZE = 16;
 const LINE_HEIGHT = 24;
 
-function nativeColor(value: string) {
-  const color = processColor(value);
-  return typeof color === "number" ? color : 0;
-}
-
-/**
- * Android's React Native TextInput cannot opt out of credential autofill, so password managers
- * offer logins above the keyboard. This field is a native EditText that reports no autofill type.
- * The frame matches AppTextInput's.
- */
+/** A field for a secret, or for a value a password manager must not offer to fill. */
 export function SecretTextInput({
   onMount,
   secret = true,
@@ -61,30 +28,33 @@ export function SecretTextInput({
         !plain && (secret ? "pr-1.5" : "pr-3.5"),
       )}
     >
-      <NativeSecretInput
+      <TextInput
         ref={
           onMount === undefined
             ? undefined
-            : (native: NativeSecretInputRef | null) =>
-                onMount(
-                  native === null
-                    ? null
-                    : { focus: () => void native.focus().catch(() => undefined) },
-                )
+            : (input) => onMount(input === null ? null : { focus: () => input.focus() })
         }
-        inputLabel={props.accessibilityLabel}
+        accessibilityLabel={props.accessibilityLabel}
         value={props.value}
         placeholder={props.placeholder}
-        textColor={nativeColor(flattenThemeColor(theme["--color-foreground"], surface))}
-        placeholderColor={nativeColor(flattenThemeColor(theme["--color-placeholder"], surface))}
-        cursorColor={nativeColor(flattenThemeColor(theme["--color-focus"], surface))}
-        fontSize={FONT_SIZE}
+        placeholderTextColor={flattenThemeColor(theme["--color-placeholder"], surface)}
         editable={props.editable}
-        revealed={!secret || revealed}
-        returnKey={props.returnKeyType ?? "done"}
-        onChangeText={(event) => props.onChangeText(event.nativeEvent.value)}
-        onSubmit={(event) => props.onSubmitEditing(event.nativeEvent.value)}
-        style={{ flex: 1, height: LINE_HEIGHT }}
+        secureTextEntry={secret && !revealed}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType={props.returnKeyType ?? "done"}
+        onChangeText={props.onChangeText}
+        onSubmitEditing={(event) => props.onSubmitEditing(event.nativeEvent.text)}
+        className="font-sans"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          height: LINE_HEIGHT,
+          padding: 0,
+          fontSize: FONT_SIZE,
+          lineHeight: LINE_HEIGHT,
+          color: flattenThemeColor(theme["--color-foreground"], surface),
+        }}
       />
       {secret ? (
         <SecretRevealButton revealed={revealed} onPress={() => setRevealed(!revealed)} />

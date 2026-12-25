@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Platform, View, type LayoutChangeEvent } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
+import { type LayoutChangeEvent } from "@bake-native/react";
 
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 import { KeyboardPaddedBody } from "./KeyboardPaddedBody";

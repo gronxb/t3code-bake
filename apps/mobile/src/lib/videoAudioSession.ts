@@ -1,6 +1,6 @@
-import { requireOptionalNativeModule } from "expo";
+import { requireOptionalNativeModule } from "../platform/native-modules";
 import { useEffect, useSyncExternalStore } from "react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../platform/host-platform";
 
 const nativeControls = requireOptionalNativeModule<{
   releaseVideoAudioSession(): Promise<void>;

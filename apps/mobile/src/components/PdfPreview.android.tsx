@@ -7,8 +7,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { View } from "@bake-native/react";
-import Pdf from "react-native-pdf-jsi";
+import { View } from "../platform/views";
+import Pdf from "../platform/absent/pdf";
 
 import { FilePreviewLoading, FilePreviewNotice } from "../features/files/FilePreviewFeedback";
 import { isFileResponseMismatch } from "../lib/attachmentDownload";

@@ -19,7 +19,8 @@ import type { TextGeneratorConfig } from "@t3tools/contracts/settings";
 import { useNavigation } from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, View } from "@bake-native/react";
+import { Keyboard } from "@bake-native/react";
+import { View } from "../../platform/views";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { SymbolView } from "../../components/ui/AppSymbol";

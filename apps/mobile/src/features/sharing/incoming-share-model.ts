@@ -10,7 +10,7 @@ import {
 } from "@t3tools/contracts/chatAttachment";
 import { imageMimeType } from "@t3tools/shared/image";
 import * as Schema from "effect/Schema";
-import type { ResolvedSharePayload, SharePayload } from "expo-sharing";
+import type { ResolvedSharePayload, SharePayload } from "../../platform/absent/sharing";
 import { type M, mSource, getMessages, msg, plural, part } from "gt-react";
 
 import { DraftComposerAttachmentSchema } from "../../lib/composer-image-schema";

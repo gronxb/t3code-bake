@@ -1,5 +1,5 @@
 import Constants from "../../platform/constants";
-import { Observe } from "expo-observe";
+import { Observe } from "../../platform/absent/observe";
 
 // Importing expo-observe installs its global JS error handler; reports leave only through the relay.
 const relayUrl: unknown = Constants.expoConfig?.extra?.relay?.url;

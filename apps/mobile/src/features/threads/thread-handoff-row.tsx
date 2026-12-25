@@ -22,7 +22,7 @@ import { resolveEnvironmentMachineKind, type ServerProvider } from "@t3tools/con
 import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react";
 import { useMemo } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

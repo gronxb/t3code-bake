@@ -1,0 +1,453 @@
+// BakeNative's primitives with the props that upstream's screens write. Only props with a meaning
+// here are read; what the engine cannot do is listed at `Ignored` and in the port's issue.
+import {
+  Modal as HostModal,
+  Pressable as HostPressable,
+  ScrollView as HostScrollView,
+  Text as HostText,
+  TextInput as HostTextInput,
+  View as HostView,
+  type ModalProps as HostModalProps,
+  type PressableProps as HostPressableProps,
+  type ScrollViewHandle,
+  type ScrollViewProps as HostScrollViewProps,
+  type TextInputHandle,
+  type TextInputProps as HostTextInputProps,
+  type TextProps as HostTextProps,
+  type ViewProps as HostViewProps,
+  type ViewStyle,
+} from "@bake-native/react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type ReactNode,
+  type Ref,
+} from "react";
+
+import type {
+  AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  Insets,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  TextLayoutEvent,
+} from "./react-native-gaps";
+import { scrollEventOf } from "./scroll-event";
+import { useResolveClassNames } from "./uniwind";
+
+type PointerEvents = "auto" | "none" | "box-none" | "box-only";
+
+/** Props without an effect here. Each either has no meaning on these hosts or is an engine gap. */
+interface Ignored {
+  readonly collapsable?: boolean;
+  readonly collapsableChildren?: boolean;
+  readonly needsOffscreenAlphaCompositing?: boolean;
+  readonly accessibilityViewIsModal?: boolean;
+  // Engine gaps: actions by name for a screen reader, and a press area larger than the view.
+  readonly accessibilityActions?: ReadonlyArray<AccessibilityActionInfo>;
+  readonly onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
+  readonly onAccessibilityEscape?: () => void;
+  readonly hitSlop?: number | Insets | null;
+}
+interface Shared extends Ignored {
+  readonly pointerEvents?: PointerEvents;
+  readonly focusable?: boolean;
+  readonly onTouchStart?: (event: any) => void;
+  readonly onTouchMove?: (event: any) => void;
+  readonly onTouchEnd?: (event: any) => void;
+  readonly onTouchCancel?: (event: any) => void;
+}
+
+/** Splits upstream's props into the ones the host takes, and the style they add. */
+function toHost<Props extends Shared>(props: Props) {
+  const {
+    collapsable: _1,
+    collapsableChildren: _2,
+    needsOffscreenAlphaCompositing: _3,
+    accessibilityViewIsModal,
+    accessibilityActions: _4,
+    onAccessibilityAction: _5,
+    onAccessibilityEscape: _6,
+    hitSlop: _7,
+    pointerEvents,
+    focusable,
+    onTouchStart,
+    onTouchMove,
+    onTouchEnd,
+    onTouchCancel,
+    ...rest
+  } = props as Shared & Record<string, any>;
+  if (accessibilityViewIsModal) rest["aria-modal"] = true;
+  if (focusable === false) rest.tabIndex = -1;
+  if (onTouchStart) rest.onPointerDown ??= onTouchStart;
+  if (onTouchMove) rest.onPointerMove ??= onTouchMove;
+  if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
+  if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
+  if (pointerEvents !== undefined && typeof rest.style !== "function")
+    rest.style = [rest.style, { pointerEvents }];
+  return rest as Omit<Props, keyof Shared>;
+}
+
+export interface ViewProps extends HostViewProps, Shared {}
+export function View(props: ViewProps) {
+  return <HostView {...toHost(props)} />;
+}
+
+export interface PressableProps extends HostPressableProps, Shared {
+  readonly android_ripple?: unknown;
+  readonly cancelable?: boolean;
+  readonly unstable_pressDelay?: number;
+}
+export function Pressable(props: PressableProps) {
+  const {
+    android_ripple: _1,
+    cancelable: _2,
+    unstable_pressDelay: _3,
+    ...rest
+  } = toHost(props) as PressableProps;
+  return <HostPressable {...rest} />;
+}
+
+export interface TextProps extends HostTextProps, Shared {
+  readonly selectable?: boolean;
+  // Engine gaps: only the end of a line is cut, and a text tells neither its lines nor shrinks.
+  readonly ellipsizeMode?: "head" | "middle" | "tail" | "clip";
+  readonly onTextLayout?: (event: TextLayoutEvent) => void;
+  readonly adjustsFontSizeToFit?: boolean;
+  readonly minimumFontScale?: number;
+  readonly allowFontScaling?: boolean;
+  readonly maxFontSizeMultiplier?: number;
+  readonly selectionColorClassName?: string;
+  readonly selectionColor?: string;
+  readonly onLongPress?: (event: any) => void;
+}
+export function Text(props: TextProps) {
+  const {
+    selectable: _1,
+    ellipsizeMode: _2,
+    onTextLayout: _3,
+    adjustsFontSizeToFit: _4,
+    minimumFontScale: _5,
+    allowFontScaling: _6,
+    maxFontSizeMultiplier: _7,
+    selectionColorClassName: _8,
+    selectionColor: _9,
+    onLongPress: _10,
+    ...rest
+  } = toHost(props) as TextProps;
+  return <HostText {...rest} />;
+}
+
+export interface ScrollViewProps extends Omit<HostScrollViewProps, "onScroll">, Shared {
+  readonly contentContainerClassName?: string;
+  readonly onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onScrollEndDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onMomentumScrollBegin?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onMomentumScrollEnd?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onContentSizeChange?: (width: number, height: number) => void;
+  readonly scrollEnabled?: boolean;
+  readonly contentOffset?: { readonly x: number; readonly y: number };
+  // Engine gap: pull to refresh. The other props below tune UIKit or have one value here.
+  readonly refreshControl?: ReactNode;
+  readonly keyboardShouldPersistTaps?: boolean | "always" | "never" | "handled";
+  readonly keyboardDismissMode?: "none" | "on-drag" | "interactive";
+  readonly contentInsetAdjustmentBehavior?: string;
+  readonly contentInset?: Insets;
+  readonly scrollIndicatorInsets?: Insets;
+  readonly nestedScrollEnabled?: boolean;
+  readonly bounces?: boolean;
+  readonly alwaysBounceVertical?: boolean;
+  readonly alwaysBounceHorizontal?: boolean;
+  readonly directionalLockEnabled?: boolean;
+  readonly automaticallyAdjustKeyboardInsets?: boolean;
+  readonly automaticallyAdjustsScrollIndicatorInsets?: boolean;
+  readonly scrollToOverflowEnabled?: boolean;
+  readonly scrollsToTop?: boolean;
+  readonly scrollEventThrottle?: number;
+  readonly maintainVisibleContentPosition?: unknown;
+  readonly overScrollMode?: string;
+  readonly snapToInterval?: number;
+  readonly decelerationRate?: unknown;
+  readonly pagingEnabled?: boolean;
+  readonly persistentScrollbar?: boolean;
+}
+
+const FILL: ViewStyle = { flexGrow: 1 };
+
+export function ScrollView(props: ScrollViewProps) {
+  const {
+    ref,
+    children,
+    className,
+    style,
+    horizontal,
+    contentContainerClassName,
+    contentContainerStyle,
+    onContentSizeChange,
+    onScroll,
+    onScrollBeginDrag,
+    onLayout,
+    scrollEnabled,
+    contentOffset,
+    showsVerticalScrollIndicator,
+    showsHorizontalScrollIndicator,
+    accessibilityLabel,
+    accessibilityRole,
+    accessibilityLiveRegion,
+    importantForAccessibility,
+    accessibilityElementsHidden,
+    testID,
+  } = toHost(props) as ScrollViewProps;
+  const scroll = useRef<ScrollViewHandle>(null);
+  useImperativeHandle(ref, () => scroll.current!, []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the first place of the scroll view; the host has no prop for it
+  useEffect(() => {
+    if (contentOffset && (contentOffset.x || contentOffset.y))
+      scroll.current?.scrollTo({ ...contentOffset, animated: false });
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only the first place
+  }, []);
+  // The host tells neither the start nor the end of a drag, so the first move of one stands for it.
+  const lastScroll = useRef(0);
+  const report =
+    onScroll || onScrollBeginDrag
+      ? (event: unknown) => {
+          const translated = scrollEventOf(event);
+          const now = performance.now();
+          if (now - lastScroll.current > 200) onScrollBeginDrag?.(translated);
+          lastScroll.current = now;
+          onScroll?.(translated);
+        }
+      : undefined;
+  return (
+    <HostScrollView
+      ref={scroll}
+      horizontal={horizontal}
+      className={className}
+      style={[style, scrollEnabled === false ? { overflow: "hidden" } : undefined]}
+      contentContainerStyle={FILL}
+      showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+      showsHorizontalScrollIndicator={showsHorizontalScrollIndicator}
+      onScroll={report}
+      onLayout={onLayout}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      importantForAccessibility={importantForAccessibility}
+      accessibilityElementsHidden={accessibilityElementsHidden}
+      testID={testID}
+    >
+      <HostView
+        className={contentContainerClassName}
+        style={[
+          { flexShrink: 0 },
+          horizontal ? { flexDirection: "row" } : undefined,
+          contentContainerStyle,
+        ]}
+        onLayout={
+          onContentSizeChange
+            ? ({ nativeEvent: { layout } }) => onContentSizeChange(layout.width, layout.height)
+            : undefined
+        }
+      >
+        {children}
+      </HostView>
+    </HostScrollView>
+  );
+}
+
+export interface TextSelection {
+  readonly start: number;
+  readonly end: number;
+}
+export interface TextInputRef extends TextInputHandle {
+  setSelection(start: number, end: number): void;
+  isFocused(): boolean;
+  clear(): void;
+}
+export interface TextInputProps
+  extends Omit<HostTextInputProps, "ref" | "onSubmitEditing" | "onFocus" | "onBlur">,
+    Shared {
+  readonly ref?: Ref<TextInputRef>;
+  readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
+  readonly onEndEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
+  readonly onFocus?: (event?: any) => void;
+  readonly onBlur?: (event?: any) => void;
+  readonly onContentSizeChange?: (
+    event: NativeSyntheticEvent<{
+      readonly contentSize: { readonly width: number; readonly height: number };
+    }>,
+  ) => void;
+  readonly placeholderTextColorClassName?: string;
+  // Engine gap: on a native host a text input neither tells nor takes its selection.
+  readonly selection?: { readonly start: number; readonly end?: number };
+  readonly onSelectionChange?: (
+    event: NativeSyntheticEvent<{ readonly selection: TextSelection }>,
+  ) => void;
+  readonly selectTextOnFocus?: boolean;
+  readonly selectionColor?: string;
+  readonly selectionColorClassName?: string;
+  readonly selectionHandleColorClassName?: string;
+  readonly cursorColorClassName?: string;
+  readonly spellCheck?: boolean;
+  readonly autoComplete?: string;
+  readonly textContentType?: string;
+  readonly importantForAutofill?: string;
+  readonly textAlignVertical?: "auto" | "top" | "center" | "bottom";
+  readonly textAlign?: "left" | "center" | "right";
+  readonly submitBehavior?: "submit" | "blurAndSubmit" | "newline";
+  readonly blurOnSubmit?: boolean;
+  readonly scrollEnabled?: boolean;
+  readonly lineBreakModeIOS?: string;
+  readonly clearButtonMode?: string;
+  readonly allowFontScaling?: boolean;
+  readonly maxFontSizeMultiplier?: number;
+  readonly underlineColorAndroid?: string;
+  readonly enterKeyHint?: string;
+}
+
+type BrowserInput = HTMLInputElement | HTMLTextAreaElement;
+/** The element of a browser input, or null on a native host. */
+const browserInput = (input: unknown): BrowserInput | null =>
+  input !== null && typeof (input as BrowserInput)?.setSelectionRange === "function"
+    ? (input as BrowserInput)
+    : null;
+
+export function TextInput(props: TextInputProps) {
+  const {
+    ref,
+    onEndEditing,
+    onContentSizeChange: _1,
+    placeholderTextColorClassName,
+    placeholderTextColor,
+    selection,
+    onSelectionChange,
+    selectTextOnFocus,
+    selectionColor: _2,
+    selectionColorClassName: _3,
+    selectionHandleColorClassName: _4,
+    cursorColorClassName: _5,
+    spellCheck: _6,
+    autoComplete: _7,
+    textContentType: _8,
+    importantForAutofill: _9,
+    textAlignVertical: _10,
+    textAlign,
+    submitBehavior: _11,
+    blurOnSubmit: _12,
+    scrollEnabled: _13,
+    lineBreakModeIOS: _14,
+    clearButtonMode: _15,
+    allowFontScaling: _16,
+    maxFontSizeMultiplier: _17,
+    underlineColorAndroid: _18,
+    enterKeyHint: _19,
+    onFocus,
+    onBlur,
+    style,
+    ...rest
+  } = toHost(props) as TextInputProps;
+  const input = useRef<TextInputHandle>(null);
+  const focused = useRef(false);
+  const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
+  const placeholder = useResolveClassNames(placeholderTextColorClassName).accentColor;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => input.current?.focus(),
+      blur: () => input.current?.blur(),
+      setSelection: (start, end) => browserInput(input.current)?.setSelectionRange(start, end),
+      isFocused: () => focused.current,
+      clear: () => rest.onChangeText?.(""),
+    }),
+    [rest.onChangeText],
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- event handlers read the newest props
+  useEffect(() => {
+    latest.current = { value: rest.value ?? latest.current.value, onSelectionChange };
+  });
+  const start = selection?.start;
+  const end = selection?.end ?? start;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the browser keeps the selection in the element
+  useEffect(() => {
+    const element = browserInput(input.current);
+    if (!element || start === undefined || end === undefined || !focused.current) return;
+    if (element.selectionStart !== start || element.selectionEnd !== end)
+      element.setSelectionRange(start, end);
+  }, [start, end, rest.value]);
+  const reportsSelection = onSelectionChange !== undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a browser tells the selection to the document only
+  useEffect(() => {
+    const element = browserInput(input.current);
+    if (!reportsSelection || !element) return;
+    const report = () => {
+      if (element.ownerDocument.activeElement !== element) return;
+      latest.current.onSelectionChange?.({
+        nativeEvent: {
+          selection: { start: element.selectionStart ?? 0, end: element.selectionEnd ?? 0 },
+        },
+      });
+    };
+    element.ownerDocument.addEventListener("selectionchange", report);
+    return () => element.ownerDocument.removeEventListener("selectionchange", report);
+  }, [reportsSelection]);
+
+  return (
+    <HostTextInput
+      {...(rest as HostTextInputProps)}
+      ref={input}
+      placeholderTextColor={placeholderTextColor ?? placeholder}
+      style={[textAlign ? { textAlign } : undefined, style]}
+      onFocus={(event) => {
+        focused.current = true;
+        if (selectTextOnFocus) browserInput(input.current)?.select();
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        focused.current = false;
+        onBlur?.(event);
+        onEndEditing?.({ nativeEvent: { text: latest.current.value } });
+      }}
+    />
+  );
+}
+
+export interface ModalProps extends HostModalProps {
+  readonly animationType?: "none" | "slide" | "fade";
+  readonly presentationStyle?: string;
+  readonly statusBarTranslucent?: boolean;
+  readonly navigationBarTranslucent?: boolean;
+  readonly onShow?: () => void;
+}
+export function Modal({
+  animationType: _1,
+  presentationStyle: _2,
+  statusBarTranslucent: _3,
+  navigationBarTranslucent: _4,
+  onShow,
+  ...props
+}: ModalProps) {
+  const visible = props.visible !== false;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the host has no event for an opened modal
+  useEffect(() => {
+    if (visible) onShow?.();
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- once per opening
+  }, [visible]);
+  return <HostModal {...props} />;
+}
+
+export type ActivityIndicatorProps = HostViewProps & {
+  readonly color?: string;
+  readonly colorClassName?: string;
+  readonly size?: "small" | "large" | number;
+  readonly animating?: boolean;
+};
+
+export interface SwitchProps {
+  readonly value?: boolean;
+  readonly onValueChange?: (value: boolean) => void;
+  readonly disabled?: boolean;
+  readonly accessibilityLabel?: string;
+}

@@ -1,6 +1,6 @@
 import { Button } from "../../../components/ui/Button";
 import { T, useGT, useMessages, Var } from "gt-react";
-import { View } from "@bake-native/react";
+import { View } from "../../../platform/views";
 import Animated, { FadeIn, ReduceMotion } from "../../../platform/reanimated";
 import { AppText as Text } from "../../../components/ui/AppText";
 import { SymbolView } from "../../../components/ui/AppSymbol";

@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import type { SQLiteDatabase } from "expo-sqlite";
+import type { SQLiteDatabase } from "../platform/sqlite";
 
 import { decompressText } from "../native/textCompression";
 
@@ -122,15 +122,9 @@ export class MobileDatabase extends Context.Service<
   }
 >()("@t3tools/mobile/persistence/mobile-database/MobileDatabase") {}
 
-// Synchronous in Metro/Hermes so native SQLite open starts before App's UI module graph evaluates;
-// kept lazy inside a function so Node tests importing this module never load expo-sqlite.
+// Lazy, so Node tests importing this module never load the native database.
 function openSqliteDatabase(): Promise<SQLiteDatabase> {
-  try {
-    const SQLite = require("expo-sqlite") as typeof import("expo-sqlite");
-    return SQLite.openDatabaseAsync(DATABASE_NAME);
-  } catch {
-    return import("expo-sqlite").then((SQLite) => SQLite.openDatabaseAsync(DATABASE_NAME));
-  }
+  return import("../platform/sqlite").then((SQLite) => SQLite.openDatabaseAsync(DATABASE_NAME));
 }
 
 type DatabaseReady =

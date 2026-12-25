@@ -185,7 +185,10 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import { Image, ScrollView, Platform, type LayoutChangeEvent, Pressable, Share, StyleSheet, Text as RNText, useWindowDimensions, View } from "@bake-native/react";
+import { Image, type LayoutChangeEvent, StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { ScrollView, Pressable, Text as RNText, View } from "../../platform/views";
+import { Platform } from "../../platform/host-platform";
+import { Share } from "../../platform/share";
 import { type NativeScrollEvent, type NativeSyntheticEvent, type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
 import { Image as ExpoImage } from "../../platform/image";
 import { useResolveClassNames } from "../../platform/uniwind";
@@ -2364,10 +2367,10 @@ function renderFeedEntry(
     readonly renderMarkdownImage: MarkdownImageRenderer;
     readonly renderViewedImage: ViewedImageRenderer;
     readonly renderReasoning: RenderReasoning;
-    readonly iconSubtleColor: string | import("react-native").ColorValue;
+    readonly iconSubtleColor: string | import("../../platform/react-native-gaps").ColorValue;
     readonly replyActionSize: { readonly button: number; readonly icon: number };
     readonly screenColor: string;
-    readonly userBubbleColor: string | import("react-native").ColorValue;
+    readonly userBubbleColor: string | import("../../platform/react-native-gaps").ColorValue;
     readonly markdownStyles: MarkdownStyleSets;
     readonly reviewCommentColors: ReviewCommentColors;
     readonly reviewCommentBubbleWidth: number;

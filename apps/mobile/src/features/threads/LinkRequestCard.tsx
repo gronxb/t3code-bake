@@ -28,7 +28,7 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "@bake-native/react";
+import { Pressable, ScrollView, View } from "../../platform/views";
 import { type ColorValue } from "../../platform/react-native-gaps";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

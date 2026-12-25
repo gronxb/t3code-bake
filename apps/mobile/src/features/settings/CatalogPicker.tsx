@@ -1,6 +1,6 @@
 import { foldSearchText } from "@t3tools/shared/path";
 import { type ReactNode, useState } from "react";
-import { TextInput, View } from "@bake-native/react";
+import { TextInput, View } from "../../platform/views";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

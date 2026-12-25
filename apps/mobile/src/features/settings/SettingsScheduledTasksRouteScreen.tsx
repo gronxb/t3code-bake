@@ -25,7 +25,7 @@ import {
 } from "@t3tools/contracts/settings";
 import { readEnvironmentScope } from "../../state/session";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { DateTimePicker } from "@expo/ui/community/datetime-picker";
+import { DateTimePicker } from "../../platform/date-time-picker";
 import {
   isAtomCommandInterrupted,
   atomCommandFailureMessage,
@@ -57,7 +57,9 @@ import type { MessageResolver } from "../../i18n/messages";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusEffect, useNavigation, usePreventRemove } from "@react-navigation/core";
 import type { NativeStackNavigationProp } from "../../platform/native-stack";
-import { AppState, Platform, Pressable, TextInput as RNTextInput, View } from "@bake-native/react";
+import { AppState } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, TextInput as RNTextInput, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { Button } from "../../components/ui/Button";

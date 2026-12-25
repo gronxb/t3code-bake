@@ -16,11 +16,13 @@ import { AppBar, listSearchMode } from "../../components/ui/AppBar";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { T, useGT } from "gt-react";
 import { useMemo, useRef, type ComponentProps } from "react";
-import { Platform, useWindowDimensions, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { useWindowDimensions } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { GestureDetector, useNativeGesture } from "../../platform/gestures";
-import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
+import type { SwipeableMethods } from "../../platform/swipeable";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { EmptyState } from "../../components/ui/EmptyState";

@@ -49,7 +49,7 @@ import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-select
 import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
-import type { MenuAction } from "@react-native-menu/menu";
+import type { MenuAction } from "../../platform/menu";
 import { StackActions, useNavigation } from "@react-navigation/core";
 import {
   type M,
@@ -71,9 +71,11 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Platform, Pressable, Text as RNText, useWindowDimensions, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { Pressable, Text as RNText, View } from "../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { type AccessibilityActionEvent, type GestureResponderEvent, type TextLayoutEvent } from "../../platform/react-native-gaps";
-import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
+import type { SwipeableMethods } from "../../platform/swipeable";
 
 import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

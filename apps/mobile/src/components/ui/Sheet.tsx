@@ -1,7 +1,8 @@
 import { useGT } from "gt-react";
 import { useId, useState } from "react";
-import { Platform, View } from "@bake-native/react";
-import { FormSheet, ScreenStack, ScreenStackHeaderRightView } from "react-native-screens";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
+import { FormSheet, ScreenStack, ScreenStackHeaderRightView } from "../../platform/screens";
 import { useResolveClassNames } from "../../platform/uniwind";
 
 import { nativeHeaderScrollEdgeEffects } from "../../native/StackHeader";

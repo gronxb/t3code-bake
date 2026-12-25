@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { Pressable, ScrollView } from "@bake-native/react";
+import { Pressable, ScrollView } from "../../platform/views";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Chip } from "../../components/ui/Chip";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";

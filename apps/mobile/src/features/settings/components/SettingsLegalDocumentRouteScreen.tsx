@@ -2,9 +2,9 @@ import { T, useGT } from "gt-react";
 import { SheetHeader } from "../../../components/ui/SheetHeader";
 import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { Pressable, View } from "@bake-native/react";
+import { Pressable, View } from "../../../platform/views";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
-import { WebView } from "react-native-webview";
+import { WebView } from "../../../platform/absent/web-view";
 
 import { Button } from "../../../components/ui/Button";
 import { AppActivityIndicator } from "../../../components/ui/AppActivityIndicator";

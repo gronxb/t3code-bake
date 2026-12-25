@@ -1,6 +1,6 @@
-import { LinearProgressIndicator } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "@bake-native/react";
+import { LinearProgressIndicator } from "../../platform/compose";
+import { fillMaxWidth } from "../../platform/compose-modifiers";
+import { View } from "../../platform/views";
 import { useReducedMotion } from "../../platform/reanimated";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import { useControlTheme } from "./useControlTheme";

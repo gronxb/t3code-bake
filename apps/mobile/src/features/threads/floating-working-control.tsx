@@ -2,7 +2,8 @@ import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-s
 import { GlassContainer, GlassView } from "../../platform/glass-effect";
 import { useGT, plural, part } from "gt-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
-import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import { type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
+import { Pressable, View } from "../../platform/views";
 import Animated, {
   Easing,
   FadeIn,

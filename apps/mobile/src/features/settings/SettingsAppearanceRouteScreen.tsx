@@ -3,7 +3,7 @@ import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/pref
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { useGT } from "gt-react";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { AndroidNavigationAppearanceSection } from "./appearance/sections/AndroidNavigationAppearanceSection";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useSafeAreaInsets } from "../../platform/safe-area";

@@ -7,7 +7,7 @@ import * as Effect from "effect/Effect";
 import { writeFileAtomically } from "../lib/atomic-file";
 
 async function outboxFile() {
-  const { File, Paths } = await import("expo-file-system");
+  const { File, Paths } = await import("../platform/file-system");
   return new File(Paths.document, "thread-triage-outbox.json");
 }
 

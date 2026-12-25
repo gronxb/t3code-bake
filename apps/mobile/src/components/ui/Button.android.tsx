@@ -9,9 +9,9 @@ import {
   RNHostView,
   Text,
   TextButton,
-} from "@expo/ui/jetpack-compose";
-import { defaultMinSize, fillMaxWidth, size } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "@bake-native/react";
+} from "../../platform/compose";
+import { defaultMinSize, fillMaxWidth, size } from "../../platform/compose-modifiers";
+import { View } from "../../platform/views";
 
 import { useControlTheme } from "./useControlTheme";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";

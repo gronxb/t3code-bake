@@ -1,6 +1,6 @@
 import { useIsFocused } from "@react-navigation/core";
-import { useEvent } from "expo";
-import type { VideoPlayer } from "expo-video";
+import { useEvent } from "../platform/native-modules";
+import type { VideoPlayer } from "../platform/absent/video";
 import { useEffect, useRef } from "react";
 import { AppState } from "@bake-native/react";
 

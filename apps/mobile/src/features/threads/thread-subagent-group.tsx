@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import * as DateTime from "effect/DateTime";
 import { part, plural, useGT, useMessages } from "gt-react";
-import { Pressable } from "@bake-native/react";
+import { Pressable } from "../../platform/views";
 import { StackActions, useNavigation } from "@react-navigation/core";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isActiveSubagentStatus } from "@t3tools/client-runtime/state/subagentRuntime";

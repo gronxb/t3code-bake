@@ -1,6 +1,6 @@
-import { ClerkProvider, getClerkInstance } from "@clerk/expo";
-import { resourceCache } from "@clerk/expo/resource-cache";
-import { tokenCache } from "@clerk/expo/token-cache";
+import { ClerkProvider, getClerkInstance } from "../../platform/absent/clerk";
+import { resourceCache } from "../../platform/absent/clerk";
+import { tokenCache } from "../../platform/absent/clerk";
 import type { ReactNode } from "react";
 
 import { cloudAccountService, deactivateCloudRelayAccount } from "./cloudAccountService";

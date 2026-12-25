@@ -1,5 +1,5 @@
 import Constants from "../../platform/constants";
-import { Platform } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { supportsAndroidAgentNotifications } from "./androidNotifications";
 
 export function supportsAgentAwarenessPush() {

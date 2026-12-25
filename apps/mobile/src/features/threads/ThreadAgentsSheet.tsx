@@ -30,7 +30,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as Haptics from "../../platform/haptics";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { use, useState } from "react";
-import { StyleSheet, View } from "@bake-native/react";
+import { StyleSheet } from "@bake-native/react";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppBar } from "../../components/ui/AppBar";

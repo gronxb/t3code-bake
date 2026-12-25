@@ -3,7 +3,8 @@ import { OPTIONAL_NAVIGATION_ENTRIES } from "@t3tools/client-runtime/navigation-
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
-import { Platform, View } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import {
   moveNavigationTab,

@@ -4,9 +4,9 @@ import {
   FilledIconButton,
   FilledTonalIconButton,
   IconButton as ComposeIconButton,
-} from "@expo/ui/jetpack-compose";
-import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "@bake-native/react";
+} from "../../platform/compose";
+import { semantics, size } from "../../platform/compose-modifiers";
+import { View } from "../../platform/views";
 
 import { useControlTheme } from "./useControlTheme";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";

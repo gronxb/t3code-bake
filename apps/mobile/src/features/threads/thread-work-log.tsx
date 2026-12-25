@@ -37,7 +37,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Animated as NativeAnimated, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "@bake-native/react";
+import { Animated as NativeAnimated, StyleSheet } from "@bake-native/react";
+import { Pressable, ScrollView, Text as RNText, View } from "../../platform/views";
 import { type ColorValue, useAnimatedValue } from "../../platform/react-native-gaps";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import type { AssetImageDimensions } from "@t3tools/contracts/assets";
@@ -1725,7 +1726,7 @@ export function ThreadWorkGroupToggle(props: {
   readonly rowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
   readonly expanded: boolean;
   readonly hiddenCount: number;
-  readonly iconSubtleColor: import("react-native").ColorValue;
+  readonly iconSubtleColor: import("../../platform/react-native-gaps").ColorValue;
   readonly summary: string;
   readonly summaryKind: ToolGroupSummaryKind;
   readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request" | "brain";
