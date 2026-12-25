@@ -12,7 +12,14 @@ import { Platform } from "./platform/host-platform";
 import { GestureHandlerRootView } from "./platform/gestures";
 import { KeyboardProvider } from "./platform/keyboard";
 import { SafeAreaProvider } from "./platform/safe-area";
-import { CommonActions, createPathConfigForStaticNavigation, getActionFromState, getStateFromPath, type NavigationAction, type NavigationState } from "@react-navigation/core";
+import {
+  CommonActions,
+  createPathConfigForStaticNavigation,
+  getActionFromState,
+  getStateFromPath,
+  type NavigationAction,
+  type NavigationState,
+} from "@react-navigation/core";
 import { createStaticNavigation } from "./platform/navigation";
 import * as Function from "effect/Function";
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
@@ -136,7 +143,6 @@ import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRout
 import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
-
 
 if (process.env.EXPO_PUBLIC_SHOWCASE === "1") {
   prepareNativeShowcaseCapture();
@@ -428,7 +434,8 @@ function AppContent() {
             {/* native-stack needs the theme's dark flag to select dark native headers. */}
             <GlobalVoiceInputControl>
               <NativeLayoutMetricsProvider>
-                <Dynamic as={Navigation}
+                <Dynamic
+                  as={Navigation}
                   ref={attachRootNavigation}
                   linking={appLinking}
                   onReady={handleNavigationReady}

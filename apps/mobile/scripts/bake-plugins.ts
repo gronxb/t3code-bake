@@ -44,7 +44,10 @@ export const filesWithoutDom = {
     if (/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) {
       return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
     }
-    if (process.env.BAKE_TARGET === "web" || !/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)) {
+    if (
+      process.env.BAKE_TARGET === "web" ||
+      !/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)
+    ) {
       return undefined;
     }
     return [
@@ -201,7 +204,9 @@ export const importOrder = {
     const group = {
       name: "web-modules",
       test: (id: string) =>
-        /\/(?:native\/[^/]+\/[^/]+\.web\.ts|\.bake\/native\/web\/[^/]+\.js)$/.test(ownFile(id) ?? ""),
+        /\/(?:native\/[^/]+\/[^/]+\.web\.ts|\.bake\/native\/web\/[^/]+\.js)$/.test(
+          ownFile(id) ?? "",
+        ),
       includeDependenciesRecursively: true,
     };
     return { build: { rolldownOptions: { output: { codeSplitting: { groups: [group] } } } } };

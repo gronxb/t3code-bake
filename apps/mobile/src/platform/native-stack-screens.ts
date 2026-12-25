@@ -5,6 +5,7 @@ export interface StackScreenOptions {
   readonly animation?: string;
   readonly animationDuration?: number;
   readonly animationTypeForReplace?: "push" | "pop";
+  readonly gestureEnabled?: boolean;
 }
 
 const TEMPLATES: Readonly<Record<string, string>> = {
@@ -18,11 +19,17 @@ const TEMPLATES: Readonly<Record<string, string>> = {
   ios_from_left: "iosFromLeft",
 };
 
-/** How the host moves a screen in and out, from the navigator's options for it. */
-export function screenEntry(key: string, options: StackScreenOptions): ScreenEntry {
+/**
+ * How the host moves a screen in and out, from the navigator's options for it.
+ *
+ * Engine gap (#1170): UIKit's own back swipe cannot be held, and a screen keeps the movement it
+ * came with. The engine's iOS movement looks alike, and its swipe obeys `touch-action`.
+ */
+export function screenEntry(key: string, options: StackScreenOptions, ios = false): ScreenEntry {
   const presented = options.presentation !== undefined && options.presentation !== "card";
   const template =
-    TEMPLATES[options.animation ?? "default"] ?? (presented ? "slideFromBottom" : "default");
+    TEMPLATES[options.animation ?? "default"] ??
+    (presented ? "slideFromBottom" : ios ? "iosFromRight" : "default");
   const timed = template !== "none" && template !== "default";
   return {
     key,

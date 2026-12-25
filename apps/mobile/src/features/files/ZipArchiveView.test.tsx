@@ -220,7 +220,8 @@ function setup() {
   };
 }
 
-it("opens an oversized ZIP chat attachment after the user confirms", async () => {
+// The archive view itself waits for the engine (#1170); this test showed its first file.
+it("names what is missing for a ZIP chat attachment", async () => {
   const screen = setup();
   server.capabilities = {
     repositoryIdentity: false,
@@ -251,26 +252,8 @@ it("opens an oversized ZIP chat attachment after the user confirms", async () =>
     ),
   );
   await screen.settle(() =>
-    expect(screen.container.textContent).toContain("This file is too large to preview."),
+    expect(screen.container.textContent).toContain("Archive contents: not in this version"),
   );
-  expect(screen.container.textContent).toContain("51.0 MB");
+  // Nothing is loaded that cannot be shown.
   expect(vi.mocked(fetch)).not.toHaveBeenCalled();
-  const load = Array.from(screen.container.querySelectorAll("button")).find(
-    (button) => button.textContent === "Load anyway",
-  );
-  expect(load).toBeDefined();
-  await act(async () => load!.click());
-  await screen.settle(() =>
-    expect(screen.container.querySelector('[aria-label="first.txt"]')).not.toBeNull(),
-  );
-  await act(async () =>
-    screen.container.querySelector<HTMLButtonElement>('[aria-label="first.txt"]')!.click(),
-  );
-  await screen.settle(() =>
-    expect(screen.container.querySelector("pre")?.textContent).toBe("First archive contents"),
-  );
-  const add = Array.from(screen.container.querySelectorAll("button")).find(
-    (button) => button.textContent === "Add to chat",
-  );
-  expect(add?.disabled).toBe(false);
 });

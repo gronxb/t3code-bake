@@ -2,10 +2,7 @@ import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation
 import * as Dialog from "../../components/ui/Dialog";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import {
-  clampFileAttachmentUploadBytes,
-  formatAttachmentSize,
-} from "@t3tools/client-runtime/state/attachments";
+import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { msg, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
@@ -25,8 +22,6 @@ import {
   removeComposerDraftAttachment,
   useComposerDraft,
 } from "../../state/use-composer-drafts";
-import { useEnvironmentServerConfig } from "../../state/entities";
-import { useRefreshAssetUrl } from "../../state/assets";
 import { useGlobalVoiceInput } from "../voice-input/VoiceInputProvider";
 import {
   queuedEditDraftKey,
@@ -35,6 +30,7 @@ import {
 } from "../../state/queued-run-edit";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import { AbsentPart } from "../../platform/absent/AbsentPart";
 import { AttachmentDocumentBody, nativeViewerKind } from "./AttachmentDocumentBody";
 
 export type AttachmentFileRouteParams = {
@@ -245,9 +241,6 @@ export function AttachmentFileScreen(props: AttachmentFileScreenProps) {
       : draftKey
         ? gt`Draft attachment`
         : gt`Attachment`;
-  const refresh = useRefreshAssetUrl(environmentId, resource);
-  const capabilities = useEnvironmentServerConfig(environmentId)?.environment.capabilities;
-
   // Engine gap (#1170): the contents of an archive are not shown. Its readers need
   // `DecompressionStream` and `ReadableStream`, which native targets do not have.
   return (
@@ -258,42 +251,48 @@ export function AttachmentFileScreen(props: AttachmentFileScreenProps) {
         onBack={handleBack}
         menus={[fileMenu]}
       />
-      <AttachmentDocumentBody
-        document={document}
-        name={params.name}
-        environmentId={environmentId}
-        htmlRender={params.htmlRender === "1"}
-        onCite={
-          environmentId &&
-          threadId &&
-          params.citeItemId &&
-          citeDraft &&
-          !saving &&
-          pendingSendOwnerKey !== citeDraft
-            ? (text) => {
-                const citation = htmlRenderCitation(
-                  { environmentId, threadId },
-                  params.citeItemId!,
-                  text,
-                );
-                const inserted = insertComposerCitation(citeDraft, citation);
-                if (inserted) handleBack();
-                else
-                  Dialog.alert(
-                    gt`Could not add quote`,
-                    gt`This quote would make the message too long to send. Shorten the draft or select less text.`,
+      {document.kind === "archive" && !document.error ? (
+        <View className="p-4">
+          <AbsentPart name={gt`Archive contents`} />
+        </View>
+      ) : (
+        <AttachmentDocumentBody
+          document={document}
+          name={params.name}
+          environmentId={environmentId}
+          htmlRender={params.htmlRender === "1"}
+          onCite={
+            environmentId &&
+            threadId &&
+            params.citeItemId &&
+            citeDraft &&
+            !saving &&
+            pendingSendOwnerKey !== citeDraft
+              ? (text) => {
+                  const citation = htmlRenderCitation(
+                    { environmentId, threadId },
+                    params.citeItemId!,
+                    text,
                   );
-                return inserted;
-              }
-            : undefined
-        }
-        nativeViewer={nativeViewer}
-        nativeError={nativeError}
-        onOpenNative={() => {
-          setNativeViewer((current) => (current === null ? null : "open"));
-          setNativeOpen(true);
-        }}
-      />
+                  const inserted = insertComposerCitation(citeDraft, citation);
+                  if (inserted) handleBack();
+                  else
+                    Dialog.alert(
+                      gt`Could not add quote`,
+                      gt`This quote would make the message too long to send. Shorten the draft or select less text.`,
+                    );
+                  return inserted;
+                }
+              : undefined
+          }
+          nativeViewer={nativeViewer}
+          nativeError={nativeError}
+          onOpenNative={() => {
+            setNativeViewer((current) => (current === null ? null : "open"));
+            setNativeOpen(true);
+          }}
+        />
+      )}
       {nativeOpen && nativeSource ? (
         <FilePreviewModal
           source={nativeSource}

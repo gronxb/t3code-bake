@@ -1,5 +1,6 @@
 import "../global.css";
 import { Dynamic } from "./platform/Dynamic";
+import { View } from "./platform/views";
 import { useEffect, useState, type ComponentType } from "react";
 
 let loadedApp: ComponentType | null = null;
@@ -7,7 +8,7 @@ let loading: Promise<ComponentType> | null = null;
 
 /**
  * The build draws the first screen while it builds, where there is no storage, language or network.
- * So the first screen is empty, and everything that needs the device starts right after it.
+ * So the first screen is only the background, and everything that needs the device starts right after it.
  */
 export default function App() {
   const [Loaded, setLoaded] = useState<ComponentType | null>(() => loadedApp);
@@ -24,5 +25,5 @@ export default function App() {
       active = false;
     };
   }, [Loaded]);
-  return Loaded === null ? null : <Dynamic as={Loaded} />;
+  return Loaded === null ? <View className="flex-1 bg-screen" /> : <Dynamic as={Loaded} />;
 }

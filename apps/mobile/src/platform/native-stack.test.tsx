@@ -1,0 +1,223 @@
+import { registerWebModule } from "@bake-native/core";
+import {
+  BaseNavigationContainer,
+  createNavigationContainerRef,
+  StackActions,
+  useNavigation,
+  usePreventRemove,
+  useRoute,
+  type NavigationAction,
+} from "@react-navigation/core";
+import { act, type CSSProperties, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+
+const platform = vi.hoisted(() => ({ target: "android" }));
+vi.mock("./host-platform", () => ({
+  get target() {
+    return platform.target;
+  },
+}));
+vi.mock("./views", () => ({
+  View: ({ children, style }: { children: ReactNode; style: CSSProperties[] }) => (
+    <div style={Object.assign({}, ...style.filter(Boolean))}>{children}</div>
+  ),
+}));
+
+import { useHeldState } from "./held-page";
+import { createNativeStackNavigator } from "./native-stack";
+import type { NativeStackNavigationOptions } from "./native-stack-types";
+
+const hostEvent = (name: string, payload: string) => {
+  const listeners = (globalThis as any).__bakeHostListeners as Map<
+    string,
+    Set<(id: string) => void>
+  >;
+  for (const listener of [...(listeners.get(name) ?? [])]) listener(payload);
+};
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)));
+
+/** A host that owns its pages: it removes one first and tells the app afterwards. */
+const host = {
+  pages: [] as Array<{ id: string; template: string }>,
+  stack(_stack: string, action: string, { key, template }: { key: string; template: string }) {
+    if (action === "push") {
+      host.pages.push({ id: key, template });
+      setTimeout(() => hostEvent("BakeNativeScreen.entered", key));
+    } else if (action === "pop") {
+      setTimeout(host.remove);
+    } else if (action === "reset") {
+      host.pages = [];
+    }
+    return true;
+  },
+  remove() {
+    const page = host.pages.pop();
+    if (page) hostEvent("BakeNativeScreen.popped", page.id);
+  },
+  /** BackHandler hears Escape here and the back key on Android; the host acts if nobody took it. */
+  async backKey() {
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    act(() => void window.dispatchEvent(event));
+    if (!event.defaultPrevented) act(host.remove);
+    await settle();
+  },
+  async swipe() {
+    act(host.remove);
+    await settle();
+  },
+};
+
+const left = vi.fn();
+const refused = vi.fn<(action: NavigationAction) => void>();
+const Stack = createNativeStackNavigator<Record<string, undefined>>();
+let container: HTMLElement;
+let root: Root;
+let navigation: ReturnType<typeof createNavigationContainerRef<Record<string, undefined>>>;
+
+function Form() {
+  const { key } = useRoute();
+  const { dispatch } = useNavigation();
+  const [text, setText] = useHeldState(key, "");
+  usePreventRemove(text !== "", ({ data }) => {
+    refused(data.action);
+    discard = () => dispatch(data.action);
+  });
+  type = setText;
+  return <output id="form">{text}</output>;
+}
+let type: (text: string) => void;
+let discard: () => void;
+
+async function open(names: string[], options: NativeStackNavigationOptions = {}) {
+  navigation = createNavigationContainerRef<Record<string, undefined>>();
+  act(() =>
+    root.render(
+      <BaseNavigationContainer
+        ref={navigation}
+        initialState={{ routes: names.map((name) => ({ name })) }}
+      >
+        <Stack.Navigator screenListeners={{ transitionEnd: left }}>
+          <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
+          <Stack.Screen name="Form" component={Form} options={options} />
+          <Stack.Screen name="Above">{() => <p id="above" />}</Stack.Screen>
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+}
+const routes = () => navigation.getRootState().routes.map((route) => route.name);
+const form = () => container.querySelector("#form");
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  registerWebModule("BakeNativeScreen", host);
+  platform.target = "android";
+  host.pages = [];
+  refused.mockReset();
+  left.mockReset();
+  container = document.body.appendChild(document.createElement("div"));
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("asks a page with unsaved input before the host's back, and lets it go after Discard", async () => {
+  await open(["Home", "Form"]);
+  act(() => type("typed"));
+  const page = form();
+
+  await host.backKey();
+  expect(refused).toHaveBeenCalledTimes(1);
+  expect(routes()).toEqual(["Home", "Form"]);
+  expect(form()).toBe(page);
+  expect(page?.textContent).toBe("typed");
+
+  act(() => discard());
+  await settle();
+  expect(routes()).toEqual(["Home"]);
+  expect(form()).toBeNull();
+  expect(host.pages).toHaveLength(0);
+});
+
+it("leaves the host's back alone on a page without input", async () => {
+  await open(["Home", "Form"]);
+  await host.backKey();
+  expect(refused).not.toHaveBeenCalled();
+  expect(routes()).toEqual(["Home"]);
+});
+
+it("keeps a sheet that is busy, without a question", async () => {
+  await open(["Home", "Form"], { presentation: "formSheet", gestureEnabled: false });
+  await host.backKey();
+  expect(refused).not.toHaveBeenCalled();
+  expect(routes()).toEqual(["Home", "Form"]);
+  expect(form()).not.toBeNull();
+});
+
+it("lets the back key close a full-screen page that has no gesture", async () => {
+  await open(["Home", "Form"], { presentation: "fullScreenModal", gestureEnabled: false });
+  await host.backKey();
+  expect(routes()).toEqual(["Home"]);
+});
+
+it("lets only the page on top decide", async () => {
+  await open(["Home", "Form"]);
+  act(() => type("typed"));
+  act(() => navigation.dispatch(StackActions.push("Above")));
+  await settle();
+  expect(host.pages).toHaveLength(2);
+
+  await host.backKey();
+  expect(refused).not.toHaveBeenCalled();
+  expect(routes()).toEqual(["Home", "Form"]);
+
+  await host.backKey();
+  expect(refused).toHaveBeenCalledTimes(1);
+  expect(form()?.textContent).toBe("typed");
+});
+
+it("closes the iOS back swipe for a held page only", async () => {
+  platform.target = "ios";
+  await open(["Home", "Form"]);
+  const page = () => form()?.parentElement?.style.touchAction;
+  expect(host.pages[0]?.template).toBe("iosFromRight");
+  expect(page()).toBe("");
+  act(() => type("typed"));
+  expect(page()).toBe("pan-y");
+  act(() => type(""));
+  expect(page()).toBe("");
+});
+
+it("brings a page back with its input when the host removed it all the same", async () => {
+  await open(["Home", "Form"]);
+  act(() => type("typed"));
+  for (const times of [1, 2]) {
+    await host.swipe();
+    expect(refused).toHaveBeenCalledTimes(times);
+    expect(routes()).toEqual(["Home", "Form"]);
+    expect(host.pages).toHaveLength(1);
+    expect(form()?.textContent).toBe("typed");
+  }
+
+  act(() => discard());
+  await settle();
+  expect(routes()).toEqual(["Home"]);
+  act(() => navigation.dispatch(StackActions.push("Form")));
+  await settle();
+  expect(form()?.textContent).toBe("");
+});
+
+it("tells a page that it has left only when it is gone", async () => {
+  await open(["Home", "Form"]);
+  act(() => type("typed"));
+  await host.swipe();
+  expect(left).not.toHaveBeenCalled();
+  act(() => type(""));
+  await host.swipe();
+  expect(routes()).toEqual(["Home"]);
+  expect(left).toHaveBeenCalledTimes(1);
+});

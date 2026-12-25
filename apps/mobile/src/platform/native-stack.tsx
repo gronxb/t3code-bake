@@ -1,5 +1,7 @@
 import { Dynamic } from "./Dynamic";
+import { BackHandler } from "@bake-native/react";
 import { ScreenStack } from "@bake-native/react/screens";
+import { hasNativeScreens } from "@bake-native/screens";
 import { View } from "./views";
 import {
   createNavigatorFactory,
@@ -8,6 +10,7 @@ import {
   StackRouter,
   createScreenFactory,
   useNavigationBuilder,
+  usePreventRemoveContext,
   type NavigatorTypeBagBase,
   type ParamListBase,
   type RouteProp,
@@ -23,9 +26,13 @@ import type {
   NativeStackNavigatorProps,
   NativeStackTypeBag,
 } from "./native-stack-types";
-import { createContext, type ReactNode } from "react";
+import { createContext, use, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 
+import { NativeWorkspaceTabActivityContext } from "../native/v5-workspace-context";
+import { expectReturn, forgetPage, holdsBackKey, pageHold } from "./held-page";
+import { target } from "./host-platform";
 import { screenEntry } from "./native-stack-screens";
+import { useLeaveGuard } from "./page-leave";
 
 export type {
   NativeStackHeaderItem,
@@ -58,29 +65,82 @@ export interface NativeStackViewProps {
   readonly presentationEnvelope?: boolean;
 }
 
+/** Asks the page instead of the host's own back, which would remove it first. */
+function useHeldBack(active: boolean, onBack: () => boolean) {
+  const back = useEffectEvent(onBack);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the host's back while the page on top is held
+  useEffect(() => {
+    if (!active || !hasNativeScreens()) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => back());
+    return () => subscription.remove();
+  }, [active]);
+}
+
 /**
  * Draws a stack's routes with the host's own screen container.
  *
  * Engine gaps: a sheet cannot stop at a part of the height (`sheetAllowedDetents`), so it covers
  * the page. And the host does not tell when a screen has finished moving in, so `transitionEnd`
  * comes only for a screen that left; WelcomeRouteScreen and usePullRequestDiff wait for both.
+ *
+ * Engine gap (#1170): the host cannot hold a page, so its back is caught before it, and a page
+ * that it removed all the same comes back as a new visit, which the host takes for a new screen.
  */
-export function NativeStackView({ state, navigation, descriptors, describe }: NativeStackViewProps) {
+export function NativeStackView({
+  state,
+  navigation,
+  descriptors,
+  describe,
+}: NativeStackViewProps) {
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
-  const screens = state.routes.map((route) => ({
-    ...screenEntry(route.key, descriptorOf(route).options),
-    route,
-  }));
+  const { preventedRoutes } = usePreventRemoveContext();
+  const [visits, setVisits] = useState<Readonly<Record<string, number>>>({});
+  const screens = state.routes.map((route) => {
+    const { options } = descriptorOf(route);
+    const visit = visits[route.key];
+    return {
+      ...screenEntry(visit ? `${route.key}:${visit}` : route.key, options, target === "ios"),
+      route,
+      hold: pageHold(options, preventedRoutes[route.key]?.preventRemove === true),
+    };
+  });
+  const pop = (routeKey: string) =>
+    navigation.dispatch({ ...StackActions.pop(), source: routeKey, target: state.key });
+
+  const top = screens.at(-1)!;
+  const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
+  useHeldBack(
+    tabActive && screens.length > 1 && holdsBackKey(top.hold, descriptorOf(top.route).options),
+    () => {
+      if (!descriptorOf(top.route).navigation.isFocused()) return false;
+      if (top.hold === "asks") pop(top.route.key);
+      return true;
+    },
+  );
+  useLeaveGuard(screens.some(({ hold }) => hold === "asks"));
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops what a page kept once its route is gone
+  useEffect(() => {
+    for (const key of Object.keys(visits)) {
+      if (!state.routes.some((route) => route.key === key)) forgetPage(key);
+    }
+  }, [state.routes, visits]);
 
   return (
     <ScreenStack
       stackId={state.key}
       screens={screens}
-      renderScreen={({ route }) => {
+      renderScreen={({ route, hold }) => {
         const descriptor = descriptorOf(route);
         const content = (
-          <View style={[{ flex: 1 }, descriptor.options.contentStyle as object]}>
+          <View
+            style={[
+              { flex: 1 },
+              descriptor.options.contentStyle as object,
+              target === "ios" && hold !== "free" && { touchAction: "pan-y" },
+            ]}
+          >
             {descriptor.render()}
           </View>
         );
@@ -93,9 +153,19 @@ export function NativeStackView({ state, navigation, descriptors, describe }: Na
           content
         );
       }}
-      onDismiss={(key) => {
-        navigation.emit({ type: "transitionEnd", data: { closing: true }, target: key });
-        navigation.dispatch({ ...StackActions.pop(), source: key, target: state.key });
+      onDismiss={(screenKey) => {
+        const key = screens.find((screen) => screen.key === screenKey)?.route.key;
+        if (key === undefined) return;
+        pop(key);
+        const stays = (navigation.getState() as typeof state).routes.some(
+          (route) => route.key === key,
+        );
+        if (stays) {
+          expectReturn(key);
+          setVisits((current) => ({ ...current, [key]: (current[key] ?? 0) + 1 }));
+        } else {
+          navigation.emit({ type: "transitionEnd", data: { closing: true }, target: key });
+        }
       }}
     />
   );

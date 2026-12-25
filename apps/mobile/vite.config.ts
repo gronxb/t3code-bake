@@ -8,6 +8,8 @@ import { compiler } from "./scripts/bake-plugins.ts";
 const reactTests = [
   "src/platform/gestures.test.tsx",
   "src/platform/markdown.test.tsx",
+  "src/platform/native-stack.test.tsx",
+  "src/platform/page-leave.web.test.tsx",
   "src/features/browser/LocalPreviewRouteScreen.test.tsx",
   "src/features/settings/ReadAloudSection.test.tsx",
   "src/features/threads/ThreadGuestShareSheet.test.tsx",

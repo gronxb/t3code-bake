@@ -1,4 +1,4 @@
-import { Text, View } from "@bake-native/react";
+import { Text, View } from "../views";
 
 /** Stands where a part of upstream's app is missing in this port, and names it. */
 export function AbsentPart(props: { readonly name: string }) {
