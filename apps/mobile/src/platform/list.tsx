@@ -167,27 +167,31 @@ export interface LegendListProps<Item> extends UnusedListOptions {
 }
 
 /**
- * The parts of the content's style: what surrounds the rows, what each row takes, and what the
- * scrolling box takes. The sides go to the rows: Android's list makes its rows narrower by its own
- * padding, but does not move them (an engine gap, #1170).
+ * The parts of the content's style: what surrounds the rows, and what the scrolling box takes. The
+ * rows take the sides: the web list places them against its edge, whatever its padding (#1170).
  */
 function splitContentStyle(style: StyleProp<ViewStyle>) {
   const {
     padding,
-    paddingHorizontal = padding,
-    paddingLeft = paddingHorizontal,
-    paddingRight = paddingHorizontal,
     paddingVertical,
     paddingTop = paddingVertical ?? padding,
     paddingBottom = paddingVertical ?? padding,
+    paddingHorizontal,
+    paddingLeft = paddingHorizontal ?? padding,
+    paddingRight = paddingHorizontal ?? padding,
     gap,
     rowGap = gap,
     minHeight: _minHeight,
     flexGrow: _flexGrow,
-    ...box
+    ...rest
   } = (StyleSheet.flatten(style) ?? {}) as Record<string, any>;
-  const sides = { paddingLeft: paddingLeft ?? 0, paddingRight: paddingRight ?? 0 };
-  return { top: paddingTop ?? 0, bottom: paddingBottom ?? 0, gap: rowGap ?? 0, sides, box };
+  return {
+    top: paddingTop ?? 0,
+    bottom: paddingBottom ?? 0,
+    gap: rowGap ?? 0,
+    sides: { paddingLeft: paddingLeft ?? 0, paddingRight: paddingRight ?? 0 },
+    box: rest,
+  };
 }
 
 interface RowContext {
@@ -344,10 +348,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (state.partMeasured(kind, height)) resized();
   };
 
-  const drawRow = ({ item }: { item: ListRow<Item> }) => (
-    <View style={content.sides}>{drawContent(item)}</View>
-  );
-  const drawContent = (row: ListRow<Item>) => {
+  const drawRow = ({ item: row }: { item: ListRow<Item> }) => {
     if (row.kind === "item") {
       const key = keyOf(row.item, row.index);
       return (
@@ -356,6 +357,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
           itemKey={key}
           state={state}
           gap={row.index < data.length - 1 ? content.gap : 0}
+          sides={content.sides}
           onSize={(size) => {
             if (!state.rows.setSize(key, size)) return;
             props.onItemSizeChanged?.({ itemKey: key, size, index: row.index });
@@ -370,16 +372,17 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (row.kind === "header")
       return (
         <View
-          style={[{ paddingTop: top }, props.ListHeaderComponentStyle]}
+          style={[{ ...content.sides, paddingTop: top }, props.ListHeaderComponentStyle]}
           onLayout={measure("headerSize")}
         >
           {draw(props.ListHeaderComponent)}
         </View>
       );
-    if (row.kind === "empty") return draw(props.ListEmptyComponent);
+    if (row.kind === "empty")
+      return <View style={content.sides}>{draw(props.ListEmptyComponent)}</View>;
     return (
       <View
-        style={[{ paddingBottom: bottom }, props.ListFooterComponentStyle]}
+        style={[{ ...content.sides, paddingBottom: bottom }, props.ListFooterComponentStyle]}
         onLayout={measure("footerSize")}
       >
         {draw(props.ListFooterComponent)}
@@ -476,6 +479,7 @@ function ItemRow(props: {
   readonly itemKey: string;
   readonly state: ListState;
   readonly gap: number;
+  readonly sides: { readonly paddingLeft: number; readonly paddingRight: number };
   readonly onSize: (size: number) => void;
   readonly children: ReactNode;
 }) {
@@ -483,7 +487,7 @@ function ItemRow(props: {
   const row = useMemo(() => ({ key: itemKey, state }), [itemKey, state]);
   return (
     <View
-      style={{ paddingBottom: props.gap }}
+      style={{ ...props.sides, paddingBottom: props.gap }}
       onLayout={(event) => props.onSize(event.nativeEvent.layout.height)}
     >
       <Row value={row}>{props.children}</Row>

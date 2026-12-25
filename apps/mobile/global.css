@@ -92,6 +92,19 @@
   pointer-events: none;
 }
 
+/* A browser paints a field white; the hosts draw no background. */
+:where(.field) {
+  background-color: transparent;
+  outline: none;
+}
+
+/* The native targets have no handle to resize a field, and no such property. */
+@supports not (-bake-native: true) {
+  :where(.field) {
+    resize: none;
+  }
+}
+
 :where(.scroll) {
   flex-grow: 1;
   flex-shrink: 1;

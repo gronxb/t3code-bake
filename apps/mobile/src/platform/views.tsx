@@ -377,7 +377,7 @@ export function TextInput(props: TextInputProps) {
     onBlur,
     style,
     ...rest
-  } = toHost(props) as any;
+  } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);
   const focused = useRef(false);
   const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
