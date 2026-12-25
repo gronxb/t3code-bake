@@ -11,7 +11,8 @@ import { msg, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 import { View } from "../../platform/views";
 
-import { AppBar, type AppBarMenu } from "../../components/ui/AppBar";
+import { AppBar } from "../../components/ui/AppBar";
+import type { AppBarMenu } from "../../components/ui/AppBar.types";
 
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { voiceMessageDuration } from "@t3tools/shared/speech";

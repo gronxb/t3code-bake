@@ -1,6 +1,7 @@
 import { useGT } from "gt-react";
 
-import { AppBar, type AppBarMenu } from "../../components/ui/AppBar";
+import { AppBar } from "../../components/ui/AppBar";
+import type { AppBarMenu } from "../../components/ui/AppBar.types";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 
 /** A thread shown outside its route: in the inspector pane, or presented full screen with a close. */

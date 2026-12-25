@@ -15,7 +15,7 @@ import { View } from "../../platform/views";
 
 import { useControlTheme } from "./useControlTheme";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
-import type { ButtonProps } from "./Button";
+import type { ButtonProps } from "./Button.types";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 
 export function Button(props: ButtonProps) {

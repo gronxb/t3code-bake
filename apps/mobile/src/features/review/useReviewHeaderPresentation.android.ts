@@ -1,10 +1,13 @@
 import { useGT } from "gt-react";
 
-import type { useReviewHeaderPresentation as useIosReviewHeaderPresentation } from "./useReviewHeaderPresentation";
+import type {
+  ReviewHeaderPresentation,
+  ReviewHeaderPresentationProps,
+} from "./useReviewHeaderPresentation.types";
 
 export function useReviewHeaderPresentation(
-  props: Parameters<typeof useIosReviewHeaderPresentation>[0],
-): ReturnType<typeof useIosReviewHeaderPresentation> {
+  props: ReviewHeaderPresentationProps,
+): ReviewHeaderPresentation {
   const gt = useGT();
   return {
     title: gt`Review changes`,
