@@ -1,8 +1,8 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-json-in-effect -- drives agent-device and the Hermes inspector; the probe types its own JSON.
 /**
  * One simulator, driven two ways: T3's `agent-device` CLI for real touches and system actions,
- * and the dev-only behavior probe (`apps/mobile/src/features/development/behavior-probe.ts`)
- * through Metro's Hermes inspector for exact app state.
+ * and a dev-only behavior probe through Metro's Hermes inspector for exact app state. The
+ * BakeNative port has no such probe yet (see README.md).
  */
 import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
