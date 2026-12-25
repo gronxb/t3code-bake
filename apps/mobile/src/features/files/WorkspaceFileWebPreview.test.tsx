@@ -21,14 +21,8 @@ vi.mock("../../platform/views", () => {
   const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
   return { View: Slot, Text: Slot };
 });
-vi.mock("../../platform/host-platform", () => {
-  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
-  return { Platform: platform };
-});
-vi.mock("@bake-native/react", () => {
-  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
-  return { Linking: { openURL } };
-});
+vi.mock("../../platform/host-platform", () => ({ Platform: platform }));
+vi.mock("@bake-native/react", () => ({ Linking: { openURL } }));
 vi.mock("../../platform/file-system", () => ({ File: vi.fn() }));
 vi.mock("../../platform/absent/web-view", () => ({
   WebView: (props: LoadHandlers & { readonly onShouldStartLoadWithRequest: ShouldStartLoad }) => {

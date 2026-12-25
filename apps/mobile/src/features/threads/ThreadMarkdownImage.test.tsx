@@ -18,12 +18,7 @@ const harness = vi.hoisted(() => ({
   presentationSources: [] as string[],
 }));
 
-vi.mock("../../platform/host-platform", () => {
-  const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
-    <div data-style={JSON.stringify(style)}>{children}</div>
-  );
-  return { Platform: { OS: "ios" } };
-});
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
 vi.mock("../../platform/views", () => {
   const View = ({ children, style }: { children?: ReactNode; style?: unknown }) => (
     <div data-style={JSON.stringify(style)}>{children}</div>

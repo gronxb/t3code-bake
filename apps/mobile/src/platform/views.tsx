@@ -211,7 +211,6 @@ export function ScrollView(props: ScrollViewProps) {
     ref,
     children,
     className,
-    style,
     horizontal,
     contentContainerClassName,
     contentContainerStyle,
@@ -375,7 +374,7 @@ export function TextInput(props: TextInputProps) {
     enterKeyHint: _19,
     onFocus,
     onBlur,
-    style,
+    style: _20,
     ...rest
   } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);

@@ -1,5 +1,4 @@
 import { useGT } from "gt-react";
-import { Platform } from "../platform/host-platform";
 import { Pressable, View } from "../platform/views";
 import type { StyleProp, ViewStyle } from "@bake-native/react";
 

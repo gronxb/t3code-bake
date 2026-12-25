@@ -1,11 +1,9 @@
-import { cn } from "../../lib/cn";
 import { View } from "../../platform/views";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
   type SharedValue,
@@ -38,7 +36,6 @@ export function WorkspaceInspectorPane(props: {
 
   const inspectorProgress = useSharedValue(inspectorVisible ? 1 : 0);
   const { renderedInspectorWidth } = props;
-  const reduceMotion = useReducedMotion();
 
   const onClosed = props.onClosed;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- animates the Reanimated inspector progress and width shared values when visibility or width changes

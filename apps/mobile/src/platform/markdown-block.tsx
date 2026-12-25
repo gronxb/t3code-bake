@@ -1,6 +1,6 @@
 // Adapted from BakeNative's registry module enriched-markdown 1.0.8 (markdown.portable.tsx),
 // Apache-2.0. Draws one block of a Markdown document.
-import { Image, Pressable, ScrollView, Text, View } from "@bake-native/react";
+import { Image, Pressable, ScrollView, View } from "@bake-native/react";
 import { memo, useEffect, useState, type ReactNode } from "react";
 
 import {

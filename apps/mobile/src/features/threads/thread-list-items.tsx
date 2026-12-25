@@ -52,15 +52,7 @@ import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "../../platform/menu";
 import { StackActions, useNavigation } from "@react-navigation/core";
 import { type M, mSource, msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
-import {
-  memo,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { memo, useCallback, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, Text as RNText, View } from "../../platform/views";
 import { useWindowDimensions } from "@bake-native/react";

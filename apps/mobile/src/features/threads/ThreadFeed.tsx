@@ -339,7 +339,6 @@ import {
 import {
   collapsedWorkLogHeight,
   ThreadDisclosureChevron,
-  THREAD_DISCLOSURE_TRANSITION_MS,
   ThreadWorkGroupToggle,
   ThreadThinkingRow,
   ThreadWorkLog,

@@ -55,14 +55,12 @@ vi.mock("../../platform/views", () => {
     ),
   };
 });
-vi.mock("@bake-native/react", () => {
-  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
-  return { ActivityIndicator: () => null, Keyboard: { dismiss: vi.fn() } };
-});
-vi.mock("../../platform/host-platform", () => {
-  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
-  return { Platform: { OS: "ios" } };
-});
+vi.mock("@bake-native/react", () => ({
+  ActivityIndicator: () => null,
+  Image: () => null,
+  Keyboard: { dismiss: vi.fn() },
+}));
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
 vi.mock("../../platform/list", () => ({
   LegendList: (props: {
     readonly data: ZipTreeRow[];

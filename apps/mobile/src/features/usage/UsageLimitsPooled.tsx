@@ -21,13 +21,14 @@ import {
   cursorUsageWindowDetails,
 } from "@t3tools/shared/usageLimitsCopy";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
-import { type ReactNode, use, useId, useState } from "react";
+import { type ReactNode, use, useState } from "react";
 import { Pressable, View } from "../../platform/views";
 import { useNowMinuteMs } from "../../lib/clock";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
+import { hatchPath } from "./hatch-path";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";
@@ -157,6 +158,8 @@ function AccountSegment({
 }) {
   const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const refill = Math.min(100 - remaining, refillPercent);
+  const refillStart = showUsed ? Math.max(0, 100 - remaining - refillPercent) : 100 - refill;
   return (
     <View
       pointerEvents="none"
@@ -178,7 +181,19 @@ function AccountSegment({
             fill={color}
             opacity={solid ? 0.85 : 0.35}
           />
-          {/* Engine gap (#1170): <pattern>. The share that refills next is hatched here. */}
+          {/* The share that refills next. Engine gap (#1170): no <pattern>, so each line is drawn. */}
+          {refill > 0 ? (
+            <path
+              d={hatchPath(
+                (size.width * refillStart) / 100,
+                (size.width * (refillStart + refill)) / 100,
+                size.height,
+              )}
+              stroke={color}
+              strokeWidth={1}
+              opacity={0.22}
+            />
+          ) : null}
         </svg>
       ) : null}
     </View>

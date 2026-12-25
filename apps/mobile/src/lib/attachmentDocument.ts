@@ -21,7 +21,6 @@ import {
   FILE_TEXT_PREVIEW_MAX_BYTES,
 } from "@t3tools/shared/filePreview";
 import { fetch } from "../platform/fetch";
-import { File } from "../platform/file-system";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
