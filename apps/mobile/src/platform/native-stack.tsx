@@ -1,6 +1,7 @@
 import { Dynamic } from "./Dynamic";
 import { BackHandler } from "@bake-native/react";
 import { ScreenStack } from "@bake-native/react/screens";
+import { Header } from "@bake-native/react/ui";
 import { hasNativeScreens } from "@bake-native/screens";
 import { View } from "./views";
 import {
@@ -157,6 +158,8 @@ export function NativeStackView({
           target === "ios" && hold !== "free" && { touchAction: "pan-y" },
         ]}
       >
+        {/* The app draws its own bar. Without this, UIKit shows an empty one above each page. */}
+        {target === "ios" ? <Header hidden /> : null}
         <PageFrame
           options={descriptor.options}
           canGoBack={route.key !== screens[0]!.route.key}

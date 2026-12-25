@@ -23,6 +23,9 @@ vi.mock("./views", () => ({
     <div style={Object.assign({}, ...style.filter(Boolean))}>{children}</div>
   ),
 }));
+vi.mock("@bake-native/react/ui", () => ({
+  Header: ({ hidden }: { hidden: boolean }) => <i data-system-bar={hidden ? "hidden" : "shown"} />,
+}));
 vi.mock("../native/PageFrame", () => ({
   PageFrame: ({ children }: { children: ReactNode }) => children,
 }));
@@ -340,4 +343,12 @@ it("draws a stack inside a page without the host's pages, and goes back in it fi
 
   await host.backKey();
   expect(routes()).toEqual(["Home"]);
+});
+
+it("hides UIKit's own bar on every page, as the app draws its bars", async () => {
+  await open(["Home", "Form"]);
+  expect(container.querySelector("[data-system-bar]")).toBeNull();
+  platform.target = "ios";
+  await open(["Home", "Form"]);
+  expect(container.querySelectorAll('[data-system-bar="hidden"]')).toHaveLength(2);
 });
