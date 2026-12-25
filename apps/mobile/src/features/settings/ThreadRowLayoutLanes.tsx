@@ -398,7 +398,7 @@ function LaneChip(props: {
         onAccessibilityAction={({ nativeEvent }) =>
           props.onAccessibilityAction(nativeEvent.actionName)
         }
-        className={cn("rounded-full", props.lifted && "border border-dashed border-border")}
+        className={cn("rounded-full", props.lifted && "border border-border")}
         style={{ opacity: props.lifted ? 0.45 : 1 }}
       >
         {props.children}
@@ -417,7 +417,7 @@ function LayoutChip(props: {
   const { token, content } = props;
   if (token.id === "spacer") {
     return (
-      <View className="h-[30px] flex-row items-center gap-1 rounded-full border border-dashed border-border px-3">
+      <View className="h-[30px] flex-row items-center gap-1 rounded-full border border-border px-3">
         <SymbolView
           name="arrow.left.arrow.right"
           size={14}

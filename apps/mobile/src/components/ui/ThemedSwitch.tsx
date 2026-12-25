@@ -35,9 +35,8 @@ function IosSwitch(props: ThemedSwitchProps) {
         setPicked({ value });
         void props.onValueChange?.(value);
       }}
-      ios_backgroundColorClassName="accent-switch-inactive-track"
-      trackColorOffClassName="accent-switch-inactive-track"
-      trackColorOnClassName="accent-switch-active-track"
+      // Engine gap (#1170): the switch takes no colors of the theme; the build accepts `trackColor`
+      // and the switch then ignores it.
     />
   );
 }

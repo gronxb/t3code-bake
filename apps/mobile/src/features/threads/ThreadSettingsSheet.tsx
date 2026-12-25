@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { EdgeFade } from "../../components/ui/EdgeFade";
 import {
   getPromptControlledTraits,
@@ -1211,8 +1212,8 @@ function ThreadSettingsMainContent(props: {
               showsVerticalScrollIndicator={false}
             />
           }
-          {props.topInset > 0 ? <PickerFade edge="top" colorClassName="accent-screen" /> : null}
-          {pinsOptions ? <PickerFade edge="bottom" colorClassName="accent-screen" /> : null}
+          {props.topInset > 0 ? <Dynamic as={PickerFade} edge="top" colorClassName="accent-screen" /> : null}
+          {pinsOptions ? <Dynamic as={PickerFade} edge="bottom" colorClassName="accent-screen" /> : null}
         </View>
         {pinsOptions ? options : null}
       </View>

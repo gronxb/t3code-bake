@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { useMessages, useLocale } from "gt-react";
 import { memo, useMemo, useState } from "react";
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
@@ -201,7 +202,7 @@ export const ReviewCommentCard = memo(function ReviewCommentCard(props: {
             height: nativeDiffHeight,
           }}
         >
-          <NativeReviewDiffView
+          <Dynamic as={NativeReviewDiffView}
             collapsable={false}
             style={StyleSheet.absoluteFill}
             appearanceScheme={appearanceScheme}

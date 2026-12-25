@@ -4,7 +4,7 @@
 @import "./generated-theme.css";
 @source "./src";
 /* Ordinary words that are also utilities, which nothing uses and a native target cannot draw. */
-@source not inline("table");
+@source not inline("{table,table-cell,inline,!inline,resize,blur,ordinal,select-text,-z-[1]}");
 
 /* bake-plugins.ts writes the ios and android variants of the target here. */
 @platform-variants;

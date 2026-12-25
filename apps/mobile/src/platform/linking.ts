@@ -14,6 +14,9 @@ export function clearInitialURL(): void {
   initialURL = Promise.resolve(null);
 }
 
+/** The link of a pressed notification, which this version does not have. */
+export const getLinkingURL = (): string | null => null;
+
 export const openURL = (url: string) => Linking.openURL(url);
 export const canOpenURL = (url: string) => Linking.canOpenURL(url);
 export const openSettings = () => Linking.openSettings();

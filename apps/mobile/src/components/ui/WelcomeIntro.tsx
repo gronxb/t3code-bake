@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { Image, type ImageRef } from "../../platform/image";
 import {
   useEffect,
@@ -96,7 +97,7 @@ function LayerImage({
     };
   });
   return (
-    <AnimatedImage
+    <Dynamic as={AnimatedImage}
       accessible={false}
       source={decoded[scheme]?.[layer.name] ?? sources[scheme][layer.name]}
       contentFit="fill"

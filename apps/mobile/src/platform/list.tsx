@@ -249,7 +249,9 @@ function HorizontalRow<Item>(props: LegendListProps<Item>) {
 
 function VerticalList<Item>(props: LegendListProps<Item>) {
   const list = useRef<ListHandle>(null);
-  const estimate = props.estimatedItemSize ?? 100;
+  // Engine gap (#1170): `List` takes only a number written in the source, so the caller's
+  // `estimatedItemSize` cannot reach it, and both sides count with the same one.
+  const estimate = 100;
   const { data, extraData, keyExtractor, renderItem } = props;
   const follows = Boolean(props.maintainScrollAtEnd);
   const [state] = useState(

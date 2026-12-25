@@ -132,8 +132,6 @@ export function HighlightedCodeBlock(props: {
       ) : (
         <ScrollView
           horizontal
-          // As in the thread feed: with the keyboard open, the first long-press reaches the copy menu.
-          keyboardShouldPersistTaps="always"
           contentContainerStyle={{ flexGrow: 1 }}
         >
           {content}

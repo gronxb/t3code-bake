@@ -26,23 +26,21 @@ export function ConnectionTraceId({
         accessibilityRole="button"
         accessibilityActions={[{ name: "activate", label: gt`Copy trace ID` }]}
         onAccessibilityAction={(event) => {
-          event.stopPropagation();
           if (event.nativeEvent.actionName === "activate") copy();
         }}
         className={cn(
-          "underline decoration-dotted",
+          "underline",
           tone === "danger" ? "text-danger-foreground" : "text-foreground-muted",
         )}
         onLongPress={
           activation === "longPress"
-            ? (event) => {
-                event.stopPropagation();
+            ? () => {
                 copy();
               }
             : undefined
         }
-        onPress={(event) => {
-          event.stopPropagation();
+        // Engine gap (#1170): a press cannot be stopped, so what stands around this text is pressed too.
+        onPress={() => {
           if (activation === "press") copy();
         }}
       >

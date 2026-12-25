@@ -42,10 +42,9 @@ export function SvgAst(props: {
   const drawn = useMemo(() => (ast ? elements(ast.children) : null), [ast]);
   if (!ast) return null;
   const { className: _className, ...own } = ast.props;
+  const drawing = { ...own, ...override };
   return (
-    <svg {...own} {...override}>
-      {drawn}
-    </svg>
+    createElement("svg", drawing, drawn)
   );
 }
 

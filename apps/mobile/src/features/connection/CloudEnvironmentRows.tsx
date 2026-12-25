@@ -386,7 +386,7 @@ function CloudEnvironmentRowShell(props: {
             aria-hidden
             pointerEvents="none"
             onTextLayout={onMeasuredErrorTextLayout}
-            className={cn("absolute inset-x-0 -z-[1] text-xs opacity-0", statusClassName)}
+            className={cn("absolute inset-x-0 z-[-1] text-xs opacity-0", statusClassName)}
           >
             {measuredErrorText}
           </Text>
