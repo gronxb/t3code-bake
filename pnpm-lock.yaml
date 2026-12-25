@@ -453,6 +453,7 @@ patchedDependencies:
   '@formatjs/intl-displaynames@6.8.13': e994735d1a6d204a30ced3d5e8b04488cfe9a8b46a59b0588da4d1643403b4a3
   '@formatjs/intl-locale@4.2.13': 8f11470df009c31c3125022d62585e241bf67c8d9c16b39763debcd8ae7b10e5
   '@formatjs/intl-localematcher@0.6.2': 36d6f78a97bd7a486773d5d6346332b95e4e397b97def5cacb76f7d591656e34
+  '@generaltranslation/api@12.0.0': e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486
   '@generaltranslation/format@12.0.0': 3fff1f68f621b673ae2771faffc78b08780cf119c4f1ae354328c6b18e03c1b7
   '@generaltranslation/react-core@12.0.0': 95acc020c1e3fff37e3e9633033d8c567f443a6ae3142d05be97bb2c8d495895
   '@generaltranslation/web@12.0.0': ded0bc422cf903872e84a90905bf74fb23abd7d8f5f5c9261ae9c92486e5d48f
@@ -16303,11 +16304,11 @@ snapshots:
       decimal.js: 10.6.0(patch_hash=c8ab3491bdeec7497df72e1f247572332090e6cd0e666c0f36848e92ce5d4e3f)
       tslib: 2.8.1
 
-  '@generaltranslation/api@12.0.0': {}
+  '@generaltranslation/api@12.0.0(patch_hash=e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486)': {}
 
   '@generaltranslation/auth@12.0.0(typescript@6.0.3)':
     dependencies:
-      '@generaltranslation/api': 12.0.0
+      '@generaltranslation/api': 12.0.0(patch_hash=e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486)
       generaltranslation: 12.0.0(typescript@6.0.3)
       open: 11.0.4
       openid-client: 6.9.1
@@ -21547,7 +21548,7 @@ snapshots:
 
   generaltranslation@12.0.0(typescript@6.0.3):
     dependencies:
-      '@generaltranslation/api': 12.0.0
+      '@generaltranslation/api': 12.0.0(patch_hash=e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486)
       '@generaltranslation/format': 12.0.0(patch_hash=3fff1f68f621b673ae2771faffc78b08780cf119c4f1ae354328c6b18e03c1b7)
       '@generaltranslation/icu': 12.0.0
       '@noble/hashes': 2.4.0
@@ -21749,7 +21750,7 @@ snapshots:
       '@babel/traverse': 7.29.18(supports-color@7.2.0)
       '@babel/types': 7.29.18
       '@clack/prompts': 1.9.0
-      '@generaltranslation/api': 12.0.0
+      '@generaltranslation/api': 12.0.0(patch_hash=e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486)
       '@generaltranslation/auth': 12.0.0(typescript@6.0.3)
       '@generaltranslation/format': 12.0.0(patch_hash=3fff1f68f621b673ae2771faffc78b08780cf119c4f1ae354328c6b18e03c1b7)
       '@generaltranslation/icu': 12.0.0
@@ -21803,7 +21804,7 @@ snapshots:
       '@babel/traverse': 7.29.18(supports-color@7.2.0)
       '@babel/types': 7.29.18
       '@clack/prompts': 1.9.0
-      '@generaltranslation/api': 12.0.0
+      '@generaltranslation/api': 12.0.0(patch_hash=e9d7f04d81ba5738f9e0883a9428d1c533881fb0507f8b22d3f6311a19543486)
       '@generaltranslation/auth': 12.0.0(typescript@6.0.3)
       '@generaltranslation/format': 12.0.0(patch_hash=3fff1f68f621b673ae2771faffc78b08780cf119c4f1ae354328c6b18e03c1b7)
       '@generaltranslation/icu': 12.0.0

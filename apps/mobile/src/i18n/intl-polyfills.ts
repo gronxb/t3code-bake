@@ -24,9 +24,11 @@ import { Platform } from "../platform/host-platform";
 // The plural polyfill runs decimal arithmetic on every select: the markdown view asks for 101
 // counts per message it mounts (~100 ms opening a long thread) and plural messages ask per render.
 // A category depends only on the rules' resolved options and the number.
-const selectPlural = Intl.PluralRules.prototype.select;
+const selectPlural = Intl.PluralRules.prototype.select; // bake-allow intl-unsupported
 const rulesKeys = new WeakMap<Intl.PluralRules, string>();
 const categoriesByRules = new Map<string, Map<number, Intl.LDMLPluralRule>>();
+// The polyfill above is what this reads. Engine gap (#1170).
+// bake-allow intl-unsupported
 Intl.PluralRules.prototype.select = function (this: Intl.PluralRules, value: number) {
   if (typeof value !== "number") return selectPlural.call(this, value);
   let key = rulesKeys.get(this);
