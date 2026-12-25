@@ -10,6 +10,7 @@ const reactTests = [
   "src/platform/markdown.test.tsx",
   "src/platform/native-stack.test.tsx",
   "src/platform/page-leave.web.test.tsx",
+  "src/platform/text-input.web.test.tsx",
   "src/features/browser/LocalPreviewRouteScreen.test.tsx",
   "src/features/settings/ReadAloudSection.test.tsx",
   "src/features/threads/ThreadGuestShareSheet.test.tsx",

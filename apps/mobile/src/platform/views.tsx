@@ -401,10 +401,15 @@ export function TextInput(props: TextInputProps) {
   });
   const start = selection?.start;
   const end = selection?.end ?? start;
+  // What the browser last told. A new letter comes before the caret's new place, so a selection
+  // that only repeats the browser's old one must not be put back over it.
+  const told = useRef({ value: latest.current.value, start: -1, end: -1 });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the browser keeps the selection in the element
   useEffect(() => {
     const element = browserInput(input.current);
     if (!element || start === undefined || end === undefined || !focused.current) return;
+    const { current } = told;
+    if (rest.value === current.value && start === current.start && end === current.end) return;
     if (element.selectionStart !== start || element.selectionEnd !== end)
       element.setSelectionRange(start, end);
   }, [start, end, rest.value]);
@@ -415,11 +420,9 @@ export function TextInput(props: TextInputProps) {
     if (!reportsSelection || !element) return;
     const report = () => {
       if (element.ownerDocument.activeElement !== element) return;
-      latest.current.onSelectionChange?.({
-        nativeEvent: {
-          selection: { start: element.selectionStart ?? 0, end: element.selectionEnd ?? 0 },
-        },
-      });
+      const at = { start: element.selectionStart ?? 0, end: element.selectionEnd ?? 0 };
+      told.current = { value: element.value, ...at };
+      latest.current.onSelectionChange?.({ nativeEvent: { selection: at } });
     };
     element.ownerDocument.addEventListener("selectionchange", report);
     return () => element.ownerDocument.removeEventListener("selectionchange", report);
@@ -430,6 +433,10 @@ export function TextInput(props: TextInputProps) {
       {...(rest as HostTextInputProps)}
       ref={input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
+      onChangeText={(text: string) => {
+        told.current.value = text;
+        rest.onChangeText?.(text);
+      }}
       style={[textAlign ? { textAlign } : undefined, props.style]}
       onFocus={(event: unknown) => {
         focused.current = true;

@@ -1,0 +1,73 @@
+import { act, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vite-plus/test";
+
+import { TextInput } from "./views";
+
+function Field(props: { readonly initial: string }) {
+  const [value, setValue] = useState(props.initial);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  return (
+    <>
+      <TextInput
+        multiline
+        value={value}
+        selection={selection}
+        onChangeText={setValue}
+        onSelectionChange={(event) => setSelection(event.nativeEvent.selection)}
+      />
+      <button
+        onClick={() => {
+          setValue("/model rest");
+          setSelection({ start: 7, end: 7 });
+        }}
+      />
+    </>
+  );
+}
+
+const open = (initial: string) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  act(() => createRoot(page).render(<Field initial={initial} />));
+  const field = page.querySelector("textarea")!;
+  act(() => field.focus());
+  const tell = () => act(() => void document.dispatchEvent(new Event("selectionchange")));
+  // As a browser does it: the letter with its event first, the caret's report in a later task.
+  const type = (letter: string) => {
+    const at = field.selectionStart;
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      set.call(field, field.value.slice(0, at) + letter + field.value.slice(at));
+      field.setSelectionRange(at + 1, at + 1);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    tell();
+  };
+  return { page, field, tell, type };
+};
+
+it("keeps the caret behind each typed letter", () => {
+  const { field, tell, type } = open("");
+  tell();
+  for (const letter of "Stop me") type(letter);
+  expect(field.value).toBe("Stop me");
+  expect(field.selectionStart).toBe(7);
+});
+
+it("types in the middle of a text", () => {
+  const { field, tell, type } = open("ab");
+  field.setSelectionRange(1, 1);
+  tell();
+  for (const letter of "123") type(letter);
+  expect(field.value).toBe("a123b");
+});
+
+it("puts the caret where the app wants it", () => {
+  const { page, field, tell, type } = open("");
+  tell();
+  type("/");
+  act(() => page.querySelector("button")!.click());
+  expect(field.value).toBe("/model rest");
+  expect(field.selectionStart).toBe(7);
+});
