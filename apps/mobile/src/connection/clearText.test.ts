@@ -416,6 +416,15 @@ describe("error texts and logs", () => {
         /made-up-token|MADEUPCODE|127\.0\.0\.1|8\.8\.8\.8|192\.168|example\.com|my-mac|fd00/,
       );
     }
+    // Only the two addresses that this app would not send to are its own refusals.
+    expect(errors.map((error) => "refused" in error && error.refused === true)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+    ]);
     expect(errorDisplayMessage(errors[3])).toContain("not in your own network");
     expect(errorDisplayMessage(errors[4])).toContain("Pair with this address again");
     expect(errorDisplayMessage(errors[5])).toContain("Failed to connect to …");

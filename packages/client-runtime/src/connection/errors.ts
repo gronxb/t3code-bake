@@ -348,6 +348,13 @@ export function mapRemoteEnvironmentError(
         via,
       });
     case "RemoteEnvironmentAuthFetchError":
+      if (error.refused) {
+        return new ConnectionBlockedError({
+          reason: "configuration",
+          ...detailFromError(error),
+          hop: "device",
+        });
+      }
       return new ConnectionTransientError({
         reason: "network",
         ...withNetworkHint(error),

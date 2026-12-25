@@ -43,6 +43,8 @@ export class RemoteEnvironmentAuthFetchError extends Schema.TaggedError<RemoteEn
     message: Schema.String,
     i18nMessage: Schema.optionalKey(MarkedText),
     cause: Schema.Defect(),
+    /** The app refused to send the request, so nothing is known about the host. */
+    refused: Schema.optionalKey(Schema.Literal(true)),
   },
 ) {}
 
@@ -246,6 +248,7 @@ const failRemoteRequest = (
         ]),
       ),
       cause: safeCause(cause, requestUrl),
+      ...(refusal ? { refused: true as const } : {}),
     }),
   );
 };

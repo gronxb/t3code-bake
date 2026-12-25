@@ -9,6 +9,7 @@ import {
   mapRemoteEnvironmentError,
 } from "./errors.ts";
 import { ManagedRelayRequestFailedError } from "../relay/managedRelay.ts";
+import { RemoteEnvironmentAuthFetchError } from "../rpc/http.ts";
 
 describe("mapManagedRelayError", () => {
   it("retries a tunnel that is still being set up, and blocks other refusals", () => {
@@ -46,6 +47,24 @@ describe("mapManagedRelayError", () => {
 });
 
 describe("mapRemoteEnvironmentError / mapRemoteDpopEnvironmentError", () => {
+  it("blames this device, not the host, for a request the app refused to send", () => {
+    const failed = { message: "Pair with this address again.", cause: new Error("not sent") };
+    expect(
+      mapRemoteEnvironmentError(
+        new RemoteEnvironmentAuthFetchError({ ...failed, refused: true }),
+        "direct",
+      ),
+    ).toMatchObject({
+      _tag: "ConnectionBlockedError",
+      reason: "configuration",
+      detail: "Pair with this address again.",
+      hop: "device",
+    });
+    expect(
+      mapRemoteEnvironmentError(new RemoteEnvironmentAuthFetchError(failed), "direct"),
+    ).toMatchObject({ _tag: "ConnectionTransientError", reason: "network", hop: "server" });
+  });
+
   it("maps expired and revoked sessions without adding a clock-skew hint", () => {
     const expired = new EnvironmentAuthInvalidError({
       code: "auth_invalid",
