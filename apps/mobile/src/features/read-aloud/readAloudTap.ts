@@ -3,11 +3,7 @@ import {
   readAloudTapAtShown,
   type ReadAloudShownOptions,
 } from "@t3tools/shared/read-aloud";
-<<<<<<< HEAD
 import type { RenderedTextChangeEvent, TextPressEvent } from "../../platform/markdown";
-=======
-import type { RenderedTextChangeEvent, TextPressEvent } from "../../platform/markdown";
->>>>>>> a329bef2
 
 /**
  * Where `text`, at `index` of one of the view's blocks, sits in the whole text the view shows.

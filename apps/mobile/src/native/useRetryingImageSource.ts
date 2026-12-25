@@ -1,9 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-<<<<<<< HEAD
 import type { MarkdownImageOccurrence, MarkdownImageSource } from "../platform/markdown";
-=======
-import type { MarkdownImageOccurrence, MarkdownImageSource } from "../platform/markdown";
->>>>>>> a329bef2
 import type { MarkdownImageSourceResolver } from "./SelectableMarkdownText.types";
 
 /**

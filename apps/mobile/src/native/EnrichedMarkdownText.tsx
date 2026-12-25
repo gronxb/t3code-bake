@@ -16,11 +16,7 @@ import {
   type MarkdownStyle,
   type SelectionCopyEvent,
   type TextSelectionMenuConfig,
-<<<<<<< HEAD
 } from "../platform/markdown";
-=======
-} from "../platform/markdown";
->>>>>>> a329bef2
 import { codeFenceRenderer } from "./codeBlockMarkdown";
 import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";

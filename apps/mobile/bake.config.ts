@@ -1,16 +1,6 @@
 import { defineConfig } from "bake-native";
 
-<<<<<<< HEAD
-import { assetRequires, compiler, developmentFlag, materialFiles, platformVariants, vectorDrawables } from "./scripts/bake-plugins.ts";
-=======
-import {
-  assetRequires,
-  entitiesWithoutDom,
-  materialFiles,
-  platformVariants,
-  vectorDrawables,
-} from "./scripts/bake-plugins.ts";
->>>>>>> a329bef2
+import { assetRequires, compiler, developmentFlag, entitiesWithoutDom, materialFiles, platformVariants, vectorDrawables } from "./scripts/bake-plugins.ts";
 
 export default defineConfig({
   renderer: "react",
@@ -26,11 +16,5 @@ export default defineConfig({
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Regular.ttf", weight: 400 },
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Bold.ttf", weight: 700 },
   ],
-<<<<<<< HEAD
-  vite: { plugins: [materialFiles, assetRequires, developmentFlag, compiler, platformVariants, vectorDrawables] },
-=======
-  vite: {
-    plugins: [materialFiles, assetRequires, entitiesWithoutDom, platformVariants, vectorDrawables],
-  },
->>>>>>> a329bef2
+  vite: { plugins: [materialFiles, assetRequires, developmentFlag, compiler, entitiesWithoutDom, platformVariants, vectorDrawables] },
 });
