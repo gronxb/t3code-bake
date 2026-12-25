@@ -1,8 +1,12 @@
 /** What is known of the app's own files: bytes for a file, "directory" for a directory. */
 export type FileIndex = Map<string, number | "directory">;
 
-/** `a/b`, without a slash at the end; `..` cannot leave the root. */
-export function joinUri(base: string, ...parts: ReadonlyArray<string>): string {
+/**
+ * `a/b`, without a slash at the end; `..` cannot leave the root. Android names its folders
+ * `file:/data`, which is written `file:///data` here, so one file has one address.
+ */
+export function joinUri(folder: string, ...parts: ReadonlyArray<string>): string {
+  const base = folder.replace(/^file:\/(?!\/)/i, "file:///");
   const scheme = /^[a-z]+:\/\//i.exec(base)?.[0] ?? "";
   const kept: Array<string> = [];
   for (const part of [base.slice(scheme.length), ...parts].join("/").split("/")) {

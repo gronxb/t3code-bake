@@ -2,15 +2,22 @@ import {
   Keyboard,
   KeyboardAvoidingView as HostKeyboardAvoidingView,
   KeyboardController as HostKeyboardController,
-  KeyboardStickyView,
+  KeyboardStickyView as HostKeyboardStickyView,
   useKeyboardState as useHostKeyboardState,
   type KeyboardAvoidingViewProps,
+  type KeyboardStickyViewProps,
 } from "@bake-native/react";
 import { useLayoutEffect, type ReactNode } from "react";
 
 import { useSharedValue, type SharedValue } from "./reanimated";
 
-export { KeyboardStickyView };
+/**
+ * Engine gap (#1170): a positioned box inside, such as a scroll view, stays where it was when the
+ * keyboard moves this view, unless this view has a z-index.
+ */
+export function KeyboardStickyView({ style, ...props }: KeyboardStickyViewProps) {
+  return <HostKeyboardStickyView {...props} style={[{ position: "relative", zIndex: 0 }, style]} />;
+}
 
 export const KeyboardEvents = Keyboard;
 

@@ -15,6 +15,8 @@ it("joins parts of an address and stays under its root", () => {
     "file:///data/files/outbox/a%20b.json",
   );
   expect(joinUri("file:///data", "..", "..", "x")).toBe("file:///x");
+  // Android gives its folders with one slash.
+  expect(joinUri("file:/data/files/", "drafts.json")).toBe("file:///data/files/drafts.json");
   expect(nameOfUri("file:///data/a%20b.json")).toBe("a b.json");
 });
 

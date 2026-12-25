@@ -1,6 +1,7 @@
 // BakeNative's primitives with the props that upstream's screens write. Only props with a meaning
 // here are read; what the engine cannot do is listed at `Ignored` and in the port's issue.
 import {
+  KeyboardController,
   Modal as HostModal,
   Pressable as HostPressable,
   ScrollView as HostScrollView,
@@ -20,9 +21,11 @@ import {
   type StyleProp,
   type TextStyle,
   type ViewStyle,
+  useKeyboardState,
 } from "@bake-native/react";
-import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 
+import { target } from "./host-platform";
 import type {
   AccessibilityActionEvent,
   AccessibilityActionInfo,
@@ -59,9 +62,8 @@ interface Shared extends Ignored {
   readonly onTouchCancel?: (event: any) => void;
 }
 
-// Only the children of a "box-none" view take a press, as in CSS where they turn it on again.
 /** For a view that lets presses through to what is under it, while its children still take theirs. */
-export const BOX_NONE = "pointer-events-none *:pointer-events-auto";
+export const BOX_NONE = "box-none";
 
 /** Splits upstream's props into the ones the host takes, and the style they add. */
 function toHost<Props extends Shared>(props: Props, base = "box") {
@@ -88,11 +90,17 @@ function toHost<Props extends Shared>(props: Props, base = "box") {
   if (onTouchMove) rest.onPointerMove ??= onTouchMove;
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
-  const style: any = rest.style;
   rest.className = rest.className ? `${base} ${rest.className}` : base;
-  if (pointerEvents === "box-none") rest.className = cn(rest.className, BOX_NONE);
-  else if (pointerEvents !== undefined && typeof style !== "function")
-    rest.style = [style, { pointerEvents: pointerEvents === "none" ? "none" : "auto" }];
+  // Engine gap (#1170): children do not inherit an inline `pointerEvents`, but they do inherit a class.
+  if (pointerEvents !== undefined)
+    rest.className = cn(
+      rest.className,
+      pointerEvents === "box-none"
+        ? BOX_NONE
+        : pointerEvents === "none"
+          ? "pointer-events-none"
+          : "pointer-events-auto",
+    );
   return rest as any;
 }
 
@@ -453,12 +461,19 @@ export function Modal({
   ...props
 }: ModalProps) {
   const visible = props.visible !== false;
+  // Engine gap (#1170): on Android a keyboard that is open when the modal's window opens counts as
+  // open for as long as the modal is there. So the modal waits until the keyboard is closed.
+  const keyboardOpen = useKeyboardState().visible;
+  const [opened, setOpened] = useState(false);
+  const open = visible && (opened || target !== "android" || !keyboardOpen);
+  if (open !== opened) setOpened(open);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the host has no event for an opened modal
   useEffect(() => {
-    if (visible) onShow?.();
+    if (open) onShow?.();
+    else if (visible) KeyboardController.dismiss();
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- once per opening
-  }, [visible]);
-  return <HostModal {...props} />;
+  }, [visible, open]);
+  return <HostModal {...props} visible={open} />;
 }
 
 export type ActivityIndicatorProps = ViewProps & {

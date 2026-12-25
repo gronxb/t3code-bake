@@ -19,8 +19,21 @@ export const getItemAsync = (key: string, options?: SecureStoreOptions) =>
 export const getItem = (key: string, options?: SecureStoreOptions) =>
   SecureStorage.getItemSync(key, hostOptions(options));
 
-export const setItemAsync = (key: string, value: string, options?: SecureStoreOptions) =>
-  SecureStorage.setItem(key, value, hostOptions(options));
+let lastWrite: Promise<unknown> = Promise.resolve();
+
+/**
+ * Engine gap (#1170): two first writes at the same time can each make a key on Android, and one of
+ * the values can never be read again. So a write starts after the one before it has ended.
+ */
+export function setItemAsync(
+  key: string,
+  value: string,
+  options?: SecureStoreOptions,
+): Promise<void> {
+  const write = lastWrite.then(() => SecureStorage.setItem(key, value, hostOptions(options)));
+  lastWrite = write.catch(() => undefined);
+  return write;
+}
 
 export const deleteItemAsync = (key: string, options?: SecureStoreOptions) =>
   SecureStorage.deleteItem(key, hostOptions(options));
