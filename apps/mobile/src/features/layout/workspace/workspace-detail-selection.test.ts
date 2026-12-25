@@ -1,4 +1,4 @@
-import * as NodeModule from "node:module";
+import { StackActions, StackRouter } from "@react-navigation/core";
 import { describe, expect, it } from "vite-plus/test";
 import {
   selectWorkspaceDetail,
@@ -7,18 +7,6 @@ import {
   workspaceDetailRouter,
   type WorkspaceDetail,
 } from "./workspace-detail-selection";
-
-const require = NodeModule.createRequire(import.meta.url);
-const requireFromNative = NodeModule.createRequire(
-  require.resolve("@react-navigation/native/package.json"),
-);
-const requireFromCore = NodeModule.createRequire(
-  requireFromNative.resolve("@react-navigation/core/package.json"),
-);
-const { StackActions, StackRouter } = requireFromCore("@react-navigation/routers") as {
-  readonly StackActions: typeof import("@react-navigation/native").StackActions;
-  readonly StackRouter: typeof import("@react-navigation/native").StackRouter;
-};
 
 const base = StackRouter({});
 const router = { ...base, ...workspaceDetailRouter(base) };

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vite-plus/test";
-import type { NavigationContainerRef } from "@react-navigation/native";
+import type { NavigationContainerRef } from "@react-navigation/core";
 
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   createNavigationContainerRef: () => ({
     current: null as { isReady(): boolean } | null,
     isReady() {

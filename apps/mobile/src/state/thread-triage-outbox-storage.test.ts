@@ -10,7 +10,7 @@ const disk = vi.hoisted(() => ({
   failWrites: false,
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   Paths: { document: "documents" },
   File: class {
     get exists() {

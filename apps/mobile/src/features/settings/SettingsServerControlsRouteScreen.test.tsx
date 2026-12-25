@@ -19,9 +19,8 @@ const { Children, mocks } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/views", () => ({
   View: Children,
-  Alert: { alert: mocks.alert },
   Pressable: ({
     children,
     disabled,
@@ -38,6 +37,7 @@ vi.mock("react-native", () => ({
     </button>
   ),
 }));
+vi.mock("@bake-native/react", () => ({ Platform: { OS: "ios" }, Alert: { alert: mocks.alert } }));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: () => AsyncResult.success({}),
   useAtomSet: () => () => {},
@@ -51,8 +51,8 @@ vi.mock("./components/IssueTrackerSection", () => ({ IssueTrackerSection: () => 
 vi.mock("./components/SourceControlProvidersSection", () => ({
   SourceControlProvidersSection: () => null,
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-vi.mock("@react-navigation/native", () => ({ useNavigation: () => ({}) }));
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
+vi.mock("@react-navigation/core", () => ({ useNavigation: () => ({}) }));
 vi.mock("../../state/session", () => ({
   readEnvironmentScope: () => true,
   useEnvironmentsWithScope: () =>

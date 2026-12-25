@@ -1,13 +1,13 @@
-import type { NativeStackHeaderItem } from "@react-navigation/native-stack";
+import type { NativeStackHeaderItem } from "../platform/native-stack";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import type { StackHeaderConfigProps } from "react-native-screens";
+import type { StackHeaderConfigProps } from "../platform/screens";
 import { expect, it, vi } from "vite-plus/test";
 
 const bridge = vi.hoisted(() => ({ ios: undefined as StackHeaderConfigProps["ios"] }));
 
-vi.mock("react-native", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
-vi.mock("react-native-keyboard-controller", () => ({
+vi.mock("../platform/style", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("../platform/keyboard", () => ({
   KeyboardController: { dismiss: vi.fn() },
   useKeyboardState: () => false,
 }));
@@ -18,7 +18,7 @@ vi.mock("./native-layout-metrics", () => ({
   useDeviceType: () => "phone",
   useNativeLayoutMetrics: () => null,
 }));
-vi.mock("react-native-screens", () => ({
+vi.mock("../platform/screens", () => ({
   Stack: {
     HeaderConfig: ({ ios }: StackHeaderConfigProps) => {
       bridge.ios = ios;

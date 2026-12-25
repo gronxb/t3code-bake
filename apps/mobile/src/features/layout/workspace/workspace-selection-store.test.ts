@@ -1,39 +1,17 @@
-import * as NodeModule from "node:module";
+import { getStateFromPath } from "@react-navigation/core";
 import { expect, it, vi } from "vite-plus/test";
-
-const requireFromNative = NodeModule.createRequire(
-  NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-);
-const { getStateFromPath } = requireFromNative("@react-navigation/core") as {
-  readonly getStateFromPath: typeof import("@react-navigation/native").getStateFromPath;
-};
 
 const ENVIRONMENT_ID = "environment-1";
 const MCP_THREAD_ID = "mcp:7b5c0f3e-2a41-4c8e-9d6b-1f2e3a4b5c6d";
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: { addEventListener: vi.fn() },
   Dimensions: { get: () => ({ width: 1180, height: 820 }) },
-  Platform: { OS: "ios" },
 }));
-// The real createURL, configured as a development build with the dev scheme.
-const expoLinking = await vi.hoisted(async () => {
-  const { createRequire } = await import("node:module");
-  const packageJson = createRequire(import.meta.url).resolve("expo-linking/package.json");
-  return {
-    createURL: packageJson.replace(/package\.json$/, "build/createURL.js"),
-    modulesCore: createRequire(packageJson).resolve("expo-modules-core"),
-  };
-});
-vi.mock(expoLinking.modulesCore, () => ({
-  Platform: { select: (options: { readonly ios?: unknown }) => options.ios },
-}));
-vi.mock("expo-constants", () => ({
-  default: { executionEnvironment: "bare", expoConfig: { scheme: "t3code-dev" } },
-  ExecutionEnvironment: { Bare: "bare", Standalone: "standalone", StoreClient: "storeClient" },
-}));
-vi.mock("expo/internal/bundle-origin", () => ({ getBundleOrigin: () => null }));
-vi.mock("expo-linking", () => import(expoLinking.createURL));
+vi.mock("../../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+// The real createURL, with a scheme of its own.
+vi.mock("../../../platform/constants", () => ({ APP_SCHEME: "t3code-dev" }));
+vi.mock("../../../../native/linking/Linking.native", () => ({ Linking: {} }));
 vi.mock("../../../persistence/imperative", () => ({
   loadPreferences: async () => ({
     workspaceSelections: { threads: { environmentId: ENVIRONMENT_ID, threadId: MCP_THREAD_ID } },

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: {
     get Version() {
       return 31;
@@ -18,7 +18,7 @@ vi.mock("react-native", () => ({
   },
 }));
 
-vi.mock("expo", () => ({
+vi.mock("../platform/native-modules", () => ({
   requireOptionalNativeModule: () => ({ isAvailable: () => true, ...mocks }),
 }));
 

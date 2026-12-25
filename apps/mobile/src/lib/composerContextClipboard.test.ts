@@ -20,8 +20,8 @@ const mocks = vi.hoisted(() => ({
   dispose: vi.fn(),
   sequence: 0,
 }));
-vi.mock("expo", () => ({ requireNativeModule: vi.fn() }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/native-modules", () => ({ requireNativeModule: vi.fn() }));
+vi.mock("../platform/file-system", () => ({
   File: class {
     size = 42;
   },

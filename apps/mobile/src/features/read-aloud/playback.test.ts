@@ -2,40 +2,47 @@ import { startSpeechSynthesis } from "@t3tools/client-runtime/voice-input";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { DEFAULT_READ_ALOUD_SETTINGS } from "@t3tools/contracts/readAloud";
 import { expect, it, vi } from "vite-plus/test";
-import * as Speech from "expo-speech";
-import { AppState, Platform } from "react-native";
-import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
-import { File } from "expo-file-system";
+import * as Speech from "../../platform/absent/speech";
+import { AppState } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
+import {
+  createAudioPlayer,
+  setAudioModeAsync,
+  type AudioStatus,
+} from "../../platform/absent/audio";
+import { File } from "../../platform/file-system";
 import { acquireAudioSession, releaseAudioSession } from "../../lib/audioSession";
 import { readAloudController } from "./playback";
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return "active";
     },
     addEventListener: () => ({ remove() {} }),
   },
+}));
+vi.mock("../../platform/host-platform", () => ({
   Platform: {
     get OS() {
       return "ios";
     },
   },
 }));
-vi.mock("expo-speech", () => ({
+vi.mock("../../platform/absent/speech", () => ({
   getAvailableVoicesAsync: vi.fn(async () => []),
   speak: vi.fn(),
   resume: vi.fn(async () => {}),
   pause: vi.fn(async () => {}),
   stop: vi.fn(async () => {}),
 }));
-vi.mock("expo-audio", () => ({
+vi.mock("../../platform/absent/audio", () => ({
   AudioModule: { setAudioSessionOwner: vi.fn() },
   setAudioModeAsync: vi.fn(async () => {}),
   setIsAudioActiveAsync: vi.fn(async () => {}),
   createAudioPlayer: vi.fn(),
 }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   Paths: { cache: "file:///cache" },
   File: Object.assign(vi.fn(), {
     downloadFileAsync: vi.fn(async () => ({
@@ -45,7 +52,7 @@ vi.mock("expo-file-system", () => ({
     })),
   }),
 }));
-vi.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
+vi.mock("../../platform/crypto", () => ({ randomUUID: () => "uuid" }));
 vi.mock("../../state/atom-registry", async () => {
   const Option = await import("effect/Option");
   return { appAtomRegistry: { get: () => Option.some({ environmentId: "host" }) } };

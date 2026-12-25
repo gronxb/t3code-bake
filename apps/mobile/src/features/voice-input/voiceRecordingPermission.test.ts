@@ -6,9 +6,9 @@ const mocks = vi.hoisted(() => ({
   request: vi.fn<() => Promise<{ granted: boolean; canAskAgain: boolean }>>(),
 }));
 
-vi.mock("expo-audio", () => ({ requestRecordingPermissionsAsync: mocks.request }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "android" },
+vi.mock("../../platform/absent/audio", () => ({ requestRecordingPermissionsAsync: mocks.request }));
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android" } }));
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return mocks.state;

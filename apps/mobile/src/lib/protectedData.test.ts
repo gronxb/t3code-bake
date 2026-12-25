@@ -11,19 +11,21 @@ const mocks = vi.hoisted(() => ({
   readStorage: vi.fn<() => Promise<void>>(),
 }));
 
-vi.mock("expo", () => ({
+vi.mock("../platform/native-modules", () => ({
   requireOptionalNativeModule: () => ({
     ...(mocks.nativeCheckSupported && {
       isProtectedDataAvailable: mocks.isProtectedDataAvailable,
     }),
   }),
 }));
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: {
     get OS() {
       return mocks.platform;
     },
   },
+}));
+vi.mock("@bake-native/react", () => ({
   AppState: {
     get currentState() {
       return mocks.appState;

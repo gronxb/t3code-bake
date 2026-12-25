@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   uuid: vi.fn(),
 }));
 
-vi.mock("expo-file-system", () => {
+vi.mock("../platform/file-system", () => {
   class Directory {
     readonly uri: string;
 
@@ -61,9 +61,11 @@ vi.mock("expo-file-system", () => {
   return { Directory, File, Paths: { cache: "file:///cache" } };
 });
 
-vi.mock("expo", () => ({ requireNativeModule: () => ({ openFile: mocks.open }) }));
+vi.mock("../platform/native-modules", () => ({
+  requireNativeModule: () => ({ openFile: mocks.open }),
+}));
 
-vi.mock("expo-sharing", () => ({
+vi.mock("../platform/absent/sharing", () => ({
   isAvailableAsync: mocks.available,
   shareAsync: mocks.share,
 }));

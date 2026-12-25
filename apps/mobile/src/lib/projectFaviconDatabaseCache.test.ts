@@ -12,14 +12,14 @@ const native = vi.hoisted(() => ({
   read: vi.fn(),
   remove: vi.fn(),
 }));
-vi.mock("expo-image", () => ({
+vi.mock("../platform/image", () => ({
   Image: {
     loadAsync: native.load,
     writeToCacheAsync: native.write,
     getCachePathAsync: native.path,
   },
 }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   File: class {
     size = 24_000;
     base64 = native.read;

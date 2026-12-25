@@ -11,12 +11,9 @@ import { setAgentAwarenessRelayTokenProvider } from "../agent-awareness/remoteRe
 import { requestConnectOnboarding } from "./connectOnboarding";
 import { restoreCloudComposerDrafts } from "../../state/use-composer-drafts";
 
-vi.mock("@clerk/expo", () => ({
+vi.mock("../../platform/absent/clerk", () => ({
   ClerkProvider: vi.fn(),
   useAuth: vi.fn(),
-}));
-
-vi.mock("@clerk/expo/token-cache", () => ({
   tokenCache: {},
 }));
 

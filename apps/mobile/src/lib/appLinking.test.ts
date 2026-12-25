@@ -1,7 +1,7 @@
-import * as NodeModule from "node:module";
+import { getStateFromPath } from "@react-navigation/core";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import {
   consumeInitialAppURL,
   FILE_PATH_LINK_PARAM,
@@ -159,11 +159,6 @@ describe("takeCachedAndroidNotificationPath", () => {
 });
 
 describe("file deep links", () => {
-  const { getStateFromPath } = NodeModule.createRequire(
-    NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-  )("@react-navigation/core") as {
-    readonly getStateFromPath: typeof import("@react-navigation/native").getStateFromPath;
-  };
   const screens = {
     ThreadFiles: "threads/:environmentId/:threadId/files",
     ThreadFile: `threads/:environmentId/:threadId/files/${FILE_PATH_LINK_PARAM}`,

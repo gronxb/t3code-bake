@@ -9,12 +9,12 @@ import { RegistryContext } from "@effect/atom-react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../platform/secure-store", () => ({
   getItemAsync: vi.fn(),
   setItemAsync: vi.fn(),
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../platform/host-platform", () => ({
   Platform: { OS: "ios" },
 }));
 

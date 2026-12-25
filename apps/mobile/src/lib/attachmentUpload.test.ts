@@ -88,7 +88,7 @@ vi.mock("./uuid", () => ({
   uuidv4: () => "uuid",
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   File: class {
     readonly uri: string;
     get exists() {

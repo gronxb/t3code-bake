@@ -2,8 +2,11 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/views", () => ({
   View: (props: { readonly children?: ReactNode }) => <div>{props.children}</div>,
+}));
+vi.mock("@bake-native/react", () => ({
+  Platform: { OS: "android" },
   Keyboard: { dismiss: () => {} },
   BackHandler: { addEventListener: () => ({ remove: () => {} }) },
 }));
@@ -11,7 +14,7 @@ const useIsFocusedMock = vi.fn<() => boolean>(() => {
   throw new Error("Couldn't find a navigation object.");
 });
 // React Navigation throws this outside a navigator, as for the Arrange threads sheet.
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useIsFocused: () => useIsFocusedMock(),
 }));
 vi.mock("./AndroidScreenHeader.android", () => ({

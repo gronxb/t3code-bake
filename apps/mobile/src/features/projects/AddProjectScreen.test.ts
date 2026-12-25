@@ -2,10 +2,9 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import * as NodeModule from "node:module";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { workspaceDetailRouter } from "../layout/workspace/workspace-detail-selection";
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
@@ -41,16 +40,8 @@ const state = vi.hoisted(() => ({
   environments: [{ environmentId: "environment", environmentLabel: "Environment" }],
 }));
 
-function loadRouters() {
-  const requireNavigation = NodeModule.createRequire(
-    NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-  );
-  return requireNavigation("@react-navigation/routers") as {
-    StackRouter: typeof import("@react-navigation/native").StackRouter;
-    StackActions: typeof import("@react-navigation/native").StackActions;
-    CommonActions: typeof import("@react-navigation/native").CommonActions;
-  };
-}
+const { StackRouter, StackActions, CommonActions } =
+  await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
 
 vi.mock("../layout/workspace/useSelectWorkspaceDetail", async () => {
   const { selectWorkspaceDetail } = await import("../layout/workspace/workspace-detail-selection");
@@ -67,15 +58,17 @@ vi.mock("../../components/ui/Button", () => ({ Button: "Button" }));
 vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: "ScrollView" }));
 vi.mock("../settings/components/SettingsScreen", () => ({ SettingsScreen: "SettingsScreen" }));
 vi.mock("../../components/ui/ThemedSwitch", () => ({ ThemedSwitch: "Switch" }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("@bake-native/react", () => ({
   ActivityIndicator: "ActivityIndicator",
   Alert: { alert: state.alert },
+}));
+vi.mock("../../platform/views", () => ({
   Pressable: "Pressable",
   ScrollView: "ScrollView",
   View: "View",
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useRoute: () => state.navigationState?.routes[state.navigationState.index],
   useNavigation: () => ({
     dispatch: state.dispatch,
@@ -96,7 +89,7 @@ vi.mock("@react-navigation/native", () => ({
     push: (name: string, params: unknown) => ({ type: "PUSH", payload: { name, params } }),
   },
 }));
-vi.mock("react-native-safe-area-context", () => ({
+vi.mock("../../platform/safe-area", () => ({
   useSafeAreaInsets: () => ({ bottom: 0 }),
 }));
 vi.mock("../../components/ui/AppSymbol", () => ({ SymbolView: "SymbolView" }));
@@ -290,7 +283,6 @@ function mountProjectFlow(
   withPullRequest = false,
   screenName = "AddProjectLocal",
 ) {
-  const { StackRouter, StackActions, CommonActions } = loadRouters();
   const base = StackRouter({});
   const router = { ...base, ...workspaceDetailRouter(base) };
   const options = {

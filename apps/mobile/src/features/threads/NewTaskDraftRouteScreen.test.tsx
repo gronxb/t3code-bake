@@ -47,7 +47,7 @@ function useSnapshot(): Snapshot {
   return useSyncExternalStore(harness.subscribe, () => harness.state.snapshot!);
 }
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../components/ui/AppText", () => ({
@@ -90,7 +90,7 @@ vi.mock("./use-environment-projects-loading", () => ({
   useEnvironmentProjectsLoading: () => false,
 }));
 vi.mock("../../state/vcs", () => ({ vcsEnvironment: { readRefs: {}, switchRef: {} } }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   CommonActions: { goBack: () => ({ type: "GO_BACK" }) },
   createNavigationContainerRef: () => ({ current: null }),
   // Main-comparison only, like the mocks above.

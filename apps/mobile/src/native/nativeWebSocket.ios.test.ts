@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Socket from "effect/socket/Socket";
 import { vi } from "vite-plus/test";
 
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.mock("../platform/native-modules", () => ({ requireOptionalNativeModule: () => null }));
 
 import * as NativeWebSocket from "./nativeWebSocket.ios";
 

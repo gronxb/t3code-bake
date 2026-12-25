@@ -31,12 +31,12 @@ const manipulator = vi.hoisted(() => {
   return { state, manipulate };
 });
 
-vi.mock("expo-image-manipulator", () => ({
+vi.mock("../platform/absent/pickers", () => ({
   ImageManipulator: { manipulate: manipulator.manipulate },
   SaveFormat: { JPEG: "jpeg", PNG: "png" },
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   File: class {
     readonly uri: string;
     readonly name: string;
@@ -113,7 +113,7 @@ vi.mock("expo-file-system", () => ({
   Paths: { document: "file:///documents" },
 }));
 
-vi.mock("expo-crypto", () => ({
+vi.mock("../platform/crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },
   digestStringAsync: async (_algorithm: string, data: string) => `sha256:${data}`,
 }));

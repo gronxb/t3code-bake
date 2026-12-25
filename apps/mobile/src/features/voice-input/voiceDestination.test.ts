@@ -13,11 +13,11 @@ const mocks = vi.hoisted(() => ({
   probe: vi.fn(),
   fetch: vi.fn<typeof fetch>(),
 }));
-vi.mock("expo", () => ({
+vi.mock("../../platform/native-modules", () => ({
   requireOptionalNativeModule: () => ({ decodeRecording: async () => new Uint8Array([0, 0]) }),
 }));
-vi.mock("expo/fetch", () => ({ fetch: mocks.fetch }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/fetch", () => ({ fetch: mocks.fetch }));
+vi.mock("../../platform/file-system", () => ({
   Paths: { document: "file:///app/" },
   File: class {
     textSync = mocks.markerRead;
@@ -27,7 +27,7 @@ vi.mock("expo-file-system", () => ({
     }
   },
 }));
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   getItemAsync: mocks.read,
   setItem: mocks.write,
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,

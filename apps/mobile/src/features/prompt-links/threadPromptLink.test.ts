@@ -1,4 +1,4 @@
-import type { NavigationState, PartialState } from "@react-navigation/native";
+import type { NavigationState, PartialState } from "@react-navigation/core";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";

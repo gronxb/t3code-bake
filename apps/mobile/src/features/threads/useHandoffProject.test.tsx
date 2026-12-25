@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
 const dispatch = vi.fn();
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   StackActions: { push: (name: string, params: unknown) => ({ name, params }) },
   useNavigation: () => ({ dispatch }),
 }));

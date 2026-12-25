@@ -21,34 +21,35 @@ const { Children, harness } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   ActivityIndicator: () => null,
-  View: Children,
-  Pressable: Children,
   Linking: { openSettings: vi.fn() },
-  StyleSheet: { absoluteFill: {} },
 }));
-vi.mock("react-native-svg", () => ({
+vi.mock("../../platform/views", () => ({ View: Children, Pressable: Children }));
+vi.mock("../../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
+vi.mock("../../platform/svg", () => ({
   default: Children,
   Defs: Children,
   RadialGradient: Children,
   Rect: () => null,
   Stop: () => null,
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
+vi.mock("@react-navigation/core", () => ({
   StackActions: { replace: vi.fn() },
   useIsFocused: () => harness.isFocused,
   useNavigation: () => harness.navigation,
   useRoute: () => ({ name: "ConnectionsNew" }),
 }));
 vi.mock("@effect/atom-react", () => ({ useAtomValue: () => null }));
-vi.mock("@clerk/expo", () => ({ useAuth: () => ({ isLoaded: false, isSignedIn: false }) }));
-vi.mock("expo-camera", () => ({
+vi.mock("../../platform/absent/clerk", () => ({
+  useAuth: () => ({ isLoaded: false, isSignedIn: false }),
+}));
+vi.mock("../../platform/absent/camera", () => ({
   CameraView: () => null,
   useCameraPermissions: () => [null, vi.fn()],
 }));
-vi.mock("expo-haptics", () => ({
+vi.mock("../../platform/haptics", () => ({
   notificationAsync: harness.haptics,
   NotificationFeedbackType: { Success: "success", Error: "error" },
 }));

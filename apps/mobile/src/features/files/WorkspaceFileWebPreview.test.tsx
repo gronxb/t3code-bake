@@ -17,24 +17,27 @@ const webView = vi.hoisted(() => ({
 const platform = vi.hoisted(() => ({ OS: "android" }));
 const openURL = vi.hoisted(() => vi.fn(async () => {}));
 
-vi.mock("react-native", () => {
+vi.mock("../../platform/views", () => {
   const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
-  return {
-    View: Slot,
-    Text: Slot,
-    Platform: platform,
-    Linking: { openURL },
-  };
+  return { View: Slot, Text: Slot };
 });
-vi.mock("expo-file-system", () => ({ File: vi.fn() }));
-vi.mock("react-native-webview", () => ({
+vi.mock("../../platform/host-platform", () => {
+  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
+  return { Platform: platform };
+});
+vi.mock("@bake-native/react", () => {
+  const Slot = (props: { readonly children?: ReactNode }) => <div>{props.children}</div>;
+  return { Linking: { openURL } };
+});
+vi.mock("../../platform/file-system", () => ({ File: vi.fn() }));
+vi.mock("../../platform/absent/web-view", () => ({
   WebView: (props: LoadHandlers & { readonly onShouldStartLoadWithRequest: ShouldStartLoad }) => {
     webView.shouldStartLoad = props.onShouldStartLoadWithRequest;
     webView.load = props;
     return null;
   },
 }));
-vi.mock("react-native-safe-area-context", () => ({
+vi.mock("../../platform/safe-area", () => ({
   SafeAreaView: (props: { readonly children?: ReactNode }) => <div>{props.children}</div>,
 }));
 vi.mock("../../components/ui/AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));

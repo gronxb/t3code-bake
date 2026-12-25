@@ -1,15 +1,39 @@
 import * as NodeFS from "node:fs";
-import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import reactCompiler from "babel-plugin-react-compiler";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { compiler } from "../scripts/bake-plugins";
 
 const mobileRoot = NodePath.resolve(__dirname, "..");
-const requireFromMobile = NodeModule.createRequire(NodePath.join(mobileRoot, "package.json"));
-const babel: {
-  transformFileSync: (file: string, options: Record<string, unknown>) => unknown;
-} = requireFromMobile("@babel/core");
-const metroConfig: Promise<{ transformer: { babelTransformerPath: string } }> =
-  requireFromMobile("./metro.config.js");
+
+interface Compilation {
+  readonly events: CompilerEvent[];
+  ast: unknown;
+}
+const compilation = vi.hoisted(() => ({ current: null as Compilation | null }));
+
+// The build's own plugin compiles the files. Only a logger is added to its React Compiler, and
+// the tree it made is kept.
+vi.mock("@babel/core", async (importOriginal) => {
+  const babel = await importOriginal<typeof import("@babel/core")>();
+  const transformAsync: typeof babel.transformAsync = async (code, options) => {
+    const current = compilation.current!;
+    const logEvent = (_file: string, event: CompilerEvent) => void current.events.push(event);
+    const result = await babel.transformAsync(code, {
+      ...options,
+      ast: true,
+      plugins: options?.plugins?.map((plugin) =>
+        Array.isArray(plugin) && plugin[0] === reactCompiler
+          ? [reactCompiler, { ...(plugin[1] as object), logger: { logEvent } }]
+          : plugin,
+      ),
+    });
+    current.ast = result?.ast;
+    return result;
+  };
+  return { ...babel, transformAsync };
+});
 
 // Remove bailout entries and manual memoization when compilation starts; this check rejects stale entries.
 const KNOWN_BAILOUTS: Record<string, string> = {
@@ -19,24 +43,11 @@ const KNOWN_BAILOUTS: Record<string, string> = {
   "src/features/threads/ThreadArrangementSheet.tsx": "ref read during render",
   "src/features/voice-input/useVoiceInputController.ts": "ref read during render",
   "src/native/T3ComposerEditor.ios.tsx": "ref read during render",
-  "src/native/T3ComposerEditor.native.tsx": "ref read during render",
-};
-
-// Use Metro's iOS release flags; experiments.reactCompiler enables supportsReactCompiler.
-const metroCaller = {
-  name: "metro",
-  bundler: "metro",
-  platform: "ios",
-  isDev: false,
-  isServer: false,
-  isNodeModule: false,
-  supportsStaticESM: true,
-  supportsReactCompiler: true,
 };
 
 const sourceFiles = NodeFS.readdirSync(NodePath.join(mobileRoot, "src"), { recursive: true })
   .map(String)
-  .filter((file) => /\.tsx?$/.test(file) && !/\.(test\.tsx?|d\.ts)$/.test(file))
+  .filter((file) => /\.tsx?$/.test(file) && !/\.(test\.tsx?|d\.ts|generated\.ts)$/.test(file))
   .map((file) => `src/${file.split(NodePath.sep).join("/")}`)
   .sort();
 
@@ -54,38 +65,16 @@ interface CompilerEvent {
   };
 }
 
-// babel.config.js is the file Metro loads; the logger rides on the preset's
-// own react-compiler option so the plugin runs with Metro's exact settings.
-function compileLikeMetro(file: string, events: CompilerEvent[], output: Record<string, unknown>) {
-  const babelConfig = requireFromMobile("./babel.config.js")({ cache: () => {} });
-  const presets = babelConfig.presets.map(([name, options]: [string, object]) =>
-    name === "babel-preset-expo"
-      ? [
-          requireFromMobile.resolve(name),
-          {
-            ...options,
-            "react-compiler": {
-              logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) },
-            },
-          },
-        ]
-      : [name, options],
-  );
-  return babel.transformFileSync(NodePath.join(mobileRoot, file), {
-    babelrc: false,
-    configFile: false,
-    cwd: mobileRoot,
-    plugins: babelConfig.plugins,
-    presets,
-    caller: metroCaller,
-    code: false,
-    ...output,
-  });
+async function compile(file: string) {
+  const path = NodePath.join(mobileRoot, file);
+  const current: Compilation = { events: [], ast: null };
+  compilation.current = current;
+  const result = await compiler.transform(NodeFS.readFileSync(path, "utf8"), path);
+  return { ...current, code: result?.code ?? "" };
 }
 
-function compilerBailouts(file: string): string[] {
-  const events: CompilerEvent[] = [];
-  compileLikeMetro(file, events, {});
+async function compilerBailouts(file: string): Promise<string[]> {
+  const { events } = await compile(file);
   return events
     .filter((event) => event.kind === "CompileError" || event.kind === "CompileSkip")
     .map(
@@ -116,11 +105,10 @@ function walkAst(
 
 // For each call to `callee`, whether it runs only on the cache-miss branch of
 // an `if ($[n] !== dep)` block rather than on every render.
-function compilerCachedCalls(file: string, callee: string): boolean[] {
-  const result = compileLikeMetro(file, [], { ast: true });
+async function compilerCachedCalls(file: string, callee: string): Promise<boolean[]> {
+  const { ast } = await compile(file);
   const cached: boolean[] = [];
-  if (typeof result !== "object" || result === null || !("ast" in result)) return cached;
-  walkAst(result.ast, (node, ancestors) => {
+  walkAst(ast, (node, ancestors) => {
     if (node.type !== "CallExpression" || !isAstNode(node.callee)) return;
     if (node.callee.type !== "Identifier" || node.callee.name !== callee) return;
     cached.push(
@@ -136,37 +124,15 @@ function compilerCachedCalls(file: string, callee: string): boolean[] {
 }
 
 describe("React Compiler coverage", () => {
-  it("Metro's transformer applies the compiler", async () => {
-    const { transformer } = await metroConfig;
-    const metroTransformer = requireFromMobile(transformer.babelTransformerPath);
-    const filename = NodePath.join(
-      mobileRoot,
-      "src/features/archive/ArchivedThreadsRouteScreen.tsx",
+  it("the build's plugin applies the compiler", async () => {
+    const file = "src/features/archive/ArchivedThreadsRouteScreen.tsx";
+    expect((await compile(file)).code).toContain("react/compiler-runtime");
+    expect(NodeFS.readFileSync(NodePath.join(mobileRoot, file), "utf8")).not.toContain(
+      "react/compiler-runtime",
     );
-    const transformed = (reactCompiler: string) => {
-      const { ast } = metroTransformer.transform({
-        filename,
-        src: NodeFS.readFileSync(filename, "utf8"),
-        plugins: [],
-        options: {
-          dev: false,
-          hot: false,
-          platform: "ios",
-          projectRoot: mobileRoot,
-          type: "module",
-          enableBabelRCLookup: false,
-          experimentalImportSupport: false,
-          customTransformOptions: { reactCompiler, routerRoot: "app" },
-        },
-      });
-      return JSON.stringify(ast.program.body);
-    };
-    expect(transformed("true")).toContain("react/compiler-runtime");
-    expect(transformed("false")).not.toContain("react/compiler-runtime");
   });
-
-  it.each(sourceFiles)("compiles %s", (file) => {
-    const bailouts = compilerBailouts(file);
+  it.each(sourceFiles)("compiles %s", async (file) => {
+    const bailouts = await compilerBailouts(file);
     if (file in KNOWN_BAILOUTS) {
       expect(bailouts, `${file} compiles now; remove it from KNOWN_BAILOUTS`).not.toEqual([]);
     } else {
@@ -176,24 +142,27 @@ describe("React Compiler coverage", () => {
 
   // The compiler once silently dropped this cache, so every
   // ThreadFeed render rebuilt the feed and handed LegendList a new data array.
-  it("caches the thread feed derivation", () => {
+  it("caches the thread feed derivation", async () => {
     expect(
-      compilerCachedCalls("src/features/threads/ThreadFeed.tsx", "deriveThreadFeedPresentation"),
+      await compilerCachedCalls(
+        "src/features/threads/ThreadFeed.tsx",
+        "deriveThreadFeedPresentation",
+      ),
     ).toEqual([true]);
   });
 
   // The compiler once silently dropped these caches, so the new-task context
   // value changed on every provider render and re-rendered every consumer.
-  it("caches the new-task model options and host environments", () => {
+  it("caches the new-task model options and host environments", async () => {
     const file = "src/features/threads/new-task-flow-provider.tsx";
-    expect(compilerCachedCalls(file, "buildModelOptions")).toEqual([true]);
-    expect(compilerCachedCalls(file, "repositoryGroupingKeyOf")).toEqual([true, true]);
+    expect(await compilerCachedCalls(file, "buildModelOptions")).toEqual([true]);
+    expect(await compilerCachedCalls(file, "repositoryGroupingKeyOf")).toEqual([true, true]);
   });
 
   // An uncached registration would re-register the workspace inspector on every render.
-  it("registers the workspace inspector only when its renderer changes", () => {
+  it("registers the workspace inspector only when its renderer changes", async () => {
     expect(
-      compilerCachedCalls(
+      await compilerCachedCalls(
         "src/features/layout/AdaptiveWorkspaceLayout.tsx",
         "registerWorkspaceInspector",
       ),

@@ -10,7 +10,7 @@ const quickActionsState = vi.hoisted(() => ({
   navigationReady: false,
 }));
 
-vi.mock("expo-quick-actions", () => ({
+vi.mock("../../platform/absent/quick-actions", () => ({
   get initial() {
     return quickActionsState.initial;
   },
@@ -25,7 +25,7 @@ vi.mock("expo-quick-actions", () => ({
   }),
   setItems: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("react-native", () => ({ Platform: { OS: "android" } }));
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android" } }));
 vi.mock("../../lib/rootNavigation", () => ({
   whenRootNavigationReady: (callback: () => void) => {
     if (quickActionsState.navigationReady) {

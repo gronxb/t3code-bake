@@ -72,13 +72,13 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../platform/secure-store", () => ({
   deleteItemAsync: mocks.deleteItemAsync,
   getItemAsync: mocks.getItemAsync,
   setItemAsync: mocks.setItemAsync,
 }));
 
-vi.mock("expo-sqlite", () => ({
+vi.mock("../platform/sqlite", () => ({
   openDatabaseAsync: vi.fn(() => Promise.resolve(mocks.database)),
 }));
 

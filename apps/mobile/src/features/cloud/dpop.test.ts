@@ -11,7 +11,7 @@ import * as Effect from "effect/Effect";
 import { loadOrCreateDpopProofKeyPair, loadOrCreateProofKey } from "./dpop";
 import * as Dpop from "./dpop";
 
-vi.mock("expo-crypto", () => ({
+vi.mock("../../platform/crypto", () => ({
   CryptoDigestAlgorithm: {
     SHA1: "SHA-1",
     SHA256: "SHA-256",
@@ -32,7 +32,7 @@ vi.mock("expo-crypto", () => ({
 }));
 
 const secureStore = new Map<string, string>();
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   getItemAsync: (key: string) => Promise.resolve(secureStore.get(key) ?? null),
   setItemAsync: (key: string, value: string) => {
     secureStore.set(key, value);
@@ -40,7 +40,7 @@ vi.mock("expo-secure-store", () => ({
   },
 }));
 
-vi.mock("expo", async () => {
+vi.mock("../../platform/native-modules", async () => {
   const { createNodeDpopKeysModule } = await import("./dpop.testing");
   const dpopKeys = createNodeDpopKeysModule();
   return { requireNativeModule: () => dpopKeys };

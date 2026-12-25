@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   gitResult: Promise.resolve<object | null>(null),
 }));
 
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useFocusEffect: () => {},
   useNavigation: () => ({
     goBack: () => state.goBackCalls++,

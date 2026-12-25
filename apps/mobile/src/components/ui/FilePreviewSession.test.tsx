@@ -49,10 +49,10 @@ vi.mock("./ControlPill", () => ({
   ),
 }));
 vi.mock("../../lib/openExternalUrl", () => ({ tryOpenExternalUrl: vi.fn() }));
-vi.mock("react-native-pdf-jsi", () => ({
+vi.mock("../../platform/absent/pdf", () => ({
   default: () => <p>Project manual</p>,
 }));
-vi.mock("expo-file-system", () => ({
+vi.mock("../../platform/file-system", () => ({
   File: class {
     open() {
       return { readBytes: () => new TextEncoder().encode("%PDF-"), close: () => {} };
@@ -75,7 +75,7 @@ vi.mock("../MediaPreviewHeader", () => ({
         </button>
       )),
 }));
-vi.mock("@react-navigation/native", () => ({ useNavigation: () => ({ navigate: vi.fn() }) }));
+vi.mock("@react-navigation/core", () => ({ useNavigation: () => ({ navigate: vi.fn() }) }));
 vi.mock("../../state/session", () => ({
   environmentSession: { sessionStateAtom: (environmentId: string) => environmentId },
 }));
@@ -86,16 +86,16 @@ vi.mock("../../state/query", () => ({
 vi.mock("../../state/atom-registry", () => ({
   appAtomRegistry: { get: () => AsyncResult.success(grant) },
 }));
-vi.mock("expo", () => ({ requireNativeModule: vi.fn() }));
-vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("expo-haptics", () => ({ notificationAsync: vi.fn() }));
-vi.mock("react-native", () => ({
+vi.mock("../../platform/native-modules", () => ({ requireNativeModule: vi.fn() }));
+vi.mock("../../platform/clipboard", () => ({ setStringAsync: vi.fn() }));
+vi.mock("../../platform/haptics", () => ({ notificationAsync: vi.fn() }));
+vi.mock("../../platform/views", () => ({
   Modal: ({ children }: { children: ReactNode }) => children,
-  Platform: { OS: "android", Version: 35 },
   View: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
-vi.mock("react-native-image-viewing", () => ({
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android", Version: 35 } }));
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
+vi.mock("../../platform/absent/image-viewing", () => ({
   default: function ImageViewing(props: {
     images: readonly { uri?: string }[];
     imageIndex: number;

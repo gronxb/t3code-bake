@@ -1,44 +1,14 @@
 import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import type { KeyboardEventData } from "react-native-keyboard-controller";
-import { expect, it, vi } from "vite-plus/test";
+import { Keyboard } from "@bake-native/react";
+import { expect, it } from "vite-plus/test";
 
-const listeners = vi.hoisted(() => new Map<string, Set<(event: KeyboardEventData) => void>>());
-
-// Exercises the patched library source with only its native bindings replaced.
-vi.mock("react-native-keyboard-controller/src/bindings", () => ({
-  KeyboardEvents: {
-    addListener: (name: string, listener: (event: KeyboardEventData) => void) => {
-      const named = listeners.get(name) ?? new Set();
-      named.add(listener);
-      listeners.set(name, named);
-      return { remove: () => named.delete(listener) };
-    },
-  },
-  KeyboardControllerNative: { dismiss: () => {} },
-}));
-// Vite cannot load the package root, so serve its real module over the same bindings.
-vi.mock("react-native-keyboard-controller", async () => ({
-  ...(await import("react-native-keyboard-controller/src/bindings")),
-  ...(await import("react-native-keyboard-controller/src/module")),
-}));
-
-import { useKeyboardState } from "react-native-keyboard-controller/src/hooks/useKeyboardState";
-import { KeyboardController } from "react-native-keyboard-controller/src/module";
+import { KeyboardController, useKeyboardState } from "../../platform/keyboard";
 import { useSoftKeyboardShowing } from "./useSoftKeyboardShowing";
 
-function emit(name: string, height: number) {
-  const event: KeyboardEventData = {
-    height,
-    duration: 0,
-    timestamp: 1,
-    target: 42,
-    type: "default",
-    appearance: "light",
-  };
-  act(() => {
-    for (const listener of listeners.get(name) ?? []) listener(event);
-  });
+// What the host sends: BakeNative's own keyboard state and events run on it.
+function emit(state: "willShow" | "didShow" | "didHide", height: number) {
+  act(() => Keyboard._dispatch({ state, height, visible: height > 0, duration: 0 }));
 }
 
 function KeyboardState() {
@@ -50,10 +20,10 @@ function SoftKeyboardShowing() {
   return <output>{String(useSoftKeyboardShowing())}</output>;
 }
 
-// The library keeps keyboard state at module scope; every test starts and ends hidden.
+// BakeNative keeps keyboard state at module scope; every test starts and ends hidden.
 function setup() {
-  emit("keyboardDidHide", 0);
-  return { [Symbol.dispose]: () => emit("keyboardDidHide", 0) };
+  emit("didHide", 0);
+  return { [Symbol.dispose]: () => emit("didHide", 0) };
 }
 
 function render(element: ReactElement) {
@@ -69,13 +39,12 @@ it("reports the keyboard shown after Android repairs the IME inset without keybo
   using _keyboard = setup();
   using screen = render(<KeyboardState />);
 
-  emit("keyboardDidShow", 376);
+  emit("didShow", 376);
 
   expect({
     isVisible: KeyboardController.isVisible(),
-    height: KeyboardController.state().height,
     hook: JSON.parse(screen.container.textContent ?? ""),
-  }).toEqual({ isVisible: true, height: 376, hook: { isVisible: true, height: 376 } });
+  }).toEqual({ isVisible: true, hook: { isVisible: true, height: 376 } });
 });
 
 // The bottom navigation unmounts while this hook reports a keyboard, so a stuck value hides it.
@@ -83,8 +52,8 @@ it("reports the soft keyboard hidden after Android skips keyboardWillHide", () =
   using _keyboard = setup();
   using screen = render(<SoftKeyboardShowing />);
 
-  emit("keyboardWillShow", 376);
+  emit("willShow", 376);
   expect(screen.container.textContent).toBe("true");
-  emit("keyboardDidHide", 0);
+  emit("didHide", 0);
   expect(screen.container.textContent).toBe("false");
 });

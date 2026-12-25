@@ -11,8 +11,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 type ButtonProps = { label: string; disabled?: boolean; onPress: () => void };
 
-vi.mock("react-native", () => ({
-  Linking: { openURL: vi.fn() },
+vi.mock("@bake-native/react", () => ({ Linking: { openURL: vi.fn() } }));
+vi.mock("../../platform/views", () => ({
   Pressable: ({ children, disabled, onPress }: ButtonProps & { children: ReactNode }) => (
     <button type="button" disabled={disabled} onClick={onPress}>
       {children}
@@ -20,7 +20,7 @@ vi.mock("react-native", () => ({
   ),
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
+vi.mock("../../platform/clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("../../components/ProviderIcon", () => ({ ProviderIcon: () => null }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({ children }: { children: ReactNode }) => <span>{children}</span>,

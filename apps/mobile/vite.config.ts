@@ -1,9 +1,9 @@
-import * as NodeModule from "node:module";
 import * as NodeURL from "node:url";
 import { defineConfig, normalizePath } from "vite-plus";
 import "vite-plus/test/config";
 
 import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit.ts";
+import { compiler } from "./scripts/bake-plugins.ts";
 
 const reactTests = [
   "src/platform/markdown.test.tsx",
@@ -64,15 +64,6 @@ const reactTests = [
 ];
 
 const sourceRoot = `${normalizePath(NodeURL.fileURLToPath(new URL("./src", import.meta.url)))}/`;
-const require = NodeModule.createRequire(import.meta.url);
-const babel: {
-  transformAsync: (
-    code: string,
-    options: Record<string, unknown>,
-  ) => Promise<{ code?: string | null; map?: object | null } | null>;
-} = require("@babel/core");
-const babelConfig = require("./babel.config.js")({ cache: () => {} });
-const testPlatform = process.env.T3_MOBILE_TEST_PLATFORM === "android" ? "android" : "ios";
 
 export default defineConfig({
   run: {
@@ -83,15 +74,14 @@ export default defineConfig({
           // Vitest reads and rewrites these caches while running otherwise unchanged tests.
           input: [{ auto: true }, "!**/node_modules/.vite/**", "!**/node_modules/.vitest-cache/**"],
           output: [],
-          env: ["T3_MOBILE_TEST_PLATFORM"],
           untrackedEnv: ["GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY"],
         },
       },
     },
   },
   resolve: {
-    // gt-react-native loads react-native; its testing entry does not, and renders English with no provider.
-    alias: [{ find: /^gt-react-native$/, replacement: "gt-react-native/testing" }],
+    // The testing entry renders English with no provider.
+    alias: [{ find: /^gt-react$/, replacement: "gt-react/testing" }],
   },
   test: {
     ...testWorkerLimit(),
@@ -116,46 +106,18 @@ export default defineConfig({
         extends: true,
         plugins: [
           {
-            name: `mobile-release-react-compiler-${testPlatform}`,
-            enforce: "pre",
+            // React Compiler as in the app's build, for the app's files and not for the tests.
+            ...compiler,
             async transform(code, id) {
-              if (
-                !normalizePath(id).startsWith(sourceRoot) ||
-                !/\.tsx?$/.test(id) ||
-                /\.test\.tsx?$/.test(id)
-              ) {
-                return;
-              }
-              const result = await babel.transformAsync(code, {
-                ...babelConfig,
-                presets: babelConfig.presets.map(([name, options]: [string, object]) => [
-                  require.resolve(name),
-                  // Vite runs in Node; inline Babel helpers instead of Metro runtime imports.
-                  { ...options, enableBabelRuntime: false },
-                ]),
-                filename: id,
-                babelrc: false,
-                configFile: false,
-                sourceMaps: true,
-                caller: {
-                  name: "metro",
-                  bundler: "metro",
-                  platform: testPlatform,
-                  isDev: false,
-                  isServer: false,
-                  isNodeModule: false,
-                  supportsStaticESM: true,
-                  supportsReactCompiler: true,
-                },
-              });
-              if (result?.code) return { code: result.code, map: result.map };
+              if (!normalizePath(id).startsWith(sourceRoot) || /\.test\.tsx?$/.test(id)) return;
+              return compiler.transform(code, id);
             },
           },
         ],
         test: {
           name: "react",
           include: reactTests,
-          // Native components mock React Native and render through react-dom in these tests.
+          // Native components mock BakeNative and render through react-dom in these tests.
           environment: "jsdom",
           setupFiles: [
             "./src/i18n/testing.ts",

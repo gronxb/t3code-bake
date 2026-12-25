@@ -12,7 +12,7 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Dpop from "./dpop";
 import * as ManagedRelayLayer from "./managedRelayLayer";
 
-vi.mock("expo-crypto", () => ({
+vi.mock("../../platform/crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },
   getRandomBytes: (byteCount: number) => new Uint8Array(NodeCrypto.randomBytes(byteCount)),
   getRandomBytesAsync: (byteCount: number) =>
@@ -23,13 +23,13 @@ vi.mock("expo-crypto", () => ({
 
 const secureStore = new Map<string, string>();
 let failNextRead = false;
-vi.mock("expo", async () => {
+vi.mock("../../platform/native-modules", async () => {
   const { createNodeDpopKeysModule } = await import("./dpop.testing");
   const dpopKeys = createNodeDpopKeysModule();
   return { requireNativeModule: () => dpopKeys };
 });
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   getItemAsync: (key: string) => {
     if (failNextRead) {
       failNextRead = false;

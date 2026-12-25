@@ -1,4 +1,3 @@
-import * as NodeModule from "node:module";
 import * as React from "react";
 import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,17 +11,15 @@ const harness = vi.hoisted(() => ({
   inspectorSupported: true,
 }));
 
-vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
 vi.mock("../layout/AdaptiveWorkspaceLayout", () => ({
   useWorkspacePaneState: () => ({ fileInspector: { supported: harness.inspectorSupported } }),
 }));
-vi.mock("@react-navigation/native", async () => {
-  const { createRequire } = await import("node:module");
-  const requireNavigation = createRequire(
-    createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-  );
+vi.mock("@react-navigation/core", async () => {
+  const { StackActions } =
+    await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
   return {
-    StackActions: requireNavigation("@react-navigation/routers").StackActions,
+    StackActions,
     useNavigation: () => ({ dispatch: harness.dispatch, getState: harness.getState }),
     useRoute: () => harness.getRoute(),
   };
@@ -35,13 +32,8 @@ import {
 } from "./thread-inspector-navigation";
 import { useOpenLinkedThread, useOpenLinkedThreadRead } from "./useOpenLinkedThread";
 
-const requireNavigation = NodeModule.createRequire(
-  NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-);
-const { StackRouter, StackActions } = requireNavigation("@react-navigation/routers") as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-  StackActions: typeof import("@react-navigation/native").StackActions;
-};
+const { StackRouter, StackActions } =
+  await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
 
 function setup(fromAgents: boolean, fullscreen = false, inspectorSupported = true) {
   harness.inspectorSupported = inspectorSupported;

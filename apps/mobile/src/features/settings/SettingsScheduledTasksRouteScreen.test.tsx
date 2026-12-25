@@ -21,22 +21,22 @@ const { Children, mocks } = vi.hoisted(() => ({
     } | null,
   },
 }));
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../platform/views", () => ({
   View: Children,
   TextInput: () => null,
   Pressable: ({ children, onPress }: { children?: ReactNode; onPress: () => void }) => (
     <button onClick={onPress}>{children}</button>
   ),
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ isFocused: () => false }),
   usePreventRemove: (_prevent: boolean, callback: NonNullable<typeof mocks.preventRemove>) => {
     mocks.preventRemove = callback;
   },
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-vi.mock("@expo/ui/community/datetime-picker", () => ({
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
+vi.mock("../../platform/date-time-picker", () => ({
   DateTimePicker: (props: NonNullable<typeof mocks.timePicker>) => {
     mocks.timePicker = props;
     return null;

@@ -6,7 +6,7 @@ const failMode = vi.hoisted(() => ({
   cleanupFails: false,
 }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   File: class {
     readonly uri: string;
     readonly name: string;
@@ -50,7 +50,7 @@ vi.mock("expo-file-system", () => ({
 }));
 
 import { writeFileAtomically } from "./atomic-file";
-import { File as ExpoFile } from "expo-file-system";
+import { File as ExpoFile } from "../platform/file-system";
 
 const DIRECTORY_URI = "file:///documents/thread-outbox";
 

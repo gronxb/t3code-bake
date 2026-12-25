@@ -2,7 +2,7 @@ import * as NodeModule from "node:module";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { act, createElement, useContext, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext } from "../../../platform/safe-area";
 import { AndroidHomeFabLayout } from "../../home/AndroidHomeFab.android";
 import { WorkspaceRootScreen } from "./WorkspaceRootScreen.android";
 import { WorkspaceTabsContext } from "./WorkspaceTabsContext";
@@ -90,7 +90,7 @@ vi.mock("../../settings/appearance/AppearancePreferencesProvider", () => ({
 vi.mock("../../keyboard/useSoftKeyboardShowing", () => ({
   useSoftKeyboardShowing: () => mocks.keyboardShowing,
 }));
-vi.mock("@expo/ui/jetpack-compose", () => {
+vi.mock("../../../platform/compose", () => {
   const Slot = ({ children }: { readonly children?: ReactNode }) =>
     createElement("div", null, children);
   return {
@@ -100,7 +100,7 @@ vi.mock("@expo/ui/jetpack-compose", () => {
     Text: Slot,
   };
 });
-vi.mock("@expo/ui/jetpack-compose/modifiers", () => ({
+vi.mock("../../../platform/compose-modifiers", () => ({
   defaultMinSize: () => null,
   fillMaxWidth: () => null,
   height: () => null,
@@ -114,15 +114,18 @@ vi.mock("../../../components/ui/NativeThemeHost.android", () => ({
 vi.mock("../../../state/workspace", () => ({
   useWorkspaceState: () => ({ state: { hasConnections: true } }),
 }));
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   BackHandler: {
     addEventListener: (_event: string, listener: () => boolean) => {
       mocks.backListeners.add(listener);
       return { remove: () => mocks.backListeners.delete(listener) };
     },
   },
-  I18nManager: { isRTL: false },
   Keyboard: { dismiss: () => undefined },
+  useWindowDimensions: () => ({ width: 400, height: 800, fontScale: 1 }),
+}));
+vi.mock("../../../platform/react-native-gaps", () => ({ I18nManager: { isRTL: false } }));
+vi.mock("../../../platform/views", () => ({
   Pressable: (props: {
     readonly accessibilityLabel?: string;
     readonly style?: unknown;
@@ -134,8 +137,6 @@ vi.mock("react-native", () => ({
     });
     return createElement("button", null, props.children);
   },
-  StyleSheet: { absoluteFill: {}, create: <T>(styles: T) => styles },
-  useWindowDimensions: () => ({ width: 400, height: 800, fontScale: 1 }),
   View: (props: {
     readonly className?: string;
     readonly style?: unknown;
@@ -148,7 +149,10 @@ vi.mock("react-native", () => ({
     return createElement("div", null, props.children);
   },
 }));
-vi.mock("react-native-safe-area-context", async () => {
+vi.mock("../../../platform/style", () => ({
+  StyleSheet: { absoluteFill: {}, create: <T>(styles: T) => styles },
+}));
+vi.mock("../../../platform/safe-area", async () => {
   const { createContext, useContext } = await import("react");
   const Context = createContext({ top: 0, right: 0, bottom: 24, left: 0 });
   return {
@@ -162,7 +166,7 @@ vi.mock("../AdaptiveWorkspaceLayout", () => ({
     startNewTask: () => undefined,
   }),
 }));
-vi.mock("@react-navigation/native", () => ({ useIsFocused: () => true }));
+vi.mock("@react-navigation/core", () => ({ useIsFocused: () => true }));
 vi.mock("../adaptive-workspace-context", () => ({
   useAdaptiveWorkspaceLayout: () => ({ openWorkspaceTab: mocks.openWorkspaceTab }),
 }));

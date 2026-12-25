@@ -1,9 +1,9 @@
-import { Linking } from "react-native";
+import { Linking } from "@bake-native/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { tryOpenExternalUrl, tryOpenWebLink } from "./openExternalUrl";
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   Linking: { openURL: vi.fn() },
 }));
 

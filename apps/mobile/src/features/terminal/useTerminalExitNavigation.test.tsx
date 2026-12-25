@@ -1,33 +1,22 @@
-import * as NodeModule from "node:module";
 import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
 const harness = vi.hoisted(() => ({ navigation: undefined as unknown }));
 
-vi.mock("@react-navigation/native", async () => {
-  const { createRequire } = await import("node:module");
-  const requireNavigation = createRequire(
-    createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-  );
+vi.mock("@react-navigation/core", async () => {
+  const { StackActions } =
+    await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
   return {
-    StackActions: requireNavigation("@react-navigation/routers").StackActions,
+    StackActions,
     useNavigation: () => harness.navigation,
   };
 });
 
 import { useTerminalExitNavigation } from "./useTerminalExitNavigation";
 
-const requireNavigation = NodeModule.createRequire(
-  NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-);
-const { StackRouter, StackActions, CommonActions } = requireNavigation(
-  "@react-navigation/routers",
-) as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-  StackActions: typeof import("@react-navigation/native").StackActions;
-  CommonActions: typeof import("@react-navigation/native").CommonActions;
-};
+const { StackRouter, StackActions, CommonActions } =
+  await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
 
 type Action = Parameters<ReturnType<typeof StackRouter>["getStateForAction"]>[1];
 

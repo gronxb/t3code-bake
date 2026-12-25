@@ -12,10 +12,10 @@ const state = vi.hoisted(() => ({
   refreshedBranches: [] as { name: string }[],
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ goBack: () => {} }),
 }));
 vi.mock("../../../components/ui/SheetHeader", () => ({ SheetHeader: () => null }));

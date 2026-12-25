@@ -65,9 +65,9 @@ const harness = vi.hoisted(() => ({
   })(),
 }));
 
-vi.mock("react-native", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
 
-vi.mock("expo-file-system", () => ({
+vi.mock("../platform/file-system", () => ({
   Directory: harness.draftFile.Directory,
   File: harness.draftFile.File,
   Paths: { document: "/documents" },

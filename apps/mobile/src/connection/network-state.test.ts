@@ -6,8 +6,8 @@ import * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import type * as Network from "expo-network";
-import type { AppStateStatus } from "react-native";
+import type * as Network from "../platform/network";
+import type { AppStateStatus } from "@bake-native/react";
 
 import { createMobileNetworkState, type MobileNetworkAdapter } from "./network-state";
 

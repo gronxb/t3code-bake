@@ -44,7 +44,7 @@ vi.mock("../../state/session", () => ({
   useEnvironmentScope: () => true,
   usePreparedConnection: () => Option.some(mocks.connection),
 }));
-vi.mock("react-native", () => ({
+vi.mock("../../platform/views", () => ({
   View: (props: { children?: ReactNode }) => <div>{props.children}</div>,
   ScrollView: (props: { children?: ReactNode }) => <div>{props.children}</div>,
   TextInput: ({
@@ -63,7 +63,7 @@ vi.mock("react-native", () => ({
     />
   ),
 }));
-vi.mock("expo-speech", () => ({ getAvailableVoicesAsync: async () => [] }));
+vi.mock("../../platform/absent/speech", () => ({ getAvailableVoicesAsync: async () => [] }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({
     children,

@@ -6,11 +6,11 @@ const mocks = vi.hoisted(() => ({
   setStringAsync: vi.fn(),
 }));
 
-vi.mock("expo-clipboard", () => ({
+vi.mock("../platform/clipboard", () => ({
   setStringAsync: mocks.setStringAsync,
 }));
 
-vi.mock("expo-haptics", () => ({
+vi.mock("../platform/haptics", () => ({
   ImpactFeedbackStyle: {
     Light: "light",
   },

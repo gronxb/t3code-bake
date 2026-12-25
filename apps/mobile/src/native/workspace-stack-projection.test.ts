@@ -1,5 +1,5 @@
-import * as NodeModule from "node:module";
-import type { ParamListBase, StackNavigationState } from "@react-navigation/native";
+import { StackRouter } from "@react-navigation/core";
+import type { ParamListBase, StackNavigationState } from "@react-navigation/core";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -15,13 +15,6 @@ import {
   reconcileStackScreens,
   type CollapsedSplitColumn,
 } from "./workspace-stack-projection";
-
-const requireNavigation = NodeModule.createRequire(
-  NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-);
-const { StackRouter } = requireNavigation("@react-navigation/routers") as {
-  StackRouter: typeof import("@react-navigation/native").StackRouter;
-};
 
 const home = { key: "home", name: "Home" };
 const thread = { key: "thread", name: "Thread", params: { threadId: "draft-thread" } };

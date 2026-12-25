@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   notificationAsync: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock("expo-haptics", () => ({
+vi.mock("../platform/haptics", () => ({
   NotificationFeedbackType: { Success: "success", Error: "error" },
   notificationAsync: mocks.notificationAsync,
 }));

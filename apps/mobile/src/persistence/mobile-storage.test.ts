@@ -18,8 +18,8 @@ const { values, getItemAsync, setItemAsync, uuidv4 } = vi.hoisted(() => {
   };
 });
 
-vi.mock("expo-secure-store", () => ({ getItemAsync, setItemAsync }));
-vi.mock("expo-crypto", () => ({ randomUUID: uuidv4 }));
+vi.mock("../platform/secure-store", () => ({ getItemAsync, setItemAsync }));
+vi.mock("../platform/crypto", () => ({ randomUUID: uuidv4 }));
 
 import "../lib/uuid";
 

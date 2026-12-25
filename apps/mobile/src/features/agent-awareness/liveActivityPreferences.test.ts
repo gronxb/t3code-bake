@@ -17,21 +17,21 @@ import { CloudEnvironmentLinkError } from "../cloud/linkEnvironment";
 import { setLiveActivityUpdatesEnabled } from "./liveActivityPreferences";
 import { updateAgentAwarenessRegistrationPreferences } from "./remoteRegistration";
 
-vi.mock("expo-secure-store", () => ({
+vi.mock("../../platform/secure-store", () => ({
   deleteItemAsync: vi.fn(),
   getItemAsync: vi.fn(),
   setItemAsync: vi.fn(),
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("../../platform/host-platform", () => ({
   Platform: { OS: "ios" },
 }));
 
-vi.mock("expo-constants", () => ({
+vi.mock("../../platform/constants", () => ({
   default: { expoConfig: {} },
 }));
 
-vi.mock("expo-device", () => ({}));
+vi.mock("../../platform/device", () => ({}));
 
 vi.mock("./remoteRegistration", () => ({
   updateAgentAwarenessRegistrationPreferences: vi.fn(() => Effect.void),

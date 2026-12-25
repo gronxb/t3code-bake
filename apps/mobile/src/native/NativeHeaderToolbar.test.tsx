@@ -1,4 +1,4 @@
-import type { NativeStackHeaderItem } from "@react-navigation/native-stack";
+import type { NativeStackHeaderItem } from "../platform/native-stack";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vite-plus/test";
@@ -18,7 +18,7 @@ const harness = vi.hoisted(() => ({
 
 // Native headers retain the actions materialized when navigation applies options. Like React
 // Navigation, the header renders again only when the options are no longer shallowly equal.
-vi.mock("@react-navigation/native", async () => {
+vi.mock("@react-navigation/core", async () => {
   // vi.mock factories run before the file's imports.
   const { createContext, use } = await vi.importActual<typeof import("react")>("react");
   const navigation = {

@@ -23,11 +23,11 @@ const native = vi.hoisted(() => ({
     vi.fn<(uri: string, url: string, options: UploadOptions) => Promise<{ status: number }>>(),
 }));
 
-vi.mock("react-native", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: (atom: Parameters<typeof appAtomRegistry.get>[0]) => appAtomRegistry.get(atom),
 }));
-vi.mock("expo-file-system", () => {
+vi.mock("../platform/file-system", () => {
   const uriOf = (parent: string | { uri: string }) =>
     typeof parent === "string" ? parent : parent.uri;
   class Directory {

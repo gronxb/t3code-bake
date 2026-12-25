@@ -1,4 +1,4 @@
-import { initializeGT } from "gt-react-native/testing";
+import { initializeGT } from "gt-react/testing";
 
 import { DEFAULT_LOCALE } from "./locales";
 

@@ -5,8 +5,10 @@ const native = vi.hoisted(() => ({
   listeners: new Set<(enabled: boolean) => void>(),
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("@bake-native/react", () => ({
   AppState: { currentState: "active", addEventListener: vi.fn() },
+}));
+vi.mock("../platform/react-native-gaps", () => ({
   AccessibilityInfo: {
     addEventListener: (_event: string, listener: (enabled: boolean) => void) => {
       native.listeners.add(listener);

@@ -15,17 +15,14 @@ const { Slot, sharing, created } = vi.hoisted(() => ({
   sharing: { messages: [] as Array<{ status: "pending" | "dismissed" }> },
 }));
 
-vi.mock("react-native", () => ({
-  Platform: { OS: "ios" },
-  ScrollView: Slot,
-  View: Slot,
-  Share: {},
-}));
-vi.mock("@react-navigation/native", () => ({
+vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../platform/views", () => ({ ScrollView: Slot, View: Slot }));
+vi.mock("../../platform/share", () => ({ Share: {} }));
+vi.mock("@react-navigation/core", () => ({
   useNavigation: () => ({ goBack: () => {} }),
   usePreventRemove: () => {},
 }));
-vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
+vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: (atom: { value: unknown }, select?: (value: unknown) => unknown) =>
     select
