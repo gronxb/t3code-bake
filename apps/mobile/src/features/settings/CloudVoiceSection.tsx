@@ -183,9 +183,9 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
   const activeModel = active?.provider === "openrouter" ? active.model : undefined;
   // The model is chosen on this page once OpenRouter is set up; it starts at the default.
   const routedModel = activeModel ?? DEFAULT_OPENROUTER_TRANSCRIPTION_MODEL;
-  const enable = (commit: () => void) => {
+  const enable = async (commit: () => Promise<void>) => {
     try {
-      commit();
+      await commit();
     } catch {
       Dialog.alert(
         gt`Could not enable cloud dictation`,
@@ -229,7 +229,7 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
       return;
     }
     setSaving(false);
-    if (commit) enable(commit);
+    if (commit) await enable(commit);
     reload();
     onClose();
   };
@@ -295,7 +295,7 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
                       message: gt`${{ disclosure: cloudSpeechDisclosure(provider, environment.label, messages) }} Select This device to stop sharing.`,
                       confirmText: gt`Use ${{ provider: label }}`,
                       onConfirm: () =>
-                        enable(
+                        void enable(
                           pendingCloudVoiceChoice(id, provider, routed ? routedModel : undefined),
                         ),
                     });
@@ -313,7 +313,7 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
                 disabled={saving}
                 onChange={(next) => {
                   if (next !== activeModel)
-                    enable(() => chooseVoiceDestination(id, "openrouter", next));
+                    void enable(() => chooseVoiceDestination(id, "openrouter", next));
                 }}
               />
             ) : (
@@ -354,7 +354,7 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
       if (!routedReady) return;
       if (credential !== undefined && keyChanged)
         return void changeKey(provider, credential, routedModel);
-      if (!isActive) enable(() => chooseVoiceDestination(id, provider, routedModel));
+      if (!isActive) void enable(() => chooseVoiceDestination(id, provider, routedModel));
       onClose();
     };
     const submit = () => {
@@ -383,7 +383,7 @@ export function CloudVoiceSheet({ environment, active, onClose }: Props & { onCl
                   onSignedIn={() => {
                     reload();
                     if (editing.enable)
-                      enable(pendingCloudVoiceChoice(id, "openrouter", routedModel));
+                      void enable(pendingCloudVoiceChoice(id, "openrouter", routedModel));
                     onClose();
                   }}
                 />

@@ -1,4 +1,4 @@
-import { absent } from "./errors";
+import { absent, NotInThisVersionError } from "./errors";
 
 export interface Voice {
   readonly identifier: string;
@@ -8,10 +8,16 @@ export interface Voice {
 }
 export interface SpeechOptions {
   readonly onError?: (error: Error) => void;
-  readonly [option: string]: any;
+  readonly voice?: string;
+  readonly language?: string;
+  readonly rate?: number;
+  readonly useApplicationAudioSession?: boolean;
+  readonly onBoundary?: (event: { readonly charIndex: number }) => void;
+  readonly onDone?: () => void;
+  readonly onStopped?: () => void;
 }
 export function speak(_text: string, options?: SpeechOptions): void {
-  options?.onError?.(new Error("Reading aloud is not in this version."));
+  options?.onError?.(new NotInThisVersionError("Reading aloud"));
 }
 export const resume: () => Promise<void> = absent("Reading aloud");
 export const pause = async (): Promise<void> => {};

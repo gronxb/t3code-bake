@@ -20,23 +20,31 @@ export async function readVoiceGrant() {
   try {
     const raw = await SecureStore.getItemAsync(key, deviceOnly);
     const grant = raw ? decodeGrant(raw) : null;
-    return grant && markerFile().textSync() === grant.id ? grant : null;
+    return grant && (await markerFile().text()) === grant.id ? grant : null;
   } catch {
     return null;
   }
 }
 
-export function writeVoiceGrant(grant: VoiceGrant | null) {
+async function store(grant: VoiceGrant | null) {
   try {
-    markerFile().writeSync(grant?.id ?? "");
+    await markerFile().write(grant?.id ?? "");
   } catch (cause) {
-    SecureStore.setItem(key, "null", deviceOnly);
+    await SecureStore.setItemAsync(key, "null", deviceOnly);
     if (grant) throw cause;
     return;
   }
   try {
-    SecureStore.setItem(key, JSON.stringify(grant), deviceOnly);
+    await SecureStore.setItemAsync(key, JSON.stringify(grant), deviceOnly);
   } catch (cause) {
     if (grant) throw cause;
   }
+}
+
+// Two choices that mix their writes could leave the stores naming different grants.
+let writing: Promise<void> = Promise.resolve();
+export function writeVoiceGrant(grant: VoiceGrant | null): Promise<void> {
+  const written = writing.then(() => store(grant));
+  writing = written.catch(() => {});
+  return written;
 }

@@ -264,7 +264,7 @@ function PreviewStreamDocumentView({
   readonly onStreaming: () => void;
   readonly onRecoverProcess: () => boolean;
 }) {
-  const webView = useRef<WebView<object>>(null);
+  const webView = useRef<WebView>(null);
   const gt = useGT();
   const messages = useMessages();
   const active = useRef(false);
@@ -389,7 +389,7 @@ function PreviewStreamDocumentView({
         </View>
       ) : null}
       <View className="relative flex-1">
-        <WebView<object>
+        <WebView
           ref={webView}
           source={source}
           originWhitelist={["*"]}

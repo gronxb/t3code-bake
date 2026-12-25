@@ -1,8 +1,9 @@
-import { useEffectEvent, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable } from "../../platform/views";
 import { StyleSheet } from "@bake-native/react";
 import { Gesture, GestureDetector } from "../../platform/gestures";
+import { TouchTrack } from "../../lib/touchTrack";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 
 const MAX_INLINE_ZOOM = 6;
@@ -42,12 +43,14 @@ export function ZoomableImagePressable(props: ZoomableImagePressableProps) {
 
 function IosZoomableImagePressable({
   children,
-  onTouchStart,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
   onPress,
   onLayout,
   ...pressableProps
 }: ZoomableImagePressableProps) {
-  const gestured = useRef(false);
+  const [touches] = useState(() => new TouchTrack());
   const layoutSize = useRef<Size | null>(null);
   const zoom = useSharedValue(FIT);
   const size = useSharedValue<Size>({ width: 0, height: 0 });
@@ -55,9 +58,7 @@ function IosZoomableImagePressable({
   const pinchStart = useSharedValue({ zoom: FIT, focalX: 0, focalY: 0, scale: 1, pointers: 0 });
   const panStart = useSharedValue({ zoom: FIT, translationX: 0, translationY: 0 });
 
-  const markGestured = useEffectEvent(() => {
-    gestured.current = true;
-  });
+  const markGestured = () => touches.markGesture();
   const [gesture] = useState(() => {
     // Focal points arrive in the untransformed frame; the transform is about its center.
     const pinch = Gesture.Pinch()
@@ -151,13 +152,20 @@ function IosZoomableImagePressable({
     <GestureDetector gesture={gesture}>
       <Pressable
         {...pressableProps}
-        onTouchStart={(event) => {
-          gestured.current = event.nativeEvent.touches.length > 1;
-          onTouchStart?.(event);
+        onPointerDown={(event) => {
+          touches.down(event.pointerId);
+          onPointerDown?.(event);
+        }}
+        onPointerUp={(event) => {
+          touches.up(event.pointerId, performance.now());
+          onPointerUp?.(event);
+        }}
+        onPointerCancel={(event) => {
+          touches.up(event.pointerId, performance.now());
+          onPointerCancel?.(event);
         }}
         onPress={(event) => {
-          // Accessibility activation carries no touch identifier and no gesture.
-          if (typeof event.nativeEvent.identifier === "number" && gestured.current) return;
+          if (touches.endsGesture(performance.now())) return;
           onPress?.(event);
         }}
         onLayout={(event) => {

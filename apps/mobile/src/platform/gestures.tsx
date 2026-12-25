@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentType, type ReactElement } fr
 
 import { Dynamic } from "./Dynamic";
 import { panDecision, velocityOf, type PanConfig, type PointerSample } from "./pan-recognizer";
+import { PinchTracker } from "./pinch-recognizer";
 
 export const GestureHandlerRootView = (props: ViewProps) => <View {...props} />;
 
@@ -21,26 +22,40 @@ export interface PanEvent {
   readonly pointerType: number;
   readonly canceled: boolean;
 }
-type Callback = (event: PanEvent, success: boolean) => void;
+/** The focal point is in the view's own coordinates. */
+export interface PinchEvent {
+  readonly focalX: number;
+  readonly focalY: number;
+  readonly scale: number;
+  readonly numberOfPointers: number;
+}
+type Callback<Event> = (event: Event, success: boolean) => void;
+interface GestureManager {
+  /** Gives the gesture up until the pointers are lifted. */
+  fail(): void;
+}
+type TouchCallback = (event: { readonly numberOfTouches: number }, manager: GestureManager) => void;
 
-interface GestureConfig extends PanConfig {
-  readonly kind: "pan" | "tap" | "hover" | "native";
+interface GestureConfig<Event = PanEvent> extends PanConfig {
+  readonly kind: "pan" | "tap" | "hover" | "native" | "pinch";
   readonly enabled?: boolean;
   /** Milliseconds a pointer must rest before a drag starts. */
   readonly hold?: number;
-  readonly onBegin?: Callback;
-  readonly onStart?: Callback;
-  readonly onUpdate?: Callback;
-  readonly onEnd?: Callback;
-  readonly onFinalize?: Callback;
+  /** Runs for every pointer that is pressed. */
+  readonly onTouchesDown?: TouchCallback;
+  readonly onBegin?: Callback<Event>;
+  readonly onStart?: Callback<Event>;
+  readonly onUpdate?: Callback<Event>;
+  readonly onEnd?: Callback<Event>;
+  readonly onFinalize?: Callback<Event>;
 }
 
 type Range = number | readonly [number, number];
 
-class GestureBuilder {
-  constructor(readonly config: GestureConfig) {}
-  private with(change: Partial<GestureConfig>) {
-    return new GestureBuilder({ ...this.config, ...change });
+class GestureBuilder<Event = PanEvent> {
+  constructor(readonly config: GestureConfig<Event>) {}
+  private with(change: Partial<GestureConfig<Event>>) {
+    return new GestureBuilder<Event>({ ...this.config, ...change });
   }
   enabled = (enabled: boolean) => this.with({ enabled });
   minDistance = (minDistance: number) => this.with({ minDistance });
@@ -49,11 +64,12 @@ class GestureBuilder {
   failOffsetX = (failOffsetX: Range) => this.with({ failOffsetX });
   failOffsetY = (failOffsetY: Range) => this.with({ failOffsetY });
   activateAfterLongPress = (hold: number) => this.with({ hold });
-  onBegin = (onBegin: Callback) => this.with({ onBegin });
-  onStart = (onStart: Callback) => this.with({ onStart });
-  onUpdate = (onUpdate: Callback) => this.with({ onUpdate });
-  onEnd = (onEnd: Callback) => this.with({ onEnd });
-  onFinalize = (onFinalize: Callback) => this.with({ onFinalize });
+  onTouchesDown = (onTouchesDown: TouchCallback) => this.with({ onTouchesDown });
+  onBegin = (onBegin: Callback<Event>) => this.with({ onBegin });
+  onStart = (onStart: Callback<Event>) => this.with({ onStart });
+  onUpdate = (onUpdate: Callback<Event>) => this.with({ onUpdate });
+  onEnd = (onEnd: Callback<Event>) => this.with({ onEnd });
+  onFinalize = (onFinalize: Callback<Event>) => this.with({ onFinalize });
   // True here without a setting: one thread, and a captured pointer reports outside its view too.
   runOnJS = (_value: boolean) => this;
   shouldCancelWhenOutside = (_value: false) => this;
@@ -61,19 +77,29 @@ class GestureBuilder {
   cancelsTouchesInView = (_value: false) => this;
 }
 
-export type AnyGesture = GestureBuilder | { readonly gestures: ReadonlyArray<GestureBuilder> };
+interface GestureSet {
+  readonly gestures: ReadonlyArray<GestureBuilder>;
+  readonly pinch?: GestureBuilder<PinchEvent>;
+}
+export type AnyGesture = GestureBuilder | GestureSet;
 
-// Missing, so its user (ZoomableImagePressable) does not compile yet: Pinch and Simultaneous.
 export const Gesture = {
   Pan: () => new GestureBuilder({ kind: "pan" }),
   Tap: () => new GestureBuilder({ kind: "tap" }),
   Hover: () => new GestureBuilder({ kind: "hover" }),
   /** The first gesture that starts wins. */
-  Exclusive: (...gestures: ReadonlyArray<GestureBuilder>) => ({ gestures }),
+  Exclusive: (...gestures: ReadonlyArray<GestureBuilder>): GestureSet => ({ gestures }),
+  /** Two or more fingers. It runs beside a drag, so it is given with one: see `Simultaneous`. */
+  Pinch: () => new GestureBuilder<PinchEvent>({ kind: "pinch" }),
+  Simultaneous: (pinch: GestureBuilder<PinchEvent>, pan: GestureBuilder): GestureSet => ({
+    gestures: [pan],
+    pinch,
+  }),
 };
 
 export function usePanGesture(
   config: PanConfig & {
+    readonly enabled?: boolean;
     readonly onBegin?: (event: PanEvent) => void;
     readonly onUpdate?: (event: PanEvent) => void;
     readonly onDeactivate?: (event: PanEvent) => void;
@@ -96,7 +122,10 @@ interface PointerEventLike {
   readonly pointerType: string;
   readonly clientX: number;
   readonly clientY: number;
-  readonly currentTarget: { setPointerCapture?(id: number): void };
+  readonly currentTarget: {
+    setPointerCapture?(id: number): void;
+    getBoundingClientRect(): { readonly left: number; readonly top: number };
+  };
 }
 
 interface Press {
@@ -105,7 +134,7 @@ interface Press {
   readonly target: PointerEventLike["currentTarget"];
   readonly pointerType: number;
   readonly pan?: GestureConfig;
-  readonly tap?: GestureConfig;
+  tap?: GestureConfig;
   samples: Array<PointerSample>;
   state: "waiting" | "dragging" | "failed";
   timer?: ReturnType<typeof setTimeout>;
@@ -132,6 +161,8 @@ export function GestureDetector(props: {
   readonly children: ReactElement<ViewProps, ComponentType<ViewProps>>;
 }) {
   const press = useRef<Press | null>(null);
+  const [fingers] = useState(() => new PinchTracker());
+  const origin = useRef({ left: 0, top: 0 });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a view that is gone must not start a drag
   useEffect(() => () => clearTimeout(press.current?.timer), []);
 
@@ -141,6 +172,8 @@ export function GestureDetector(props: {
   const pan = active("pan");
   const tap = active("tap");
   const hover = active("hover");
+  const pinched = "gestures" in props.gesture ? props.gesture.pinch?.config : undefined;
+  const pinch = pinched?.enabled === false ? undefined : pinched;
 
   const begin = (current: Press) => {
     current.state = "dragging";
@@ -148,8 +181,30 @@ export function GestureDetector(props: {
     current.pan?.onStart?.(describePress(current), true);
   };
 
+  const describePinch = (): PinchEvent => {
+    const { x, y, ...rest } = fingers.describe();
+    return { focalX: x - origin.current.left, focalY: y - origin.current.top, ...rest };
+  };
+
+  const failPan = (current: Press) => {
+    const dragged = current.state === "dragging";
+    current.state = "failed";
+    clearTimeout(current.timer);
+    if (dragged) current.pan?.onEnd?.(describePress(current, true), false);
+  };
+
+  const touchDown = (current: Press) =>
+    current.pan?.onTouchesDown?.(
+      { numberOfTouches: Math.max(1, fingers.ids.length) },
+      { fail: () => failPan(current) },
+    );
+
   const down = (event: PointerEventLike) => {
-    if (press.current) return;
+    if (pinch) fingers.down(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (press.current) {
+      if (press.current.state !== "failed") touchDown(press.current);
+      return;
+    }
     const start = { x: event.clientX, y: event.clientY, time: performance.now() };
     const current: Press = {
       id: event.pointerId,
@@ -162,6 +217,8 @@ export function GestureDetector(props: {
       state: "waiting",
     };
     press.current = current;
+    touchDown(current);
+    if (current.state === "failed") return;
     pan?.onBegin?.(describePress(current), true);
     if (pan?.hold !== undefined) {
       current.timer = setTimeout(() => {
@@ -170,7 +227,18 @@ export function GestureDetector(props: {
     } else if (pan && panDecision(0, 0, pan) === "start") begin(current);
   };
 
+  const movePinch = (event: PointerEventLike) => {
+    const step = fingers.move(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (step === "start") {
+      origin.current = event.currentTarget.getBoundingClientRect();
+      for (const id of fingers.ids) event.currentTarget.setPointerCapture?.(id);
+      if (press.current) press.current.tap = undefined;
+      pinch?.onStart?.(describePinch(), true);
+    } else if (step === "update") pinch?.onUpdate?.(describePinch(), true);
+  };
+
   const move = (event: PointerEventLike) => {
+    movePinch(event);
     const current = press.current;
     if (current?.id !== event.pointerId || current.state === "failed") return;
     const x = event.clientX - current.start.x;
@@ -195,9 +263,30 @@ export function GestureDetector(props: {
     if (current.state === "dragging") current.pan?.onUpdate?.(describePress(current), true);
   };
 
+  const finishPinch = (event: PointerEventLike, canceled: boolean) => {
+    const last = fingers.active ? describePinch() : null;
+    if (!fingers.up(event.pointerId) || !last) return;
+    pinch?.onEnd?.(last, !canceled);
+    pinch?.onFinalize?.(last, !canceled);
+  };
+
   const finish = (event: PointerEventLike, canceled: boolean) => {
+    finishPinch(event, canceled);
     const current = press.current;
     if (current?.id !== event.pointerId) return;
+    const other = fingers.pointer;
+    if (other && !canceled && current.state === "dragging") {
+      // The finger that stays goes on with the drag, from where the drag is.
+      const { translationX, translationY } = describePress(current);
+      const time = performance.now();
+      press.current = {
+        ...current,
+        id: other.id,
+        start: { x: other.x - translationX, y: other.y - translationY, time },
+        samples: [{ x: other.x, y: other.y, time }],
+      };
+      return;
+    }
     press.current = null;
     clearTimeout(current.timer);
     const result = describePress(current, canceled);
@@ -225,7 +314,7 @@ export function GestureDetector(props: {
       as={Child}
       key={key ?? undefined}
       {...own}
-      {...((pan || tap) && {
+      {...((pan || tap || pinch) && {
         onPointerDown: (event: PointerEvent) => {
           own.onPointerDown?.(event);
           down(event);

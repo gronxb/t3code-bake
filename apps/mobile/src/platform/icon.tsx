@@ -5,6 +5,8 @@ export interface IconProps {
   readonly size?: number;
   readonly color?: string;
   readonly strokeWidth?: number;
+  /** Fills the shapes of an outline icon, which are empty without it. */
+  readonly fill?: string;
   readonly style?: StyleProp<ViewStyle>;
   readonly className?: string;
   readonly accessibilityLabel?: string;
@@ -14,7 +16,7 @@ export type Icon = (props: IconProps) => ReactNode;
 
 /** An icon on a 24 by 24 grid, drawn as lines or as filled shapes. */
 export const createIcon = (kind: "outline" | "filled", paths: ReadonlyArray<string>): Icon =>
-  function LineIcon({ size = 24, color = "#000000", strokeWidth = 2, ...props }) {
+  function LineIcon({ size = 24, color = "#000000", strokeWidth = 2, fill = "none", ...props }) {
     return (
       <View
         className={props.className}
@@ -32,7 +34,7 @@ export const createIcon = (kind: "outline" | "filled", paths: ReadonlyArray<stri
               <path
                 key={d}
                 d={d}
-                fill="none"
+                fill={fill}
                 stroke={color}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"

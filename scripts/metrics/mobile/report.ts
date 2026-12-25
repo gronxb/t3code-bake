@@ -5,7 +5,7 @@ import * as Schema from "effect/Schema";
 import { frameStats } from "../../mobile-behavior/grade.ts";
 import { MachineState, median, percentile, round, slope, topCounts } from "../core/report.ts";
 
-/** One perf window as the probe's `perfStop` returns it (see behavior-probe.ts). */
+/** One perf window as upstream's probe returns it from `perfStop`. The port has no probe yet. */
 export interface PerfWindow {
   readonly startedAt: number;
   readonly inputs: ReadonlyArray<{ readonly kind: string; readonly at: number }>;

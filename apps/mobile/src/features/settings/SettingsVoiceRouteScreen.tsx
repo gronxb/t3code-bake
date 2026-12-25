@@ -4,7 +4,10 @@ import { type M, msg, useGT, useMessages, type Msg } from "gt-react";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "../../platform/absent/audio";
+import {
+  getRecordingPermissionsAsync,
+  requestRecordingPermissionsAsync,
+} from "../../platform/absent/audio";
 import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
 import { Linking, useWindowDimensions } from "@bake-native/react";
@@ -132,9 +135,9 @@ const UNAVAILABLE_EXPLANATION =
         "Dictation on this device needs iOS 26 or later, a supported device, and a supported language. Your keyboard’s dictation is separate.",
       );
 
-function saveDestination(id: EnvironmentId | null, m: M) {
+async function saveDestination(id: EnvironmentId | null, m: M) {
   try {
-    chooseVoiceDestination(id);
+    await chooseVoiceDestination(id);
   } catch {
     Dialog.alert(
       m(msg("Could not save transcription choice")),

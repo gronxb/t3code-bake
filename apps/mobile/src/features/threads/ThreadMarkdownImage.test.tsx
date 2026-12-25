@@ -254,14 +254,21 @@ it("does not open the preview when a touch on the inline image pinches or pans i
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const root = createRoot(document.createElement("div"));
   const onPressPreview = vi.fn();
-  const touch = (fingers: number) =>
-    act(async () =>
-      harness.pressable.onTouchStart?.({
-        nativeEvent: { touches: Array.from({ length: fingers }, () => ({})) },
-      }),
-    );
+  let fingers = 0;
+  const touch = (pointerId: number) =>
+    act(async () => {
+      fingers = pointerId;
+      harness.pressable.onPointerDown?.({ pointerId });
+    });
+  const lift = () => {
+    for (; fingers > 0; fingers -= 1) harness.pressable.onPointerUp?.({ pointerId: fingers });
+  };
+  const press = () => harness.pressable.onPress?.({ nativeEvent: {} });
   const release = () =>
-    act(async () => harness.pressable.onPress?.({ nativeEvent: { identifier: 1 } }));
+    act(async () => {
+      lift();
+      press();
+    });
   try {
     await act(async () => root.render(markdownImage("hero", onPressPreview)));
     await touch(1);
@@ -279,10 +286,15 @@ it("does not open the preview when a touch on the inline image pinches or pans i
     expect(onPressPreview).toHaveBeenCalledOnce();
 
     // VoiceOver activation has no touch, so an earlier pinch must not swallow it.
+    await touch(1);
     await touch(2);
-    await act(async () => harness.pressable.onPress?.({ nativeEvent: {} }));
+    await act(async () => lift());
+    const later = performance.now() + 1_000;
+    vi.spyOn(performance, "now").mockReturnValue(later);
+    await act(async () => press());
     expect(onPressPreview).toHaveBeenCalledTimes(2);
   } finally {
+    vi.restoreAllMocks();
     await act(async () => root.unmount());
   }
 });

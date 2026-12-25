@@ -15,7 +15,7 @@ import { isFileResponseMismatch } from "../lib/attachmentDownload";
 import { pdfInitialPage, pdfLinkUrl, preparePdfPreview } from "../lib/pdfPreview";
 import { tryOpenExternalUrl } from "../lib/openExternalUrl";
 import { ControlPill } from "./ui/ControlPill";
-import type { PdfPreviewProps } from "./PdfPreview";
+import type { PdfPreviewProps } from "./PdfPreview.types";
 
 const preparedPdfAtom = Atom.family((uri: string) =>
   Atom.make(
@@ -53,7 +53,7 @@ export function PdfPreview(props: PdfPreviewProps) {
   const [retried, setRetried] = useState<{ readonly from: string; readonly uri: string } | null>(
     null,
   );
-  const uri = retried?.from === props.uri ? retried.uri : props.uri;
+  const uri = retried !== null && retried.from === props.uri ? retried.uri : props.uri;
   return (
     <PdfPreviewSession
       key={uri}

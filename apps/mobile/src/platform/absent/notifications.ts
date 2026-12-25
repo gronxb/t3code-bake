@@ -10,7 +10,7 @@ export interface Notification {
       readonly body: string | null;
       readonly data: Record<string, unknown>;
     };
-    readonly trigger: any;
+    readonly trigger: unknown;
   };
 }
 export interface NotificationResponse {
@@ -44,7 +44,11 @@ interface Permissions {
 }
 export const getPermissionsAsync = async (): Promise<Permissions> => DENIED;
 export const requestPermissionsAsync = async (_options?: object): Promise<Permissions> => DENIED;
-export const setNotificationHandler = (_handler: object | null): void => {};
+export const setNotificationHandler = (
+  _handler: {
+    readonly handleNotification: (notification: Notification) => Promise<NotificationBehavior>;
+  } | null,
+): void => {};
 export const addNotificationResponseReceivedListener = (
   _listener: (response: NotificationResponse) => void,
 ) => NO_SUBSCRIPTION;

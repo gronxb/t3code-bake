@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from "@bake-native/react";
 
+import { absent, NotInThisVersionError } from "./absent/errors";
 
 export interface ImageSource {
   readonly uri?: string;
@@ -19,21 +20,25 @@ export interface ImageRef extends ImageSource {
   readonly uri: string;
   readonly width: number;
   readonly height: number;
+  release(): void;
 }
 type Source = ImageSource | string | number | null;
 export interface ImageLoadEventData {
   readonly source: { readonly width: number; readonly height: number; readonly url: string };
 }
 
-export interface ImageProps
-  extends Omit<HostImageProps, "source" | "resizeMode" | "style" | "onLoad" | "onError"> {
+export interface ImageProps extends Omit<
+  HostImageProps,
+  "source" | "resizeMode" | "style" | "onLoad" | "onError"
+> {
   readonly source?: Source;
   readonly style?: StyleProp<ViewStyle>;
   readonly contentFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   readonly resizeMode?: "cover" | "contain" | "stretch" | "center";
   readonly placeholder?: Source;
-  readonly onLoad?: (event: any) => void;
-  readonly onError?: (event: any) => void;
+  // Engine gap (#1170): on a phone the event does not tell the picture's size.
+  readonly onLoad?: (event: unknown) => void;
+  readonly onError?: (event: unknown) => void;
   readonly onLoadStart?: () => void;
   readonly onLoadEnd?: () => void;
   readonly pointerEvents?: "auto" | "none";
@@ -122,11 +127,25 @@ export const Image = Object.assign(ImageView, {
    * Upstream decodes a picture before it is shown. BakeNative decodes when it draws, and does not
    * tell a picture's size, so this hands the source back.
    */
-  async loadAsync(source: Source, _options?: object): Promise<ImageRef> {
+  async loadAsync(
+    source: Source,
+    options?: { readonly maxWidth?: number; readonly maxHeight?: number },
+  ): Promise<ImageRef> {
+    // Engine gap (#1170): no module makes a picture smaller, and the whole one is no answer.
+    if (options?.maxWidth !== undefined || options?.maxHeight !== undefined)
+      throw new NotInThisVersionError("Making a picture smaller");
     const uri = uriOf(source);
     if (!uri) throw new Error("The picture has no address");
-    return { width: 0, height: 0, ...(typeof source === "object" ? source : null), uri };
+    const known = typeof source === "object" ? source : null;
+    return { width: 0, height: 0, ...known, uri, release() {} };
   },
+  resolveAssetSource(source: Source): { readonly uri: string } | null {
+    const uri = uriOf(source);
+    return uri ? { uri } : null;
+  },
+  // Engine gap (#1170): the host's picture cache cannot be written or read by a key.
+  writeToCacheAsync: absent("Storing a picture"),
+  getCachePathAsync: async (_cacheKey: string): Promise<string | null> => null,
   async prefetch(_urls: string | string[], _options?: unknown): Promise<boolean> {
     return false;
   },

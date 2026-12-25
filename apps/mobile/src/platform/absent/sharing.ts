@@ -12,6 +12,7 @@ export interface SharePayload {
   readonly shareType: string;
   readonly value: string;
   readonly mimeType?: string;
+  readonly originalName?: string | null;
 }
 export type ResolvedSharePayload = SharePayload & {
   readonly contentUri: string | null;

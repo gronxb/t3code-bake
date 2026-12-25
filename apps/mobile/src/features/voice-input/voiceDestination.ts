@@ -50,6 +50,7 @@ export const voiceGrantAtom = Atom.make((get) => {
 });
 
 let choiceRevision = 0;
+let latestChoice: object | undefined;
 
 type CloudDestination = Extract<VoiceTranscriptionDestination, { kind: "cloud" }>;
 /** OpenRouter has no default model, so a cloud choice without one is no choice at all. */
@@ -63,12 +64,14 @@ function cloudVoiceDestination(
   return { kind: "cloud", environmentId, provider };
 }
 
-export function chooseVoiceDestination(
+export async function chooseVoiceDestination(
   environmentId: EnvironmentId | null,
   provider?: CloudSpeechProvider,
   model?: CloudSpeechModelId,
-) {
+): Promise<void> {
   choiceRevision++;
+  const thisChoice = {};
+  latestChoice = thisChoice;
   // A failed change must not leave the old destination armed in this session.
   appAtomRegistry.set(choice, null);
   const destination: VoiceTranscriptionDestination | null =
@@ -78,8 +81,8 @@ export function chooseVoiceDestination(
         ? cloudVoiceDestination(environmentId, provider, model)
         : { kind: "environment", environmentId };
   const grant: VoiceGrant | null = destination && { id: uuidv4(), destination };
-  writeVoiceGrant(grant);
-  appAtomRegistry.set(choice, grant);
+  await writeVoiceGrant(grant);
+  if (latestChoice === thisChoice) appAtomRegistry.set(choice, grant);
 }
 
 export function pendingCloudVoiceChoice(
@@ -88,8 +91,8 @@ export function pendingCloudVoiceChoice(
   model?: CloudSpeechModelId,
 ) {
   const revision = ++choiceRevision;
-  return () => {
-    if (revision === choiceRevision) chooseVoiceDestination(id, provider, model);
+  return async () => {
+    if (revision === choiceRevision) await chooseVoiceDestination(id, provider, model);
   };
 }
 

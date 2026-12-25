@@ -16,7 +16,7 @@ interface Clerk {
   readonly loaded: boolean;
   readonly session: ClerkSession | null | undefined;
   readonly user: ClerkUser | null | undefined;
-  addListener(listener: (resources: any) => void): () => void;
+  addListener(listener: (resources: Pick<Clerk, "session" | "user">) => void): () => void;
   signOut(options?: object): Promise<void>;
 }
 export const useAuth = (_options?: object) => ({
@@ -36,10 +36,24 @@ export function getClerkInstance(_options?: object): Clerk {
 }
 export const ClerkProvider = (props: {
   readonly children: ReactNode;
-  readonly [option: string]: any;
+  readonly publishableKey?: string;
+  readonly tokenCache?: typeof tokenCache;
+  readonly __experimental_resourceCache?: typeof resourceCache;
 }) => props.children;
 export const resourceCache = undefined;
 export const tokenCache = undefined;
-export const AuthView = (_props: { readonly [prop: string]: any }): ReactNode => null;
-export const UserProfileView = (_props: { readonly [prop: string]: any }): ReactNode => null;
-export type UserProfileCustomPage = Readonly<Record<string, any>>;
+export const AuthView = (_props: {
+  readonly isDismissible?: boolean;
+  readonly onHostBack?: () => void;
+}): ReactNode => null;
+export const UserProfileView = (_props: {
+  readonly customPages?: ReadonlyArray<UserProfileCustomPage>;
+  readonly isDismissible?: boolean;
+  readonly onHostBack?: () => void;
+}): ReactNode => null;
+export interface UserProfileCustomPage {
+  readonly path: string;
+  readonly label: string;
+  readonly icon: string;
+  readonly content: ReactNode;
+}

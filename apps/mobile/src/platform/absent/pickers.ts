@@ -1,5 +1,5 @@
 // Choosing photos and files, and changing a picture, are not in this version.
-import { absent, DENIED } from "./errors";
+import { absent, DENIED, NotInThisVersionError } from "./errors";
 
 interface PickedImage {
   readonly uri: string;
@@ -28,7 +28,7 @@ export const launchCameraAsync: (options?: object) => Promise<ImagePickerResult>
   absent("The camera");
 export const getDocumentAsync: (options?: object) => Promise<DocumentPickerResult> =
   absent("Choosing a file");
-export const getPendingResultAsync = async (): Promise<any> => null;
+export const getPendingResultAsync = async (): Promise<ImagePickerResult | null> => null;
 export const requestMediaLibraryPermissionsAsync = async (_write?: boolean) => DENIED;
 export const UIImagePickerPreferredAssetRepresentationMode = { Current: "current" } as const;
 export const VideoExportPreset = { Passthrough: 0 } as const;
@@ -37,7 +37,11 @@ export interface ImageRef {
   readonly width: number;
   readonly height: number;
   release(): void;
-  saveAsync(options?: object): Promise<{ uri: string; width: number; height: number }>;
+  saveAsync(options?: {
+    readonly format?: string;
+    readonly compress?: number;
+    readonly base64?: boolean;
+  }): Promise<{ uri: string; width: number; height: number; base64?: string }>;
 }
 export interface ImageManipulatorContext {
   resize(size: { width?: number | null; height?: number | null }): ImageManipulatorContext;
@@ -50,7 +54,11 @@ export interface ImageManipulatorContext {
 export const SaveFormat = { JPEG: "jpeg", PNG: "png", WEBP: "webp" } as const;
 export const FlipType = { Horizontal: "horizontal", Vertical: "vertical" } as const;
 export const ImageManipulator = {
-  manipulate(_source: unknown): ImageManipulatorContext {
-    throw new Error("Changing a picture is not in this version.");
+  /** `bounds` lets a loader decode a large picture smaller. */
+  manipulate(
+    _source: string | ImageRef,
+    _bounds?: { readonly maxWidth?: number; readonly maxHeight?: number },
+  ): ImageManipulatorContext {
+    throw new NotInThisVersionError("Changing a picture");
   },
 };

@@ -48,7 +48,7 @@ export async function downscaleProjectFavicon(
       if (!path) throw new Error("Project icon thumbnail was not written.");
       const file = new File(path.startsWith("file:") ? path : `file://${path}`);
       try {
-        if (file.size > PROJECT_FAVICON_MAX_DATA_URL_LENGTH) continue;
+        if (file.size !== null && file.size > PROJECT_FAVICON_MAX_DATA_URL_LENGTH) continue;
         const base64 = await file.base64();
         // SDWebImage chooses JPEG for opaque images and PNG for transparency; Glide always writes PNG.
         const mimeType = base64.startsWith("/9j/")
