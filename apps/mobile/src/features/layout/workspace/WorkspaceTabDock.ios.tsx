@@ -2,10 +2,17 @@ import { useGT, useMessages } from "gt-react";
 
 import { AppText } from "../../../components/ui/AppText";
 import { SymbolView } from "../../../components/ui/AppSymbol";
+import { iosSymbol } from "../../../components/ui/iosSymbol";
+import { useControlTheme } from "../../../components/ui/useControlTheme";
+import { GlassView } from "../../../platform/glass-effect";
 import { useKeyboardState } from "../../../platform/keyboard";
 import { useSafeAreaInsets } from "../../../platform/safe-area";
 import { Pressable, View } from "../../../platform/views";
-import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
+import {
+  selectedNavigationTab,
+  visibleNavigationTabs,
+  type NavigationTab,
+} from "./navigation-tab-order";
 import {
   NAVIGATION_TAB_ICONS,
   WORKSPACE_TAB_LABELS,
@@ -13,12 +20,19 @@ import {
   useNavigationTabOrder,
 } from "./navigation-tabs";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
+import { useFloatingWorkspaceTabs } from "./useSystemWorkspaceTabBar";
+import { useWorkspaceCompose } from "./useWorkspaceCompose";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
 
-/**
- * The workspace's tabs along the bottom, as iOS shows them without glass; compose is in the header.
- * Engine gap (#1170): the engine has no tab bar of the system.
- */
+type Tab = NavigationTab | "settings";
+
+interface TabsProps {
+  readonly tabs: ReadonlyArray<{ readonly id: Tab; readonly label: string }>;
+  readonly selected: Tab;
+  readonly onSelect: (tab: Tab) => void;
+}
+
+/** The workspace tab bar: on iOS 26 it floats with compose beside it, before it is full width. */
 export function WorkspaceTabDock(_props: { readonly placement: "column" | "window" }) {
   const gt = useGT();
   const m = useMessages();
@@ -26,37 +40,143 @@ export function WorkspaceTabDock(_props: { readonly placement: "column" | "windo
   const order = useNavigationTabOrder();
   const hidden = useHiddenNavigationTabs();
   const selectTab = useSelectWorkspaceTab();
-  const insets = useSafeAreaInsets();
+  const floating = useFloatingWorkspaceTabs();
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
   if (keyboardVisible) return null;
-  const selected = selectedNavigationTab(
-    order,
-    workspace.state.selectedTab,
-    workspace.settingsOpen,
-    hidden,
+  const tabs = {
+    tabs: [
+      ...visibleNavigationTabs(order, hidden).map((id) => ({
+        id,
+        label: m(WORKSPACE_TAB_LABELS[id]),
+      })),
+      { id: "settings" as const, label: gt`Settings` },
+    ],
+    selected: selectedNavigationTab(
+      order,
+      workspace.state.selectedTab,
+      workspace.settingsOpen,
+      hidden,
+    ),
+    onSelect: selectTab,
+  };
+  return floating ? <FloatingTabs {...tabs} /> : <FullWidthTabs {...tabs} />;
+}
+
+/** Where UIKit puts its floating bar on an iPhone, and the room it leaves for compose. */
+const FLOATING = { height: 62, side: 29, bottom: 21, gap: 12, composeSide: 24 };
+
+// Engine gap (#1170): `TabBar` draws UIKit's bar, but the host pins it across the window's bottom,
+// so nothing can stand beside it, and without labels its tabs have no name for VoiceOver.
+function FloatingTabs({ tabs, selected, onSelect }: TabsProps) {
+  const { colorScheme } = useControlTheme();
+  const compose = useWorkspaceCompose();
+  return (
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: "absolute",
+        left: FLOATING.side,
+        right: FLOATING.composeSide,
+        bottom: FLOATING.bottom,
+        height: FLOATING.height,
+        flexDirection: "row",
+        gap: FLOATING.gap,
+      }}
+    >
+      <GlassView
+        accessibilityRole="tablist"
+        isInteractive
+        colorScheme={colorScheme}
+        className="min-w-0 flex-1 flex-row"
+        style={{ borderRadius: 999, paddingHorizontal: 13 }}
+      >
+        {tabs.map(({ id, label }) => {
+          const active = id === selected;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="tab"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: active }}
+              className="min-w-0 flex-1 items-center justify-center"
+              onPress={() => onSelect(id)}
+            >
+              {active ? (
+                <View
+                  className="absolute rounded-full"
+                  style={{
+                    left: -10,
+                    right: -10,
+                    top: 4,
+                    bottom: 4,
+                    backgroundColor:
+                      colorScheme === "dark" ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.07)",
+                  }}
+                />
+              ) : null}
+              <SymbolView
+                name={
+                  id === "settings"
+                    ? "gearshape"
+                    : id === "threads" && active
+                      ? iosSymbol("text.bubble.fill")
+                      : NAVIGATION_TAB_ICONS[id]
+                }
+                size={23}
+                tintColorClassName={active ? "accent-primary" : "accent-foreground"}
+              />
+            </Pressable>
+          );
+        })}
+      </GlassView>
+      <View style={{ width: FLOATING.height }}>
+        {compose === null ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={compose.label}
+            onPress={compose.onPress}
+          >
+            <GlassView
+              isInteractive
+              colorScheme={colorScheme}
+              className="items-center justify-center"
+              style={{ height: FLOATING.height, borderRadius: 999 }}
+            >
+              <SymbolView
+                name="square.and.pencil"
+                size={22}
+                tintColorClassName="accent-foreground"
+              />
+            </GlassView>
+          </Pressable>
+        )}
+      </View>
+    </View>
   );
-  const tabs = [...visibleNavigationTabs(order, hidden), "settings" as const];
+}
+
+function FullWidthTabs({ tabs, selected, onSelect }: TabsProps) {
+  const insets = useSafeAreaInsets();
   return (
     <View
       accessibilityRole="tablist"
       className="absolute inset-x-0 bottom-0 flex-row border-t border-header-border bg-sheet-solid"
       style={{ paddingBottom: insets.bottom }}
     >
-      {tabs.map((tab) => {
-        const active = tab === selected;
-        const label = tab === "settings" ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab]);
+      {tabs.map(({ id, label }) => {
+        const active = id === selected;
         return (
           <Pressable
-            key={tab}
+            key={id}
             accessibilityRole="tab"
             accessibilityLabel={label}
             accessibilityState={{ selected: active }}
             className="min-w-0 flex-1 items-center justify-center gap-0.5 px-1 py-1"
             style={{ minHeight: 49 }}
-            onPress={() => selectTab(tab)}
+            onPress={() => onSelect(id)}
           >
             <SymbolView
-              name={tab === "settings" ? "gearshape" : NAVIGATION_TAB_ICONS[tab]}
+              name={id === "settings" ? "gearshape" : NAVIGATION_TAB_ICONS[id]}
               size={23}
               tintColorClassName={active ? "accent-primary" : "accent-foreground-muted"}
             />

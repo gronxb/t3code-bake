@@ -8,15 +8,18 @@ import { Menu } from "../components/ui/Menu";
 import { findAppBarMenuItem, menuActionsFromAppBarItems } from "../components/ui/menuActionItems";
 import { useControlTheme } from "../components/ui/useControlTheme";
 import { cn } from "../lib/cn";
+import { GlassView } from "../platform/glass-effect";
 import { IOS_NAV_BAR_HEIGHT } from "../lib/layoutMetrics";
 import { HeaderHeightContext } from "../platform/native-stack-header-height";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "../platform/safe-area";
 import type { SearchBarOptions } from "../platform/screens";
 import { Pressable, TextInput, View, type TextInputRef } from "../platform/views";
 import { HeaderItemsWidthContext } from "./header-items-width";
+import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
 import {
   BAR_BUTTON_SIZE,
   BAR_MARGIN,
+  barGroups,
   barItemsWidth,
   barSideWidths,
   type BarItem,
@@ -24,7 +27,10 @@ import {
 } from "./page-bar";
 
 // Engine gap (#1170): the header of @bake-native/screens has no menus, own views, tint, title menu,
-// search field or bottom toolbar. The bars here go once it has them.
+// search field or bottom toolbar. The bars here go once it has them. Until then content does not
+// slide under a bar.
+
+const GROUP_GAP = NATIVE_LIQUID_GLASS_SUPPORTED ? BAR_MARGIN : 0;
 
 type Control = Extract<BarItem, { readonly icon: string | undefined }>;
 
@@ -86,7 +92,7 @@ function BarControl({ item }: { readonly item: Control }) {
   );
 }
 
-const BarItems = ({ items }: { readonly items: ReadonlyArray<BarItem> }) =>
+const BarRow = ({ items }: { readonly items: ReadonlyArray<BarItem> }) =>
   items.map((item) =>
     item.kind === "space" ? (
       <View key={item.key} style={item.width === undefined ? { flex: 1 } : { width: item.width }} />
@@ -97,11 +103,33 @@ const BarItems = ({ items }: { readonly items: ReadonlyArray<BarItem> }) =>
     ),
   );
 
+/** Controls of a bar, on glass where the system has it. */
+function BarItems({ items }: { readonly items: ReadonlyArray<BarItem> }) {
+  const { colorScheme } = useControlTheme();
+  if (!NATIVE_LIQUID_GLASS_SUPPORTED) return <BarRow items={items} />;
+  return barGroups(items).map((group) => {
+    const first = group[0]!;
+    return "shares" in first && !first.prominent ? (
+      <GlassView
+        key={first.key}
+        isInteractive
+        colorScheme={colorScheme}
+        className="flex-row items-center"
+        style={{ borderRadius: 999 }}
+      >
+        <BarRow items={group} />
+      </GlassView>
+    ) : (
+      <BarRow key={first.key} items={group} />
+    );
+  });
+}
+
 function BarTitle({ bar }: { readonly bar: Bar }) {
   if (bar.ownTitle) return bar.ownTitle;
   const { titleMenu } = bar;
   const text = (
-    <View className="items-center">
+    <View className={bar.titleLeads ? "items-start" : "items-center"}>
       <View className="flex-row items-center gap-1">
         <AppText
           accessibilityRole="header"
@@ -223,7 +251,7 @@ function BarSearch({ options }: { readonly options: SearchBarOptions }) {
   );
 }
 
-/** The bar over a page or a sheet's page. The sides share the room, so the title is centered. */
+/** The bar over a page or a sheet's page. The sides share the room of a title in the middle. */
 export function PageBar(props: {
   readonly bar: Bar;
   readonly topInset: number;
@@ -240,6 +268,7 @@ export function PageBar(props: {
     icon: "chevron.left",
     disabled: false,
     prominent: false,
+    shares: false,
     tintColor: undefined,
     onPress: props.onBack,
   };
@@ -254,8 +283,8 @@ export function PageBar(props: {
           style={{ minHeight: IOS_NAV_BAR_HEIGHT, paddingHorizontal: BAR_MARGIN, gap: BAR_MARGIN }}
         >
           <View
-            className="shrink-0 grow basis-0 flex-row items-center"
-            style={{ minWidth: sides.leading }}
+            className={cn("shrink-0 flex-row items-center", !bar.titleLeads && "grow basis-0")}
+            style={{ minWidth: sides.leading, gap: GROUP_GAP }}
           >
             <BarItems items={bar.hasBack ? [back, ...bar.leading] : bar.leading} />
           </View>
@@ -264,7 +293,7 @@ export function PageBar(props: {
           </View>
           <View
             className="shrink-0 grow basis-0 flex-row items-center justify-end"
-            style={{ minWidth: sides.trailing }}
+            style={{ minWidth: sides.trailing, gap: GROUP_GAP }}
           >
             <BarItems items={bar.trailing} />
           </View>

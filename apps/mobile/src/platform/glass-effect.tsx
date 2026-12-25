@@ -1,15 +1,8 @@
-import { View, type ViewProps } from "./views";
+import type { GlassContainerProps, GlassViewProps } from "./glass-effect.types";
+import { View } from "./views";
 
-// Engine gap: no primitive draws Apple's glass. The app then takes the solid surfaces it already
-// has for iOS versions without glass, and for Android.
+/** Only iOS has glass. The app takes the solid surfaces it already has elsewhere. */
 export const isGlassEffectAPIAvailable = (): boolean => false;
-
-export interface GlassViewProps extends ViewProps {
-  readonly glassEffectStyle?: unknown;
-  readonly tintColor?: string;
-  readonly isInteractive?: boolean;
-  readonly colorScheme?: "auto" | "light" | "dark";
-}
 
 export function GlassView({
   glassEffectStyle: _style,
@@ -21,9 +14,6 @@ export function GlassView({
   return <View {...props} />;
 }
 
-export function GlassContainer({
-  spacing: _spacing,
-  ...props
-}: ViewProps & { readonly spacing?: number }) {
+export function GlassContainer({ spacing: _spacing, ...props }: GlassContainerProps) {
   return <View {...props} />;
 }

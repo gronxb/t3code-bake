@@ -21,6 +21,7 @@ const BAR = {
   subtitle: undefined,
   subtitleColor: undefined,
   hasLine: false,
+  titleLeads: false,
   search: undefined,
 } as const satisfies Partial<PageBar>;
 
@@ -33,6 +34,7 @@ function confirmItem(confirm: AppBarConfirm, tintColor: string | undefined): Bar
       icon: confirm.forward ? "arrow.right" : "checkmark",
       disabled: Boolean(confirm.disabled),
       prominent: true,
+      shares: false,
       tintColor,
       onPress: confirm.onPress,
     };
@@ -69,6 +71,7 @@ export function Sheet(props: SheetProps) {
     icon: "xmark",
     disabled: Boolean(props.dismissDisabled),
     prominent: false,
+    shares: false,
     tintColor: undefined,
     onPress: close,
   };

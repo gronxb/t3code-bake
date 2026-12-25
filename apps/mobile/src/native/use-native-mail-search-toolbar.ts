@@ -1,10 +1,10 @@
 import { useNativeLayoutMetrics } from "./native-layout-metrics";
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
+import { SYSTEM_BARS_SUPPORTED } from "./native-glass";
 
 export function useNativeMailSearchToolbar() {
   const metrics = useNativeLayoutMetrics();
   return (
-    NATIVE_LIQUID_GLASS_SUPPORTED &&
+    SYSTEM_BARS_SUPPORTED &&
     (metrics === null ||
       metrics.horizontalSizeClass === "compact" ||
       metrics.verticalBarEdge === "none")

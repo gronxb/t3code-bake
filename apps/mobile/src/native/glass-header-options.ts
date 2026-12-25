@@ -1,7 +1,7 @@
 import type { NativeStackNavigationOptions } from "../platform/native-stack";
 import { Platform } from "../platform/host-platform";
 
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
+import { NATIVE_LIQUID_GLASS_SUPPORTED, SYSTEM_BARS_SUPPORTED } from "./native-glass";
 import { nativeHeaderScrollEdgeEffects } from "./scrollEdgeEffects";
 
 export type AppScreenOptions = NativeStackNavigationOptions & {
@@ -16,10 +16,10 @@ export const GLASS_HEADER_OPTIONS: AppScreenOptions = {
   headerLargeTitle: false,
   headerShadowVisible: false,
   headerShown: true,
-  headerStyle: NATIVE_LIQUID_GLASS_SUPPORTED ? { backgroundColor: "transparent" } : undefined,
+  headerStyle: SYSTEM_BARS_SUPPORTED ? { backgroundColor: "transparent" } : undefined,
   headerTitleStyle: { fontSize: 18, fontWeight: "800" },
-  headerTransparent: NATIVE_LIQUID_GLASS_SUPPORTED,
-  scrollEdgeEffects: NATIVE_LIQUID_GLASS_SUPPORTED
+  headerTransparent: SYSTEM_BARS_SUPPORTED,
+  scrollEdgeEffects: SYSTEM_BARS_SUPPORTED
     ? nativeHeaderScrollEdgeEffects(Platform.OS, Platform.Version)
     : undefined,
   unstable_navigationItemStyle: NATIVE_LIQUID_GLASS_SUPPORTED ? "editor" : undefined,

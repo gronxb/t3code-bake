@@ -7,7 +7,7 @@ import { Platform } from "../../platform/host-platform";
 import { useMobileNavigationTheme } from "../../lib/useMobileNavigationTheme";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { createV5StackNavigator } from "../../native/createV5StackNavigator";
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
+import { SYSTEM_BARS_SUPPORTED } from "../../native/native-glass";
 import type { AppScreenOptions } from "../../native/glass-header-options";
 import { pageRoute } from "./route-options";
 
@@ -24,7 +24,7 @@ export function useSheetStackOptions(): AppScreenOptions {
     contentStyle: { backgroundColor: background },
     gestureEnabled: true,
     headerShown: Platform.OS !== "android",
-    headerStyle: { backgroundColor: NATIVE_LIQUID_GLASS_SUPPORTED ? "transparent" : background },
+    headerStyle: { backgroundColor: SYSTEM_BARS_SUPPORTED ? "transparent" : background },
     headerTintColor: theme["--color-foreground"],
   };
 }

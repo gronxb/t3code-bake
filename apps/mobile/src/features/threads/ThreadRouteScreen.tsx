@@ -76,7 +76,7 @@ import { useStableCallback } from "../../lib/useStableCallback";
 import { connectionRetryLabel } from "./floating-working-status";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useQuietThreadShell } from "../../state/entities";
-import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
+import { SYSTEM_BARS_SUPPORTED } from "../../native/native-glass";
 import { connectionTone } from "../connection/connectionTone";
 import { runtimeConnectionErrorText } from "../connection/environmentStatusText";
 import { useRetryEnvironment } from "../connection/useRetryEnvironment";
@@ -946,7 +946,7 @@ function ThreadRouteContent(
       }
     : null;
 
-  const usesNativeHeaderGlass = NATIVE_LIQUID_GLASS_SUPPORTED;
+  const usesNativeHeaderGlass = SYSTEM_BARS_SUPPORTED;
   const delegatedFrom = selectedThread?.delegatedFrom ?? null;
   const delegatedFromRef =
     delegatedFrom === null

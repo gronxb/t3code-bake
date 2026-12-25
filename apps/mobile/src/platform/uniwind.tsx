@@ -94,10 +94,11 @@ export function withUniwind<Component extends ComponentType<any>>(
     const variables = use(Variables);
     const resolved: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
-      if (name === "className" || !name.endsWith("ClassName") || typeof value !== "string") {
+      if (name === "className" || !name.endsWith("ClassName")) {
         resolved[name] = value;
         continue;
       }
+      if (typeof value !== "string") continue;
       const { target, styleProperty } = targets.get(name) ?? {
         target: name.slice(0, -"ClassName".length),
         styleProperty: "accentColor" as const,

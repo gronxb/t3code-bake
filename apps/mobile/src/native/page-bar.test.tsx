@@ -40,6 +40,7 @@ vi.mock("../components/ui/useControlTheme", () => ({ useControlTheme: () => ({ c
 
 import type { NativeStackHeaderItem } from "../platform/native-stack-types";
 import {
+  barGroups,
   barItemsWidth,
   barMenu,
   barSideWidths,
@@ -175,4 +176,27 @@ it("keeps room for the buttons on both sides of a long title", () => {
   )!;
   expect(barSideWidths(bar)).toEqual({ leading: 88, trailing: 44 });
   expect(barItemsWidth(bar)).toBe(88 + 44 + 32);
+});
+
+it("puts neighbours on one glass only when both share it", () => {
+  const item = (label: string, more: object = {}) => ({ type: "button", label, ...more });
+  const bar = pageBar(
+    {
+      unstable_headerLeftItems: () => [
+        item("Terminal"),
+        item("Git", { sharesBackground: true }),
+        item("Search", { sharesBackground: false }),
+        item("Files"),
+        { type: "spacing", spacing: 8 },
+        item("More"),
+        item("Save", { variant: "prominent" }),
+      ],
+    },
+    false,
+  )!;
+  expect(
+    barGroups(bar.leading).map((group) =>
+      group.map((one) => ("label" in one ? one.label : "space")),
+    ),
+  ).toEqual([["Terminal", "Git"], ["Search"], ["Files"], ["space"], ["More"], ["Save"]]);
 });
