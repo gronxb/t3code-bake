@@ -1,0 +1,24 @@
+diff --git a/lib/abstract/utils.js b/lib/abstract/utils.js
+index 369c5f2..2bf6ab4 100644
+--- a/lib/abstract/utils.js
++++ b/lib/abstract/utils.js
+@@ -36,7 +36,7 @@ function processData() {
+                 return all;
+             }, {}),
+             paradigmLocales: __spreadArray(__spreadArray([], paradigmLocales, true), paradigmLocales.map(function (l) {
+-                return new Intl.Locale(l.replace(/_/g, '-')).maximize().toString();
++                return new Intl.Locale(l.replace(/_/g, '-')).maximize().toString(); // bake-allow intl-unsupported
+             }), true),
+         };
+     }
+@@ -92,8 +92,8 @@ function findMatchingDistanceForLSR(desired, supported, data) {
+     throw new Error('No matching distance found');
+ }
+ export function findMatchingDistance(desired, supported) {
+-    var desiredLocale = new Intl.Locale(desired).maximize();
+-    var supportedLocale = new Intl.Locale(supported).maximize();
++    var desiredLocale = new Intl.Locale(desired).maximize(); // bake-allow intl-unsupported
++    var supportedLocale = new Intl.Locale(supported).maximize(); // bake-allow intl-unsupported
+     var desiredLSR = {
+         language: desiredLocale.language,
+         script: desiredLocale.script || '',

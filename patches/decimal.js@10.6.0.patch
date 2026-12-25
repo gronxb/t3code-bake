@@ -1,0 +1,13 @@
+diff --git a/decimal.mjs b/decimal.mjs
+index 71ed02e..4c7bad7 100644
+--- a/decimal.mjs
++++ b/decimal.mjs
+@@ -4228,7 +4228,7 @@ function config(obj) {
+     if (v === true || v === false || v === 0 || v === 1) {
+       if (v) {
+         if (typeof crypto != 'undefined' && crypto &&
+-          (crypto.getRandomValues || crypto.randomBytes)) {
++          (crypto.getRandomValues || crypto.randomBytes)) { // bake-allow global-crypto
+           this[p] = true;
+         } else {
+           throw Error(cryptoUnavailable);

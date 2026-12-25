@@ -1,3 +1,4 @@
+import { Dynamic } from "../platform/Dynamic";
 import { requireNativeView } from "../platform/native-modules";
 import type { PropsWithChildren } from "react";
 import type { ViewProps } from "../platform/views";
@@ -21,12 +22,12 @@ export function T3KeyboardCommands(
   }>,
 ) {
   return (
-    <NativeKeyboardCommands
+    <Dynamic as={NativeKeyboardCommands}
       onCommand={(event) => props.onCommand(event.nativeEvent.command)}
       enabledCommands={props.enabledCommands}
       style={{ flex: 1 }}
     >
       {props.children}
-    </NativeKeyboardCommands>
+    </Dynamic>
   );
 }

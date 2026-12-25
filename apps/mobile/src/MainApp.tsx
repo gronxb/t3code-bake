@@ -391,7 +391,7 @@ function QuickActionsLanguage() {
 
 export default function App() {
   return (
-    <RegistryContext.Provider value={appAtomRegistry}>
+    <RegistryContext value={appAtomRegistry}>
       <CloudAuthProvider>
         <AppearancePreferencesProvider>
           <I18nProvider>
@@ -399,7 +399,7 @@ export default function App() {
           </I18nProvider>
         </AppearancePreferencesProvider>
       </CloudAuthProvider>
-    </RegistryContext.Provider>
+    </RegistryContext>
   );
 }
 

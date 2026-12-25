@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { Button } from "../../components/ui/Button";
 import { ProposedPlanCard } from "./ProposedPlanCard";
@@ -345,7 +346,7 @@ export function ShimmeringWorkContent(props: {
         onTextLayout={(event) => setTextWidth(event.nativeEvent.lines[0]?.width ?? 0)}
       />
       {!reducedMotion && appIsActive && screenIsFocused && contentWidth > 0 ? (
-        <NativeAnimated.View
+        <Dynamic as={NativeAnimated.View}
           className="pointer-events-none"
           accessible={false}
           accessibilityElementsHidden
@@ -379,7 +380,7 @@ export function ShimmeringWorkContent(props: {
               </svg>
             }
           >
-            <NativeAnimated.View
+            <Dynamic as={NativeAnimated.View}
               style={{ width: availableWidth, transform: [{ translateX: counterSweepTranslateX }] }}
             >
               <ShimmerWorkContent
@@ -395,9 +396,9 @@ export function ShimmeringWorkContent(props: {
                 themeAppearance={props.themeAppearance}
                 toolIcon={props.toolIcon}
               />
-            </NativeAnimated.View>
+            </Dynamic>
           </MaskedView>
-        </NativeAnimated.View>
+        </Dynamic>
       ) : null}
     </View>
   );

@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import type { FloatingActionButtonProps } from "./FloatingActionButton.types";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import {
@@ -52,15 +53,15 @@ export function FloatingActionButton(props: FloatingActionButtonProps) {
             onClick={props.onPress}
             expanded={props.expanded}
           >
-            <Component.Icon>
+            <Dynamic as={Component.Icon}>
               <Box modifiers={[size(iconSize, iconSize)]} />
-            </Component.Icon>
+            </Dynamic>
             {props.variant === "extended" ? (
-              <ExtendedFloatingActionButton.Text>
+              <Dynamic as={ExtendedFloatingActionButton.Text}>
                 <Text color={contentColor} style={{ ...typography, fontWeight: "500" }}>
                   {props.label}
                 </Text>
-              </ExtendedFloatingActionButton.Text>
+              </Dynamic>
             ) : null}
           </Component>
         </NativeThemeHost>

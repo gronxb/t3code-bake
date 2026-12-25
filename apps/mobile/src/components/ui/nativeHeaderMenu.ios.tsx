@@ -1,3 +1,4 @@
+import { Dynamic } from "../../platform/Dynamic";
 import { perfProbe } from "../../features/development/perf-probe-hooks";
 import { Toolbar } from "./Toolbar";
 
@@ -7,11 +8,11 @@ function renderMenuItems(items: ReadonlyArray<AppBarMenuItem>) {
   const probe = perfProbe;
   return items.map((item) =>
     "items" in item ? (
-      <Toolbar.Menu key={item.id} title={item.title} icon={item.icon} inline={item.inline}>
+      <Dynamic as={Toolbar.Menu} key={item.id} title={item.title} icon={item.icon} inline={item.inline}>
         {renderMenuItems(item.items)}
-      </Toolbar.Menu>
+      </Dynamic>
     ) : (
-      <Toolbar.MenuAction
+      <Dynamic as={Toolbar.MenuAction}
         key={item.id}
         icon={item.icon}
         subtitle={item.subtitle}
@@ -28,22 +29,22 @@ function renderMenuItems(items: ReadonlyArray<AppBarMenuItem>) {
         }
       >
         {item.title}
-      </Toolbar.MenuAction>
+      </Dynamic>
     ),
   );
 }
 
 export function createNativeHeaderMenu(menu: AppBarMenu) {
   return (
-    <Toolbar.Menu
+    <Dynamic as={Toolbar.Menu}
       key={menu.title}
       title={menu.title}
       accessibilityLabel={menu.title}
       icon={typeof menu.icon === "string" ? menu.icon : menu.icon.ios}
       separateBackground={menu.separateBackground ?? true}
     >
-      {menu.status ? <Toolbar.Label>{menu.status}</Toolbar.Label> : null}
+      {menu.status ? <Dynamic as={Toolbar.Label}>{menu.status}</Dynamic> : null}
       {renderMenuItems(menu.items)}
-    </Toolbar.Menu>
+    </Dynamic>
   );
 }

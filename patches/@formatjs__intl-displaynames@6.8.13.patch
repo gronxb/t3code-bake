@@ -1,0 +1,13 @@
+diff --git a/index.js b/index.js
+index 3b0db35..5515852 100644
+--- a/index.js
++++ b/index.js
+@@ -63,7 +63,7 @@ var DisplayNames = /** @class */ (function () {
+         }
+         for (var _a = 0, data_1 = data; _a < data_1.length; _a++) {
+             var _b = data_1[_a], d = _b.data, locale = _b.locale;
+-            var minimizedLocale = new Intl.Locale(locale)
++            var minimizedLocale = new Intl.Locale(locale) // bake-allow intl-unsupported
+                 .minimize()
+                 .toString();
+             DisplayNames.localeData[locale] = DisplayNames.localeData[minimizedLocale] = d;

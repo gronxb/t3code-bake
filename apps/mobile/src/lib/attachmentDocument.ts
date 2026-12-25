@@ -61,7 +61,7 @@ async function readAttachmentText(
   newUrl: string | null,
 ) {
   if (isLocalUri(key.uri)) {
-    return readFilePreviewResponse({ ok: true, body: new File(key.uri).readableStream() }, signal);
+    return readFilePreviewResponse(await fetch(key.uri), signal);
   }
   // Reauthorize before source reads; the opening URL may have expired.
   let target = newUrl ?? key.uri;

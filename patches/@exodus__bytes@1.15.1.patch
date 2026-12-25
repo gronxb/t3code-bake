@@ -10,3 +10,38 @@ index 25d66ee44948f2cefc74f7afc387c5a61c0590c2..691795f1e67b1da04e97de5081d3fabb
  
  /**
   * Convert an encoding [label](https://encoding.spec.whatwg.org/#names-and-labels) to its name,
+diff --git a/base64.js b/base64.js
+index 03b2533..c25c91c 100644
+--- a/base64.js
++++ b/base64.js
+@@ -9,7 +9,7 @@ import * as js from './fallback/base64.js'
+ // base64:    A-Za-z0-9+/ and = if padding not disabled
+ // base64url: A-Za-z0-9_- and = if padding enabled
+ 
+-const { Buffer, atob, btoa } = globalThis // Buffer is optional, only used when native
++const { Buffer, atob, btoa } = globalThis // Buffer is optional, only used when native // bake-allow global-Buffer
+ const haveNativeBuffer = Buffer && !Buffer.TYPED_ARRAY_SUPPORT
+ const { toBase64: web64 } = Uint8Array.prototype // Modern engines have this
+ 
+diff --git a/fallback/_utils.js b/fallback/_utils.js
+index d397de2..80a6956 100644
+--- a/fallback/_utils.js
++++ b/fallback/_utils.js
+@@ -1,6 +1,6 @@
+ export * from './platform.js'
+ 
+-const Buffer = /* @__PURE__ */ (() => globalThis.Buffer)()
++const Buffer = /* @__PURE__ */ (() => globalThis.Buffer)() // bake-allow global-Buffer
+ 
+ export function assert(condition, msg) {
+   if (!condition) throw new Error(msg)
+diff --git a/fallback/platform.native.js b/fallback/platform.native.js
+index 4f3ae44..9cab106 100644
+--- a/fallback/platform.native.js
++++ b/fallback/platform.native.js
+@@ -1,4 +1,4 @@
+-const { Buffer } = globalThis
++const { Buffer } = globalThis // bake-allow global-Buffer
+ const haveNativeBuffer = Buffer && !Buffer.TYPED_ARRAY_SUPPORT
+ export const nativeBuffer = haveNativeBuffer ? Buffer : null
+ export const isHermes = /* @__PURE__ */ (() => !!globalThis.HermesInternal)()

@@ -1,3 +1,4 @@
+import { Dynamic } from "../platform/Dynamic";
 import { NativeThemeHost } from "./ui/NativeThemeHost.android";
 import { Box, ExtendedFloatingActionButton, Icon, Text } from "../platform/compose";
 import {
@@ -63,7 +64,7 @@ export function ScrollComposeButton(props: {
                 onSizeChanged(rememberWidth),
               ]}
             >
-              <ExtendedFloatingActionButton.Icon>
+              <Dynamic as={ExtendedFloatingActionButton.Icon}>
                 <Box modifiers={[size(nativeIconSize, nativeIconSize)]}>
                   <Icon
                     source={require("../../assets/icons/compose.xml")}
@@ -71,8 +72,8 @@ export function ScrollComposeButton(props: {
                     tint={colors["--color-primary-foreground"]}
                   />
                 </Box>
-              </ExtendedFloatingActionButton.Icon>
-              <ExtendedFloatingActionButton.Text>
+              </Dynamic>
+              <Dynamic as={ExtendedFloatingActionButton.Text}>
                 <Text
                   color={colors["--color-primary-foreground"]}
                   style={{
@@ -83,7 +84,7 @@ export function ScrollComposeButton(props: {
                 >
                   {gt`New thread`}
                 </Text>
-              </ExtendedFloatingActionButton.Text>
+              </Dynamic>
             </ExtendedFloatingActionButton>
           </Box>
         </NativeThemeHost>

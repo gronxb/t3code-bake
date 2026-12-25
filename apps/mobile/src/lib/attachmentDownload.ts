@@ -224,8 +224,9 @@ async function downloadWebLink(uri: string, file: ExpoFile, signal: AbortSignal)
     await response.body?.cancel();
     throw new FileResponseMismatchError({ message: "The link did not serve the file." });
   }
-  if (!response.body) throw new Error("The link returned no content.");
-  await response.body.pipeTo(file.writableStream(), { signal });
+  // Engine gap (#1170): native targets have no streams, so the file is whole in memory once.
+  await file.write(new Uint8Array(await response.arrayBuffer()));
+  if (signal.aborted) throw signal.reason;
   if (mimeType !== "text/html" && mimeType !== "application/xhtml+xml") return;
   // Servers also label real documents text/html, so the bytes have to look like markup too.
   const { FileMode } = await import("../platform/file-system");

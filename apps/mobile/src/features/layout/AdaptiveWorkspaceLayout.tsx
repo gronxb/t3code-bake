@@ -154,11 +154,11 @@ export function Inspector(props: {
     panes: props.content.panes.map((pane) => ({
       ...pane,
       render: () => (
-        <NavigationContext.Provider value={navigation}>
-          <NavigationRouteContext.Provider value={route}>
+        <NavigationContext value={navigation}>
+          <NavigationRouteContext value={route}>
             {pane.render()}
-          </NavigationRouteContext.Provider>
-        </NavigationContext.Provider>
+          </NavigationRouteContext>
+        </NavigationContext>
       ),
     })),
   };

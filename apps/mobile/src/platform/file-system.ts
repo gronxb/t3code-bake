@@ -188,22 +188,6 @@ export class File extends Entry {
   async bytes(): Promise<Uint8Array<ArrayBuffer>> {
     return fromBase64(await this.base64());
   }
-  readableStream(): ReadableStream<Uint8Array<ArrayBuffer>> {
-    return new ReadableStream({
-      start: async (controller) => {
-        controller.enqueue(await this.bytes());
-        controller.close();
-      },
-    });
-  }
-  /** Keeps the parts and writes them at the end: the host writes a file in one call. */
-  writableStream(): WritableStream<Uint8Array> {
-    const parts: Array<Uint8Array> = [];
-    return new WritableStream({
-      write: (part) => void parts.push(part),
-      close: async () => this.write(new Uint8Array(await new Blob(parts as Array<BlobPart>).arrayBuffer())),
-    });
-  }
   open(_mode?: string) {
     let position = 0;
     let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined;

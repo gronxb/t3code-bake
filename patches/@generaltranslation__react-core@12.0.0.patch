@@ -1,0 +1,13 @@
+diff --git a/dist/utils/rendering/renderPreparedT.shared.mjs b/dist/utils/rendering/renderPreparedT.shared.mjs
+index 84842be..1be1eaf 100644
+--- a/dist/utils/rendering/renderPreparedT.shared.mjs
++++ b/dist/utils/rendering/renderPreparedT.shared.mjs
+@@ -16,7 +16,7 @@ function applyIdTag(rendered, hash) {
+ 	if (IS_REACT_NATIVE || !idTaggingEnabled()) return rendered;
+ 	if (isValidElement(rendered) && typeof rendered.type === "string") return cloneElement(rendered, { "data-_gt-hash": hash });
+ 	if (rendersNothing(rendered)) return rendered;
+-	return createElement("span", {
++	return createElement("span", { // bake-allow element-span
+ 		"data-_gt-hash": hash,
+ 		style: TAG_STYLE
+ 	}, rendered);

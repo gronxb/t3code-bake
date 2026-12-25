@@ -76,11 +76,11 @@ export function ThreadPreviewRoute(
   return (
     <NavigationIndependentTree>
       <NavigationContainer theme={theme} onUnhandledAction={host.dispatch}>
-        <Preview.Navigator key={`${environmentId}:${threadId}`}>
-          <Preview.Screen name="Thread" initialParams={{ environmentId, threadId }}>
+        <Dynamic as={Preview.Navigator} key={`${environmentId}:${threadId}`}>
+          <Dynamic as={Preview.Screen} name="Thread" initialParams={{ environmentId, threadId }}>
             {(screen) => props.children(screen.route)}
-          </Preview.Screen>
-        </Preview.Navigator>
+          </Dynamic>
+        </Dynamic>
       </NavigationContainer>
     </NavigationIndependentTree>
   );

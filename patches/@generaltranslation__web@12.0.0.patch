@@ -1,0 +1,15 @@
+diff --git a/dist/setup/runtimeCredentials.mjs b/dist/setup/runtimeCredentials.mjs
+index 36cb337..9e6df82 100644
+--- a/dist/setup/runtimeCredentials.mjs
++++ b/dist/setup/runtimeCredentials.mjs
+@@ -28,8 +28,8 @@ const createApiKeyInProductionBrowserWarning = (source) => createDiagnosticMessa
+ });
+ function readCredentialsEnv() {
+ 	return {
+-		[credentialEnvNames.projectId]: readEnvValue(() => import.meta.env.GT_PROJECT_ID) || readEnvValue(() => process.env.GT_PROJECT_ID),
+-		[credentialEnvNames.apiKey]: readEnvValue(() => import.meta.env.GT_API_KEY) || (typeof window === "undefined" ? readEnvValue(() => process.env.GT_API_KEY) : void 0)
++		[credentialEnvNames.projectId]: readEnvValue(() => import.meta.env.GT_PROJECT_ID) || readEnvValue(() => process.env.GT_PROJECT_ID), // bake-allow global-process
++		[credentialEnvNames.apiKey]: readEnvValue(() => import.meta.env.GT_API_KEY) || (typeof window === "undefined" ? readEnvValue(() => process.env.GT_API_KEY) : void 0) // bake-allow global-process
+ 	};
+ }
+ function readEnvValue(readValue) {

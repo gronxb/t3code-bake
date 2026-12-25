@@ -1264,16 +1264,16 @@ export function ThreadSettingsPickerScreen(props: ThreadSettingsSessionProps) {
   const screenOptions = useSheetStackOptions();
   return (
     <ThreadSettingsSessionProvider {...props}>
-      <ThreadSettingsPickerStack.Navigator
+      <Dynamic as={ThreadSettingsPickerStack.Navigator}
         initialRouteName="ThreadSettingsModels"
         screenOptions={screenOptions}
       >
-        <ThreadSettingsPickerStack.Screen
+        <Dynamic as={ThreadSettingsPickerStack.Screen}
           name="ThreadSettingsModels"
           component={ThreadSettingsModelsScreen}
           options={{ headerBackVisible: false, title: "" }}
         />
-      </ThreadSettingsPickerStack.Navigator>
+      </Dynamic>
     </ThreadSettingsSessionProvider>
   );
 }

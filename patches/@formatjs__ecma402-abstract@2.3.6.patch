@@ -1,0 +1,31 @@
+diff --git a/lib/utils.js b/lib/utils.js
+index d2d5721..b9de49b 100644
+--- a/lib/utils.js
++++ b/lib/utils.js
+@@ -109,7 +109,7 @@ export var createMemoizedPluralRules = memoize(function () {
+     for (var _i = 0; _i < arguments.length; _i++) {
+         args[_i] = arguments[_i];
+     }
+-    return new ((_a = Intl.PluralRules).bind.apply(_a, __spreadArray([void 0], args, false)))();
++    return new ((_a = Intl.PluralRules).bind.apply(_a, __spreadArray([void 0], args, false)))(); // bake-allow intl-unsupported
+ }, {
+     strategy: strategies.variadic,
+ });
+@@ -119,7 +119,7 @@ export var createMemoizedLocale = memoize(function () {
+     for (var _i = 0; _i < arguments.length; _i++) {
+         args[_i] = arguments[_i];
+     }
+-    return new ((_a = Intl.Locale).bind.apply(_a, __spreadArray([void 0], args, false)))();
++    return new ((_a = Intl.Locale).bind.apply(_a, __spreadArray([void 0], args, false)))(); // bake-allow intl-unsupported
+ }, {
+     strategy: strategies.variadic,
+ });
+@@ -129,7 +129,7 @@ export var createMemoizedListFormat = memoize(function () {
+     for (var _i = 0; _i < arguments.length; _i++) {
+         args[_i] = arguments[_i];
+     }
+-    return new ((_a = Intl.ListFormat).bind.apply(_a, __spreadArray([void 0], args, false)))();
++    return new ((_a = Intl.ListFormat).bind.apply(_a, __spreadArray([void 0], args, false)))(); // bake-allow intl-unsupported
+ }, {
+     strategy: strategies.variadic,
+ });

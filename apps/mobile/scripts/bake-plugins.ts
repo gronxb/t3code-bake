@@ -30,16 +30,23 @@ export const materialFiles = {
 };
 
 /**
- * The Markdown parser reads `&amp;` with a package that asks the DOM for it in a browser build,
- * which is also what a native bundle resolves. Its other file has the characters as a table.
+ * Two packages have a file for browsers, which a native bundle resolves too and which needs the DOM.
+ * This gives native targets the file that upstream's bundler takes. Engine gap (#1170).
+ * - The Markdown parser reads `&amp;` with a package that asks the DOM for it; its other file has
+ *   the characters as a table.
+ * - gt-react writes the language to `<html lang>`.
  */
-export const entitiesWithoutDom = {
-  name: "app-entities-without-dom",
+export const filesWithoutDom = {
+  name: "app-files-without-dom",
   enforce: "pre" as const,
   load(id: string) {
     const file = id.split("?")[0]!;
-    if (!/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) return;
-    return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
+    const other = /[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)
+      ? file.replace("index.dom.js", "index.js")
+      : process.env.BAKE_TARGET !== "web" && /[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)
+        ? file.replace("index.client.mjs", "index.server.mjs")
+        : undefined;
+    return other && `export * from ${JSON.stringify(other)};`;
   },
 };
 
@@ -92,13 +99,28 @@ export const absentScripts = {
   load: (id: string) => (id === "\0app-absent-script" ? 'export default "";' : undefined),
 };
 
-/** Upstream's name for a development build, which its bundler defines. */
+/** Upstream's bundler defines these: a development build, and the app's public build settings. */
 export const developmentFlag = {
   name: "app-development-flag",
   enforce: "pre" as const,
   transform(code: string, id: string) {
-    if (ownFile(id) === undefined || !code.includes("__DEV__")) return;
-    return { code: code.replace(/\b__DEV__\b/g, String(process.argv.includes("dev"))), map: null };
+    if (ownFile(id) === undefined || !/__DEV__|process\.env\./.test(code)) return;
+    return {
+      code: code
+        .replace(/\b__DEV__\b/g, String(process.argv.includes("dev")))
+        .replace(
+          /\bprocess\.env\.(EXPO_PUBLIC_\w+|EXPO_OS)\b/g,
+          (_, name: string) =>
+            JSON.stringify(
+              name === "EXPO_OS"
+                ? process.env.BAKE_TARGET === "ios"
+                  ? "ios"
+                  : "android"
+                : process.env[name],
+            ) ?? "undefined",
+        ),
+      map: null,
+    };
   },
 };
 

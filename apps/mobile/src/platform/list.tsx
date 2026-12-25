@@ -1,3 +1,4 @@
+import { Dynamic } from "./Dynamic";
 import {
   List,
   useKeyboardState,
@@ -69,7 +70,7 @@ const draw = (part: Part): ReactNode => {
   if (!part) return null;
   if (isValidElement(part)) return part;
   const Component = part as ComponentType;
-  return <Component />;
+  return <Dynamic as={Component} />;
 };
 
 /**

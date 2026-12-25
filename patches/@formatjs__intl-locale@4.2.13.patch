@@ -1,0 +1,13 @@
+diff --git a/should-polyfill.js b/should-polyfill.js
+index 1d739e7..c56fe7c 100644
+--- a/should-polyfill.js
++++ b/should-polyfill.js
+@@ -6,7 +6,7 @@ exports.shouldPolyfill = shouldPolyfill;
+  */
+ function hasIntlGetCanonicalLocalesBug() {
+     try {
+-        return new Intl.Locale('und-x-private').toString() === 'x-private';
++        return new Intl.Locale('und-x-private').toString() === 'x-private'; // bake-allow intl-unsupported
+     }
+     catch (e) {
+         return true;

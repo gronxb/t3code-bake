@@ -5,7 +5,7 @@ import {
   assetRequires,
   compiler,
   developmentFlag,
-  entitiesWithoutDom,
+  filesWithoutDom,
   importOrder,
   licenses,
   materialFiles,
@@ -15,8 +15,6 @@ import {
 
 export default defineConfig({
   renderer: "react",
-  // The first render reads the saved settings and connections.
-  bake: false,
   prefetch: false,
   app: {
     name: "Thread Desk",
@@ -46,7 +44,7 @@ export default defineConfig({
       absentScripts,
       developmentFlag,
       compiler,
-      entitiesWithoutDom,
+      filesWithoutDom,
       importOrder,
       platformVariants,
       vectorDrawables,

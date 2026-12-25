@@ -271,6 +271,16 @@ packageExtensions:
 allowUnusedPatches: true
 
 patchedDependencies:
+  # Each marks calls for BakeNative's build that the library makes only where the platform has them.
+  "@generaltranslation/react-core@12.0.0": patches/@generaltranslation__react-core@12.0.0.patch
+  "@formatjs/ecma402-abstract@2.3.6": patches/@formatjs__ecma402-abstract@2.3.6.patch
+  "@formatjs/intl-localematcher@0.6.2": patches/@formatjs__intl-localematcher@0.6.2.patch
+  "@formatjs/intl-locale@4.2.13": patches/@formatjs__intl-locale@4.2.13.patch
+  "@formatjs/intl-displaynames@6.8.13": patches/@formatjs__intl-displaynames@6.8.13.patch
+  "decimal.js@10.6.0": patches/decimal.js@10.6.0.patch
+  "@generaltranslation/web@12.0.0": patches/@generaltranslation__web@12.0.0.patch
+  "gt-i18n@12.0.0": patches/gt-i18n@12.0.0.patch
+  "@generaltranslation/format@12.0.0": patches/@generaltranslation__format@12.0.0.patch
   # Mobile's GB18030 TextDecoder polyfill imports these typings; their unused Node reference would
   # give the React Native program Node's globals.
   "@exodus/bytes@1.15.1": patches/@exodus__bytes@1.15.1.patch
