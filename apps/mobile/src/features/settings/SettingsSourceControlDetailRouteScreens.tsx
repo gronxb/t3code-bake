@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { StaticScreenProps } from "@react-navigation/native";
+import type { StaticScreenProps } from "@react-navigation/core";
 import {
   hasIssueTrackerTeams,
   issueTrackerBindings,
@@ -13,9 +13,9 @@ import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as Option from "effect/Option";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";

@@ -9,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/operations";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { graphemeCutIndex, trimCutPrefix } from "@t3tools/shared/String";
-import { mSource, msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
 import type { UploadedMobileAttachment } from "./attachmentUpload";

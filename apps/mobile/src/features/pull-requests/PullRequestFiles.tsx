@@ -1,12 +1,12 @@
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { AnimatedLegendList } from "@legendapp/list/reanimated";
-import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { AnimatedLegendList } from "../../platform/list";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import type { PullRequestChangeBreakdown } from "@t3tools/contracts/pullRequest";
-import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react-native";
+import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react";
 import { memo, useState } from "react";
-import { View } from "react-native";
-import Animated from "react-native-reanimated";
+import { View } from "@bake-native/react";
+import Animated from "../../platform/reanimated";
 import { PierreEntryIcon } from "../../components/PierreEntryIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

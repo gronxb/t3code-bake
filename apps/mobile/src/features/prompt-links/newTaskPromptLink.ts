@@ -1,11 +1,6 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../../components/ui/Dialog";
-import {
-  StackActions,
-  type NavigationState,
-  type PartialState,
-  type StackActionType,
-} from "@react-navigation/native";
+import { StackActions, type NavigationState, type PartialState, type StackActionType } from "@react-navigation/core";
 import {
   availableScratchWorkspaceRoot,
   getCloneDirectoryName,
@@ -32,7 +27,7 @@ import {
 } from "@t3tools/shared/promptLinks";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getMessages, msg, type M } from "gt-react-native";
+import { getMessages, msg, type M } from "gt-react";
 
 import { findLinkedRoute, findStackRoute, updateLinkedRoute } from "../../lib/appLinking";
 import { rootNavigationRef } from "../../lib/rootNavigation";

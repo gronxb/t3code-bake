@@ -6,16 +6,16 @@ import {
   deviceToolUpdateOwnership,
   deviceToolUpdatePolicy,
 } from "@t3tools/client-runtime/state/device";
-import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
-import { useMessages, msg, T, useGT } from "gt-react-native";
+import { useMessages, msg, T, useGT } from "gt-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import { Accelerometer } from "expo-sensors";
-import { Pressable, View } from "react-native";
-import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "@bake-native/react";
+import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText } from "../../components/ui/AppText";

@@ -1,4 +1,4 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Split, Stack } from "react-native-screens";
 

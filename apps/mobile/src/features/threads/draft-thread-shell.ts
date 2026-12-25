@@ -3,7 +3,7 @@ import type { EnvironmentId, ThreadId, ProjectId } from "@t3tools/contracts/base
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode, ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import * as DateTime from "effect/DateTime";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 

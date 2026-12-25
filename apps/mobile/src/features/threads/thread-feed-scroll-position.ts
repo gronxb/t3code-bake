@@ -1,4 +1,4 @@
-import type { LegendListRef } from "@legendapp/list/react-native";
+import type { LegendListRef } from "../../platform/list";
 
 export interface ThreadWorkGroupScrollPosition {
   readonly rowId: string;

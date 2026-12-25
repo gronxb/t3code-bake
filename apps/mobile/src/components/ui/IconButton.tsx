@@ -1,6 +1,6 @@
 import type { IconButtonProps } from "./IconButton.types";
 import { cn } from "../../lib/cn";
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 
 import { SymbolView } from "./AppSymbol";
 

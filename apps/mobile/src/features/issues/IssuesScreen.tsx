@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
 import {
   applyIssueContinuations,
   groupIssues,
@@ -24,12 +24,12 @@ import type {
 } from "@t3tools/contracts/issue";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { msg, useGT, useMessages, type Msg } from "gt-react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Keyboard, Platform, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Keyboard, Platform, ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

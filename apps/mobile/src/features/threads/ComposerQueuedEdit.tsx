@@ -3,9 +3,9 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { ThreadInlineFilePreview } from "./ThreadInlineFilePreview";
-import { Image } from "expo-image";
-import { T, useGT } from "gt-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import { Image } from "../../platform/image";
+import { T, useGT } from "gt-react";
+import { Pressable, ScrollView, View } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

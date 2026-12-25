@@ -7,10 +7,10 @@ import {
 } from "@t3tools/client-runtime/state/issues";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { IssueCommentAudience } from "@t3tools/contracts/issue";
-import { useMessages, useGT } from "gt-react-native";
+import { useMessages, useGT } from "gt-react";
 import { useContext, useRef, useState } from "react";
-import { Platform, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { Platform, View } from "@bake-native/react";
+import Animated from "../../platform/reanimated";
 
 import {
   ComposerEditor,

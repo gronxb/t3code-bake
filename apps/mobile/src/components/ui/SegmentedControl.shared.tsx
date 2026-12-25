@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { I18nManager, Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "@bake-native/react";
+import { I18nManager } from "../../platform/react-native-gaps";
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   withTiming,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { cn } from "../../lib/cn";
 import { segmentedControlColors } from "./segmentedControlColors";

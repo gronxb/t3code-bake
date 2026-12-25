@@ -1,5 +1,5 @@
-import { useGT } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { useGT } from "gt-react";
+import { Pressable, View } from "@bake-native/react";
 
 import { NativeStackScreenOptions } from "../../native/StackHeader";
 import { AppActivityIndicator } from "./AppActivityIndicator";

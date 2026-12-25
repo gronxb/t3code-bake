@@ -1,4 +1,4 @@
-import { type M, useLocale, useMessages } from "gt-react-native";
+import { type M, useLocale, useMessages } from "gt-react";
 import { useEffect } from "react";
 
 import { getCachedNativeReviewDiffData } from "./nativeReviewDiffAdapter";

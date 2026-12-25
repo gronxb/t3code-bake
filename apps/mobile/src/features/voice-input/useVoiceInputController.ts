@@ -1,4 +1,4 @@
-import { StackActions, useFocusEffect, useRoute } from "@react-navigation/native";
+import { StackActions, useFocusEffect, useRoute } from "@react-navigation/core";
 import { useAtomValue } from "@effect/atom-react";
 import { useCallback, useEffect, useRef } from "react";
 import {

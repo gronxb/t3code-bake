@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
-import { Defs, LinearGradient, Path, Stop, Svg } from "react-native-svg";
-import { View } from "react-native";
+import { Image } from "../platform/image";
+import { Defs, LinearGradient, Path, Stop, Svg } from "../platform/svg";
+import { View } from "@bake-native/react";
 import {
   normalizeProviderAccentColor,
   providerAccentForegroundColor,

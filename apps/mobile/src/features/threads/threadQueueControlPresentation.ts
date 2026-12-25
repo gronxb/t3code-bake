@@ -1,5 +1,5 @@
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
 import {
   isAttachmentOnlyBootstrapPrompt,

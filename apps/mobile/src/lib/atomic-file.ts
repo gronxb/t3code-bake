@@ -1,4 +1,4 @@
-import type { File } from "expo-file-system";
+import type { File } from "../platform/file-system";
 
 let tempFileSequence = 0;
 

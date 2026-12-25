@@ -1,8 +1,8 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
-import { useGT, useMessages, select } from "gt-react-native";
+import { useGT, useMessages, select } from "gt-react";
 import { memo } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";

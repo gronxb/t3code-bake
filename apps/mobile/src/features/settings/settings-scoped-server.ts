@@ -12,7 +12,7 @@ import {
   resolveProjectSettings,
 } from "@t3tools/shared/projectSettings";
 
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { SettingsTarget } from "./settings-environment-filter";

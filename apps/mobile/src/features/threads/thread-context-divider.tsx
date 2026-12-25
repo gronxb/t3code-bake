@@ -1,6 +1,7 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable, View, type ColorValue } from "react-native";
+import { Pressable, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { ShimmeringWorkContent } from "./thread-work-log";

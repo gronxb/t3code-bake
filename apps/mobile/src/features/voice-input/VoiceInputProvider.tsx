@@ -1,16 +1,16 @@
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
 import { AudioModule, RecordingPresets, type RecordingStatus } from "expo-audio";
-import { File } from "expo-file-system";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
+import { File } from "../../platform/file-system";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "../../platform/keep-awake";
 import { useCallback, useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { makeMutable } from "react-native-reanimated";
+import { makeMutable } from "../../platform/reanimated";
 
 import {
   type MicrophoneEntry,

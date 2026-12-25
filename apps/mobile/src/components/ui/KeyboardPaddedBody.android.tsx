@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { KeyboardAvoidingView } from "../../platform/keyboard";
 
 /** Shrinks a list's body above the keyboard so its last rows can scroll into view. */
 export function KeyboardPaddedBody(props: { readonly children: ReactNode }) {

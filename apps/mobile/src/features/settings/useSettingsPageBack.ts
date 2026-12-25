@@ -1,5 +1,5 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { Platform } from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/core";
+import { Platform } from "@bake-native/react";
 
 import { resetAndroidWorkspace } from "../../lib/android-workspace-navigation";
 import { useHardwareBack } from "../../lib/backHandler";

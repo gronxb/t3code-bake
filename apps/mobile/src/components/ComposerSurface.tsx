@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { I18nManager, Platform, type ViewStyle } from "react-native";
+import { Platform, type ViewStyle } from "@bake-native/react";
+import { I18nManager } from "../platform/react-native-gaps";
 import Animated, {
   FadeIn,
   type LayoutAnimationFunction,
@@ -9,9 +10,9 @@ import Animated, {
   useDerivedValue,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
+} from "../platform/reanimated";
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../platform/safe-area";
 
 import { useAdaptiveWorkspaceLayout } from "../features/layout/AdaptiveWorkspaceLayout";
 import { useSidebarWorkspaceTabs } from "../features/layout/workspace/useSystemWorkspaceTabBar";

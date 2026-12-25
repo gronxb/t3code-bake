@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { StyleSheet, View } from "@bake-native/react";
+import Svg, { Path } from "../../platform/svg";
 
 import type { FrostedCutoutProps } from "./FrostedCutout.types";
 

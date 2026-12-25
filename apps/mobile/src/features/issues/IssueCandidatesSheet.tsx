@@ -1,7 +1,7 @@
-import { LegendList } from "@legendapp/list/react-native";
-import { useGT } from "gt-react-native";
+import { LegendList } from "../../platform/list";
+import { useGT } from "gt-react";
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

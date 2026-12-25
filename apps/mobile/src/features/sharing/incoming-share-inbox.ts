@@ -1,5 +1,5 @@
 import type { SharePayload } from "expo-sharing";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 
 import { SerializedAsyncQueue } from "../../lib/serialized-async-queue";
 import {

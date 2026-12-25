@@ -5,7 +5,7 @@ import {
   UserProfileView,
 } from "@clerk/expo/native-components";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { T3ConnectProfilePage } from "./T3ConnectProfilePage";
 

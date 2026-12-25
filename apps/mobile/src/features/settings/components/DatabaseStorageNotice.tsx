@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { databaseReclaimMinutes, type DatabaseStorageStatus } from "@t3tools/contracts/settings";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import * as Dialog from "../../../components/ui/Dialog";

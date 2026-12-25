@@ -2,7 +2,7 @@ import { orderDiffFilesForReview } from "@t3tools/client-runtime/diff-file-order
 import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import type { PullRequestDiffResult } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, select } from "gt-react-native";
+import { mSource, msg, select } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import {

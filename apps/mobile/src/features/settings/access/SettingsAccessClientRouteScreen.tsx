@@ -1,4 +1,4 @@
-import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
+import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
 import {
   accessFailureMessage,
   type AccessClientRow,
@@ -21,7 +21,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";

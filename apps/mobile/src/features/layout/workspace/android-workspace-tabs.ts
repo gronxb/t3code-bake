@@ -1,4 +1,4 @@
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import { androidWorkspaceNavigationState } from "../../../lib/android-workspace-navigation";
 import {
   isSettingsRoute,

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { KeyboardController, KeyboardEvents } from "react-native-keyboard-controller";
+import { KeyboardController, KeyboardEvents } from "../../platform/keyboard";
 
 // Follows the will-events so a layout gives the keyboard's room back as soon as it starts hiding.
 // Android can skip them: a cancelled show ends with didHide alone, and a nonanimated IME change

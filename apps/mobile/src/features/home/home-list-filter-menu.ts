@@ -4,7 +4,7 @@ import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import { ENVIRONMENT_MACHINE_SYMBOLS } from "../../components/EnvironmentMachineSymbol";
 import type { AppBarMenuItem } from "../../components/ui/AppBar.types";

@@ -1,4 +1,4 @@
-import { type M, mSource } from "gt-react-native";
+import { type M, mSource } from "gt-react";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { createAssistantTextSelector } from "@t3tools/shared/assistantCitations";
 import {

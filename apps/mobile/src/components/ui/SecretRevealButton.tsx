@@ -1,5 +1,5 @@
-import { useGT } from "gt-react-native";
-import { Pressable } from "react-native";
+import { useGT } from "gt-react";
+import { Pressable } from "@bake-native/react";
 
 import { SymbolView } from "./AppSymbol";
 

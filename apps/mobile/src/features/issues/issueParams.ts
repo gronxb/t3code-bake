@@ -1,4 +1,4 @@
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { IssueTrackerKind, type IssueListEntry, type IssueRef } from "@t3tools/contracts/issue";
 

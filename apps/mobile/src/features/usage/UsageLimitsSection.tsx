@@ -21,10 +21,10 @@ import {
   resetCountdown,
 } from "@t3tools/shared/usageLimits";
 import { formatDuration, limitsNotice, resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
-import { msg, T, useGT, useMessages, Var } from "gt-react-native";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, use, useContext, useRef, useState } from "react";
 import * as Atom from "effect/reactivity/Atom";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../components/ui/AppText";

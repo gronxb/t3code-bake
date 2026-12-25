@@ -45,9 +45,9 @@ import type { AcpRegistrySearchAgent } from "@t3tools/contracts/acpRegistry";
 import { useAtomValue } from "@effect/atom-react";
 import { useDebouncedValue } from "../../state/queries";
 import { acpAgentSearchAtom } from "./providers";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { Fragment, useState } from "react";
-import { Keyboard, View } from "react-native";
+import { Keyboard, View } from "@bake-native/react";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";

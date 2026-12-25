@@ -13,13 +13,14 @@ import { loadResizeImageAttachments } from "../../state/preferences";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import type { UserInputQuestion } from "@t3tools/contracts/providerRuntime";
 import { useAtomValue } from "@effect/atom-react";
-import { View, type TextInputInstance } from "react-native";
+import { View } from "@bake-native/react";
+import { type TextInputInstance } from "../../platform/react-native-gaps";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ComposerAttachmentButton } from "./ComposerAttachmentButton";
 import { ComposerAttachmentStrip } from "../../components/ComposerAttachmentStrip";
 import { useThreadSelection } from "../../state/use-thread-selection";
-import { useNavigation } from "@react-navigation/native";
-import { useMessages, useGT } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useMessages, useGT } from "gt-react";
 
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { VideoPreviewModal, type VideoPreviewSource } from "../../components/ui/VideoPreviewModal";

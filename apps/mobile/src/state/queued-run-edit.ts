@@ -5,7 +5,7 @@ import type { OrchestrationMessageContext } from "@t3tools/contracts/composerCon
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import * as Equal from "effect/Equal";
 import { useAtomValue } from "@effect/atom-react";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 import {
   replaceComposerContextReferences,
   stripAttachmentOnlyBootstrapPrompt,

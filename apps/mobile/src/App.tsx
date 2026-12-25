@@ -1,24 +1,17 @@
 import { installPermissionUpdateNotice } from "./features/connection/permissionUpdateNotice";
 import { installComposerAttachmentUploads } from "./state/composer-attachment-uploads";
 import { installThreadOutboxDelivery } from "./state/threadOutboxDelivery";
-import * as Linking from "expo-linking";
-import * as SplashScreen from "expo-splash-screen";
+import * as Linking from "./platform/linking";
+import * as SplashScreen from "./platform/splash-screen";
 import { requireNativeModule } from "expo";
-import { useLocale } from "gt-react-native";
+import { useLocale } from "gt-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AppState, Platform, StatusBar } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { KeyboardProvider } from "react-native-keyboard-controller";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import {
-  CommonActions,
-  createPathConfigForStaticNavigation,
-  createStaticNavigation,
-  getActionFromState,
-  getStateFromPath,
-  type NavigationAction,
-  type NavigationState,
-} from "@react-navigation/native";
+import { AppState, Platform, StatusBar } from "@bake-native/react";
+import { GestureHandlerRootView } from "./platform/gestures";
+import { KeyboardProvider } from "./platform/keyboard";
+import { SafeAreaProvider } from "./platform/safe-area";
+import { CommonActions, createPathConfigForStaticNavigation, getActionFromState, getStateFromPath, type NavigationAction, type NavigationState } from "@react-navigation/core";
+import { createStaticNavigation } from "./platform/navigation";
 import * as Function from "effect/Function";
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 

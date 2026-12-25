@@ -1,6 +1,7 @@
-import { NavigationContainer, NavigationIndependentTree } from "@react-navigation/native";
+import { NavigationIndependentTree } from "@react-navigation/core";
+import { NavigationContainer } from "../../platform/navigation";
 import type { ReactNode } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 import { useMobileNavigationTheme } from "../../lib/useMobileNavigationTheme";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";

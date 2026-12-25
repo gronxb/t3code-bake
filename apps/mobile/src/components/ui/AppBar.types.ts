@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import type { ColorValue, TextInputInstance } from "react-native";
+import type { ColorValue, TextInputInstance } from "../../platform/react-native-gaps";
 import type { AppSymbolName } from "./AppSymbol";
 
 export interface AppBarAction {

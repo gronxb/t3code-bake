@@ -2,10 +2,10 @@ import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { isValidElement, useEffect, useRef } from "react";
-import { StyleSheet } from "react-native";
-import { KeyboardController, useKeyboardState } from "react-native-keyboard-controller";
+import { StyleSheet } from "@bake-native/react";
+import { KeyboardController, useKeyboardState } from "../platform/keyboard";
 import { isDuoDevice } from "../lib/device-type";
 import { useMobileNavigationTheme } from "../lib/useMobileNavigationTheme";
 import { useDeviceType, useNativeLayoutMetrics } from "./native-layout-metrics";

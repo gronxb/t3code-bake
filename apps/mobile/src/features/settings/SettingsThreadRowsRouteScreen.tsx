@@ -33,10 +33,10 @@ import {
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
-import { Platform, Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, Pressable, ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

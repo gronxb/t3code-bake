@@ -1,6 +1,6 @@
 import { languageSearchTerms } from "@t3tools/client-runtime/locales";
 import { foldSearchQuery, rankSearchItems, scoreSearchTerms } from "@t3tools/shared/paletteSearch";
-import { mSource, msg, type Msg } from "gt-react-native";
+import { mSource, msg, type Msg } from "gt-react";
 
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import type { MessageResolver } from "../../i18n/messages";

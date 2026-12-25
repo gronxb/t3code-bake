@@ -1,4 +1,4 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { AndroidHomeFabLayout } from "../home/AndroidHomeFab";
 import {
   WorkspaceColumnsRendererContext,
@@ -6,7 +6,7 @@ import {
   WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "../../platform/safe-area";
 import {
   AdaptiveWorkspaceContext,
   WorkspacePaneStateContext,
@@ -19,12 +19,7 @@ import { uuidv4 } from "../../lib/uuid";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
-import {
-  CommonActions,
-  NavigationContext,
-  NavigationRouteContext,
-  useNavigation,
-} from "@react-navigation/native";
+import { CommonActions, NavigationContext, NavigationRouteContext, useNavigation } from "@react-navigation/core";
 import {
   use,
   useEffect,
@@ -35,21 +30,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  BackHandler,
-  Keyboard,
-  Platform,
-  Pressable,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { BackHandler, Keyboard, Platform, Pressable, useWindowDimensions, View } from "@bake-native/react";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import {

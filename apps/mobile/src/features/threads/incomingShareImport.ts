@@ -1,6 +1,6 @@
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { type M, getMessages, msg, plural, part } from "gt-react-native";
+import { type M, getMessages, msg, plural, part } from "gt-react";
 
 import type { DraftComposerAttachment } from "../../lib/composerImages";
 import type { ComposerDraft } from "../../state/use-composer-drafts";

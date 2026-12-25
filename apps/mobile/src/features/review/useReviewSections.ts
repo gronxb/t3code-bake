@@ -8,7 +8,7 @@ import {
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { useContext, useMemo } from "react";
-import { msg, useMessages } from "gt-react-native";
+import { msg, useMessages } from "gt-react";
 
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";

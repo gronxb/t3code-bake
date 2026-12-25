@@ -1,10 +1,10 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { isProviderCheckPending } from "@t3tools/client-runtime/state/provider-instance-display";
 import { serverUpdateFailureText, splitMoreInfoLink } from "@t3tools/client-runtime/state/server";
-import { T, useGT, useMessages, Var } from "gt-react-native";
+import { T, useGT, useMessages, Var } from "gt-react";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { AuthProvidersManageScope, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerProvider } from "@t3tools/contracts/server";
@@ -15,9 +15,9 @@ import * as Cause from "effect/Cause";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";

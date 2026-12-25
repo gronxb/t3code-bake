@@ -1,6 +1,7 @@
 import { requireNativeView } from "expo";
 import { useState, type Ref } from "react";
-import { processColor, View, type NativeSyntheticEvent, type ViewProps } from "react-native";
+import { View, type ViewProps } from "@bake-native/react";
+import { processColor, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 import { cn } from "../../lib/cn";
 import { flattenThemeColor } from "../../lib/mobileTheme";

@@ -1,4 +1,4 @@
-import { StackActions, useNavigation, useRoute, type Route } from "@react-navigation/native";
+import { StackActions, useNavigation, useRoute, type Route } from "@react-navigation/core";
 import { use } from "react";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 

@@ -4,7 +4,7 @@ import {
   SOURCE_CONTROL_MEDIA_ASSET,
 } from "@t3tools/contracts/assets";
 import * as Schema from "effect/Schema";
-import { type M, getMessages, useMessages, msg, useGT } from "gt-react-native";
+import { type M, getMessages, useMessages, msg, useGT } from "gt-react";
 import * as Dialog from "./Dialog";
 import { useContext, useEffect, useEffectEvent, useState, type ComponentType } from "react";
 

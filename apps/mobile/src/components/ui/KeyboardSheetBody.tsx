@@ -1,6 +1,6 @@
-import { View } from "react-native";
-import { KeyboardAvoidingView, useKeyboardState } from "react-native-keyboard-controller";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { KeyboardAvoidingView, useKeyboardState } from "../../platform/keyboard";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import type { KeyboardSheetBodyProps } from "./KeyboardSheetBody.types";
 import { useBarOverlap } from "./useBarInset";

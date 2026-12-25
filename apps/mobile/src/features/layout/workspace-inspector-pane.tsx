@@ -1,4 +1,4 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import Animated, {
   cubicBezier,
@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import type { WorkspacePaneLayout } from "../../lib/layout";
 import { WORKSPACE_PANE_TIMING } from "./workspace-pane-animation";

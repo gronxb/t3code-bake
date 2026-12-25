@@ -1,7 +1,7 @@
-import { part, plural, useGT, useMessages } from "gt-react-native";
+import { part, plural, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import type { NativeSyntheticEvent } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import type { NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import { useNavigation } from "@react-navigation/core";
 import * as Arr from "effect/Array";
 import * as Function from "effect/Function";
 import * as Result from "effect/Result";

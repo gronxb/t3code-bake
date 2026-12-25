@@ -1,4 +1,4 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { SettingsLegalDocumentRouteScreen } from "./components/SettingsLegalDocumentRouteScreen";
 import { LEGAL_URL } from "./lib/legal-document-url";
 

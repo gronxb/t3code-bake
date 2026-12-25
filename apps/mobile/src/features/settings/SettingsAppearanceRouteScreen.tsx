@@ -2,11 +2,11 @@ import { useAtomValue } from "@effect/atom-react";
 import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
-import { useGT } from "gt-react-native";
-import { Platform } from "react-native";
+import { useGT } from "gt-react";
+import { Platform } from "@bake-native/react";
 import { AndroidNavigationAppearanceSection } from "./appearance/sections/AndroidNavigationAppearanceSection";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsScreen } from "./components/SettingsScreen";

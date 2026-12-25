@@ -3,12 +3,12 @@ import { decodeUndeclaredUtf8Html } from "@t3tools/client-runtime/file-preview";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { File } from "expo-file-system";
-import { T, useGT } from "gt-react-native";
+import { File } from "../../platform/file-system";
+import { T, useGT } from "gt-react";
 import { useRef, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 import { WebView } from "react-native-webview";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

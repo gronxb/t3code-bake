@@ -1,5 +1,5 @@
-import { StatusBar, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBar, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../platform/safe-area";
 import { AppActivityIndicator } from "./ui/AppActivityIndicator";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 

@@ -77,7 +77,7 @@ import {
 } from "@t3tools/client-runtime/composer-model-mentions";
 import { useAtomRefresh } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { mSource, msg, useGT, useMessages } from "gt-react-native";
+import { mSource, msg, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 
 import type { ComposerEditorSelection } from "../../components/ComposerEditor";

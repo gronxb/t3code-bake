@@ -1,7 +1,8 @@
 import { readAloudShownText } from "@t3tools/shared/read-aloud";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { useGT } from "gt-react-native";
-import { View, type ViewInstance } from "react-native";
+import { useGT } from "gt-react";
+import { View } from "@bake-native/react";
+import { type ViewInstance } from "../../platform/react-native-gaps";
 import type {
   HighlightLayoutEvent,
   RenderedTextChangeEvent,

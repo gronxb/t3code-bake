@@ -20,8 +20,8 @@ import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import * as SecureStore from "expo-secure-store";
-import { useMessages, msg, useGT } from "gt-react-native";
+import * as SecureStore from "../../platform/secure-store";
+import { useMessages, msg, useGT } from "gt-react";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { uuidv4 } from "../../lib/uuid";

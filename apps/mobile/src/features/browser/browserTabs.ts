@@ -1,6 +1,6 @@
 import type { PreviewSessionSnapshot } from "@t3tools/contracts/preview";
 import { isLoopbackHost } from "@t3tools/shared/preview";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 

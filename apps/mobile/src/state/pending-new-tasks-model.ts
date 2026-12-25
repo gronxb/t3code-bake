@@ -1,7 +1,7 @@
 import type { EnvironmentShellStatus } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, MessageId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 import { deriveUnsentThreadTitle } from "../lib/projectThreadStartTurn";
 import {

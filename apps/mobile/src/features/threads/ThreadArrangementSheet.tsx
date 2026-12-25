@@ -1,4 +1,4 @@
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useAtomValue } from "@effect/atom-react";
@@ -14,13 +14,13 @@ import {
   sortInboxThreadsByReturn,
   sortWorkingThreadsBySend,
 } from "@t3tools/client-runtime/state/thread-inbox";
-import { msg, T, useGT, useMessages, plural, part } from "gt-react-native";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Modal, Pressable, useWindowDimensions, View } from "react-native";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
+import { Animated, Modal, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "../../platform/gestures";
+import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
 import { threadDragGapOffset } from "./threadDragGap";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

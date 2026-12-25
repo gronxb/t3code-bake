@@ -1,10 +1,11 @@
 import { NativeAppBarExample } from "./NativeAppBarExample";
 import { Toast } from "../../components/ui/Toast";
 import { Progress } from "../../components/ui/Progress";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useRef, useState } from "react";
-import { View, type TextInputInstance } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { type TextInputInstance } from "../../platform/react-native-gaps";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText, AppTextInput } from "../../components/ui/AppText";
 import { Sheet } from "../../components/ui/Sheet";

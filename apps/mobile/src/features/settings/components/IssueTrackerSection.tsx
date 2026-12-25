@@ -11,13 +11,13 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { IssueTrackerConnection, IssueTrackerConnectionList } from "@t3tools/contracts/issue";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
-import Svg, { Path } from "react-native-svg";
-import { withUniwind } from "uniwind";
+import Svg, { Path } from "../../../platform/svg";
+import { withUniwind } from "../../../platform/uniwind";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../components/ui/AppText";

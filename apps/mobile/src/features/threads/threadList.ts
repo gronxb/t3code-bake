@@ -9,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import { mSource, msg, part as gtPart, plural } from "gt-react-native";
+import { mSource, msg, part as gtPart, plural } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";

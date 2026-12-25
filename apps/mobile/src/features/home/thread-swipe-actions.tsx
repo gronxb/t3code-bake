@@ -1,9 +1,9 @@
-import { msg, useMessages } from "gt-react-native";
+import { msg, useMessages } from "gt-react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import type { MenuAction } from "@react-native-menu/menu";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import {
   createContext,
   use,
@@ -17,17 +17,9 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type {
-  AccessibilityActionEvent,
-  AccessibilityActionInfo,
-  ColorValue,
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  StyleProp,
-  ViewStyle,
-} from "react-native";
-import { Platform, Pressable, View, useWindowDimensions } from "react-native";
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from "@bake-native/react";
+import type { AccessibilityActionEvent, AccessibilityActionInfo, ColorValue, NativeScrollEvent, NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import { Platform, Pressable, View, useWindowDimensions } from "@bake-native/react";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -44,7 +36,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import type { MessageResolver } from "../../i18n/messages";

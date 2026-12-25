@@ -1,7 +1,8 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigation, useNavigationState } from "@react-navigation/native";
-import { BackHandler, Keyboard, type TextInputInstance } from "react-native";
+import { useNavigation, useNavigationState } from "@react-navigation/core";
+import { BackHandler, Keyboard } from "@bake-native/react";
+import { type TextInputInstance } from "../../../platform/react-native-gaps";
 
 import { AppBar } from "../../../components/ui/AppBar";
 import { useWorkspaceConnectionState } from "../../../state/workspace";

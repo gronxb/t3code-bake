@@ -3,7 +3,7 @@ import type { OrchestrationV2Subagent } from "@t3tools/contracts/orchestrationV2
 import { formatDuration, formatLiveDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import * as DateTime from "effect/DateTime";
 
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 
 export function subagentCardElapsed(

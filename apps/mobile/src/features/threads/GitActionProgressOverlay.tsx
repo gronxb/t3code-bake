@@ -1,6 +1,6 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
-import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
 import { Toast } from "../../components/ui/Toast";
 import { useBarInset } from "../../components/ui/useBarInset";
 import { MOBILE_MOTION } from "../../lib/designTokens";

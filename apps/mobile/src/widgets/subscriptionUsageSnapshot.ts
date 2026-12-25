@@ -7,7 +7,7 @@ import {
   type LimitPoolWindow,
   type LimitPresentations,
 } from "@t3tools/shared/usageLimits";
-import { type M, mSource, msg, plural, part } from "gt-react-native";
+import { type M, mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
 

@@ -3,7 +3,7 @@ import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { withoutVoiceReferences } from "@t3tools/client-runtime/user-message";
 import { useAtomValue } from "@effect/atom-react";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 
 import {
   EnvironmentId as EnvironmentIdSchema,

@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { AppActivityIndicator } from "./AppActivityIndicator";
 import { AppText } from "./AppText";
 import { SymbolView } from "./AppSymbol";

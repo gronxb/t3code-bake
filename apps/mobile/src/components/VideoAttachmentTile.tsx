@@ -1,5 +1,5 @@
-import { useGT } from "gt-react-native";
-import { Platform, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import { useGT } from "gt-react";
+import { Platform, Pressable, View, type StyleProp, type ViewStyle } from "@bake-native/react";
 
 import { cn } from "../lib/cn";
 import type { DraftComposerFileAttachment } from "../lib/composerImages";

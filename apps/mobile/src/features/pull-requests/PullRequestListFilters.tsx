@@ -1,8 +1,8 @@
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { msg, useGT, useMessages, plural, part, type Msg } from "gt-react-native";
+import { msg, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import type { ReactNode } from "react";
-import { Platform, ScrollView } from "react-native";
+import { Platform, ScrollView } from "@bake-native/react";
 import type { MenuProps } from "../../components/ui/Menu.types";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 import { useProjectsInSidebarOrder } from "../home/projects-in-sidebar-order";

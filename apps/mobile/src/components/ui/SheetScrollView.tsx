@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import { Platform } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 
 export function SheetScrollView(

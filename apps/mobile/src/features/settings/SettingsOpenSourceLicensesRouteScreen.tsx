@@ -1,9 +1,9 @@
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useSearchListBottomInset } from "../../components/ui/useBarInset";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { LegendList } from "@legendapp/list/react-native";
-import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
+import { LegendList } from "../../platform/list";
+import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
 import {
   filterThirdPartyLicenseEntries,
   findThirdPartyLicenseEntry,
@@ -12,9 +12,9 @@ import {
   type ThirdPartyLicenseEntry,
 } from "@t3tools/shared/thirdPartyLicenses";
 import { useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

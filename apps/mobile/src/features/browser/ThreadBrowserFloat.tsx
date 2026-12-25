@@ -1,12 +1,12 @@
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "@react-navigation/core";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { PreviewSessionSnapshot } from "@t3tools/contracts/preview";
 import { previewPdfAssetUrl } from "@t3tools/shared/preview";
 import * as Option from "effect/Option";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+import { Pressable, View } from "@bake-native/react";
+import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { useAppForeground } from "../../lib/appState";

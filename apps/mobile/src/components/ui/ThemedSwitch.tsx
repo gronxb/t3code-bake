@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from "react";
-import { Platform, Switch } from "react-native";
+import { Platform, Switch } from "@bake-native/react";
 
 import { NativeSwitch } from "./NativeSwitch";
 import type { ThemedSwitchProps } from "./NativeSwitch.types";

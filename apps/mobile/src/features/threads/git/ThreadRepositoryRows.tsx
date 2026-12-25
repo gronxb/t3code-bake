@@ -20,7 +20,7 @@ import { AuthFilesystemReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { TaskFolder } from "@t3tools/contracts/workspaceFolders";
-import { msg, T, useGT, useMessages, plural, part } from "gt-react-native";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { memo, useState } from "react";
 
 import { AppText as Text } from "../../../components/ui/AppText";

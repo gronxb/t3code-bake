@@ -1,7 +1,8 @@
-import { useMessages, useLocale } from "gt-react-native";
+import { useMessages, useLocale } from "gt-react";
 import { memo, useMemo, useState } from "react";
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
-import { ScrollView, StyleSheet, Text as NativeText, View, type ColorValue } from "react-native";
+import { ScrollView, StyleSheet, Text as NativeText, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 import {
   isFileQuoteReviewComment,
   isFileReviewSectionId,

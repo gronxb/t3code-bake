@@ -1,4 +1,4 @@
-import { T, useGT, useMessages, Var, select } from "gt-react-native";
+import { T, useGT, useMessages, Var, select } from "gt-react";
 
 import { Button } from "./ui/Button";
 import * as Dialog from "./ui/Dialog";
@@ -17,8 +17,8 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import { changeRequestTermKind } from "../lib/changeRequestTerm";
 import { videoMimeType } from "@t3tools/shared/video";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../platform/safe-area";
 import { ReviewCommentCard, useReviewCommentColors } from "../features/review/ReviewCommentCard";
 import { reviewCommentRangeText } from "../features/review/reviewCommentSelection";
 import {

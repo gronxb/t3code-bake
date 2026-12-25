@@ -1,7 +1,7 @@
 import type { MenuAction } from "@react-native-menu/menu";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";

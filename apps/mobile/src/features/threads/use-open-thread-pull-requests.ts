@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { useNavigation } from "@react-navigation/native";
-import { useMessages, useGT, select } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useMessages, useGT, select } from "gt-react";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 
 import * as Dialog from "../../components/ui/Dialog";

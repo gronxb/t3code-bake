@@ -1,14 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { storeReviewUrl } from "@t3tools/client-runtime/app-store";
-import { T, useGT } from "gt-react-native";
+import { T, useGT } from "gt-react";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import * as Application from "expo-application";
-import Constants from "expo-constants";
+import * as Application from "../../platform/application";
+import Constants from "../../platform/constants";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { useRef, useState } from "react";
-import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

@@ -1,6 +1,6 @@
 import { requireNativeView } from "expo";
 import type { ComponentType, ReactElement } from "react";
-import type { ViewProps } from "react-native";
+import type { ViewProps } from "@bake-native/react";
 
 export interface PresentationSourceProps extends ViewProps {
   readonly children: ReactElement;

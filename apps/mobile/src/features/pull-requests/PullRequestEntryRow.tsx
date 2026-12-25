@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 export function PullRequestEntryRow({
   leading,

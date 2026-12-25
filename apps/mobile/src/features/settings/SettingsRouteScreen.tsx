@@ -15,12 +15,12 @@ import {
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useAuth, useUser } from "@clerk/expo";
-import { useNavigationState } from "@react-navigation/native";
+import { useNavigationState } from "@react-navigation/core";
 import { use, type ComponentProps } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { deriveProjectGroupLabel } from "@t3tools/client-runtime/state/project-grouping";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
@@ -33,7 +33,7 @@ import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilt
 import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
 import { filterSettingsSections, type SettingsSearchRow } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages } from "gt-react";
 import { openAccount } from "../layout/account-presentation";
 
 export function SettingsRouteScreen() {

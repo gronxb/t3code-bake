@@ -1,5 +1,5 @@
 import { backgroundCompactionDescription } from "@t3tools/client-runtime/contract-labels";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { Button } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
@@ -11,8 +11,8 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { ComponentProps } from "react";
-import { Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { supportsSharedSettingsSync } from "@t3tools/client-runtime/state/shared-settings";
 import { AppText as Text } from "../../components/ui/AppText";

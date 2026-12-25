@@ -6,7 +6,7 @@ import {
 } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 import { withI18nMessage } from "@t3tools/client-runtime/errors";
 
 import { connectionAtomRuntime } from "../connection/runtime";

@@ -1,5 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { NavigationState, PartialState } from "@react-navigation/native";
+import type { NavigationState, PartialState } from "@react-navigation/core";
 import * as Atom from "effect/reactivity/Atom";
 
 import { findLinkedRoute } from "../../lib/appLinking";

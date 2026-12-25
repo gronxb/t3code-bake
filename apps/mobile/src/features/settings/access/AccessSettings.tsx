@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/core";
 import {
   ACCESS_SETTINGS,
   type AccessSettingId,
@@ -23,9 +23,9 @@ import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import { scopedSwitch } from "@t3tools/client-runtime/scoped-switch";
 import * as Effect from "effect/Effect";
-import { getMessages, msg, useGT, useMessages } from "gt-react-native";
+import { getMessages, msg, useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { Linking } from "react-native";
+import { Linking } from "@bake-native/react";
 
 import type { AppSymbolName } from "../../../components/ui/AppSymbol";
 import * as Dialog from "../../../components/ui/Dialog";

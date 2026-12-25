@@ -5,10 +5,10 @@ import {
   workflowResultLines,
 } from "@t3tools/client-runtime/workflows";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { useGT } from "gt-react-native";
-import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { useGT } from "gt-react";
+import { ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenContent } from "../../components/ui/ScreenContent";

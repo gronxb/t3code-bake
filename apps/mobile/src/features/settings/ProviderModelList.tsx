@@ -1,4 +1,4 @@
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
 import {
   dropIndex,
   edgeScrollSpeed,
@@ -12,19 +12,13 @@ import {
   type ListedModel,
   type listProviderModels,
 } from "@t3tools/client-runtime/provider-models";
-import * as Haptics from "expo-haptics";
-import { useGT, useMessages } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import {
-  Animated,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewInstance,
-} from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
+import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from "@bake-native/react";
+import { type ViewInstance } from "../../platform/react-native-gaps";
+import { Gesture, GestureDetector } from "../../platform/gestures";
+import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

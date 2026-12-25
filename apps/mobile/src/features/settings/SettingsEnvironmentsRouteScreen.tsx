@@ -1,13 +1,13 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useAtomValue } from "@effect/atom-react";
 import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 

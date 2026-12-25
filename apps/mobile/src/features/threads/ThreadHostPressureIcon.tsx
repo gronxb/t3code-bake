@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { hostPressureCulprit, hostPressureRanking } from "@t3tools/contracts/resourceTelemetry";
-import { useGT } from "gt-react-native";
-import { Pressable } from "react-native";
+import { useGT } from "gt-react";
+import { Pressable } from "@bake-native/react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import * as Dialog from "../../components/ui/Dialog";

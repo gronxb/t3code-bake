@@ -1,4 +1,4 @@
-import type { CommonActions, NavigationState } from "@react-navigation/native";
+import type { CommonActions, NavigationState } from "@react-navigation/core";
 
 export type RootStackResetAction = ReturnType<typeof CommonActions.reset> & {
   readonly target: string;

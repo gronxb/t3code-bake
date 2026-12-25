@@ -1,5 +1,5 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { type M, useGT, useMessages } from "gt-react-native";
+import { type M, useGT, useMessages } from "gt-react";
 import type { SourceControlSignInPrompt } from "@t3tools/contracts/sourceControl";
 import {
   readHostCredentialSettings,
@@ -7,7 +7,7 @@ import {
   type SourceControlDefinition,
 } from "@t3tools/client-runtime/source-control-clients";
 import * as Cause from "effect/Cause";
-import * as Clipboard from "expo-clipboard";
+import * as Clipboard from "../../../platform/clipboard";
 import { useRef, useState } from "react";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
 

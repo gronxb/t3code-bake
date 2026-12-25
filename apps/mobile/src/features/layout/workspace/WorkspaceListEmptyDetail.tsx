@@ -1,5 +1,5 @@
-import { useGT } from "gt-react-native";
-import { Platform } from "react-native";
+import { useGT } from "gt-react";
+import { Platform } from "@bake-native/react";
 
 import { AppBar } from "../../../components/ui/AppBar";
 import { Toolbar } from "../../../components/ui/Toolbar";

@@ -1,4 +1,4 @@
-import type { NavigationAction, NavigationState } from "@react-navigation/native";
+import type { NavigationAction, NavigationState } from "@react-navigation/core";
 import { useEffect, useRef, type RefObject } from "react";
 import type { SplitHostCommands } from "react-native-screens";
 import {

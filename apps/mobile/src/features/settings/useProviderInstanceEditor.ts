@@ -23,7 +23,7 @@ import type {
 } from "@t3tools/contracts/providerInstance";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

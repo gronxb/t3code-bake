@@ -1,10 +1,10 @@
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
-import { useMessages, msg, useGT } from "gt-react-native";
+import { useMessages, msg, useGT } from "gt-react";
 import { useRef, useState } from "react";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { SafeAreaView } from "../../platform/safe-area";
 
 import { AppText } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";

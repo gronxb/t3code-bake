@@ -18,7 +18,7 @@ import {
 import type { GitRunStackedActionResult } from "@t3tools/contracts/git";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
 import * as Cause from "effect/Cause";
-import { type M, useMessages, msg } from "gt-react-native";
+import { type M, useMessages, msg } from "gt-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { useBranches } from "./queries";

@@ -1,7 +1,7 @@
-import { T } from "gt-react-native";
+import { T } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ComponentProps } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

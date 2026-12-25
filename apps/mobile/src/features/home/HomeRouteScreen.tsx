@@ -2,10 +2,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
 import { use, useEffect } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useMemo, useState } from "react";
-import { Platform } from "react-native";
-import { useGT, useMessages } from "gt-react-native";
+import { Platform } from "@bake-native/react";
+import { useGT, useMessages } from "gt-react";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";

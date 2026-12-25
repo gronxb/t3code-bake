@@ -4,7 +4,7 @@ import {
   savedViewNameError,
   savedViewSelection,
 } from "@t3tools/client-runtime/saved-views";
-import { useGT, useMessages, select } from "gt-react-native";
+import { useGT, useMessages, select } from "gt-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import * as Dialog from "../../../components/ui/Dialog";

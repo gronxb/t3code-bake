@@ -1,8 +1,8 @@
 import { Slider } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import { useRef } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "./AppText";
 import { SymbolView } from "./AppSymbol";

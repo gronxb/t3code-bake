@@ -31,11 +31,11 @@ import {
   writeToolAction,
 } from "@t3tools/client-runtime/tools-matrix";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { McpServerIcon } from "../../components/McpServerIcon";

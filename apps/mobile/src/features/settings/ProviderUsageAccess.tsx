@@ -3,7 +3,7 @@ import {
   type ProviderInstanceConfig,
   withProviderUsageAccess,
 } from "@t3tools/contracts/providerInstance";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";

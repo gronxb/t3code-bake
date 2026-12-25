@@ -1,7 +1,7 @@
 import type { RootContent } from "mdast";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 
 import { decodeHtmlEntities, markdownHtmlTags, splitLeadingBom } from "./markdownDocument";

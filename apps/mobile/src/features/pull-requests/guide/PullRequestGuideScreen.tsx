@@ -1,12 +1,12 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { parsePatchFiles } from "@pierre/diffs/utils/parsePatchFiles";
 import type { FileDiffMetadata } from "@pierre/diffs";
-import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { msg, T, useGT, useMessages } from "gt-react-native";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { AppBar } from "../../../components/ui/AppBar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../../platform/safe-area";
 import {
   letterStopNotes,
   reviewGuideState,
@@ -23,7 +23,7 @@ import { PullRequestMarkdown, PullRequestMarkdownRepository } from "../PullReque
 import { usePullRequestDiff, type PullRequestParams } from "../usePullRequestDiff";
 import { ReviewGuideExcerpt } from "./ReviewGuideExcerpt";
 import { GuideNotice } from "./GuideNotice";
-import Animated from "react-native-reanimated";
+import Animated from "../../../platform/reanimated";
 import { PR_ROW_ENTER, PR_ROW_EXIT, PR_ROW_LAYOUT } from "../pullRequestAnimations";
 import { useEnvironmentQuery } from "../../../state/query";
 import { composerPullRequests } from "../../../state/pull-requests";

@@ -7,8 +7,8 @@ import { showThreadUndoNotice } from "./thread-undo-notice";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Cause from "effect/Cause";
-import * as Haptics from "expo-haptics";
-import { type M, useMessages, msg, part, plural } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { type M, useMessages, msg, part, plural } from "gt-react";
 import { useRef } from "react";
 
 import { withThreadDismissal } from "./thread-dismissal";

@@ -1,4 +1,4 @@
-import type { LegendListRef } from "@legendapp/list/react-native";
+import type { LegendListRef } from "../../platform/list";
 import {
   memo,
   useLayoutEffect,
@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type RefObject,
 } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 export const THREAD_LIST_SHELF_SPACER_KEY = "list-shelf-spacer";
 

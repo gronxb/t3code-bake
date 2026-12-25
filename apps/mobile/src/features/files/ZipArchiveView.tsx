@@ -35,11 +35,11 @@ import {
   filePreviewKind,
   hostPreviewMimeTypeFromExtension,
 } from "@t3tools/shared/filePreview";
-import { LegendList } from "@legendapp/list/react-native";
+import { LegendList } from "../../platform/list";
 import * as Schema from "effect/Schema";
 import { fetch } from "expo/fetch";
-import { File } from "expo-file-system";
-import { useNavigation, usePreventRemove } from "@react-navigation/native";
+import { File } from "../../platform/file-system";
+import { useNavigation, usePreventRemove } from "@react-navigation/core";
 import {
   type M,
   getMessages,
@@ -50,9 +50,9 @@ import {
   Var,
   plural,
   part,
-} from "gt-react-native";
+} from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Keyboard, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, TextInput, View } from "@bake-native/react";
 
 import { PierreEntryIcon } from "../../components/PierreEntryIcon";
 import { AppBar } from "../../components/ui/AppBar";

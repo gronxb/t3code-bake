@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ImageSourcePropType } from "../platform/react-native-gaps";
 
 export const MARKDOWN_FILE_ICON_SOURCES = {
   agents: require("../../assets/file-icons/pierre_agents.png"),

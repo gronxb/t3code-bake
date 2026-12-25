@@ -9,9 +9,9 @@ import {
   matrixState,
   matrixStateLabel,
 } from "@t3tools/client-runtime/environment-matrix";
-import { type Msg, useMessages } from "gt-react-native";
+import { type Msg, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "@bake-native/react";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";
 import { ProviderIcon } from "../../../components/ProviderIcon";

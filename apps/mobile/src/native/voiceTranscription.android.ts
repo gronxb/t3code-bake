@@ -1,8 +1,8 @@
 import { requireOptionalNativeModule } from "expo";
 import type { RecorderState, RecordingStatus } from "expo-audio";
-import { msg, type Msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react";
 import { translatableMessage } from "@t3tools/client-runtime/errors";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import type { NativeVoiceRecorder } from "../features/voice-input/lazyVoiceRecorder";
 
 import {

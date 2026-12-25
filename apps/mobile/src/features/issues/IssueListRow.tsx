@@ -1,8 +1,8 @@
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { issueDisplayKey } from "@t3tools/client-runtime/issue-presentation";
-import { useGT, plural, part } from "gt-react-native";
+import { useGT, plural, part } from "gt-react";
 import { memo } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 
 import { RelativeTime } from "../../components/RelativeTime";
 import { SymbolView } from "../../components/ui/AppSymbol";

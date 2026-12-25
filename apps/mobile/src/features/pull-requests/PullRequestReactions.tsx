@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import {
   applyPendingPullRequestReactions,
   EMPTY_PENDING_REACTIONS,
@@ -15,9 +15,9 @@ import type {
   PullRequestReactionContent,
 } from "@t3tools/contracts/pullRequest";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { T, useGT, useLocale, useMessages } from "gt-react-native";
+import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";

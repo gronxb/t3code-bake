@@ -4,7 +4,7 @@ import {
   type ToolsEnvironment,
   unreadToolsEnvironments,
 } from "@t3tools/client-runtime/tools-matrix";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 import { serverEnvironment } from "../../state/server";

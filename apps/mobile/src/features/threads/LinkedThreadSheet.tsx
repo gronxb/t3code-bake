@@ -1,9 +1,4 @@
-import {
-  StackActions,
-  useIsFocused,
-  useNavigation,
-  type StaticScreenProps,
-} from "@react-navigation/native";
+import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import {
   isLinkedThreadWorking,
   linkedThreadFailure,
@@ -21,11 +16,11 @@ import {
   type ThreadHistoryAutoLoadState,
 } from "@t3tools/client-runtime/state/threads";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { T, useGT, useLocale, useMessages } from "gt-react-native";
+import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";
-import { AppState, Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppState, Pressable, ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

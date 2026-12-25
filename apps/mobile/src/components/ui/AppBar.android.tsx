@@ -1,6 +1,7 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { type RefObject, use, useRef, useState } from "react";
-import { Keyboard, type TextInputInstance, View } from "react-native";
+import { Keyboard, View } from "@bake-native/react";
+import { type TextInputInstance } from "../../platform/react-native-gaps";
 import { useHardwareBack } from "../../lib/backHandler";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { BottomSheetContext } from "./BottomSheetContext";

@@ -14,7 +14,7 @@ import {
   type ShownAssetUrl,
 } from "@t3tools/client-runtime/state/assets";
 import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { msg, useMessages } from "gt-react-native";
+import { msg, useMessages } from "gt-react";
 import { useState } from "react";
 import type { AssetResource } from "@t3tools/contracts/assets";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";

@@ -1,7 +1,7 @@
 import { plainTypedText } from "@t3tools/client-runtime/typed-text";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useRef } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "@bake-native/react";
 
 import { cn } from "../../lib/cn";
 import { SymbolView } from "./AppSymbol";

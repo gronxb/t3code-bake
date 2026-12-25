@@ -3,7 +3,7 @@ import {
   getTraitSelectChange,
 } from "@t3tools/client-runtime/model-traits";
 import { Menu } from "../../components/ui/Menu";
-import { T, useGT, useLocale, useMessages, plural, part } from "gt-react-native";
+import { T, useGT, useLocale, useMessages, plural, part } from "gt-react";
 import * as Dialog from "../../components/ui/Dialog";
 import { createV5StackNavigator as createNativeStackNavigator } from "../../native/createV5StackNavigator";
 import { useSheetStackOptions } from "../layout/nested-stacks";
@@ -19,16 +19,16 @@ import {
   resolveModelFavoriteSlug,
   resolveModelPreferences,
 } from "@t3tools/shared/serverSettings";
-import type { LegendListRenderItemProps } from "@legendapp/list/react-native";
+import type { LegendListRenderItemProps } from "../../platform/list";
 import { RegistryContext, useAtomMount, useAtomValue } from "@effect/atom-react";
-import { AnimatedLegendList } from "@legendapp/list/reanimated";
+import { AnimatedLegendList } from "../../platform/list";
 import {
   getProviderOptionCurrentLabel,
   getProviderOptionCurrentValue,
 } from "@t3tools/shared/model";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { type NativeStackNavigationProp } from "@react-navigation/native-stack";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   createContext,
@@ -39,7 +39,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "@bake-native/react";
 import { READABLE_WIDTH_STYLE, ROW_MIN_HEIGHT } from "../../components/ui/listMetrics";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import Animated, {
@@ -47,8 +47,8 @@ import Animated, {
   FadeOut,
   LinearTransition,
   useReducedMotion,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+} from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -56,7 +56,7 @@ import { AppBar } from "../../components/ui/AppBar";
 import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";
-import { withUniwind } from "uniwind";
+import { withUniwind } from "../../platform/uniwind";
 import { cn } from "../../lib/cn";
 import { useReduceMotionEnabled } from "../../lib/appState";
 import {

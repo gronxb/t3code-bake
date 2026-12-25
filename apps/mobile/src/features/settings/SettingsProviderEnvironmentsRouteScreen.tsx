@@ -8,10 +8,10 @@ import {
   type ProvidersEnvironment,
   providersReadOnlyNote,
 } from "@t3tools/client-runtime/providers-matrix";
-import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

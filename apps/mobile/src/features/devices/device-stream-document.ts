@@ -1,7 +1,7 @@
 import type { DeviceHubAccess } from "@t3tools/client-runtime/device/hub-access";
 import { isMarked } from "@t3tools/client-runtime/errors";
 import type { DevicePlatform } from "@t3tools/contracts/device";
-import type { PlatformOSType } from "react-native";
+import type { PlatformOSType } from "../../platform/react-native-gaps";
 
 export interface DeviceStreamConfiguration {
   readonly access: DeviceHubAccess;

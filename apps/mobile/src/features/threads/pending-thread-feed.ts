@@ -9,7 +9,7 @@ import {
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { threadHasCaughtUpTo } from "@t3tools/client-runtime/state/threads";
 import { resolveUserMessageGrouping } from "@t3tools/client-runtime/user-message";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type {

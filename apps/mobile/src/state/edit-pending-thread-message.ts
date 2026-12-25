@@ -1,5 +1,5 @@
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
 import { appAtomRegistry } from "./atom-registry";

@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import Constants from "../platform/constants";
 
 const appVariant = Constants.expoConfig?.extra?.appVariant;
 

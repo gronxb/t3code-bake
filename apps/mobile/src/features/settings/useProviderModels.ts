@@ -15,7 +15,7 @@ import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

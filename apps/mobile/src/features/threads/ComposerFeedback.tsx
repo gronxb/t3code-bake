@@ -3,8 +3,8 @@ import {
   codexFeedbackNotice,
   type CodexFeedbackSubmission,
 } from "@t3tools/client-runtime/state/threads";
-import { useGT, useMessages } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { useGT, useMessages } from "gt-react";
+import { Pressable, View } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

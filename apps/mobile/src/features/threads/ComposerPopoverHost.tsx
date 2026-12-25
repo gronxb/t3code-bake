@@ -1,7 +1,8 @@
 import type { ReactNode, RefObject } from "react";
 import { createContext, useContext, useRef, useState } from "react";
-import { View, type ViewInstance } from "react-native";
-import type { SharedValue } from "react-native-reanimated";
+import { View } from "@bake-native/react";
+import { type ViewInstance } from "../../platform/react-native-gaps";
+import type { SharedValue } from "../../platform/reanimated";
 
 type ComposerPopoverHostValue = {
   readonly hostRef: RefObject<ViewInstance | null>;

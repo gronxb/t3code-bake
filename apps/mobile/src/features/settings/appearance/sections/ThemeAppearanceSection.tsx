@@ -1,8 +1,8 @@
-import { msg, useGT, useMessages, type Msg } from "gt-react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { memo, useId } from "react";
-import { Pressable, View } from "react-native";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
-import { ScopedTheme, ScopedVariables } from "uniwind";
+import { Pressable, View } from "@bake-native/react";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "../../../../platform/svg";
+import { ScopedTheme, ScopedVariables } from "../../../../platform/uniwind";
 
 import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared/themePreview";
 

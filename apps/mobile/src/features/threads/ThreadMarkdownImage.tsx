@@ -6,12 +6,12 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { Image } from "expo-image";
-import { T, useGT } from "gt-react-native";
+import { Image } from "../../platform/image";
+import { T, useGT } from "gt-react";
 import { createContext, useContext, useId, useState, type ReactElement } from "react";
 import { fetch } from "expo/fetch";
-import { parse, SvgAst, type JsxAST, type Middleware } from "react-native-svg";
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { parse, SvgAst, type JsxAST, type Middleware } from "../../platform/svg";
+import { Pressable, StyleSheet, View, type ViewStyle } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";

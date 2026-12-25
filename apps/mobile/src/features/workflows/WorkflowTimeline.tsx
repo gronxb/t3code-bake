@@ -12,12 +12,12 @@ import {
   type WorkflowRunNode,
 } from "@t3tools/client-runtime/workflows";
 import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
-import { useGT, useMessages, plural, part as gtPart } from "gt-react-native";
+import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
-import { useResolveClassNames } from "uniwind";
+import { Pressable, StyleSheet, View } from "@bake-native/react";
+import Animated, { FadeIn } from "../../platform/reanimated";
+import Svg, { Circle, Path } from "../../platform/svg";
+import { useResolveClassNames } from "../../platform/uniwind";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { useFormattingLocale } from "../../i18n/formattingLocale";

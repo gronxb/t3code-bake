@@ -10,7 +10,7 @@ import {
   type SelectableAudioModel,
 } from "@t3tools/shared/speech";
 import { translatableMessage } from "@t3tools/client-runtime/errors";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 
 import {
   isComposerFileValidationError,

@@ -4,7 +4,7 @@ import {
   htmlRenderCiteTop,
 } from "@t3tools/client-runtime/html-render-citation";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   HTML_RENDER_NATIVE_OPEN_IMAGE_SCRIPT,
@@ -18,16 +18,10 @@ import {
   type HtmlRenderReference,
   type HtmlRenderTheme,
 } from "@t3tools/shared/htmlRender";
-import { T, useGT } from "gt-react-native";
+import { T, useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import {
-  Dimensions,
-  Platform,
-  Pressable,
-  View,
-  type ColorValue,
-  type ViewInstance,
-} from "react-native";
+import { Dimensions, Platform, Pressable, View } from "@bake-native/react";
+import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";

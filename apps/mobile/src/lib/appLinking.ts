@@ -1,4 +1,4 @@
-import type { NavigationState, PartialState } from "@react-navigation/native";
+import type { NavigationState, PartialState } from "@react-navigation/core";
 
 /**
  * The Expo dev client launches the app via

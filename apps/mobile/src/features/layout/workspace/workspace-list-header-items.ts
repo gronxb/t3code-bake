@@ -2,7 +2,7 @@ import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { AppBarMenuItem } from "../../../components/ui/AppBar.types";
 import type { MessageResolver } from "../../../i18n/messages";

@@ -1,4 +1,5 @@
-import { Image, type ImageSourcePropType } from "react-native";
+import { Image } from "@bake-native/react";
+import { type ImageSourcePropType } from "../platform/react-native-gaps";
 
 import type { MarkdownFileIcon } from "./markdownLinks";
 import { MARKDOWN_FILE_ICON_SOURCES } from "./markdownFileIcons.generated";

@@ -1,18 +1,18 @@
-import { BlurView } from "expo-blur";
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { useNavigation } from "@react-navigation/native";
+import { BlurView } from "../../platform/blur";
+import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effect";
+import { useNavigation } from "@react-navigation/core";
 import { use, useEffect, useState, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Platform, Pressable, StyleSheet, TextInput, View } from "@bake-native/react";
 import Animated, {
   interpolate,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGT } from "gt-react-native";
-import { withUniwind } from "uniwind";
+} from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
+import { useGT } from "gt-react";
+import { withUniwind } from "../../platform/uniwind";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText } from "../../components/ui/AppText";

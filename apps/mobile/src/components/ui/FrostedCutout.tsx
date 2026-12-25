@@ -1,5 +1,5 @@
 import { requireNativeView } from "expo";
-import { StyleSheet, type ViewProps } from "react-native";
+import { StyleSheet, type ViewProps } from "@bake-native/react";
 
 import type { FrostedCutoutProps } from "./FrostedCutout.types";
 

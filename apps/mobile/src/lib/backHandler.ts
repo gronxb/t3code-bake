@@ -1,6 +1,6 @@
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "@react-navigation/core";
 import { use, useEffect, useEffectEvent } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler } from "@bake-native/react";
 
 import { usePaneRole } from "../components/ui/Pane";
 import { NativeWorkspaceTabActivityContext } from "../native/v5-workspace-context";

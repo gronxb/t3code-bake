@@ -5,7 +5,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { type M, msg } from "gt-react-native";
+import { type M, msg } from "gt-react";
 
 type RefreshProvidersTarget = {
   readonly environmentId: EnvironmentId;

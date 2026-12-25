@@ -1,4 +1,4 @@
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";

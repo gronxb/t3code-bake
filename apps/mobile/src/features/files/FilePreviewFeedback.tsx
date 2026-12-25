@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

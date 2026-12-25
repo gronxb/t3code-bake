@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import type { DailyTotals } from "@t3tools/shared/usageMerge";
 

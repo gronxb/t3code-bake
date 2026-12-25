@@ -3,7 +3,7 @@ import * as Dialog from "./Dialog";
 import { requireNativeModule } from "expo";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages, msg } from "gt-react-native";
+import { useMessages, msg } from "gt-react";
 import { useEffect, useEffectEvent, useId } from "react";
 
 import { loadLocalAttachmentPreview } from "../../lib/localAttachmentPreview";

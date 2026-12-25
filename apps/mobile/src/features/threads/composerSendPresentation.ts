@@ -2,7 +2,7 @@ import {
   alternateComposerDispatchAction,
   type ActiveTurnComposerAction,
 } from "@t3tools/client-runtime/state/composer-dispatch";
-import { mSource, msg, type Msg } from "gt-react-native";
+import { mSource, msg, type Msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 

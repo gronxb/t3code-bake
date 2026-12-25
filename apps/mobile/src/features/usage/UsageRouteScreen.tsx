@@ -4,7 +4,7 @@ import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { USAGE_CONTRACT_VERSION, type UsageProviderKind } from "@t3tools/contracts/usage";
-import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/native";
+import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/core";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import {
   updatingProvidersLabel,
@@ -42,12 +42,12 @@ import {
   plural,
   part,
   type Msg,
-} from "gt-react-native";
+} from "gt-react";
 import { use, useRef, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, { FadeIn, ReduceMotion } from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";

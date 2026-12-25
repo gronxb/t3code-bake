@@ -1,14 +1,14 @@
 import { ReadAloudSection } from "./ReadAloudSection";
-import { type M, msg, useGT, useMessages, type Msg } from "gt-react-native";
+import { type M, msg, useGT, useMessages, type Msg } from "gt-react";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { Linking, Platform, useWindowDimensions, View } from "react-native";
-import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Linking, Platform, useWindowDimensions, View } from "@bake-native/react";
+import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

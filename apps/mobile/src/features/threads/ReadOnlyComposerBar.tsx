@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 /**
  * What stands where the composer would for a thread that takes no messages. `children` say what

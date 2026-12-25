@@ -5,7 +5,7 @@ import {
   threadGroupHeadingPermissions,
   threadListRowsAreEqual,
 } from "@t3tools/client-runtime/state/thread-list";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useActiveNewTask } from "../../state/active-new-task";
 import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
@@ -25,17 +25,17 @@ import {
   type ThreadSelectionState,
 } from "@t3tools/client-runtime/state/thread-selection";
 import type { OpenThread } from "../home/HostPressurePill";
-import type { LegendListRef } from "@legendapp/list/react-native";
-import { AnimatedLegendList } from "@legendapp/list/reanimated";
+import type { LegendListRef } from "../../platform/list";
+import { AnimatedLegendList } from "../../platform/list";
 import { THREAD_LIST_ROW_LAYOUT } from "./threadListAnimations";
 import { useAtomValue } from "@effect/atom-react";
 import { use, useMemo, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import { GestureDetector, useNativeGesture } from "react-native-gesture-handler";
+import { Platform, StyleSheet, View } from "@bake-native/react";
+import { GestureDetector, useNativeGesture } from "../../platform/gestures";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { FLOATING_TABS } from "../layout/workspace/floating-workspace-tabs";
 import { useWorkspaceTabControls } from "../layout/workspace/WorkspaceTabsContext";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

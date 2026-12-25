@@ -9,8 +9,8 @@ import {
   type Ref,
 } from "react";
 import { isMarked, type Marked } from "@t3tools/client-runtime/errors";
-import { useMessages, msg, useGT } from "gt-react-native";
-import { Platform, View } from "react-native";
+import { useMessages, msg, useGT } from "gt-react";
+import { Platform, View } from "@bake-native/react";
 import { WebView } from "react-native-webview";
 import type { DeviceStreamStatus } from "@t3tools/client-runtime/device/stream";
 

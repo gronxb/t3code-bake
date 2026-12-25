@@ -1,5 +1,5 @@
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 
 import * as Dialog from "../../../components/ui/Dialog";
 import { ListRow } from "../../../components/ui/ListRow";

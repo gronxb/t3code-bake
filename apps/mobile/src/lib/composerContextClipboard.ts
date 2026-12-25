@@ -1,5 +1,5 @@
 import { requireNativeModule } from "expo";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 import { translatableError } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {

@@ -1,4 +1,4 @@
-import { StackActions, useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation } from "@react-navigation/core";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 /**

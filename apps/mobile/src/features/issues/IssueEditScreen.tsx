@@ -1,5 +1,5 @@
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";

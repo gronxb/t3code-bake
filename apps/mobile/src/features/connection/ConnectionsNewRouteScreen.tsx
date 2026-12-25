@@ -1,24 +1,19 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { useMessages, T, useGT } from "gt-react-native";
+import { useMessages, T, useGT } from "gt-react";
 import { Button } from "../../components/ui/Button";
 import { ListRow } from "../../components/ui/ListRow";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAuth } from "@clerk/expo";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import * as Haptics from "expo-haptics";
-import {
-  StackActions,
-  useIsFocused,
-  useNavigation,
-  type StaticScreenProps,
-} from "@react-navigation/native";
+import * as Haptics from "../../platform/haptics";
+import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Linking, Pressable, StyleSheet, View } from "@bake-native/react";
+import Svg, { Defs, RadialGradient, Rect, Stop } from "../../platform/svg";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { cn } from "../../lib/cn";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";

@@ -11,7 +11,7 @@ import {
 import type { ProvidersEnvironment } from "@t3tools/client-runtime/providers-matrix";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { idleCompactionPatch, type ServerSettingsPatch } from "@t3tools/contracts/settings";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 import { serverEnvironment } from "../../state/server";

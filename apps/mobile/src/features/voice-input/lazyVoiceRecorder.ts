@@ -1,4 +1,4 @@
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 
 import { translatableError } from "@t3tools/client-runtime/errors";
 import {

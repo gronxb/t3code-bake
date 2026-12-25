@@ -1,6 +1,6 @@
 import { environmentPresentations } from "../../../state/presentation";
 import { useAtomValue } from "@effect/atom-react";
-import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
+import { type StaticScreenProps, useNavigation } from "@react-navigation/core";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import {
   createdPairingLinksAtom,
@@ -25,10 +25,11 @@ import { AuthAccessWriteScope, type AuthGrantScope } from "@t3tools/contracts/au
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { AUTH_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
 import * as DateTime from "effect/DateTime";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, type ScrollViewInstance } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Keyboard } from "@bake-native/react";
+import { type ScrollViewInstance } from "../../../platform/react-native-gaps";
+import { useSafeAreaInsets } from "../../../platform/safe-area";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { ListChoiceRow } from "../../../components/ui/ListChoiceRow";

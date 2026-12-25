@@ -1,4 +1,4 @@
-import { useMessages, getMessages, msg, plural, part, type M } from "gt-react-native";
+import { useMessages, getMessages, msg, plural, part, type M } from "gt-react";
 import { deviceRowKey } from "@t3tools/client-runtime/access-matrix";
 import {
   mergeUnseenConnectDevices,

@@ -1,12 +1,12 @@
-import { useIsFocused, useRoute } from "@react-navigation/native";
+import { useIsFocused, useRoute } from "@react-navigation/core";
 import { fitImageAttachmentSize } from "@t3tools/client-runtime/image-attachment-size";
 import { Camera, CameraView, type CameraType } from "expo-camera";
 import type { ImageManipulatorContext, ImageRef } from "expo-image-manipulator";
 import type { ImagePickerResult } from "expo-image-picker";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { use, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { AppState, Dimensions, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
-import { KeyboardController } from "react-native-keyboard-controller";
+import { AppState, Dimensions, Linking, Platform, Pressable, StyleSheet, View } from "@bake-native/react";
+import { KeyboardController } from "../../platform/keyboard";
 
 import { CameraPanel } from "../../components/ui/CameraPanel";
 import * as Dialog from "../../components/ui/Dialog";

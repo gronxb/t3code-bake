@@ -1,4 +1,4 @@
-import type { NavigationAction, NavigationState, PartialState } from "@react-navigation/native";
+import type { NavigationAction, NavigationState, PartialState } from "@react-navigation/core";
 
 import {
   dispatchRootStackReset,

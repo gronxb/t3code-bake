@@ -1,8 +1,8 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { type EnvironmentId, type RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import * as Haptics from "expo-haptics";
-import { useGT } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

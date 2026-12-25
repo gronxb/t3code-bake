@@ -5,7 +5,7 @@ import type {
 } from "@t3tools/contracts/sourceControl";
 import { appSignInTargetForRemote } from "@t3tools/client-runtime/source-control-clients";
 import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import * as Dialog from "../../components/ui/Dialog";

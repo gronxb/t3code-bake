@@ -16,7 +16,7 @@ import type {
   PullRequestListResult,
   PullRequestListStatsInput,
 } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 
 export const PR_LIST_PAGE_SIZE = 30;

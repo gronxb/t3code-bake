@@ -1,5 +1,6 @@
 import { requireNativeView } from "expo";
-import type { NativeSyntheticEvent, ViewProps } from "react-native";
+import type { ViewProps } from "@bake-native/react";
+import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
 import type { VerticalHinge } from "../lib/layout";
 
 interface ObserverProps extends ViewProps {

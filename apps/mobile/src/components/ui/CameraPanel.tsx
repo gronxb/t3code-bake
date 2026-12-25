@@ -1,7 +1,7 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { use, type ReactNode } from "react";
-import { Platform, Pressable, View, type ViewStyle } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, Pressable, View, type ViewStyle } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { WindowHingeContext } from "../../native/window-hinge-context";
 import { WindowOverlay } from "./WindowOverlay";

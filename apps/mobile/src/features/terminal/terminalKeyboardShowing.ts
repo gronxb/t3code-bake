@@ -1,4 +1,4 @@
-import { KeyboardController, KeyboardEvents } from "react-native-keyboard-controller";
+import { KeyboardController, KeyboardEvents } from "../../platform/keyboard";
 
 // The accessory leaves on willHide, before `useKeyboardState` sees didHide. Android
 // repairs a nonanimated IME change with didHide then didShow alone: that didHide must

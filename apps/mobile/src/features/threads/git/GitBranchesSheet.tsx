@@ -1,8 +1,8 @@
 import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
 import { resolveCheckoutBranch } from "@t3tools/client-runtime/checkout-branch";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { useGT } from "gt-react-native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { SheetHeader } from "../../../components/ui/SheetHeader";

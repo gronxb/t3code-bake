@@ -5,7 +5,7 @@ import type {
   PullRequestDetail,
   PullRequestLinkedThreadsResult,
 } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, select } from "gt-react-native";
+import { mSource, msg, select } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";

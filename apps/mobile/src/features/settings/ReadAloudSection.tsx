@@ -3,8 +3,8 @@ import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSym
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as Option from "effect/Option";
 import * as Speech from "expo-speech";
-import { plural, part, T, useGT } from "gt-react-native";
-import { ScrollView, TextInput, View } from "react-native";
+import { plural, part, T, useGT } from "gt-react";
+import { ScrollView, TextInput, View } from "@bake-native/react";
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {

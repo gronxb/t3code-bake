@@ -1,4 +1,4 @@
-import { Platform, useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "@bake-native/react";
 
 import { resolveComposerTextRole, resolveScaledTextRole } from "../../../lib/appearancePreferences";
 import { MOBILE_TYPOGRAPHY } from "../../../lib/typography";

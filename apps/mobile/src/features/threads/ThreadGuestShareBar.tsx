@@ -10,9 +10,9 @@ import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGuestMessage, ThreadGuestShare } from "@t3tools/contracts/guestShare";
 import * as Atom from "effect/reactivity/Atom";
-import { type M, useMessages, msg, useGT } from "gt-react-native";
+import { type M, useMessages, msg, useGT } from "gt-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { Button } from "../../components/ui/Button";
 import { AppText as Text } from "../../components/ui/AppText";

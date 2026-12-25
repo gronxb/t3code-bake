@@ -7,7 +7,7 @@ import type {
   PullRequestListEntry,
   PullRequestMergeability,
 } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, plural, part, type Msg } from "gt-react-native";
+import { mSource, msg, plural, part, type Msg } from "gt-react";
 
 import type { AppSymbolName } from "../../components/ui/AppSymbol";
 import type { MessageResolver } from "../../i18n/messages";

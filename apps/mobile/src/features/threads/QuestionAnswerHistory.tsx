@@ -1,7 +1,7 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { UserInputAttachments } from "@t3tools/contracts/providerPolicy";
-import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
+import { Image } from "../../platform/image";
+import { Pressable, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import type { getQuestionAnswerHistory } from "@t3tools/client-runtime/work-log/user-input";
 import { AppText as Text } from "../../components/ui/AppText";

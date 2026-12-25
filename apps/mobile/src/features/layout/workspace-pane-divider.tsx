@@ -1,8 +1,9 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffectEvent, useState } from "react";
-import { Platform, Pressable, StyleSheet, View, type AccessibilityActionEvent } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { runOnJS } from "react-native-reanimated";
+import { Platform, Pressable, StyleSheet, View } from "@bake-native/react";
+import { type AccessibilityActionEvent } from "../../platform/react-native-gaps";
+import { Gesture, GestureDetector } from "../../platform/gestures";
+import { runOnJS } from "../../platform/reanimated";
 import { cn } from "../../lib/cn";
 
 const ACCESSIBILITY_RESIZE_STEP = 24;

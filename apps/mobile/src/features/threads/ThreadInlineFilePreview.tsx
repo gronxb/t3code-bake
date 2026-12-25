@@ -1,11 +1,11 @@
 import { RegistryContext, useAtomMount } from "@effect/atom-react";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "@react-navigation/core";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { useAudioPlayerStatus } from "expo-audio";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useContext, useEffect, useRef, useState } from "react";
-import { AppState, Pressable, View } from "react-native";
+import { AppState, Pressable, View } from "@bake-native/react";
 import type { FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import * as Effect from "effect/Effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";

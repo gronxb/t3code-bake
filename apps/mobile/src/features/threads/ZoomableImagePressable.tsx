@@ -1,7 +1,7 @@
 import { useEffectEvent, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { Platform, Pressable, StyleSheet } from "@bake-native/react";
+import { Gesture, GestureDetector } from "../../platform/gestures";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 
 const MAX_INLINE_ZOOM = 6;
 // Below UIScrollView's drag hysteresis, so a zoomed pan wins over the feed scroll.

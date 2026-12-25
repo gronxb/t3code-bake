@@ -2,13 +2,13 @@ import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
-import { LegendList } from "@legendapp/list/react-native";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { LegendList } from "../../platform/list";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { AppBar } from "../../components/ui/AppBar";
 import type { AppBarMenuItem } from "../../components/ui/AppBar.types";
 import { getReviewSectionIdForCheckpoint, type ReviewSectionItem } from "./reviewModel";
 import { useReviewHeaderPresentation } from "./useReviewHeaderPresentation";
-import { T, useGT, Var, plural, part as gtPart } from "gt-react-native";
+import { T, useGT, Var, plural, part as gtPart } from "gt-react";
 import {
   type Ref,
   type ReactElement,
@@ -17,9 +17,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, ScrollView, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "@bake-native/react";
+import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { useReduceMotionEnabled } from "../../lib/appState";
 import { useContentTopInset, useSheetContentBottomInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";

@@ -1,6 +1,6 @@
 import * as Dialog from "../components/ui/Dialog";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { useMessages, msg } from "gt-react-native";
+import { useMessages, msg } from "gt-react";
 import { useRef } from "react";
 
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";

@@ -22,11 +22,11 @@ import {
   useState,
   type Ref,
 } from "react";
-import { type M, getMessages, msg, useGT, useMessages } from "gt-react-native";
-import { Platform, Pressable, TextInput, View } from "react-native";
-import { LegendList } from "@legendapp/list/react-native";
+import { type M, getMessages, msg, useGT, useMessages } from "gt-react";
+import { Platform, Pressable, TextInput, View } from "@bake-native/react";
+import { LegendList } from "../../platform/list";
 import { WebView } from "react-native-webview";
-import * as Clipboard from "expo-clipboard";
+import * as Clipboard from "../../platform/clipboard";
 
 import { AppText } from "../../components/ui/AppText";
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

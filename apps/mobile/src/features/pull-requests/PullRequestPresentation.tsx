@@ -2,10 +2,10 @@ import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
 import type { PullRequestActor } from "@t3tools/contracts/pullRequest";
 import IconAlertTriangle from "@tabler/icons-react-native/IconAlertTriangle";
-import { Image } from "expo-image";
-import { useGT, select } from "gt-react-native";
-import { View } from "react-native";
-import { useResolveClassNames } from "uniwind";
+import { Image } from "../../platform/image";
+import { useGT, select } from "gt-react";
+import { View } from "@bake-native/react";
+import { useResolveClassNames } from "../../platform/uniwind";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";

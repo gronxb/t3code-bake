@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import { requireOptionalNativeModule } from "expo";
-import { getNativeLocales, msg } from "gt-react-native";
+import { getNativeLocales, msg } from "gt-react";
 import { translatableMessage } from "@t3tools/client-runtime/errors";
 
 import {

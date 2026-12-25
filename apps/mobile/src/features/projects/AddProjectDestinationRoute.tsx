@@ -1,4 +1,4 @@
-import type { StaticScreenProps } from "@react-navigation/native";
+import type { StaticScreenProps } from "@react-navigation/core";
 import type { TurnItemId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { AddProjectDestinationScreen } from "./AddProjectScreen";

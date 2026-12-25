@@ -1,5 +1,5 @@
 import { downloadAttachmentForPreview, FileResponseMismatchError } from "./attachmentDownload";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 
 export function isPdfPreviewUri(uri: string): boolean {
   try {

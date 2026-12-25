@@ -19,23 +19,23 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppBar } from "../../components/ui/AppBar";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useContentTopInset } from "../../components/ui/useBarInset";
-import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { useAtomMount } from "@effect/atom-react";
-import { type M, msg, T, useGT, useMessages } from "gt-react-native";
+import { type M, msg, T, useGT, useMessages } from "gt-react";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Platform, Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, Pressable, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { AppText as Text } from "../../components/ui/AppText";
 import { TerminalContextSheet } from "./TerminalContextSheet";
 import { hasNativeTerminalSurface, supportsNativeTerminalOutput } from "./nativeTerminalModule";
-import * as Clipboard from "expo-clipboard";
+import * as Clipboard from "../../platform/clipboard";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   KeyboardController,
   KeyboardStickyView,
   useKeyboardState,
-} from "react-native-keyboard-controller";
+} from "../../platform/keyboard";
 
 import {
   ComposerToolbarButton,

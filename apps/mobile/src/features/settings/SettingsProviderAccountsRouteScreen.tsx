@@ -1,15 +1,15 @@
 import { newProviderEnvironments, newProviderOptions } from "@t3tools/client-runtime/new-provider";
-import { useMessages, T, useGT } from "gt-react-native";
+import { useMessages, T, useGT } from "gt-react";
 import {
   type ProviderAccountRow,
   providerCellKey,
   providerRowNote,
   providersReadOnlyNote,
 } from "@t3tools/client-runtime/providers-matrix";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";

@@ -24,9 +24,10 @@ import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orches
 import type { SecretProviderId } from "@t3tools/contracts/secretReference";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Pressable, View, type ColorValue } from "react-native";
+import { Pressable, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";

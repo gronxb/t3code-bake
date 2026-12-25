@@ -4,7 +4,7 @@ import {
   msUntilRelativeTimeChange,
   type RelativeTimeSentence,
 } from "@t3tools/client-runtime/relative-time";
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 // `sentence` wraps the time in one translated message ("asked 5m ago"); otherwise a compact

@@ -28,12 +28,12 @@ import {
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import * as Predicate from "effect/Predicate";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import Constants from "expo-constants";
-import { type M, msg, T, useGT, Var, useMessages } from "gt-react-native";
-import { useNavigation } from "@react-navigation/native";
+import Constants from "../../platform/constants";
+import { type M, msg, T, useGT, Var, useMessages } from "gt-react";
+import { useNavigation } from "@react-navigation/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 import { AppText as Text } from "../../components/ui/AppText";

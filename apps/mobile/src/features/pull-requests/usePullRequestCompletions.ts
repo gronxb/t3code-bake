@@ -9,7 +9,7 @@ import {
   type PullRequestCompletionSupport,
 } from "@t3tools/shared/pullRequestComposerTrigger";
 import { useState } from "react";
-import type { TextInputSelectionChangeEvent } from "react-native";
+import type { TextInputSelectionChangeEvent } from "../../platform/react-native-gaps";
 
 import { composerPullRequests } from "../../state/pull-requests";
 import { useEnvironmentQuery } from "../../state/query";

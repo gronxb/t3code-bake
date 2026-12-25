@@ -1,6 +1,6 @@
-import { T, useGT } from "gt-react-native";
+import { T, useGT } from "gt-react";
 import { Button } from "../../components/ui/Button";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 

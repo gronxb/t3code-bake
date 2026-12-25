@@ -5,7 +5,7 @@ import {
   threadGroupHeadingPermissions,
   threadListRowsAreEqual,
 } from "@t3tools/client-runtime/state/thread-list";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 
 import { useContentTopInset } from "../../components/ui/useBarInset";
 import { usePaneRole } from "../../components/ui/Pane";
@@ -14,8 +14,8 @@ import { RecentSearchList } from "./RecentSearchList";
 import { useActiveNewTask } from "../../state/active-new-task";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import type { ThreadMoveDestination } from "../threads/threadOrder";
-import type { LegendListRef, LegendListState } from "@legendapp/list/react-native";
-import { AnimatedLegendList } from "@legendapp/list/reanimated";
+import type { LegendListRef, LegendListState } from "../../platform/list";
+import { AnimatedLegendList } from "../../platform/list";
 import { THREAD_LIST_ROW_LAYOUT } from "../threads/threadListAnimations";
 import {
   type EnvironmentProject,
@@ -36,20 +36,12 @@ import {
   useState,
   type ComponentProps,
 } from "react";
-import {
-  Platform,
-  ScrollView,
-  useWindowDimensions,
-  View,
-  type ScrollViewProps,
-  type GestureResponderEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { Platform, ScrollView, useWindowDimensions, View, type ScrollViewProps } from "@bake-native/react";
+import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { NativeScrollViewMarker as ScrollViewMarker } from "../../native/NativeScrollViewMarker";
-import { GestureDetector, useNativeGesture } from "react-native-gesture-handler";
+import { GestureDetector, useNativeGesture } from "../../platform/gestures";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { cn } from "../../lib/cn";
 import {

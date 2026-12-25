@@ -2,8 +2,8 @@ import { Connectivity, type NetworkStatus } from "@t3tools/client-runtime/connec
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
-import type * as Network from "expo-network";
-import type { AppStateStatus } from "react-native";
+import type * as Network from "../platform/network";
+import type { AppStateStatus } from "@bake-native/react";
 
 export interface RemovableSubscription {
   readonly remove: () => void;

@@ -4,8 +4,8 @@ import {
   type ManagedPolicySummary,
 } from "@t3tools/contracts/managedPolicy";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import { useGT, useMessages } from "gt-react-native";
-import { View } from "react-native";
+import { useGT, useMessages } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { AppText } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

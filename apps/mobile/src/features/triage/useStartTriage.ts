@@ -5,9 +5,9 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useNavigation } from "@react-navigation/native";
-import * as Clipboard from "expo-clipboard";
-import { useMessages, useGT } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import * as Clipboard from "../../platform/clipboard";
+import { useMessages, useGT } from "gt-react";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { projectEnvironment } from "../../state/projects";

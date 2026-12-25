@@ -3,9 +3,9 @@ import type {
   OrchestrationV2GetNativeChildWorkResult,
   OrchestrationV2NativeChildWork,
 } from "@t3tools/contracts/orchestrationV2";
-import { T, useGT } from "gt-react-native";
-import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { T, useGT } from "gt-react";
+import { ScrollView, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

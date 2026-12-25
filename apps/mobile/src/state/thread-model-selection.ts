@@ -10,7 +10,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
 import * as Dialog from "../components/ui/Dialog";
-import { type M, msg } from "gt-react-native";
+import { type M, msg } from "gt-react";
 import { appAtomRegistry } from "./atom-registry";
 import { activeComposerDraftKey, getQueuedRunEdit, isQueuedRunEditSaving } from "./queued-run-edit";
 import { readEnvironmentScope } from "./session";

@@ -1,12 +1,12 @@
 import { useAuth } from "@clerk/expo";
 import { useAtomValue } from "@effect/atom-react";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/core";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StatusBar, StyleSheet, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, StatusBar, StyleSheet, View } from "@bake-native/react";
+import Animated, { FadeIn } from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";

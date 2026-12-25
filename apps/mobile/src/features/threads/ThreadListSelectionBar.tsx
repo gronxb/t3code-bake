@@ -21,10 +21,10 @@ import {
 } from "@t3tools/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import * as Haptics from "expo-haptics";
-import { part, plural, useGT, useMessages } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { part, plural, useGT, useMessages } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "@bake-native/react";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText } from "../../components/ui/AppText";

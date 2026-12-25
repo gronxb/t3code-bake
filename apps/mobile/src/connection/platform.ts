@@ -7,16 +7,16 @@ import {
 import { managedRelayAccountChanges, managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import * as Clock from "effect/Clock";
 import { translatableDetail } from "@t3tools/client-runtime/errors";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
-import Constants from "expo-constants";
-import * as Network from "expo-network";
-import { AppState } from "react-native";
+import Constants from "../platform/constants";
+import * as Network from "../platform/network";
+import { AppState } from "@bake-native/react";
 
 import { authClientMetadata } from "../lib/authClientMetadata";
 import * as Runtime from "../lib/runtime";

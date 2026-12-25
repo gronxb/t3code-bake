@@ -1,5 +1,5 @@
 import * as Dialog from "../components/ui/Dialog";
-import { useMessages, msg } from "gt-react-native";
+import { useMessages, msg } from "gt-react";
 
 import { useEnvironmentServerConfig } from "./entities";
 import {

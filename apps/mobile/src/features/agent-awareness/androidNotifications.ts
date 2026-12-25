@@ -1,6 +1,6 @@
-import Constants from "expo-constants";
+import Constants from "../../platform/constants";
 import { requireOptionalNativeModule } from "expo";
-import { Linking, Platform } from "react-native";
+import { Linking, Platform } from "@bake-native/react";
 
 interface AndroidAgentNotifications {
   configure(deviceId: string, userId: string, scheme: string, ongoingEnabled: boolean): void;

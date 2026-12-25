@@ -2,11 +2,11 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Image } from "expo-image";
-import { useIsFocused } from "@react-navigation/native";
+import { Image } from "../platform/image";
+import { useIsFocused } from "@react-navigation/core";
 import type { VideoThumbnail } from "expo-video";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet } from "@bake-native/react";
 
 import type { DraftComposerFileAttachment } from "../lib/composerImages";
 import { loadLocalAttachmentPreview } from "../lib/localAttachmentPreview";

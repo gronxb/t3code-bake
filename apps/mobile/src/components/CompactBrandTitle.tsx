@@ -1,8 +1,8 @@
 import { NATIVE_WORKSPACE_COLUMNS_SUPPORTED } from "../native/NativeWorkspaceColumns";
-import Constants from "expo-constants";
-import { useGT } from "gt-react-native";
+import Constants from "../platform/constants";
+import { useGT } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 
 import { AppText as Text } from "./ui/AppText";
 import { T3Wordmark } from "./T3Wordmark";

@@ -1,13 +1,6 @@
-import { useGT } from "gt-react-native";
-import {
-  I18nManager,
-  Platform,
-  Pressable,
-  type Insets,
-  type StyleProp,
-  type ViewStyle,
-  View,
-} from "react-native";
+import { useGT } from "gt-react";
+import { Platform, Pressable, type StyleProp, type ViewStyle, View } from "@bake-native/react";
+import { I18nManager, type Insets } from "../../platform/react-native-gaps";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText } from "../../components/ui/AppText";

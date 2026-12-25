@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from "expo";
-import { AppState, Platform } from "react-native";
+import { AppState, Platform } from "@bake-native/react";
 
 const NativeControls = requireOptionalNativeModule<{
   readonly isProtectedDataAvailable?: () => Promise<boolean>;

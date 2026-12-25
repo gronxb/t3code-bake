@@ -1,12 +1,12 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
 import { AppBar, type AppBarSearch } from "../../components/ui/AppBar";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";
 import { usePullRequestConnected } from "./usePullRequestConnected";
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
@@ -23,9 +23,9 @@ import {
   toggleSelection,
 } from "@t3tools/client-runtime/pull-request-selection";
 import type { PullRequestReviewerCandidate } from "@t3tools/contracts/pullRequest";
-import { msg, T, useGT, useMessages, select } from "gt-react-native";
+import { msg, T, useGT, useMessages, select } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "@bake-native/react";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useContentTopInset, useSearchToolbarInset } from "../../components/ui/useBarInset";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";

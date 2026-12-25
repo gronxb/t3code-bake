@@ -1,8 +1,8 @@
 import type { ChatFileAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Schema from "effect/Schema";
-import type { Directory, File as ExpoFile } from "expo-file-system";
+import type { Directory, File as ExpoFile } from "../platform/file-system";
 import type { SharingOptions } from "expo-sharing";
-import { type M, getMessages, msg } from "gt-react-native";
+import { type M, getMessages, msg } from "gt-react";
 
 import { beginForegroundHandoff } from "./foreground-handoff";
 import { uuidv4 } from "./uuid";

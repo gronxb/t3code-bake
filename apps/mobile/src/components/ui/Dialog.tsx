@@ -1,5 +1,5 @@
-import { getMessages, msg } from "gt-react-native";
-import { Alert, type AlertButton } from "react-native";
+import { getMessages, msg } from "gt-react";
+import { Alert, type AlertButton } from "@bake-native/react";
 
 import type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 

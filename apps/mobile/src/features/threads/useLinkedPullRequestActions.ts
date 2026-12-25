@@ -20,8 +20,8 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
-import * as Clipboard from "expo-clipboard";
-import { useMessages, useGT, select } from "gt-react-native";
+import * as Clipboard from "../../platform/clipboard";
+import { useMessages, useGT, select } from "gt-react";
 
 import * as Dialog from "../../components/ui/Dialog";
 

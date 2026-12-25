@@ -1,11 +1,11 @@
-import { T, useGT } from "gt-react-native";
+import { T, useGT } from "gt-react";
 import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@t3tools/shared/terminalOutput";
 import type React from "react";
 import { useMemo, useRef, useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import Animated, { clamp, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { ScrollView, View, useWindowDimensions } from "@bake-native/react";
+import { GestureDetector, usePanGesture } from "../../platform/gestures";
+import Animated, { clamp, useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

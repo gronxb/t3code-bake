@@ -5,8 +5,8 @@ import {
 } from "@t3tools/client-runtime/app-store";
 import * as Atom from "effect/reactivity/Atom";
 import { requireNativeModule } from "expo";
-import * as Application from "expo-application";
-import { Platform } from "react-native";
+import * as Application from "../../platform/application";
+import { Platform } from "@bake-native/react";
 
 import { subscribeAppActive } from "../../lib/appState";
 import { whenLaunchSettled } from "../../lib/launchSettled";

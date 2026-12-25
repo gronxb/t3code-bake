@@ -1,5 +1,5 @@
 import { createContext, use, type ComponentProps } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import { cn } from "../../lib/cn";
 import { NativeScrollView as ScrollView } from "../../native/NativeScrollViewMarker";
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
-import { useResolveClassNames } from "uniwind";
+import { Platform, View } from "@bake-native/react";
+import { useResolveClassNames } from "../../platform/uniwind";
 
 import { cn } from "../../lib/cn";
 import { SymbolView } from "./AppSymbol";

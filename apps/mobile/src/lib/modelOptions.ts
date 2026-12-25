@@ -4,7 +4,7 @@ import {
   resolveProviderInstanceInitials,
   shouldShowInstanceBadge,
 } from "@t3tools/client-runtime/state/provider-instance-display";
-import { msg, type M, mSource } from "gt-react-native";
+import { msg, type M, mSource } from "gt-react";
 
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { isManagedDriverAllowed } from "@t3tools/contracts/managedPolicy";

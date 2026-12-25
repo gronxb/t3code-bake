@@ -6,7 +6,7 @@ import { isProviderSkillUserInvocable } from "@t3tools/client-runtime/providerSk
 import { pastedSecretReferenceFiles } from "@t3tools/client-runtime/secret-request";
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { videoMimeType } from "@t3tools/shared/video";
-import { type M, mSource, msg } from "gt-react-native";
+import { type M, mSource, msg } from "gt-react";
 import {
   assistantCitationLabel,
   collectAssistantCitations,

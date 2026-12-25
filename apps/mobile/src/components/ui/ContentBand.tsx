@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { cn } from "../../lib/cn";
 import { AppActivityIndicator } from "./AppActivityIndicator";

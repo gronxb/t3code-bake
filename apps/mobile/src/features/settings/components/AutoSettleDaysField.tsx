@@ -1,4 +1,4 @@
-import { useGT, plural, part } from "gt-react-native";
+import { useGT, plural, part } from "gt-react";
 import {
   MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,

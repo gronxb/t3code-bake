@@ -4,19 +4,13 @@ import { PullRequestGuideStopScreen } from "./features/pull-requests/guide/PullR
 import { PullRequestInlineCommentScreen } from "./features/pull-requests/PullRequestInlineCommentScreen";
 import { PullRequestDiscussionScreen } from "./features/pull-requests/PullRequestDiscussionScreen";
 import { createWorkspaceStackNavigator } from "./features/layout/createWorkspaceStackNavigator";
-import {
-  createPathConfigForStaticNavigation,
-  getPathFromState,
-  NavigationState,
-  StackActions,
-  useNavigation,
-} from "@react-navigation/native";
+import { createPathConfigForStaticNavigation, getPathFromState, NavigationState, StackActions, useNavigation } from "@react-navigation/core";
 import { createNativeStackScreen } from "@react-navigation/native-stack";
-import { msg, T, useGT, useMessages, type Msg } from "gt-react-native";
+import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
-import { initialWindowMetrics } from "react-native-safe-area-context";
-import { useResolveClassNames } from "uniwind";
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { initialWindowMetrics } from "./platform/safe-area";
+import { useResolveClassNames } from "./platform/uniwind";
 
 import { AppText as Text } from "./components/ui/AppText";
 import { androidWorkspaceDestinationAnimation } from "./lib/android-workspace-navigation";

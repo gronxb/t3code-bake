@@ -3,14 +3,14 @@ import {
   configureAndroidAgentNotifications,
   clearAndroidAgentNotifications,
 } from "./androidNotifications";
-import Constants from "expo-constants";
+import Constants from "../../platform/constants";
 import * as Notifications from "expo-notifications";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { AppState, Platform } from "react-native";
-import { getMessages, msg } from "gt-react-native";
+import { AppState, Platform } from "@bake-native/react";
+import { getMessages, msg } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   type RelayDeviceRegistrationRequest,

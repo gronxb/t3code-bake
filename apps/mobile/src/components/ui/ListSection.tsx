@@ -1,6 +1,7 @@
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { Children, Fragment, isValidElement, useEffect, type ReactNode } from "react";
-import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "@bake-native/react";
+import { AccessibilityInfo } from "../../platform/react-native-gaps";
 
 import { AppText as Text } from "./AppText";
 

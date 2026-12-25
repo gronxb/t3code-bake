@@ -10,7 +10,7 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { PullRequestDetail } from "@t3tools/contracts/pullRequest";
 import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages, useGT } from "gt-react-native";
+import { useMessages, useGT } from "gt-react";
 import { useRef, useState } from "react";
 import * as Dialog from "../../components/ui/Dialog";
 import { composerPullRequests } from "../../state/pull-requests";

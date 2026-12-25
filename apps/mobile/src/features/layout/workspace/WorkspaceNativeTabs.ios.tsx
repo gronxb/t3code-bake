@@ -1,4 +1,4 @@
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import {
   WORKSPACE_TAB_LABELS,
   NAVIGATION_TAB_ICONS,
@@ -14,7 +14,8 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { View, type NativeSyntheticEvent } from "react-native";
+import { View } from "@bake-native/react";
+import { type NativeSyntheticEvent } from "../../../platform/react-native-gaps";
 import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";

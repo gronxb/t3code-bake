@@ -6,9 +6,9 @@ import {
   sessionPermissionsUnavailableMessage,
 } from "@t3tools/shared/authScopeOptions";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { ListActionRow } from "../../../components/ui/ListActionRow";

@@ -1,9 +1,9 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../../lib/changeRequestTerm";
 import { SymbolView } from "../../../components/ui/AppSymbol";
-import { msg, plural, part, select } from "gt-react-native";
+import { msg, plural, part, select } from "gt-react";
 import type { ComponentProps } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { Button } from "../../../components/ui/Button";
 import type { MessageResolver } from "../../../i18n/messages";
 

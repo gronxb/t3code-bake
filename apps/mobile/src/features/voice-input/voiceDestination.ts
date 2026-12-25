@@ -1,5 +1,5 @@
 import { translatableMessage } from "@t3tools/client-runtime/errors";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -30,7 +30,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { requireOptionalNativeModule } from "expo";
-import { File } from "expo-file-system";
+import { File } from "../../platform/file-system";
 import { fetch as expoFetch } from "expo/fetch";
 
 import { appAtomRegistry } from "../../state/atom-registry";

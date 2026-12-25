@@ -1,8 +1,9 @@
 import * as Dialog from "../../components/ui/Dialog";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { memo, useState } from "react";
-import { Pressable, type ColorValue } from "react-native";
+import { Pressable } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { useDeadlinePassed } from "../../lib/clock";
 import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";

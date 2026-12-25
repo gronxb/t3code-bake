@@ -1,6 +1,6 @@
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import { useState } from "react";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
 import { AssistantCitationSheet } from "../components/AssistantCitationSheet";

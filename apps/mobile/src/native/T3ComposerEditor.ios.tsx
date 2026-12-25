@@ -6,7 +6,7 @@ import { fileDisplayName } from "@t3tools/shared/path";
 import { composerContextEditorTokens, composerSkillLabels } from "../lib/composerContext";
 import { useComposerModelTokens } from "./useComposerModelTokens";
 import { requireNativeView } from "expo";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import {
   useEffect,
   useImperativeHandle,
@@ -16,8 +16,9 @@ import {
   useState,
   type Ref,
 } from "react";
-import type { NativeSyntheticEvent, StyleProp, ViewProps, ViewStyle } from "react-native";
-import { StyleSheet } from "react-native";
+import type { StyleProp, ViewProps, ViewStyle } from "@bake-native/react";
+import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
+import { StyleSheet } from "@bake-native/react";
 
 import {
   composerChipSizeSuffix,

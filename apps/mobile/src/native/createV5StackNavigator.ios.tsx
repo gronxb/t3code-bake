@@ -1,18 +1,4 @@
-import {
-  createNavigatorFactory,
-  NavigationContext,
-  NavigationRouteContext,
-  StackRouter,
-  useNavigationBuilder,
-  usePreventRemoveContext,
-  type NavigatorTypeBagBase,
-  type ParamListBase,
-  type StackActionHelpers,
-  type StackNavigationState,
-  type StackRouterOptions,
-  type StaticConfig,
-  type TypedNavigator,
-} from "@react-navigation/native";
+import { createNavigatorFactory, NavigationContext, NavigationRouteContext, StackRouter, useNavigationBuilder, usePreventRemoveContext, type NavigatorTypeBagBase, type ParamListBase, type StackActionHelpers, type StackNavigationState, type StackRouterOptions, type StaticConfig, type TypedNavigator } from "@react-navigation/core";
 import {
   NativeStackView,
   type NativeStackNavigationEventMap,
@@ -26,7 +12,7 @@ import {
   WorkspaceSlotOptionsContext,
   slotScreenOptions,
 } from "./v5-workspace-context";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "@bake-native/react";
 import { Stack } from "react-native-screens";
 import { NativeScrollEdgeEffectsContext } from "./NativeScrollViewMarker";
 import { V5StackHeader } from "./V5StackHeader.ios";

@@ -16,10 +16,10 @@ import {
   toggleTextGeneratorEnvironment,
 } from "@t3tools/client-runtime/text-generators";
 import type { TextGeneratorConfig } from "@t3tools/contracts/settings";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, View } from "react-native";
+import { Keyboard, View } from "@bake-native/react";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { SymbolView } from "../../components/ui/AppSymbol";

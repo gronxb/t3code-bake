@@ -29,7 +29,7 @@ import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
-import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/core";
 import { useStableCallback } from "../../lib/useStableCallback";
 import { useAppActive } from "../../lib/appState";
 import {
@@ -52,9 +52,9 @@ import {
   type CodexFeedbackSubmission,
   resolveLatestForkTarget,
 } from "@t3tools/client-runtime/state/threads";
-import { useKeyboardScrollToEnd } from "@legendapp/list/keyboard";
+import { useKeyboardScrollToEnd } from "../../platform/list";
 import { resolveProviderMentionSkillsForCwd } from "@t3tools/client-runtime/providerSkills";
-import type { LegendListRef } from "@legendapp/list/react-native";
+import type { LegendListRef } from "../../platform/list";
 import { NativeLayoutObserver } from "../../native/NativeLayoutObserver";
 import {
   deriveBottomControlInsets,
@@ -107,7 +107,7 @@ import { formatModelSlugName, resolveSelectableModel } from "@t3tools/shared/mod
 import { getQueuedRunEdit, type QueuedRunEdit } from "../../state/queued-run-edit";
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
 import type { ActiveTurnComposerAction } from "@t3tools/client-runtime/state/composer-dispatch";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import {
   useCallback,
   useEffect,
@@ -118,23 +118,16 @@ import {
   useSyncExternalStore,
   type ComponentProps,
 } from "react";
-import { useGT, useLocale, useMessages, plural, part } from "gt-react-native";
+import { useGT, useLocale, useMessages, plural, part } from "gt-react";
 
-import {
-  AppState,
-  Keyboard,
-  Platform,
-  useWindowDimensions,
-  View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
-} from "react-native";
+import { AppState, Keyboard, Platform, useWindowDimensions, View, type LayoutChangeEvent } from "@bake-native/react";
+import { type GestureResponderEvent } from "../../platform/react-native-gaps";
 import {
   KeyboardController,
   KeyboardStickyView,
   useKeyboardState,
   useReanimatedKeyboardAnimation,
-} from "react-native-keyboard-controller";
+} from "../../platform/keyboard";
 import Animated, {
   Easing,
   FadeInDown,
@@ -148,8 +141,8 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
-import { scheduleOnUI } from "react-native-worklets";
+} from "../../platform/reanimated";
+import { scheduleOnUI } from "../../platform/worklets";
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import {
   useWorkspaceContentWidth,

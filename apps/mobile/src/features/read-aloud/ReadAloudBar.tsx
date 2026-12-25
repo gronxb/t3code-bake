@@ -1,8 +1,8 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { READ_ALOUD_SPEEDS } from "@t3tools/contracts/readAloud";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { memo, useEffect, useSyncExternalStore } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import Animated, {
   Easing,
   FadeInDown,
@@ -12,7 +12,7 @@ import Animated, {
   useSharedValue,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { ComposerSurface } from "../../components/ComposerSurface";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

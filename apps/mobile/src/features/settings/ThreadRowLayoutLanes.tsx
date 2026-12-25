@@ -6,12 +6,12 @@ import {
   type SidebarRowLine,
   type SidebarRowToken,
 } from "@t3tools/client-runtime/thread-row-layout";
-import * as Haptics from "expo-haptics";
-import { useGT, useMessages } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { useGT, useMessages } from "gt-react";
 import { useEffectEvent, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Reanimated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { View } from "@bake-native/react";
+import { Gesture, GestureDetector } from "../../platform/gestures";
+import Reanimated, { useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,6 +1,6 @@
 import * as Dialog from "./Dialog";
 import { requireNativeModule } from "expo";
-import { useMessages, msg, useGT } from "gt-react-native";
+import { useMessages, msg, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import type {

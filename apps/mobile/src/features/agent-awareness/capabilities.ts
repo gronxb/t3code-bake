@@ -1,5 +1,5 @@
-import Constants from "expo-constants";
-import { Platform } from "react-native";
+import Constants from "../../platform/constants";
+import { Platform } from "@bake-native/react";
 import { supportsAndroidAgentNotifications } from "./androidNotifications";
 
 export function supportsAgentAwarenessPush() {

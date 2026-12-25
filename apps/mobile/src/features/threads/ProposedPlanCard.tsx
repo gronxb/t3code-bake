@@ -6,10 +6,10 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { proposedPlanTitle, stripDisplayedPlanMarkdown } from "@t3tools/shared/proposedPlanText";
-import { useMessages, useGT } from "gt-react-native";
+import { useMessages, useGT } from "gt-react";
 
 import { useRef, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

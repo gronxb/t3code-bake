@@ -1,12 +1,7 @@
-import { getMessages } from "gt-react-native";
+import { getMessages } from "gt-react";
 import { useSyncExternalStore } from "react";
-import { Appearance, Keyboard, View } from "react-native";
-import {
-  CommonActions,
-  StackActions,
-  type NavigationAction,
-  type NavigationState,
-} from "@react-navigation/native";
+import { Appearance, Keyboard, View } from "@bake-native/react";
+import { CommonActions, StackActions, type NavigationAction, type NavigationState } from "@react-navigation/core";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { requireOptionalNativeModule } from "expo";

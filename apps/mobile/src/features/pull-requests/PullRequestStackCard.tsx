@@ -1,7 +1,7 @@
-import { StackActions, useNavigation } from "@react-navigation/native";
-import { T, useGT, useMessages, Var } from "gt-react-native";
+import { StackActions, useNavigation } from "@react-navigation/core";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { AppText as Text } from "../../components/ui/AppText";
 import { PullRequestCardGroup, PullRequestCardRow } from "./PullRequestControls";
 import { pullRequestLayerParams } from "@t3tools/client-runtime/pull-request-stack";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SymbolView, type AppSymbolName } from "./AppSymbol";
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 import { AppActivityIndicator } from "./AppActivityIndicator";
 import { AppText } from "./AppText";
 import { cn } from "../../lib/cn";

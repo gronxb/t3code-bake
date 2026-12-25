@@ -1,4 +1,4 @@
-import { CommonActions, type StaticScreenProps, useNavigation } from "@react-navigation/native";
+import { CommonActions, type StaticScreenProps, useNavigation } from "@react-navigation/core";
 import {
   type AccessClientRow,
   accessColumns,
@@ -13,10 +13,10 @@ import {
 } from "@t3tools/client-runtime/access-matrix";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffectEvent, useLayoutEffect, useState } from "react";
-import { Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../../platform/safe-area";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import type { AppBarProps } from "../../../components/ui/AppBar.types";

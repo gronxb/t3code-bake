@@ -17,7 +17,7 @@ import {
   resolveThreadPullRequestBadge,
   threadPullRequestKeyOf,
 } from "@t3tools/client-runtime/thread-pull-requests";
-import { mSource, msg, select, part, plural } from "gt-react-native";
+import { mSource, msg, select, part, plural } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
 

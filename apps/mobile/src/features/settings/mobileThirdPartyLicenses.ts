@@ -3,7 +3,7 @@ import {
   type ThirdPartyLicenseManifest,
 } from "@t3tools/shared/thirdPartyLicenses";
 
-import { type M } from "gt-react-native";
+import { type M } from "gt-react";
 
 let cachedManifest: ThirdPartyLicenseManifest | undefined;
 

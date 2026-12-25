@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { WorkflowRunSubject } from "@t3tools/contracts/workflow";
-import { StackActions, useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation } from "@react-navigation/core";
 
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useWorkflowThreadOpener } from "./WorkflowStepCard";

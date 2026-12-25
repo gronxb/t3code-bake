@@ -1,15 +1,9 @@
 import * as Dialog from "../../components/ui/Dialog";
 import { errorDisplayMessage, gitCommandErrorDetail } from "@t3tools/client-runtime/errors";
-import {
-  CommonActions,
-  useRoute,
-  usePreventRemove,
-  usePreventRemoveContext,
-  type StaticScreenProps,
-} from "@react-navigation/native";
-import { getMessages, msg, T, useGT } from "gt-react-native";
+import { CommonActions, useRoute, usePreventRemove, usePreventRemoveContext, type StaticScreenProps } from "@react-navigation/core";
+import { getMessages, msg, T, useGT } from "gt-react";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { useAtomValue } from "@effect/atom-react";
 import {
   isAtomCommandInterrupted,

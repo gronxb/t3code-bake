@@ -1,11 +1,11 @@
 import * as Hash from "effect/Hash";
-import { File, Paths } from "expo-file-system";
-import * as Haptics from "expo-haptics";
-import { T, useGT, Var } from "gt-react-native";
+import { File, Paths } from "../platform/file-system";
+import * as Haptics from "../platform/haptics";
+import { T, useGT, Var } from "gt-react";
 import type { DiagramType } from "pele/lazy";
 import { Suspense, use, useRef, useState } from "react";
-import { PixelRatio, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { parse, Svg, SvgXml } from "react-native-svg";
+import { PixelRatio, Platform, Pressable, StyleSheet, Text, View } from "@bake-native/react";
+import { parse, Svg, SvgXml } from "../platform/svg";
 
 import { FilePreviewModal } from "../components/ui/FilePreviewModal";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";

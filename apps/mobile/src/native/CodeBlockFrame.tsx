@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "@bake-native/react";
 
 import { SymbolView, type AppSymbolName } from "../components/ui/AppSymbol";
 import { themeColorWithAlpha } from "../lib/mobileTheme";

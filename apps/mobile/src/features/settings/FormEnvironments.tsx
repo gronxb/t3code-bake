@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/environment-form";
 import type { MatrixEnvironment } from "@t3tools/client-runtime/environment-matrix";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type Msg, useGT, useMessages } from "gt-react-native";
+import { type Msg, useGT, useMessages } from "gt-react";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

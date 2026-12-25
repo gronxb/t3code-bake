@@ -1,5 +1,5 @@
 import { isDuoDevice } from "../../../lib/device-type";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { useDeviceType, useNativeLayoutMetrics } from "../../../native/native-layout-metrics";

@@ -1,7 +1,7 @@
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import * as Linking from "expo-linking";
-import { AppState, Dimensions, Platform } from "react-native";
+import * as Linking from "../../../platform/linking";
+import { AppState, Dimensions, Platform } from "@bake-native/react";
 
 import { environmentCatalog } from "../../../connection/catalog";
 import { deriveLayout } from "../../../lib/layout";

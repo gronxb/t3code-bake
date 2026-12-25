@@ -28,8 +28,8 @@ import {
 } from "@t3tools/shared/usageLimits";
 import { isForkComposerCommand } from "@t3tools/shared/composerTrigger";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
-import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/native";
-import { msg, T, useGT, useMessages } from "gt-react-native";
+import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/core";
+import { msg, T, useGT, useMessages } from "gt-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
   use,
@@ -40,7 +40,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { Keyboard, Platform, View } from "react-native";
+import { Keyboard, Platform, View } from "@bake-native/react";
 import { composerImageGallery } from "../../lib/composerImageGallery";
 import { filePreviewGallery } from "../../lib/filePreviewGallery";
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
@@ -56,7 +56,7 @@ import Animated, {
   ReduceMotion,
   type SharedValue,
   useAnimatedReaction,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";
 import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";

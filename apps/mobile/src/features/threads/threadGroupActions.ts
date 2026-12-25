@@ -14,7 +14,7 @@ import {
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import * as Cause from "effect/Cause";
-import { getMessages, type M, msg, part, plural } from "gt-react-native";
+import { getMessages, type M, msg, part, plural } from "gt-react";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { uuidv4 } from "../../lib/uuid";

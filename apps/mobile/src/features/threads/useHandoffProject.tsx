@@ -1,4 +1,4 @@
-import { StackActions, useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation } from "@react-navigation/core";
 import {
   getCloneDirectoryName,
   projectSubdirectory,
@@ -11,7 +11,7 @@ import type { EnvironmentId, ProjectId, TurnItemId } from "@t3tools/contracts/ba
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadHandoffProjectChoice } from "@t3tools/contracts/rpc";
 import { withoutRemoteUrlCredentials } from "@t3tools/shared/cloneUrl";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

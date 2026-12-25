@@ -3,7 +3,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { useNavigation, useNavigationState } from "@react-navigation/native";
+import { useNavigation, useNavigationState } from "@react-navigation/core";
 import { use } from "react";
 
 import { scopedThreadKey } from "../../../lib/scopedEntities";

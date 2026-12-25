@@ -5,7 +5,7 @@ import {
   updateProvidersOn,
 } from "@t3tools/client-runtime/provider-update-all";
 import type { ProvidersEnvironment } from "@t3tools/client-runtime/providers-matrix";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 
 import { ListActionRow } from "../../components/ui/ListActionRow";

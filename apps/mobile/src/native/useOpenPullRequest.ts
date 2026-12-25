@@ -1,4 +1,4 @@
-import { useNavigation, useRoute, StackActions } from "@react-navigation/native";
+import { useNavigation, useRoute, StackActions } from "@react-navigation/core";
 import { isStandaloneIssueLink, resolveIssueLinkTarget } from "@t3tools/client-runtime/issue-links";
 import {
   nativePullRequestDestination,

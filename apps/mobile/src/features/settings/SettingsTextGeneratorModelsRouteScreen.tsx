@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { LegendList } from "@legendapp/list/react-native";
-import type { StaticScreenProps } from "@react-navigation/native";
+import { LegendList } from "../../platform/list";
+import type { StaticScreenProps } from "@react-navigation/core";
 import {
   buildTextGeneratorRows,
   refreshTextGeneratorModels,
@@ -10,9 +10,9 @@ import {
   textGeneratorModelRows,
   textGeneratorModelsKey,
 } from "@t3tools/client-runtime/text-generators";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";

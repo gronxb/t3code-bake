@@ -1,8 +1,8 @@
 import { decodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import { nativeMarkdown } from "../lib/nativeMarkdownStream";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { Platform, Share, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, Share, StyleSheet, useWindowDimensions, View } from "@bake-native/react";
 import {
   EnrichedMarkdownText,
   type AccessibilityLabels,

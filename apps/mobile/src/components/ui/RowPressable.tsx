@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
-import { GestureDetector } from "react-native-gesture-handler";
+import { Platform, Pressable, View } from "@bake-native/react";
+import { GestureDetector } from "../../platform/gestures";
 
 import { cn } from "../../lib/cn";
 import { useHoverGesture } from "../../lib/useHoverGesture";

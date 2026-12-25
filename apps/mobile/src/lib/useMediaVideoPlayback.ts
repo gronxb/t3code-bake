@@ -1,8 +1,8 @@
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "@react-navigation/core";
 import { useEvent } from "expo";
 import type { VideoPlayer } from "expo-video";
 import { useEffect, useRef } from "react";
-import { AppState } from "react-native";
+import { AppState } from "@bake-native/react";
 
 import { useFullscreenVideoOpen, useMediaAudioSessionHold } from "./videoAudioSession";
 

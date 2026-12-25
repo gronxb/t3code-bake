@@ -1,6 +1,6 @@
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../../platform/haptics";
 import { cloneElement, isValidElement, type ReactElement } from "react";
-import type { PressableProps } from "react-native";
+import type { PressableProps } from "@bake-native/react";
 
 import { isHeldPress } from "../../lib/heldPress";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";

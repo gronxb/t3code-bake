@@ -1,7 +1,7 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../../components/ui/Dialog";
-import Constants from "expo-constants";
-import * as Crypto from "expo-crypto";
+import Constants from "../../platform/constants";
+import * as Crypto from "../../platform/crypto";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttachment";
 import {
@@ -11,11 +11,11 @@ import {
   type ResolvedSharePayload,
   type SharePayload,
 } from "expo-sharing";
-import { type M, getMessages, msg } from "gt-react-native";
+import { type M, getMessages, msg } from "gt-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
-import { CommonActions } from "@react-navigation/native";
+import { Platform } from "@bake-native/react";
+import { CommonActions } from "@react-navigation/core";
 
 import {
   buildIncomingShareDraft,

@@ -7,9 +7,10 @@ import {
   onSizeChanged,
   size,
 } from "@expo/ui/jetpack-compose/modifiers";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
-import { I18nManager, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, View, type StyleProp, type ViewStyle } from "@bake-native/react";
+import { I18nManager } from "../platform/react-native-gaps";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { resolveScaledTextRole } from "../lib/appearancePreferences";

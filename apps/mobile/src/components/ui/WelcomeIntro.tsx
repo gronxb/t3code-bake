@@ -1,4 +1,4 @@
-import { Image, type ImageRef } from "expo-image";
+import { Image, type ImageRef } from "../../platform/image";
 import {
   useEffect,
   useLayoutEffect,
@@ -7,8 +7,8 @@ import {
   type ComponentRef,
   type ReactNode,
 } from "react";
-import { useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWindowDimensions, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -16,7 +16,7 @@ import Animated, {
   useSharedValue,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 import {
   contentOpacity,
   duration,

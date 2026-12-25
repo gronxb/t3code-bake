@@ -1,5 +1,5 @@
-import { isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { Platform } from "react-native";
+import { isGlassEffectAPIAvailable } from "../platform/glass-effect";
+import { Platform } from "@bake-native/react";
 
 import { supportsNativeLiquidGlass } from "../lib/native-glass-capability";
 

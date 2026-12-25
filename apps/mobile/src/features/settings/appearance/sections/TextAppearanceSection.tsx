@@ -1,5 +1,5 @@
-import { msg, useGT, useMessages, type Msg } from "gt-react-native";
-import { Platform } from "react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { Platform } from "@bake-native/react";
 
 import { Menu } from "../../../../components/ui/Menu";
 import type { MobileFontId, MobileMonoFontId } from "../../../../lib/fontFamilies";

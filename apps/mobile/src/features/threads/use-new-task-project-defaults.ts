@@ -7,7 +7,7 @@ import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/t3ProjectFile";
 import { resolveNewThreadEnvMode, resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { useEnvironmentConnection } from "../../state/presentation";

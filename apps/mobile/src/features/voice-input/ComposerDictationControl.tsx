@@ -1,23 +1,17 @@
 import type { VoiceInputErrorCode, VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigation } from "@react-navigation/native";
-import { useGT } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT } from "gt-react";
 import { memo, use, useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Linking,
-  Platform,
-  Pressable,
-  View,
-  type LayoutChangeEvent,
-} from "react-native";
+import { Linking, Platform, Pressable, View, type LayoutChangeEvent } from "@bake-native/react";
+import { AccessibilityInfo } from "../../platform/react-native-gaps";
 import Animated, {
   Easing,
   ReduceMotion,
   useAnimatedStyle,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { ComposerSurface } from "../../components/ComposerSurface";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

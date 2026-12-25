@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { View, type ViewInstance } from "react-native";
+import { View } from "@bake-native/react";
+import { type ViewInstance } from "../../platform/react-native-gaps";
 
 import { useComposerPopoverHost } from "./ComposerPopoverHost";
 

@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import Constants from "../../platform/constants";
 import { type ReleaseChannel, releaseResourceAttributes } from "@t3tools/shared/releaseResource";
 import * as RelayTracing from "@t3tools/shared/relayTracing";
 

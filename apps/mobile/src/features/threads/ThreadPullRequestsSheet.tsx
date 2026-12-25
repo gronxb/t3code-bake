@@ -1,10 +1,10 @@
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { LegendList } from "@legendapp/list/react-native";
-import { useGT, select } from "gt-react-native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { LegendList } from "../../platform/list";
+import { useGT, select } from "gt-react";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import { useMemo } from "react";
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenContent } from "../../components/ui/ScreenContent";

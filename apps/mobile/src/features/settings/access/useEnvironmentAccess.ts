@@ -12,7 +12,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { useMemo } from "react";
 
 import { environmentCatalog } from "../../../connection/catalog";

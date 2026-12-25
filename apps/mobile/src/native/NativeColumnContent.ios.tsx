@@ -1,7 +1,8 @@
 import { HeaderHeightContext } from "@react-navigation/elements";
 import { use, useState, type ReactNode } from "react";
-import { View, type ColorValue } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { type ColorValue } from "../platform/react-native-gaps";
+import { SafeAreaProvider, SafeAreaView } from "../platform/safe-area";
 import { NativeColumnLayoutMetricsContext } from "./native-layout-metrics";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 import { NativeLayoutObserver } from "./NativeLayoutObserver";

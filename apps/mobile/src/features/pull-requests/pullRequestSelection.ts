@@ -1,4 +1,4 @@
-import type { NavigationState } from "@react-navigation/native";
+import type { NavigationState } from "@react-navigation/core";
 import { pullRequestListKey } from "./pullRequestList";
 
 export function selectedPullRequestKey(state: Pick<NavigationState, "routes" | "index">) {

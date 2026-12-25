@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 
 import { useOpenThreadInspector } from "../threads/thread-inspector-navigation";
 

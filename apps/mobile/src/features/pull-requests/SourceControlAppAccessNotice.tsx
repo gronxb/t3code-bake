@@ -3,8 +3,8 @@ import {
   readHostCredentialSettings,
   sourceControlClients,
 } from "@t3tools/client-runtime/source-control-clients";
-import { T, Var } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { T, Var } from "gt-react";
+import { Pressable, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../components/ui/AppText";

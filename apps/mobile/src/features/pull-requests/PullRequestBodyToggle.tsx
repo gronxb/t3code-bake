@@ -1,6 +1,6 @@
-import { useGT } from "gt-react-native";
-import { Pressable, View } from "react-native";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { useGT } from "gt-react";
+import { Pressable, View } from "@bake-native/react";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 

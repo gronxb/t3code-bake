@@ -1,4 +1,4 @@
-import type { StaticScreenProps } from "@react-navigation/native";
+import type { StaticScreenProps } from "@react-navigation/core";
 import { AddProjectNewScreen } from "./AddProjectScreen";
 
 type AddProjectNewRouteParams = {

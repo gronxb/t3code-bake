@@ -1,6 +1,6 @@
 import { BackgroundActivity } from "@t3tools/client-runtime/rpc";
 import * as Effect from "effect/Effect";
-import { AppState } from "react-native";
+import { AppState } from "@bake-native/react";
 
 import * as MobileStorage from "../persistence/mobile-storage";
 

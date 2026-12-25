@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import type { File } from "expo-file-system";
+import type { File } from "../../platform/file-system";
 
 import { decodeIncomingShareDraft, type IncomingShareDraft } from "./incoming-share-model";
 

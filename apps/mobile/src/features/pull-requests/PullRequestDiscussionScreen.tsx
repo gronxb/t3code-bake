@@ -6,7 +6,7 @@ import {
 } from "@t3tools/shared/pullRequestAnchor";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { useAtomRefresh } from "@effect/atom-react";
-import { useFocusEffect, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import {
   type AtomCommandResult,
   squashAtomCommandFailure,
@@ -16,12 +16,13 @@ import {
   pullRequestConversationThreads,
   type PullRequestThreadComment,
 } from "@t3tools/contracts/pullRequest";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { ScrollView, View, type ScrollViewInstance } from "react-native";
-import { KeyboardAvoidingView, useKeyboardState } from "react-native-keyboard-controller";
+import { ScrollView, View } from "@bake-native/react";
+import { type ScrollViewInstance } from "../../platform/react-native-gaps";
+import { KeyboardAvoidingView, useKeyboardState } from "../../platform/keyboard";
 import { NativeScrollViewMarker as ScrollViewMarker } from "../../native/NativeScrollViewMarker";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import { AppBar } from "../../components/ui/AppBar";
 import { Button } from "../../components/ui/Button";

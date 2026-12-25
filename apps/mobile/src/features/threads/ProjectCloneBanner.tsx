@@ -4,8 +4,8 @@ import {
   type ProjectCloneSnapshot,
 } from "@t3tools/contracts/projectClone";
 import { projectCloneProgressSummary } from "@t3tools/client-runtime/contract-labels";
-import { T, useGT, useMessages, Var } from "gt-react-native";
-import { View } from "react-native";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { cn } from "../../lib/cn";

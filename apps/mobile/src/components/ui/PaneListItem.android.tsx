@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 
 import { cn } from "../../lib/cn";
 import type { PaneListItemProps } from "./PaneListItem.types";

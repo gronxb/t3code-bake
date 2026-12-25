@@ -7,9 +7,9 @@ import {
   threadPullRequestKeyOf,
   type PullRequestListLine,
 } from "@t3tools/client-runtime/thread-pull-requests";
-import { useGT, useMessages, select, part, plural } from "gt-react-native";
+import { useGT, useMessages, select, part, plural } from "gt-react";
 import { memo, useMemo } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "@bake-native/react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,8 +1,4 @@
-import {
-  NavigationContext,
-  NavigationRouteContext,
-  type ParamListBase,
-} from "@react-navigation/native";
+import { NavigationContext, NavigationRouteContext, type ParamListBase } from "@react-navigation/core";
 import type {
   NativeStackNavigationOptions,
   NativeStackNavigationProp,
@@ -12,7 +8,7 @@ import {
   NativeWorkspaceTabActivityContext,
   WorkspaceSlotOptionsContext,
 } from "./v5-workspace-context";
-import type { ColorValue } from "react-native";
+import type { ColorValue } from "../platform/react-native-gaps";
 import type { StackHeaderMenuIOS } from "react-native-screens";
 
 export {

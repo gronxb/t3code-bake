@@ -1,13 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { requireNativeModule, requireNativeView } from "expo";
 import { useRef, type Ref } from "react";
-import {
-  Platform,
-  StyleSheet,
-  View,
-  type NativeSyntheticEvent,
-  type ViewProps,
-} from "react-native";
+import { Platform, StyleSheet, View, type ViewProps } from "@bake-native/react";
+import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 import { readPreviewTunnelUrl } from "../../state/previewTunnel";
 

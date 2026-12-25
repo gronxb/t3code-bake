@@ -1,7 +1,7 @@
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { LegendList } from "@legendapp/list/react-native";
+import { LegendList } from "../../platform/list";
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import {
   applyPullRequestFilterChange,
   parsePullRequestQuery,
@@ -15,9 +15,9 @@ import type {
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { EmptyState } from "../../components/ui/EmptyState";

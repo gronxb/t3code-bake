@@ -1,4 +1,4 @@
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 
 import type { StatusTone } from "../../components/StatusPill";
 import type { MessageResolver } from "../../i18n/messages";

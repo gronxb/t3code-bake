@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 import { useEffect } from "react";
-import { AppState } from "react-native";
+import { AppState } from "@bake-native/react";
 import * as Atom from "effect/reactivity/Atom";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { writeFileAtomically } from "../../lib/atomic-file";

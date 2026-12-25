@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect } from "react";
-import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 export const FabScrollContext = createContext<
   ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | undefined

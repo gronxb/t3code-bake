@@ -3,11 +3,11 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { resolveMobileMarkdownMediaSource } from "../../lib/markdownMediaSource";
 import { getBrowseDirectoryPath } from "@t3tools/client-runtime/state/projects";
 import { maskMarkdownFrontmatter } from "@t3tools/shared/markdownFrontmatter";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
-import { StackActions, useNavigation } from "@react-navigation/native";
-import { View } from "react-native";
-import { LegendList } from "@legendapp/list/react-native";
+import { StackActions, useNavigation } from "@react-navigation/core";
+import { View } from "@bake-native/react";
+import { LegendList } from "../../platform/list";
 import {
   LARGE_MARKDOWN_CHUNK_MAX_CHARS,
   splitMarkdown,

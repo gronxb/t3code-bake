@@ -3,7 +3,7 @@ import { mediaReferenceFileName, mediaUrlReference } from "@t3tools/client-runti
 import { makePullRequestMediaKindAtom } from "@t3tools/client-runtime/pull-request-markdown";
 import { assetImageCacheKey } from "@t3tools/client-runtime/state/asset-image-cache-key";
 import { fetch } from "expo/fetch";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { createContext, useContext, useState } from "react";
 import {
   pullRequestMediaSource,
@@ -13,8 +13,8 @@ import {
 } from "./pullRequestMediaSource";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { videoMimeType } from "@t3tools/shared/video";
-import { Pressable, View } from "react-native";
-import { Image } from "expo-image";
+import { Pressable, View } from "@bake-native/react";
+import { Image } from "../../platform/image";
 import { AppText } from "../../components/ui/AppText";
 import { useAssetUrlState, useRefreshAssetUrl } from "../../state/assets";
 import { tryOpenWebLink } from "../../lib/openExternalUrl";

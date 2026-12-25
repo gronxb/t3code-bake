@@ -19,10 +19,10 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Platform, Pressable, Share, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { Platform, Pressable, Share, View } from "@bake-native/react";
+import Svg, { Path } from "../../../platform/svg";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";
 import { SymbolView } from "../../../components/ui/AppSymbol";

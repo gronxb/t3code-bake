@@ -1,13 +1,13 @@
-import { T, useGT, useLocale, Var } from "gt-react-native";
+import { T, useGT, useLocale, Var } from "gt-react";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { LegendList } from "@legendapp/list/react-native";
+import { LegendList } from "../../platform/list";
 import { useAtomValue } from "@effect/atom-react";
-import type { StaticScreenProps } from "@react-navigation/native";
+import type { StaticScreenProps } from "@react-navigation/core";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { speechModelMatchesSearch } from "@t3tools/client-runtime/speech-model-search";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

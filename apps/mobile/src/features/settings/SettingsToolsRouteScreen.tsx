@@ -8,11 +8,11 @@ import {
   type ToolsEnvironment,
 } from "@t3tools/client-runtime/tools-matrix";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useIsFocused, useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { McpServerIcon } from "../../components/McpServerIcon";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";

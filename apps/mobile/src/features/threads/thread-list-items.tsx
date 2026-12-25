@@ -50,7 +50,7 @@ import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thre
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
-import { StackActions, useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation } from "@react-navigation/core";
 import {
   type M,
   mSource,
@@ -61,7 +61,7 @@ import {
   plural,
   part,
   type Msg,
-} from "gt-react-native";
+} from "gt-react";
 import {
   memo,
   useCallback,
@@ -71,16 +71,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import {
-  Platform,
-  Pressable,
-  Text as RNText,
-  useWindowDimensions,
-  View,
-  type AccessibilityActionEvent,
-  type GestureResponderEvent,
-  type TextLayoutEvent,
-} from "react-native";
+import { Platform, Pressable, Text as RNText, useWindowDimensions, View } from "@bake-native/react";
+import { type AccessibilityActionEvent, type GestureResponderEvent, type TextLayoutEvent } from "../../platform/react-native-gaps";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 
 import type { ThreadListProvider } from "../../state/thread-list-environments";

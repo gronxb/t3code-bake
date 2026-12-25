@@ -7,7 +7,7 @@ import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 import { useLayoutEffect, useRef, useState } from "react";
 import * as Atom from "effect/reactivity/Atom";
-import { useMessages, msg } from "gt-react-native";
+import { useMessages, msg } from "gt-react";
 
 import { environmentCatalog } from "../../connection/catalog";
 

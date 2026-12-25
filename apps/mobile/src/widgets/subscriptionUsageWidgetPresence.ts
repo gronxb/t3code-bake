@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 import {
   createWidgetPresenceTracker,

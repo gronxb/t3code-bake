@@ -68,18 +68,12 @@ import {
 import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
-import {
-  StackActions,
-  useNavigation,
-  useRoute,
-  type NavigationState,
-  type ParamListBase,
-} from "@react-navigation/native";
+import { StackActions, useNavigation, useRoute, type NavigationState, type ParamListBase } from "@react-navigation/core";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { type M, msg, useGT, useMessages } from "gt-react-native";
+import { type M, msg, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, Pressable, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import * as Arr from "effect/Array";
 import * as Cause from "effect/Cause";
 import * as Order from "effect/Order";

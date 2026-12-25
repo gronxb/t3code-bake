@@ -15,11 +15,11 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
-import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { T, Var, useGT, useMessages } from "gt-react-native";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { T, Var, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { RelativeTime } from "../../components/RelativeTime";
 import { AppBar } from "../../components/ui/AppBar";

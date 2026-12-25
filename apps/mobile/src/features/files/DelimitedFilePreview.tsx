@@ -1,6 +1,6 @@
 /* oxlint-disable react/no-array-index-key -- Captured table cells have stable positions and may contain identical values. */
-import { useGT } from "gt-react-native";
-import { ScrollView, View } from "react-native";
+import { useGT } from "gt-react";
+import { ScrollView, View } from "@bake-native/react";
 import type { parseDelimitedPreview } from "@t3tools/shared/delimitedPreview";
 import { AppText as Text } from "../../components/ui/AppText";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";

@@ -1,7 +1,7 @@
-import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { type ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { LocalPreviewScreen } from "../browser/LocalPreviewRouteScreen";
 import { DevicePreviewScreen } from "../devices/DevicePreviewRouteScreen";

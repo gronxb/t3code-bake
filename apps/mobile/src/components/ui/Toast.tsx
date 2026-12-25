@@ -1,16 +1,10 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { cn } from "../../lib/cn";
 import { MOBILE_MOTION, MOBILE_SHAPE } from "../../lib/designTokens";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from "@bake-native/react";
+import { AccessibilityInfo } from "../../platform/react-native-gaps";
+import { GestureDetector, usePanGesture } from "../../platform/gestures";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -22,7 +16,7 @@ import Animated, {
   useSharedValue,
   withTiming,
   type EntryAnimationsValues,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { AppText } from "./AppText";
 import { Button } from "./Button";

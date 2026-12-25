@@ -5,7 +5,7 @@ import {
   ReduceMotion,
   withTiming,
   type LayoutAnimationFunction,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 export const PR_ROW_LAYOUT = LinearTransition.duration(180).reduceMotion(ReduceMotion.System);
 export const PR_ROW_ENTER = FadeIn.duration(140).reduceMotion(ReduceMotion.System);

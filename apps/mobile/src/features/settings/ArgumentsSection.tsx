@@ -3,7 +3,7 @@ import {
   editArgumentRow,
   newArgumentRow,
 } from "@t3tools/client-runtime/argument-rows";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { ListActionRow } from "../../components/ui/ListActionRow";

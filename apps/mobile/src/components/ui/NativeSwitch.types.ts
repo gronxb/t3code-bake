@@ -1,4 +1,4 @@
-import type { SwitchProps } from "react-native";
+import type { SwitchProps } from "@bake-native/react";
 
 export type ThemedSwitchProps = Pick<
   SwitchProps,

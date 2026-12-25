@@ -1,6 +1,6 @@
-import { View } from "react-native";
-import { KeyboardAvoidingView, KeyboardStickyView } from "react-native-keyboard-controller";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { KeyboardAvoidingView, KeyboardStickyView } from "../../platform/keyboard";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import type { KeyboardSheetBodyProps } from "./KeyboardSheetBody.types";
 export type { KeyboardSheetBodyProps } from "./KeyboardSheetBody.types";

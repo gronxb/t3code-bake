@@ -1,6 +1,6 @@
 import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import type { EnvironmentThreadStatus } from "@t3tools/client-runtime/state/threads";
-import { type M, mSource, msg } from "gt-react-native";
+import { type M, mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 

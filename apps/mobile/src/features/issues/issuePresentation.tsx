@@ -6,8 +6,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { IssueDetail, IssueLabel, IssueState } from "@t3tools/contracts/issue";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { mSource, msg, useMessages } from "gt-react-native";
-import { View } from "react-native";
+import { mSource, msg, useMessages } from "gt-react";
+import { View } from "@bake-native/react";
 
 import type { AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,9 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useLocale, useMessages } from "gt-react-native";
-import * as Linking from "expo-linking";
+import { useLocale, useMessages } from "gt-react";
+import * as Linking from "../platform/linking";
 import { useEffect, useEffectEvent } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { environmentCatalog } from "../connection/catalog";
 import { environmentPresentations } from "../state/presentation";

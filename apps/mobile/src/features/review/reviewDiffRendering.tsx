@@ -1,4 +1,4 @@
-import { Text as NativeText, View } from "react-native";
+import { Text as NativeText, View } from "@bake-native/react";
 
 import { cn } from "../../lib/cn";
 import { MOBILE_CODE_SURFACE } from "../../lib/typography";

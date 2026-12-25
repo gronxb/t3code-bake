@@ -1,11 +1,6 @@
 import { type ReactNode, type Ref, useImperativeHandle, useState } from "react";
-import {
-  type NativeScrollEvent,
-  Platform,
-  ScrollView,
-  type ScrollViewInstance,
-  View,
-} from "react-native";
+import { Platform, ScrollView, View } from "@bake-native/react";
+import { type NativeScrollEvent, type ScrollViewInstance } from "../../platform/react-native-gaps";
 
 import { NativeLayoutObserver } from "../../native/NativeLayoutObserver";
 import { useSheetContentBottomInset } from "./useBarInset";

@@ -1,7 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as SplashScreen from "expo-splash-screen";
-import { Dimensions, Platform } from "react-native";
+import * as SplashScreen from "./platform/splash-screen";
+import { Dimensions, Platform } from "@bake-native/react";
 
 import { environmentCatalog } from "./connection/catalog";
 import { prewarmDpopProofKeyPair } from "./features/cloud/dpop";

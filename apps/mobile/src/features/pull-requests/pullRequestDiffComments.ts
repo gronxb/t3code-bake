@@ -3,7 +3,7 @@ import type {
   PullRequestReviewPosition,
   PullRequestReviewThread,
 } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { NativeReviewDiffRow } from "../diffs/nativeReviewDiffSurface";

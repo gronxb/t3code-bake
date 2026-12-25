@@ -11,7 +11,7 @@ import {
   TextButton,
 } from "@expo/ui/jetpack-compose";
 import { defaultMinSize, fillMaxWidth, size } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { useControlTheme } from "./useControlTheme";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";

@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/core";
 import { useCallback } from "react";
 
 import { useProjects } from "../../state/entities";

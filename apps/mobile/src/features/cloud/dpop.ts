@@ -6,11 +6,11 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as Hex from "effect/encoding/Hex";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import * as ExpoCrypto from "expo-crypto";
-import { msg } from "gt-react-native";
+import * as ExpoCrypto from "../../platform/crypto";
+import { msg } from "gt-react";
 
 import { MarkedText, translatableError, translatableMessage } from "@t3tools/client-runtime/errors";
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "../../platform/secure-store";
 import { DpopProof } from "@t3tools/client-runtime/relay";
 import { DpopPublicJwk } from "@t3tools/shared/dpopCommon";
 import * as Layer from "effect/Layer";

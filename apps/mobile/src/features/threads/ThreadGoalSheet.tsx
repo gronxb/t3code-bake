@@ -1,6 +1,6 @@
 import type { ProviderGoalPresentation } from "@t3tools/client-runtime/state/thread-execution";
-import { useGT } from "gt-react-native";
-import { View } from "react-native";
+import { useGT } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,15 +1,15 @@
 import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation";
 import * as Dialog from "../../components/ui/Dialog";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   clampFileAttachmentUploadBytes,
   formatAttachmentSize,
 } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppBar, type AppBarMenu } from "../../components/ui/AppBar";
 

@@ -18,7 +18,7 @@ import {
   size,
 } from "@expo/ui/jetpack-compose/modifiers";
 import { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
 import { SymbolView } from "./AppSymbol";

@@ -1,8 +1,8 @@
 import type { ProviderInstanceDescription } from "@t3tools/client-runtime/provider-instance-settings";
 import { providerModelLists, shownModelsLabel } from "@t3tools/client-runtime/provider-models";
 import type { ServerProvider } from "@t3tools/contracts/server";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 
 import { ListRow } from "../../components/ui/ListRow";
 import { SettingsSection } from "./components/SettingsSection";

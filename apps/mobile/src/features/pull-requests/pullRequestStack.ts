@@ -4,7 +4,7 @@ import {
 } from "@t3tools/client-runtime/pull-request-stack";
 import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
 import type { PullRequestStack } from "@t3tools/contracts/pullRequest";
-import { mSource, msg, select } from "gt-react-native";
+import { mSource, msg, select } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";

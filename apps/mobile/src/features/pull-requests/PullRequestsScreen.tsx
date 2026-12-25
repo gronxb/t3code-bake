@@ -7,15 +7,15 @@ import {
   typedAuthorsConflict,
 } from "@t3tools/client-runtime/pull-request-query";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
-import { useNavigation } from "@react-navigation/native";
-import { useGT } from "gt-react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
+import { useNavigation } from "@react-navigation/core";
+import { useGT } from "gt-react";
 import { use, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAtomValue } from "@effect/atom-react";
-import { Keyboard, Platform, Pressable, View } from "react-native";
+import { Keyboard, Platform, Pressable, View } from "@bake-native/react";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { useContentTopInset } from "../../components/ui/useBarInset";

@@ -22,9 +22,9 @@ import type {
 } from "@t3tools/contracts/providerInstance";
 import type { SecretReference } from "@t3tools/contracts/secretReference";
 import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Keyboard } from "react-native";
+import { Keyboard } from "@bake-native/react";
 
 import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

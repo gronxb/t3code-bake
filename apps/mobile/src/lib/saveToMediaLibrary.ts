@@ -1,5 +1,5 @@
 import { requireNativeModule } from "expo";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 const LIBRARY_IMAGE_MIME_TYPE = /^image\/(png|jpe?g|gif|webp|heic|heif)$/i;
 // Photos only takes the containers AVFoundation reads; Android's MediaStore takes any of these.

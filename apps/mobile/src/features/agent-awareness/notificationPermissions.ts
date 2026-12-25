@@ -1,8 +1,8 @@
 import * as Notifications from "expo-notifications";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { Platform } from "react-native";
-import { getMessages, msg } from "gt-react-native";
+import { Platform } from "@bake-native/react";
+import { getMessages, msg } from "gt-react";
 
 import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 

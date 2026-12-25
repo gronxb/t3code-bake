@@ -4,10 +4,10 @@ import {
 } from "@t3tools/client-runtime/state/vcs";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useCallback, useMemo } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { SheetHeader } from "../../../components/ui/SheetHeader";
 import { FitSheet } from "../../../components/ui/FitSheet";

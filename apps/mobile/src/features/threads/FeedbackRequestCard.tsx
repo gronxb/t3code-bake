@@ -1,4 +1,4 @@
-import { T, msg, useMessages, useGT } from "gt-react-native";
+import { T, msg, useMessages, useGT } from "gt-react";
 import * as Function from "effect/Function";
 import {
   feedbackCardPreview,
@@ -19,7 +19,8 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
-import { Pressable, View, type ColorValue } from "react-native";
+import { Pressable, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

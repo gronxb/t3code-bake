@@ -1,5 +1,5 @@
-import { msg, useGT, useMessages } from "gt-react-native";
-import { Platform, Pressable } from "react-native";
+import { msg, useGT, useMessages } from "gt-react";
+import { Platform, Pressable } from "@bake-native/react";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { mobilePreferencesAtom } from "../../../state/preferences";

@@ -1,7 +1,7 @@
-import Constants from "expo-constants";
-import { Image } from "expo-image";
-import { msg, T, useMessages } from "gt-react-native";
-import { View } from "react-native";
+import Constants from "../platform/constants";
+import { Image } from "../platform/image";
+import { msg, T, useMessages } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "./ui/AppText";
 import { T3_CODE_BRAND_MARK_SOURCE } from "./brandAssets";

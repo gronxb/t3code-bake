@@ -1,4 +1,4 @@
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { useAtom } from "@effect/atom-react";
 import {
   issueAssigneeHeld,
@@ -11,7 +11,7 @@ import {
 } from "@t3tools/client-runtime/issue-selection";
 import { isSelected, toggleSelection } from "@t3tools/client-runtime/pull-request-selection";
 import type { IssueAssigneeCandidate } from "@t3tools/contracts/issue";
-import { useMessages, msg, useGT } from "gt-react-native";
+import { useMessages, msg, useGT } from "gt-react";
 import { useEffectEvent, useEffect, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

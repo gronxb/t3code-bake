@@ -7,8 +7,8 @@ import {
 } from "@t3tools/client-runtime/state/vcs";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Atom from "effect/reactivity/Atom";
-import * as Haptics from "expo-haptics";
-import { msg, useMessages } from "gt-react-native";
+import * as Haptics from "../platform/haptics";
+import { msg, useMessages } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 import type { MessageResolver } from "../i18n/messages";

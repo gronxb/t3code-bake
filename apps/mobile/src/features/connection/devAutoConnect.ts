@@ -1,5 +1,5 @@
-import type { NavigationState, PartialState } from "@react-navigation/native";
-import { CommonActions, StackActions } from "@react-navigation/native";
+import type { NavigationState, PartialState } from "@react-navigation/core";
+import { CommonActions, StackActions } from "@react-navigation/core";
 import * as Atom from "effect/reactivity/Atom";
 
 import { findLinkedRoute, updateLinkedRoute } from "../../lib/appLinking";

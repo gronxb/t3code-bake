@@ -8,7 +8,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ServerProvider } from "@t3tools/contracts/server";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

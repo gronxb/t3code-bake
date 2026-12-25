@@ -1,5 +1,5 @@
-import { T, useGT, useMessages } from "gt-react-native";
-import { TextInput, View } from "react-native";
+import { T, useGT, useMessages } from "gt-react";
+import { TextInput, View } from "@bake-native/react";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import type { ComposerEditorSelection } from "../../../components/ComposerEditor";

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 import type { WebViewProgressEvent } from "react-native-webview/lib/WebViewTypes";
 
 /**

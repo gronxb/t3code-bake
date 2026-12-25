@@ -1,7 +1,7 @@
-import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { LegendList, type LegendListRef } from "../../platform/list";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import {
   filterSearchableThreads,
   leadFor,
@@ -23,20 +23,12 @@ import {
 import { searchMatchHintLabel } from "@t3tools/shared/paletteSearchCopy";
 import { POP_DIRECTIONAL_ISOLATE, textDirectionIsolate } from "@t3tools/shared/textDirection";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  Text as NativeText,
-  TextInput,
-  useWindowDimensions,
-  View,
-  type TextInputInstance,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Pressable, Text as NativeText, TextInput, useWindowDimensions, View } from "@bake-native/react";
+import { type TextInputInstance } from "../../platform/react-native-gaps";
 
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureHandlerRootView } from "../../platform/gestures";
 
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { GlassSurface } from "../../components/ui/GlassSurface";

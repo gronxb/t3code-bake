@@ -1,8 +1,8 @@
 import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
-import { GlassContainer, GlassView } from "expo-glass-effect";
-import { useGT, plural, part } from "gt-react-native";
+import { GlassContainer, GlassView } from "../../platform/glass-effect";
+import { useGT, plural, part } from "gt-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
-import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "react-native";
+import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "@bake-native/react";
 import Animated, {
   Easing,
   FadeIn,
@@ -13,8 +13,8 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
-import { withUniwind } from "uniwind";
+} from "../../platform/reanimated";
+import { withUniwind } from "../../platform/uniwind";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";

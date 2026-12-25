@@ -1,6 +1,6 @@
 import type { Action } from "expo-quick-actions";
-import { type M, msg } from "gt-react-native";
-import type { NavigationState } from "@react-navigation/native";
+import { type M, msg } from "gt-react";
+import type { NavigationState } from "@react-navigation/core";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 

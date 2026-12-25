@@ -1,5 +1,5 @@
-import { T, useGT } from "gt-react-native";
-import { Pressable, type StyleProp, type ViewStyle } from "react-native";
+import { T, useGT } from "gt-react";
+import { Pressable, type StyleProp, type ViewStyle } from "@bake-native/react";
 
 import { cn } from "../lib/cn";
 import { AppText } from "./ui/AppText";

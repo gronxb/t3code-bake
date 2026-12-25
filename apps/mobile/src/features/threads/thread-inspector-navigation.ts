@@ -1,4 +1,4 @@
-import { StackActions, useNavigation, type NavigationState } from "@react-navigation/native";
+import { StackActions, useNavigation, type NavigationState } from "@react-navigation/core";
 import { createContext, use } from "react";
 
 import { resolveMobileSideThreadPresentation } from "@t3tools/client-runtime/side-thread";

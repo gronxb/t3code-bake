@@ -5,11 +5,12 @@ import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Haptics from "expo-haptics";
-import { useMessages, msg, useGT } from "gt-react-native";
+import * as Haptics from "../../platform/haptics";
+import { useMessages, msg, useGT } from "gt-react";
 
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Platform, ToastAndroid } from "react-native";
+import { Platform } from "@bake-native/react";
+import { AccessibilityInfo, ToastAndroid } from "../../platform/react-native-gaps";
 
 import {
   downloadAndShareAttachment,

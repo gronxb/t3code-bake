@@ -1,4 +1,5 @@
-import { DarkTheme, DefaultTheme, type Theme } from "@react-navigation/native";
+import { type Theme } from "@react-navigation/core";
+import { DarkTheme, DefaultTheme } from "../platform/navigation";
 import { useMemo } from "react";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";

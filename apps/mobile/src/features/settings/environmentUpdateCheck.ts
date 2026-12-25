@@ -10,7 +10,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { type M, msg } from "gt-react-native";
+import { type M, msg } from "gt-react";
 
 import { findEnvironmentUpdate } from "./environment-maintenance";
 

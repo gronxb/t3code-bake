@@ -1,5 +1,6 @@
-import { BlurView } from "expo-blur";
-import { Platform, StyleSheet, View, type ColorValue } from "react-native";
+import { BlurView } from "../../platform/blur";
+import { Platform, StyleSheet, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";

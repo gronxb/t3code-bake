@@ -1,5 +1,5 @@
-import { Select, T, useGT, Var, plural, part } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { Select, T, useGT, Var, plural, part } from "gt-react";
+import { Pressable, View } from "@bake-native/react";
 
 import { AppText } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

@@ -19,7 +19,7 @@ import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getMessages, msg, useMessages } from "gt-react-native";
+import { getMessages, msg, useMessages } from "gt-react";
 import { useEffect } from "react";
 
 import type { AppSymbolName } from "../../../components/ui/AppSymbol";

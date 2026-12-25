@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/environment-matrix";
 import { scopedSwitch, type SwitchTarget } from "@t3tools/client-runtime/scoped-switch";
 import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { useState } from "react";
 
 import type { AppSymbolName } from "../../../components/ui/AppSymbol";

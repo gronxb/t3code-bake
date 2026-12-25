@@ -1,4 +1,4 @@
-import type { GestureResponderEvent } from "react-native";
+import type { GestureResponderEvent } from "../platform/react-native-gaps";
 
 // React Native's default long press.
 const LONG_PRESS_MS = 500;

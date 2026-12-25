@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import {
   editedThreadGroup,
   groupIconNames,
@@ -10,10 +10,10 @@ import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { ProjectIconColor, type ProjectIconOverride } from "@t3tools/contracts/project";
 import { PROJECT_ICON_COLORS } from "@t3tools/shared/mobileTheme";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { SvgXml } from "react-native-svg";
+import { Pressable, View } from "@bake-native/react";
+import { SvgXml } from "../../platform/svg";
 
 import { ProjectIconGlyphView } from "../../components/ProjectFavicon";
 import { AppText, AppTextInput } from "../../components/ui/AppText";

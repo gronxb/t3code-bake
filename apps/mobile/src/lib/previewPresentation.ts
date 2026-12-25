@@ -1,6 +1,6 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useEffect, useEffectEvent } from "react";
-import { Keyboard } from "react-native";
+import { Keyboard } from "@bake-native/react";
 
 import { mediaVideoThumbnailKey, type VideoPreviewSource } from "./videoPreviewSource";
 

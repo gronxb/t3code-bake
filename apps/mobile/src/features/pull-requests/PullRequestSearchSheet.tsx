@@ -1,6 +1,6 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppBar } from "../../components/ui/AppBar";
 import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";

@@ -1,12 +1,12 @@
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "@react-navigation/core";
 import {
   nextThreadAnnouncement,
   type ThreadAnnouncementMemory,
 } from "@t3tools/client-runtime/state/thread-activity-announcement";
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo } from "../../platform/react-native-gaps";
 
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 
 import { useAppActive } from "../../lib/appState";
 import {

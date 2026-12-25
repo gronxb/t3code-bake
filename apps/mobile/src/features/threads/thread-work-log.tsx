@@ -19,14 +19,14 @@ import {
   getQuestionAnswerHistory,
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
-import * as Haptics from "expo-haptics";
-import { T, useGT, useMessages, plural, part } from "gt-react-native";
-import { Image } from "expo-image";
+import * as Haptics from "../../platform/haptics";
+import { T, useGT, useMessages, plural, part } from "gt-react";
+import { Image } from "../../platform/image";
 import { type AppSymbolName, SymbolView } from "../../components/ui/AppSymbol";
-import { MaskedView } from "@expo/ui/community/masked-view";
-import type { LegendListRef } from "@legendapp/list/react-native";
-import { AnimatedLegendList } from "@legendapp/list/reanimated";
-import { useIsFocused } from "@react-navigation/native";
+import { MaskedView } from "../../platform/masked-view";
+import type { LegendListRef } from "../../platform/list";
+import { AnimatedLegendList } from "../../platform/list";
+import { useIsFocused } from "@react-navigation/core";
 import {
   useEffect,
   useId,
@@ -37,17 +37,9 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import {
-  Animated as NativeAnimated,
-  type ColorValue,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text as RNText,
-  useAnimatedValue,
-  View,
-} from "react-native";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { Animated as NativeAnimated, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "@bake-native/react";
+import { type ColorValue, useAnimatedValue } from "../../platform/react-native-gaps";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import type { AssetImageDimensions } from "@t3tools/contracts/assets";
 import {
   type EnvironmentId,
@@ -127,7 +119,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 import { useAssetUrl } from "../../state/assets";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { useOpenLinkedThread, useOpenLinkedThreadRead } from "./useOpenLinkedThread";

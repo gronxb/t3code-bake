@@ -1,8 +1,8 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
-import { useMessages, T, useGT, useLocale, Var } from "gt-react-native";
+import { useMessages, T, useGT, useLocale, Var } from "gt-react";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/core";
 import {
   cancelEnvironmentSpeechModelDownload,
   installEnvironmentSpeechModel,
@@ -15,7 +15,7 @@ import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@t3tools/contr
 import { chooseSetupSpeechModel, speechModelDownloadPercent } from "@t3tools/shared/speech";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ReactNode, useEffect, useState } from "react";
-import { Platform, Text as NativeText, View } from "react-native";
+import { Platform, Text as NativeText, View } from "@bake-native/react";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

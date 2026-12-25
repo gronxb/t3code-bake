@@ -12,10 +12,10 @@ import {
   usageSourceLock,
   usageSourceView,
 } from "@t3tools/client-runtime/usage-sources";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
-import { Keyboard, View } from "react-native";
+import { Keyboard, View } from "@bake-native/react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

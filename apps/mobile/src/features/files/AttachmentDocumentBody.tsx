@@ -1,6 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useGT } from "gt-react-native";
-import { View } from "react-native";
+import { useGT } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useContentTopInset } from "../../components/ui/useBarInset";

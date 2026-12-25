@@ -1,6 +1,6 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

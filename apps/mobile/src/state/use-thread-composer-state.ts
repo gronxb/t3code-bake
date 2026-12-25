@@ -135,7 +135,7 @@ import {
   startQueuedRunEditSave,
   useQueuedRunEdit,
 } from "./queued-run-edit";
-import { type M, getMessages, msg, useMessages, plural, part } from "gt-react-native";
+import { type M, getMessages, msg, useMessages, plural, part } from "gt-react";
 import { setPendingConnectionError } from "./use-remote-environment-registry";
 import { clearThreadComposerError, setThreadComposerError } from "./thread-composer-error";
 import {

@@ -2,15 +2,10 @@ import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
 import { visibleLinkedThreads } from "@t3tools/client-runtime/state/threads";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages, useGT, select } from "gt-react-native";
+import { useMessages, useGT, select } from "gt-react";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as Dialog from "../../components/ui/Dialog";
-import {
-  StackActions,
-  useNavigation,
-  useNavigationState,
-  useRoute,
-} from "@react-navigation/native";
+import { StackActions, useNavigation, useNavigationState, useRoute } from "@react-navigation/core";
 import { threadPullRequestLinkMode } from "@t3tools/client-runtime/thread-pull-request-compatibility";
 import {
   AuthOrchestrationOperateScope,

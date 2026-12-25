@@ -6,7 +6,7 @@ import {
   IconButton as ComposeIconButton,
 } from "@expo/ui/jetpack-compose";
 import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { useControlTheme } from "./useControlTheme";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";

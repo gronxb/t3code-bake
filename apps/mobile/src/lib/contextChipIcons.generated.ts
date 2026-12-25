@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ImageSourcePropType } from "../platform/react-native-gaps";
 
 export const CONTEXT_CHIP_ICON_SOURCES = {
   bot: require("../../assets/context-chip-icons/bot.png"),

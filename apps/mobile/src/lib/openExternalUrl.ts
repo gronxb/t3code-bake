@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { Linking } from "react-native";
+import { Linking } from "@bake-native/react";
 
 const ExternalUrlTarget = Schema.Literals([
   "file-preview",

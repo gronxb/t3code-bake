@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Gesture, PointerType } from "react-native-gesture-handler";
+import { Gesture, PointerType } from "../platform/gestures";
 
 export function useHoverGesture(disabled = false) {
   const [hovered, setHovered] = useState(false);

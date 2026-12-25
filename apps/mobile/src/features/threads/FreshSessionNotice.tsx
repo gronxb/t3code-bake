@@ -1,5 +1,5 @@
-import { useGT } from "gt-react-native";
-import { View } from "react-native";
+import { useGT } from "gt-react";
+import { View } from "@bake-native/react";
 
 import { Notice } from "../../components/ui/Notice";
 import { setFreshSessionPending, useComposerDraftSettings } from "../../state/use-composer-drafts";

@@ -6,12 +6,12 @@ import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
 import { WorkspaceSettingsList } from "../../settings/SettingsRouteScreen";
 import { WorkspaceSectionToolbar, useSectionHeaderCompose } from "./WorkspaceSectionToolbar";
 import { Toolbar } from "../../../components/ui/Toolbar";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { use } from "react";
-import { View, useWindowDimensions } from "react-native";
-import { useKeyboardState } from "react-native-keyboard-controller";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, useWindowDimensions } from "@bake-native/react";
+import { useKeyboardState } from "../../../platform/keyboard";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "../../../platform/safe-area";
 
 import { CompactBrandTitle } from "../../../components/CompactBrandTitle";
 import { HeaderItemsWidthContext } from "../../../native/header-items-width";

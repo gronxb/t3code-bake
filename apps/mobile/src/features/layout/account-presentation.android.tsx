@@ -1,5 +1,5 @@
 import * as Atom from "effect/reactivity/Atom";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 
 import { rootNavigationRef } from "../../lib/rootNavigation";
 import { AccountView } from "../cloud/AccountView";

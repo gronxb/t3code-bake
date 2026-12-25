@@ -1,8 +1,8 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { LegendList } from "@legendapp/list/react-native";
+import { LegendList } from "../../platform/list";
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import {
   emptySelection,
@@ -15,9 +15,9 @@ import {
 import type { PullRequestLabelCandidate } from "@t3tools/contracts/pullRequest";
 import { withTextDirectionMark } from "@t3tools/shared/textDirection";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages, T, useGT } from "gt-react-native";
+import { useMessages, T, useGT } from "gt-react";
 import { useEffectEvent, useEffect, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, View } from "@bake-native/react";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";

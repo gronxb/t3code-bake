@@ -1,8 +1,8 @@
 import { useAtom } from "@effect/atom-react";
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues";
 import { foldSearchText } from "@t3tools/shared/path";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { refreshIssueFilterCandidates, useIssueFilterCandidates } from "../../state/issues";

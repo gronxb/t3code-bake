@@ -1,5 +1,5 @@
 import { vcsActionLabelText } from "@t3tools/client-runtime/state/vcs";
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { useMemo } from "react";
 
 import { dedupeRemoteBranchesWithLocalMatches } from "@t3tools/shared/git";

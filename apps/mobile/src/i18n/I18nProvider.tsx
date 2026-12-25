@@ -1,9 +1,9 @@
 import { resolveLocaleSelection } from "@t3tools/client-runtime/locales";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getNativeLocales, GTProvider, setLocale } from "gt-react-native";
+import { getNativeLocales, GTProvider, setLocale } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { mobilePreferencesAtom } from "../state/preferences";
 import { FormattingLocaleContext } from "./formattingLocale";

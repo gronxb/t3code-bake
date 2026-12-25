@@ -11,7 +11,7 @@ import {
 import { imageMimeType } from "@t3tools/shared/image";
 import * as Schema from "effect/Schema";
 import type { ResolvedSharePayload, SharePayload } from "expo-sharing";
-import { type M, mSource, getMessages, msg, plural, part } from "gt-react-native";
+import { type M, mSource, getMessages, msg, plural, part } from "gt-react";
 
 import { DraftComposerAttachmentSchema } from "../../lib/composer-image-schema";
 import { fitComposerImage } from "../../lib/composerImageFit";

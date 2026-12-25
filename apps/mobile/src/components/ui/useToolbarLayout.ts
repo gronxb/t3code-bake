@@ -1,5 +1,5 @@
-import { useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWindowDimensions } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";

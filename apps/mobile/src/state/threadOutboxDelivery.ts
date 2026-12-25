@@ -33,7 +33,7 @@ import * as Latch from "effect/Latch";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { type M, getMessages, msg, select } from "gt-react-native";
+import { type M, getMessages, msg, select } from "gt-react";
 
 import { createDebugLogger } from "../lib/debugLog";
 import type { DraftComposerAttachment } from "../lib/composerImages";

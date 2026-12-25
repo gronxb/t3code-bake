@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import Constants from "../../platform/constants";
 import { Observe } from "expo-observe";
 
 // Importing expo-observe installs its global JS error handler; reports leave only through the relay.

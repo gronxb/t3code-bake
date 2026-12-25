@@ -1,8 +1,8 @@
 import { Chip } from "../../components/ui/Chip";
 import { PullRequestSectionHeading } from "./PullRequestSectionHeading";
 import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contracts/pullRequest";
-import { T, useGT, useMessages } from "gt-react-native";
-import { View } from "react-native";
+import { T, useGT, useMessages } from "gt-react";
+import { View } from "@bake-native/react";
 import { PullRequestCardGroup, PullRequestCardRow } from "./PullRequestControls";
 import { PullRequestStackCard } from "./PullRequestStackCard";
 import type { PullRequestParams } from "./usePullRequestDiff";

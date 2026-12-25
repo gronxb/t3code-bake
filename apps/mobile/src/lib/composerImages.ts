@@ -16,7 +16,7 @@ import type { AttachmentUploadStatus } from "@t3tools/client-runtime/state/attac
 import * as Schema from "effect/Schema";
 import type { ImagePickerResult } from "expo-image-picker";
 import type { DocumentPickerResult } from "expo-document-picker";
-import { getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react";
 import { estimateBase64ByteSize } from "./base64";
 import {
   COMPOSER_ATTACHMENT_DIRECTORY,

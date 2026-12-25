@@ -1,5 +1,6 @@
 import type { ComponentType, Ref } from "react";
-import type { NativeSyntheticEvent, ViewProps } from "react-native";
+import type { ViewProps } from "@bake-native/react";
+import type { NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { requireNativeView, requireOptionalNativeModule } from "expo";
 
 import { NativeViewResolutionError } from "../../native/nativeViewResolutionError";

@@ -1,5 +1,5 @@
-import { AppState } from "react-native";
-import { scheduleOnUI } from "react-native-worklets";
+import { AppState } from "@bake-native/react";
+import { scheduleOnUI } from "../platform/worklets";
 
 function collectUiRuntimeGarbage() {
   "worklet";

@@ -20,9 +20,10 @@ import type {
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { resolveEnvironmentMachineKind, type ServerProvider } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useMemo } from "react";
-import { Pressable, View, type ColorValue } from "react-native";
+import { Pressable, View } from "@bake-native/react";
+import { type ColorValue } from "../../platform/react-native-gaps";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";

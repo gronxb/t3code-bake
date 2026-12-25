@@ -3,17 +3,12 @@ import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/proj
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
 import { environmentSession } from "../../state/session";
-import {
-  StackActions,
-  useNavigation,
-  usePreventRemove,
-  type StaticScreenProps,
-} from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { StackActions, useNavigation, usePreventRemove, type StaticScreenProps } from "@react-navigation/core";
+import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
-import { Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { Platform, View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { useAtomValue } from "@effect/atom-react";
 import type { AssetResource } from "@t3tools/contracts/assets";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";

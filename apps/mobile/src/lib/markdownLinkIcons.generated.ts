@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ImageSourcePropType } from "../platform/react-native-gaps";
 
 export const SOURCE_CONTROL_LINK_ICON_SOURCES: Readonly<Record<string, ImageSourcePropType>> = {
   "azure-devops": require("../../assets/link-icons/azure-devops.png"),

@@ -1,4 +1,4 @@
-import { getMessages } from "gt-react-native";
+import { getMessages } from "gt-react";
 import { requireOptionalNativeModule } from "expo";
 import {
   subscriptionUsageTimeline,

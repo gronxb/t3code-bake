@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 export const NATIVE_WORKSPACE_COLUMNS_SUPPORTED = Platform.OS === "ios" && Platform.isPad;
 export const NATIVE_METRICS_TIMEOUT_MS = 0;
 

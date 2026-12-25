@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 export function formSheetDetents(initialDetent: number, androidExpandedDetent = 0.92) {
   // Duo moves the status bar above the sheet only at the maximum native detent.

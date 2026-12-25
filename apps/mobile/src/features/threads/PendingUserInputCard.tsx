@@ -9,16 +9,16 @@ import {
   textDirection,
   type TextDirection,
 } from "@t3tools/shared/textDirection";
-import { useNavigation } from "@react-navigation/native";
-import { T, useGT, plural, part } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { T, useGT, plural, part } from "gt-react";
 import { useRef } from "react";
-import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
+import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from "@bake-native/react";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   type DerivedValue,
   type SharedValue,
-} from "react-native-reanimated";
+} from "../../platform/reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

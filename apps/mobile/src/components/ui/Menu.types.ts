@@ -1,6 +1,6 @@
 import type { MenuView } from "@react-native-menu/menu";
 import type { ComponentProps, ReactNode } from "react";
-import type { ViewProps } from "react-native";
+import type { ViewProps } from "@bake-native/react";
 
 export type MenuProps = Omit<ComponentProps<typeof MenuView>, "children" | "themeVariant"> &
   Pick<

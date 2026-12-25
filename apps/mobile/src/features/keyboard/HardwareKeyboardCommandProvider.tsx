@@ -1,6 +1,6 @@
-import { StackActions, useNavigation } from "@react-navigation/native";
-import { msg, useMessages } from "gt-react-native";
-import { Platform } from "react-native";
+import { StackActions, useNavigation } from "@react-navigation/core";
+import { msg, useMessages } from "gt-react";
+import { Platform } from "@bake-native/react";
 import { resolveThreadReferenceCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import {
   createContext,

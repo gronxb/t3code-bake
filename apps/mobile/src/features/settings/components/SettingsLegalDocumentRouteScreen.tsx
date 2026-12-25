@@ -1,8 +1,8 @@
-import { T, useGT } from "gt-react-native";
+import { T, useGT } from "gt-react";
 import { SheetHeader } from "../../../components/ui/SheetHeader";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/core";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
 import { WebView } from "react-native-webview";
 

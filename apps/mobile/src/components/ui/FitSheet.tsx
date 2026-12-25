@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, View } from "@bake-native/react";
+import { KeyboardAvoidingView } from "../../platform/keyboard";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { fitSheetBottomInset, type FitSheetProps } from "./FitSheet.types";
 import { ScreenContent } from "./ScreenContent";

@@ -1,6 +1,6 @@
 import * as ThreadOrder from "@t3tools/client-runtime/state/thread-order";
 
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 
 export {
   computeThreadMoveAvailability,

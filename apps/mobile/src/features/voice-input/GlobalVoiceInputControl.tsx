@@ -1,9 +1,9 @@
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { Linking, Platform, Pressable, useWindowDimensions, View } from "react-native";
-import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Linking, Platform, Pressable, useWindowDimensions, View } from "@bake-native/react";
+import Animated, { FadeIn, ReduceMotion } from "../../platform/reanimated";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 import { FullWindowOverlay } from "react-native-screens";
 
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,5 +1,5 @@
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "@bake-native/react";
+import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import { MediaVideoPlayer } from "../../components/MediaVideoPlayer";

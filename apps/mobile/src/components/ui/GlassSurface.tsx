@@ -1,14 +1,8 @@
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
+import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effect";
 import type { ReactNode, Ref } from "react";
-import {
-  Platform,
-  View,
-  type ColorValue,
-  type ViewInstance,
-  type ViewProps,
-  type ViewStyle,
-} from "react-native";
-import { withUniwind } from "uniwind";
+import { Platform, View, type ViewProps, type ViewStyle } from "@bake-native/react";
+import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
+import { withUniwind } from "../../platform/uniwind";
 
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { cn } from "../../lib/cn";

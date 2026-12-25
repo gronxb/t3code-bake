@@ -7,8 +7,9 @@ import {
   type ComponentProps,
   type ReactElement,
 } from "react";
-import type { ColorValue, PressableProps } from "react-native";
-import { withUniwind } from "uniwind";
+import type { PressableProps } from "@bake-native/react";
+import type { ColorValue } from "../../platform/react-native-gaps";
+import { withUniwind } from "../../platform/uniwind";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { withMenuActionIconColors } from "../../lib/menu-action-colors";
 import { perfProbe } from "../../features/development/perf-probe-hooks";

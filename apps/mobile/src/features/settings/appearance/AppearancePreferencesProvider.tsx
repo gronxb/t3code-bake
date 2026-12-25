@@ -1,7 +1,7 @@
 import { createContext, startTransition, use, useMemo, type ReactNode } from "react";
-import { AppState, Appearance, Platform, useColorScheme } from "react-native";
+import { AppState, Appearance, Platform, useColorScheme } from "@bake-native/react";
 
-import { manufacturer } from "expo-device";
+import { manufacturer } from "../../../platform/device";
 import {
   resolveAndroidNavigationStyle,
   type AndroidNavigationStyle,
@@ -11,7 +11,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
-import { ScopedTheme, ScopedVariables, Uniwind } from "uniwind";
+import { ScopedTheme, ScopedVariables, Uniwind } from "../../../platform/uniwind";
 
 import {
   resolveAppearance,

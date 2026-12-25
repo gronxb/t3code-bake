@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 
 import { Toast } from "../../components/ui/Toast";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";

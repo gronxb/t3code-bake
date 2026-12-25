@@ -1,18 +1,5 @@
-import { useGT } from "gt-react-native";
-import {
-  createNavigatorFactory,
-  NavigationContext,
-  NavigationRouteContext,
-  StackRouter,
-  useNavigationBuilder,
-  type NavigatorTypeBagBase,
-  type ParamListBase,
-  type StackActionHelpers,
-  type StackNavigationState,
-  type StackRouterOptions,
-  type StaticConfig,
-  type TypedNavigator,
-} from "@react-navigation/native";
+import { useGT } from "gt-react";
+import { createNavigatorFactory, NavigationContext, NavigationRouteContext, StackRouter, useNavigationBuilder, type NavigatorTypeBagBase, type ParamListBase, type StackActionHelpers, type StackNavigationState, type StackRouterOptions, type StaticConfig, type TypedNavigator } from "@react-navigation/core";
 import {
   NativeStackView,
   type NativeStackNavigationEventMap,
@@ -27,10 +14,10 @@ import {
   workspaceSelectionCheck,
 } from "./workspace/workspace-selection-store";
 import { workspaceTabColumns, workspaceTabPage } from "./workspace/workspace-tab-navigation";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "@bake-native/react";
 import { Split, Stack, type SplitHostCommands } from "react-native-screens";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaView } from "../../platform/safe-area";
+import { GestureHandlerRootView } from "../../platform/gestures";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { INSPECTOR_MIN_MAIN_WIDTH, nativeSidebarColumnWidth } from "../../lib/layout";
 import { scopedThreadKey } from "../../lib/scopedEntities";

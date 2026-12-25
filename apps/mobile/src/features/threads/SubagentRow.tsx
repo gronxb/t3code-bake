@@ -14,9 +14,9 @@ import type {
 } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { msg, T, useMessages, Var } from "gt-react-native";
+import { msg, T, useMessages, Var } from "gt-react";
 import type { ComponentProps, ReactNode } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";

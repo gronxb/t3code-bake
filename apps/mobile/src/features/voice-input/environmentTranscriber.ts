@@ -1,5 +1,5 @@
 import { translatableMessage } from "@t3tools/client-runtime/errors";
-import { msg } from "gt-react-native";
+import { msg } from "gt-react";
 
 import {
   VoiceTranscriptionError,

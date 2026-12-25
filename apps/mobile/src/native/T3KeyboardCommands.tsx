@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
 

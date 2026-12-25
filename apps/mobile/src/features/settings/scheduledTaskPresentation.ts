@@ -1,4 +1,4 @@
-import { mSource, msg, plural, part, select } from "gt-react-native";
+import { mSource, msg, plural, part, select } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 

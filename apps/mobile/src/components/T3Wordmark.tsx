@@ -1,6 +1,6 @@
-import type { ColorValue } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { withUniwind } from "uniwind";
+import type { ColorValue } from "../platform/react-native-gaps";
+import Svg, { Path } from "../platform/svg";
+import { withUniwind } from "../platform/uniwind";
 
 const ThemedPath = withUniwind(Path);
 

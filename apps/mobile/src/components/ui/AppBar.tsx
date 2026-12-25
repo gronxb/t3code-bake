@@ -1,4 +1,4 @@
-import { useGT, useLocale, useMessages } from "gt-react-native";
+import { useGT, useLocale, useMessages } from "gt-react";
 import { iosThreadMenuTitle } from "@t3tools/client-runtime/mobile-thread-title";
 
 import { Toolbar } from "./Toolbar";
@@ -8,9 +8,9 @@ import type {
   SearchBarCommands,
   StackHeaderMenuIOS,
 } from "react-native-screens";
-import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
+import { NavigationContext, NavigationRouteContext } from "@react-navigation/core";
 import { use, useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import { createNativeHeaderMenu } from "./nativeHeaderMenu.ios";
 import { ScreenHeaderButton } from "./ScreenHeaderButton";
 import { NativeStackScreenOptions, useScreenOptionsWriter } from "../../native/StackHeader";

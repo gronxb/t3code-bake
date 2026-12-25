@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/connection";
 import type { MarkedText } from "@t3tools/client-runtime/errors";
 
-import { mSource } from "gt-react-native";
+import { mSource } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 
 /** Connection error text from runtime state, in the current language when the error is marked. */

@@ -1,5 +1,5 @@
-import { msg, useMessages } from "gt-react-native";
-import { Platform } from "react-native";
+import { msg, useMessages } from "gt-react";
+import { Platform } from "@bake-native/react";
 import type { PullRequestDetail } from "@t3tools/contracts/pullRequest";
 import {
   pullRequestAgentThread,

@@ -1,6 +1,6 @@
-import { useGT, useMessages, useLocale } from "gt-react-native";
+import { useGT, useMessages, useLocale } from "gt-react";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View } from "@bake-native/react";
 import type { FileDiffMetadata } from "@pierre/diffs";
 import type { PullRequestReviewGuideExcerpt } from "@t3tools/contracts/pullRequestReviewGuide";
 import { excerptRows, fileDiffRows, rowsToPatch } from "@t3tools/client-runtime/review-guide-tour";

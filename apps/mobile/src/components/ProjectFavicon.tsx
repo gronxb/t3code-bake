@@ -1,9 +1,9 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { SymbolView } from "./ui/AppSymbol";
 import { AppText } from "./ui/AppText";
-import { Image } from "expo-image";
+import { Image } from "../platform/image";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ProjectIconOverride } from "@t3tools/contracts/project";

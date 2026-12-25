@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from "expo";
 
-import { getMessages } from "gt-react-native";
+import { getMessages } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 import {
   agentActivityWidgetTimeline,

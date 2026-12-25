@@ -1,5 +1,5 @@
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
-import { Platform } from "react-native";
+import { Platform } from "@bake-native/react";
 
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
 import { nativeHeaderScrollEdgeEffects } from "./scrollEdgeEffects";

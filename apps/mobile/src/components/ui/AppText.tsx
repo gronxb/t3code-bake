@@ -1,11 +1,5 @@
-import {
-  Platform,
-  Text as RNText,
-  TextInput as RNTextInput,
-  type TextInputInstance,
-  type TextInputProps as RNTextInputProps,
-  type TextProps as RNTextProps,
-} from "react-native";
+import { Platform, Text as RNText, TextInput as RNTextInput, type TextInputProps as RNTextInputProps, type TextProps as RNTextProps } from "@bake-native/react";
+import { type TextInputInstance } from "../../platform/react-native-gaps";
 
 import { MOBILE_TEXT_CLASSES } from "../../lib/typography";
 

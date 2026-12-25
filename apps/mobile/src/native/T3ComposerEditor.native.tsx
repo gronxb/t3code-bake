@@ -7,11 +7,12 @@ import { composerContextEditorTokens, composerSkillLabels } from "../lib/compose
 import { DEFAULT_COMPOSER_ENTER_BEHAVIOR } from "../lib/composerEnterBehavior";
 import { useComposerModelTokens } from "./useComposerModelTokens";
 import { requireNativeView } from "expo";
-import { useMessages } from "gt-react-native";
+import { useMessages } from "gt-react";
 import { TextInputWrapper } from "expo-paste-input";
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import type { NativeSyntheticEvent, ViewProps } from "react-native";
-import { Platform, StyleSheet } from "react-native";
+import type { ViewProps } from "@bake-native/react";
+import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
+import { Platform, StyleSheet } from "@bake-native/react";
 
 import {
   composerChipSizeSuffix,

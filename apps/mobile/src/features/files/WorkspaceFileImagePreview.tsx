@@ -1,6 +1,6 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useId, useState } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, Pressable, View } from "@bake-native/react";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import { FilePreviewLoading } from "./FilePreviewFeedback";

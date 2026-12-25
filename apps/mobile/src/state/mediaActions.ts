@@ -3,8 +3,8 @@ import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../components/ui/Dialog";
 import type { AttachPreviewFile, MediaActionsSource } from "../lib/mediaActionsSource";
-import { useNavigation } from "@react-navigation/native";
-import { useMessages, msg, useGT } from "gt-react-native";
+import { useNavigation } from "@react-navigation/core";
+import { useMessages, msg, useGT } from "gt-react";
 
 import {
   formatFilePathForClipboard,
@@ -18,9 +18,10 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { normalizeNativeMarkdownUrl } from "../lib/markdownLinks";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../platform/haptics";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Platform, ToastAndroid } from "react-native";
+import { Platform } from "@bake-native/react";
+import { AccessibilityInfo, ToastAndroid } from "../platform/react-native-gaps";
 
 import { useRefreshAssetUrl } from "./assets";
 import { appAtomRegistry } from "./atom-registry";

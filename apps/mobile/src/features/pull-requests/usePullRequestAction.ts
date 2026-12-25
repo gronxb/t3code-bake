@@ -10,7 +10,7 @@ import type {
   PullRequestDetail,
   PullRequestUpdateMethod,
 } from "@t3tools/contracts/pullRequest";
-import { useGT, useMessages, select } from "gt-react-native";
+import { useGT, useMessages, select } from "gt-react";
 import { useRef, useState } from "react";
 import { composerPullRequests } from "../../state/pull-requests";
 import { useAtomCommand } from "../../state/use-atom-command";

@@ -1,19 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type PressableProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent, type PressableProps, type StyleProp, type ViewStyle } from "@bake-native/react";
+import { type NativeScrollEvent, type NativeSyntheticEvent } from "../platform/react-native-gaps";
 
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { FadeIn, useReducedMotion } from "../platform/reanimated";
 
 import { cn } from "../lib/cn";
 import { AppText as Text } from "./ui/AppText";

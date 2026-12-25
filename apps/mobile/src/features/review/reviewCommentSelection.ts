@@ -23,7 +23,7 @@ import {
 } from "@t3tools/shared/reviewCommentFormat";
 
 import type { ReviewRenderableFile, ReviewRenderableLineRow } from "./reviewModel";
-import { mSource, msg } from "gt-react-native";
+import { mSource, msg } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 
 export {

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { AccessibilityInfo, AppState } from "react-native";
+import { AppState } from "@bake-native/react";
+import { AccessibilityInfo } from "../platform/react-native-gaps";
 
 type Listener = () => void;
 

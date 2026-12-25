@@ -1,4 +1,4 @@
-import { Keyboard } from "react-native";
+import { Keyboard } from "@bake-native/react";
 
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { useWorkspaceTabControls } from "./WorkspaceTabsContext";

@@ -1,8 +1,4 @@
-import type {
-  NavigationState,
-  ParamListBase,
-  StackNavigationState,
-} from "@react-navigation/native";
+import type { NavigationState, ParamListBase, StackNavigationState } from "@react-navigation/core";
 
 type Route = StackNavigationState<ParamListBase>["routes"][number];
 

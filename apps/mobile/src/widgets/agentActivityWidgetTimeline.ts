@@ -1,5 +1,5 @@
 import type { RelayAgentActivityAggregateState } from "@t3tools/contracts/relay";
-import { mSource, msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
 

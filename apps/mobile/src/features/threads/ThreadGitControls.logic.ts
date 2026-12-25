@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/thread-pull-requests";
 import type { VcsStatusResult } from "@t3tools/contracts/git";
 import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
-import { mSource, msg, part, plural } from "gt-react-native";
+import { mSource, msg, part, plural } from "gt-react";
 
 import type { AppSymbolName, SFSymbol } from "../../components/ui/AppSymbol";
 import type { MessageResolver } from "../../i18n/messages";

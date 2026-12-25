@@ -1,4 +1,4 @@
-import { type M, msg } from "gt-react-native";
+import { type M, msg } from "gt-react";
 
 import type {
   EnvironmentProject,

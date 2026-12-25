@@ -4,9 +4,9 @@ import {
   getOpenRouterSignInStatus,
   startOpenRouterSignIn,
 } from "@t3tools/client-runtime/voice-input";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
-import { AppState, TextInput, View } from "react-native";
+import { AppState, TextInput, View } from "@bake-native/react";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { Button } from "../../components/ui/Button";

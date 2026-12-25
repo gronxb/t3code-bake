@@ -1,4 +1,4 @@
-import { Easing, ReduceMotion } from "react-native-reanimated";
+import { Easing, ReduceMotion } from "../../platform/reanimated";
 
 /** Panes can open and close together; matching duration and easing prevents the center pane from wobbling. */
 export const WORKSPACE_PANE_TIMING = {

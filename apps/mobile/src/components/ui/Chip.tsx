@@ -1,6 +1,6 @@
-import { GlassView } from "expo-glass-effect";
-import { Pressable, View } from "react-native";
-import { withUniwind } from "uniwind";
+import { GlassView } from "../../platform/glass-effect";
+import { Pressable, View } from "@bake-native/react";
+import { withUniwind } from "../../platform/uniwind";
 
 import { cn } from "../../lib/cn";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";

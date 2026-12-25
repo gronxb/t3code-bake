@@ -1,7 +1,7 @@
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useEffectEvent, useState } from "react";
-import { View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { View } from "@bake-native/react";
+import { Gesture, GestureDetector } from "../../../platform/gestures";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 

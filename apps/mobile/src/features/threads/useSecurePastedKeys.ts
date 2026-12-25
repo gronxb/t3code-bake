@@ -5,7 +5,7 @@ import {
   uniquePastedSecretName,
 } from "@t3tools/client-runtime/secret-request";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { useGT } from "gt-react-native";
+import { useGT } from "gt-react";
 import { useRef } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

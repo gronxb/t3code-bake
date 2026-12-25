@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import type { NativeSyntheticEvent } from "react-native";
+import type { NativeSyntheticEvent } from "../../platform/react-native-gaps";
 
 import { createNativeReviewDiffTheme, type NativeReviewDiffData } from "./nativeReviewDiffAdapter";
 import { useAppearanceCodeSurface } from "../settings/appearance/useAppearanceCodeSurface";

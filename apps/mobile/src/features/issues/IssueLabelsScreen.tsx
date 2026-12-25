@@ -1,4 +1,4 @@
-import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { useAtom } from "@effect/atom-react";
 import {
   issueLabelsAfterPicks,
@@ -11,7 +11,7 @@ import {
 import { isSelected, toggleSelection } from "@t3tools/client-runtime/pull-request-selection";
 import type { IssueLabelCandidate } from "@t3tools/contracts/issue";
 import { withTextDirectionMark } from "@t3tools/shared/textDirection";
-import { useMessages, msg, useGT } from "gt-react-native";
+import { useMessages, msg, useGT } from "gt-react";
 import { useEffectEvent, useEffect, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

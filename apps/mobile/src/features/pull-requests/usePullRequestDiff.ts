@@ -4,7 +4,7 @@ import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contract
 import { RegistryContext, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useLocale, useMessages } from "gt-react-native";
+import { useLocale, useMessages } from "gt-react";
 import { useContext, useLayoutEffect, useMemo, useState } from "react";
 
 import { composerPullRequests } from "../../state/pull-requests";

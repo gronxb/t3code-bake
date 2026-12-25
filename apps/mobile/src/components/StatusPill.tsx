@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View } from "@bake-native/react";
 
 import { AppText as Text } from "./ui/AppText";
 import { cn } from "../lib/cn";

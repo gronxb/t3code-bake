@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+import { Image } from "../platform/image";
 import { useState } from "react";
 
 import { SymbolView } from "./ui/AppSymbol";

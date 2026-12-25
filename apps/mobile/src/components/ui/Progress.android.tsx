@@ -1,7 +1,7 @@
 import { LinearProgressIndicator } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
-import { View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { View } from "@bake-native/react";
+import { useReducedMotion } from "../../platform/reanimated";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import { useControlTheme } from "./useControlTheme";
 import { resolveProgress, type ProgressProps } from "./Progress.types";

@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { Pressable } from "@bake-native/react";
 import type { FloatingActionButtonProps } from "./FloatingActionButton.types";
 import { AppText } from "./AppText";
 import { SymbolView } from "./AppSymbol";
