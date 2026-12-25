@@ -25,7 +25,10 @@ export function requireNativeModule<Module = any>(name: string): Module {
   return new Proxy(PORTED[name] ?? {}, {
     get: (own, method) =>
       own[method as string] ??
-      (() => Promise.reject(new Error(`${name}.${String(method)} is not in this version.`))),
+      // An `async` function that returns the module asks for `then`: with one, it would wait forever.
+      (method === "then"
+        ? undefined
+        : () => Promise.reject(new Error(`${name}.${String(method)} is not in this version.`))),
   }) as Module;
 }
 
