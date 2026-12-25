@@ -296,7 +296,8 @@ export function PageWithBars(props: {
   readonly children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const { bar, toolbar = [], topInset = insets.top } = props;
+  const { bar, toolbar = [] } = props;
+  const topInset = props.topInset ?? insets.top;
   const inner = {
     ...insets,
     top: bar ? 0 : topInset,

@@ -190,6 +190,19 @@ const compilerVersions = [
   )
   .join();
 
+/** One file through the compiler, without the kept results. */
+export async function compileFile(code: string, file: string) {
+  const result = await transformAsync(code, {
+    filename: file,
+    babelrc: false,
+    configFile: false,
+    sourceMaps: true,
+    parserOpts: { plugins: file.endsWith("x") ? ["typescript", "jsx"] : ["typescript"] },
+    plugins: [precomputeMessages, lowerTaggedTemplates, [reactCompiler, { target: "19" }]],
+  });
+  return result?.code ? { code: result.code, map: result.map } : undefined;
+}
+
 export const compiler = {
   name: "app-react-compiler",
   enforce: "pre" as const,
@@ -202,16 +215,8 @@ export const compiler = {
     const kept = `${compiled}/${key}.json`;
     const found = await NodeFS.promises.readFile(kept, "utf8").catch(() => null);
     if (found !== null) return JSON.parse(found) as { code: string; map: null };
-    const result = await transformAsync(code, {
-      filename: file,
-      babelrc: false,
-      configFile: false,
-      sourceMaps: true,
-      parserOpts: { plugins: file.endsWith("x") ? ["typescript", "jsx"] : ["typescript"] },
-      plugins: [precomputeMessages, lowerTaggedTemplates, [reactCompiler, { target: "19" }]],
-    });
-    if (!result?.code) return undefined;
-    const output = { code: result.code, map: result.map };
+    const output = await compileFile(code, file);
+    if (output === undefined) return undefined;
     // Written beside and renamed, so a build that is stopped leaves no half of a file.
     const part = `${kept}.${NodeCrypto.randomUUID()}`;
     await NodeFS.promises.mkdir(compiled, { recursive: true });

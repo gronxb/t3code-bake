@@ -403,7 +403,7 @@ export function TextInput(props: TextInputProps) {
   const end = selection?.end ?? start;
   // What the browser last told. A new letter comes before the caret's new place, so a selection
   // that only repeats the browser's old one must not be put back over it.
-  const told = useRef({ value: latest.current.value, start: -1, end: -1 });
+  const told = useRef({ value: rest.value ?? rest.defaultValue ?? "", start: -1, end: -1 });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the browser keeps the selection in the element
   useEffect(() => {
     const element = browserInput(input.current);

@@ -3,7 +3,7 @@ import * as NodePath from "node:path";
 import reactCompiler from "babel-plugin-react-compiler";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { compiler } from "../scripts/bake-plugins";
+import { compileFile } from "../scripts/bake-plugins";
 
 const mobileRoot = NodePath.resolve(__dirname, "..");
 
@@ -13,7 +13,7 @@ interface Compilation {
 }
 const compilation = vi.hoisted(() => ({ current: null as Compilation | null }));
 
-// The build's own plugin compiles the files. Only a logger is added to its React Compiler, and
+// The build's own function compiles the files, not its kept results: those tell of no bailout. Only a logger is added to its React Compiler, and
 // the tree it made is kept.
 vi.mock("@babel/core", async (importOriginal) => {
   const babel = await importOriginal<typeof import("@babel/core")>();
@@ -37,7 +37,6 @@ vi.mock("@babel/core", async (importOriginal) => {
 
 // Remove bailout entries and manual memoization when compilation starts; this check rejects stale entries.
 const KNOWN_BAILOUTS: Record<string, string> = {
-  "src/components/ui/Menu.tsx": "ref read during render",
   "src/features/diffs/nativeReviewDiffSurface.ts": "ref read during render",
   "src/features/home/thread-swipe-actions.tsx": "ref read during render",
   "src/features/threads/ThreadArrangementSheet.tsx": "ref read during render",
@@ -68,7 +67,7 @@ async function compile(file: string) {
   const path = NodePath.join(mobileRoot, file);
   const current: Compilation = { events: [], ast: null };
   compilation.current = current;
-  const result = await compiler.transform(NodeFS.readFileSync(path, "utf8"), path);
+  const result = await compileFile(NodeFS.readFileSync(path, "utf8"), path);
   return { ...current, code: result?.code ?? "" };
 }
 
