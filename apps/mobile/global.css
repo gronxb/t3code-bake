@@ -86,7 +86,12 @@
 :where(.field) {
   background-color: transparent;
   outline: none;
-  resize: none;
+}
+
+@supports not (-bake-native: true) {
+  :where(.field) {
+    resize: none;
+  }
 }
 
 :where(.scroll) {
