@@ -1,0 +1,72 @@
+# XcodeGen spec of the iOS app: one window whose content is the React app (src/App.tsx).
+#   sh ios/build.sh          # bake build --target ios → ios/App/Bundle
+#   cd ios && xcodegen generate && open ThreadDesk.xcodeproj
+# BakeNativeKit provides the root view and the screen stack from bake-native's prebuilt runtime, unpacked to .bake/native/bakenative by the host build.
+name: ThreadDesk
+include:
+  - path: ../dist/ios/native-app/settings.yml
+    relativePaths: false
+settings:
+  base:
+    BAKENATIVE_DISPLAY_NAME: "Thread Desk"
+options:
+  bundleIdPrefix: dev.bakenative.threaddesk
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  BakeNative:
+    path: ../.bake/native/bakenative
+targets:
+  ThreadDesk:
+    type: application
+    templates: [BakeNativeBranding]
+    platform: iOS
+    sources:
+      - path: ../.bake/native/ios/greenfield
+        excludes:
+          - deps.json
+      - path: App
+        excludes:
+          - Bundle
+          - Bundle/**
+      # The baked bundle (ios/build.sh), copied into the app as a folder.
+      - path: App/Bundle
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: BakeNative
+        product: BakeNativeKit
+    info:
+      path: App/Info.plist
+      properties:
+        # ProMotion: without it an iPhone caps the display link at 60 Hz.
+        CADisableMinimumFrameDurationOnPhone: true
+        CFBundleDisplayName: $(BAKENATIVE_DISPLAY_NAME)
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+    postBuildScripts:
+      # `bake run ios` lets the debug app use plain http in the local network (scripts/ios-info-plist.ts).
+      - name: Release is HTTPS only
+        script: sh "$SRCROOT/check-https-only.sh" "$CONFIGURATION" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        OTHER_LDFLAGS: ["$(inherited)", "-Wl,-U,_bake_app_install_intl"]
+        SWIFT_VERSION: "5.0"
