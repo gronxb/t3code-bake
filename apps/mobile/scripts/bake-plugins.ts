@@ -83,6 +83,15 @@ export const licenses = {
   },
 };
 
+/** The scripts for the web views of a device and of a browser, which are not in this version. */
+export const absentScripts = {
+  name: "app-absent-scripts",
+  enforce: "pre" as const,
+  resolveId: (id: string) =>
+    /^@t3tools\/mobile-(device|preview)-stream$/.test(id) ? "\0app-absent-script" : undefined,
+  load: (id: string) => (id === "\0app-absent-script" ? 'export default "";' : undefined),
+};
+
 /** Upstream's name for a development build, which its bundler defines. */
 export const developmentFlag = {
   name: "app-development-flag",

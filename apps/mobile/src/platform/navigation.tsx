@@ -10,6 +10,18 @@ import {
 } from "@react-navigation/core";
 import { useEffect, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 
+interface FontStyle {
+  readonly fontFamily: string;
+  readonly fontWeight: "400" | "500" | "600" | "700";
+}
+declare module "@react-navigation/core" {
+  interface Theme {
+    dark: boolean;
+    colors: Record<"primary" | "background" | "card" | "text" | "border" | "notification", string>;
+    fonts: Record<"regular" | "medium" | "bold" | "heavy", FontStyle>;
+  }
+}
+
 const fonts: Theme["fonts"] = {
   regular: { fontFamily: "sans-serif", fontWeight: "400" },
   medium: { fontFamily: "sans-serif", fontWeight: "500" },
@@ -83,7 +95,7 @@ export function pathOfLink(url: string, prefixes: ReadonlyArray<string>): string
 // TODO(port): the link that opened the app sets the first state; links that arrive later
 // (App.tsx, `appLinking.subscribe`) are not wired yet.
 export function createStaticNavigation(tree: Parameters<typeof createComponentForStaticNavigation>[0]) {
-  const Root = createComponentForStaticNavigation(tree, "RootNavigator");
+  const Root = createComponentForStaticNavigation(tree);
   return function StaticNavigation({
     linking,
     ...props

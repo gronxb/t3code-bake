@@ -1,6 +1,7 @@
 import { defineConfig } from "bake-native";
 
 import {
+  absentScripts,
   assetRequires,
   compiler,
   developmentFlag,
@@ -41,6 +42,7 @@ export default defineConfig({
       materialFiles,
       assetRequires,
       licenses,
+      absentScripts,
       developmentFlag,
       compiler,
       entitiesWithoutDom,

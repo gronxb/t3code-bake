@@ -5,6 +5,7 @@ import {
   NavigationProvider,
   StackActions,
   StackRouter,
+  createScreenFactory,
   useNavigationBuilder,
   type NavigatorTypeBagBase,
   type ParamListBase,
@@ -39,7 +40,7 @@ export type {
 export const HeaderHeightContext = createContext<number | undefined>(undefined);
 
 /** A screen of a static navigator; the function only gives its parts their types. */
-export const createNativeStackScreen = <const Screen,>(screen: Screen): Screen => screen;
+export const createNativeStackScreen = createScreenFactory<NativeStackTypeBag>();
 
 interface Descriptor {
   readonly options: NativeStackNavigationOptions;
