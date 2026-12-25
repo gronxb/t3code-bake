@@ -163,6 +163,33 @@ describe("fetch", () => {
     });
   });
 
+  it("lets an encrypted request with a secret follow no redirect", async () => {
+    const asked: (string | undefined)[] = [];
+    let redirected = false;
+    const native = async (_input: string | URL | Request, init?: RequestInit) => {
+      asked.push(init?.redirect);
+      return Object.defineProperty(new Response(), "redirected", { value: redirected });
+    };
+    const guarded = guardFetch(native, start([]).servers);
+    const secrets: RequestInit[] = [
+      { method: "POST", body: CODE },
+      { headers: { Authorization: `Bearer ${TOKEN}` } },
+      { headers: { DPoP: TOKEN } },
+    ];
+    for (const init of secrets) await guarded("https://a.example/", init);
+    expect(asked).toEqual(["error", "error", "error"]);
+
+    redirected = true;
+    for (const init of secrets) {
+      await expect(guarded("https://a.example/", init)).rejects.toMatchObject({
+        reason: "redirect",
+      });
+    }
+    // A file or picture without a secret may still move.
+    expect((await guarded("https://a.example/")).ok).toBe(true);
+    expect(asked.at(-1)).toBeUndefined();
+  });
+
   it("refuses the answer of an encrypted request that was led to clear text", async () => {
     const native = vi.fn(async () =>
       Object.defineProperties(new Response(TOKEN), {

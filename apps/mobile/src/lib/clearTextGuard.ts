@@ -57,15 +57,10 @@ function carriesSecret(method: string, headers: Headers): boolean {
   return !/^(?:GET|HEAD)$/i.test(method) || headers.has("authorization") || headers.has("dpop");
 }
 
-function refuseRedirect(response: Response): never {
-  void response.body?.cancel().catch(() => undefined);
-  throw new ClearTextRefusedError("redirect");
-}
-
 /**
- * `fetch` that sends clear text only to an accepted address, and a token or pairing code only to a
- * server the user confirmed. A clear-text request takes no answer from a redirect, and an encrypted
- * one takes none that came in clear text.
+ * `fetch` that sends clear text only to an accepted address, and a token or pairing code in clear
+ * text only to a server the user confirmed. A redirect is refused when the request is in clear
+ * text or carries a secret, and when it ends in clear text.
  */
 export function guardFetch(
   fetch: typeof globalThis.fetch,
@@ -74,24 +69,26 @@ export function guardFetch(
   return async (input, init) => {
     const request = typeof input === "string" || input instanceof URL ? null : input;
     const server = clearTextServer(request === null ? String(input) : request.url);
-    if (server === null) {
-      const response = await fetch(input, init);
-      return response.redirected && /^http:/i.test(response.url)
-        ? refuseRedirect(response)
-        : response;
-    }
-    const method = init?.method ?? request?.method ?? "GET";
-    if (carriesSecret(method, new Headers(init?.headers ?? request?.headers))) {
+    const secret = carriesSecret(
+      init?.method ?? request?.method ?? "GET",
+      new Headers(init?.headers ?? request?.headers),
+    );
+    if (server !== null && secret) {
       await confirmed.ready();
       if (!confirmed.has(server)) throw new ClearTextRefusedError("unconfirmed");
     }
-    // An address with user info or odd spelling goes out as it was checked.
-    const response = await fetch(request ?? new URL(String(input)).href, {
-      ...init,
-      redirect: "error",
-    });
+    const stays = server !== null || secret;
+    const response = await fetch(
+      // An address with user info or odd spelling goes out as it was checked.
+      server !== null && request === null ? new URL(String(input)).href : input,
+      stays ? { ...init, redirect: "error" } : init,
+    );
     // BakeNative 0.13.0 follows a redirect even so, and only says that it did.
-    return response.redirected ? refuseRedirect(response) : response;
+    if (response.redirected && (stays || /^http:/i.test(response.url))) {
+      void response.body?.cancel().catch(() => undefined);
+      throw new ClearTextRefusedError("redirect");
+    }
+    return response;
   };
 }
 
