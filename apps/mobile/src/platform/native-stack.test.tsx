@@ -19,8 +19,10 @@ vi.mock("./host-platform", () => ({
   },
 }));
 vi.mock("./views", () => ({
-  View: ({ children, style }: { children: ReactNode; style: CSSProperties[] }) => (
-    <div style={Object.assign({}, ...style.filter(Boolean))}>{children}</div>
+  View: (props: { children: ReactNode; className?: string; style: CSSProperties[] }) => (
+    <div className={props.className} style={Object.assign({}, ...props.style.filter(Boolean))}>
+      {props.children}
+    </div>
   ),
 }));
 vi.mock("@bake-native/react/ui", () => ({
@@ -218,13 +220,13 @@ it("lets only the page on top decide", async () => {
 it("closes the iOS back swipe for a held page only", async () => {
   platform.target = "ios";
   await open(["Home", "Form"]);
-  const page = () => form()?.parentElement?.style.touchAction;
+  const page = () => form()?.parentElement?.classList.contains("touch-pan-y");
   expect(host.pages[0]?.template).toBe("iosFromRight");
-  expect(page()).toBe("");
+  expect(page()).toBe(false);
   act(() => type("typed"));
-  expect(page()).toBe("pan-y");
+  expect(page()).toBe(true);
   act(() => type(""));
-  expect(page()).toBe("");
+  expect(page()).toBe(false);
 });
 
 it("brings a page back with its input when the host removed it all the same", async () => {

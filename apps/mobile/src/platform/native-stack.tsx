@@ -1,4 +1,4 @@
-import { BackHandler } from "@bake-native/react";
+import { BackHandler, type ViewStyle } from "@bake-native/react";
 import { ScreenStack } from "@bake-native/react/screens";
 import { Header } from "@bake-native/react/ui";
 import { hasNativeScreens } from "@bake-native/screens";
@@ -163,11 +163,8 @@ export function NativeStackView({
         : null;
     const content = (
       <View
-        style={[
-          { flex: 1 },
-          options.contentStyle as object,
-          target === "ios" && hold !== "free" && { touchAction: "pan-y" },
-        ]}
+        className={target === "ios" && hold !== "free" ? "touch-pan-y" : undefined}
+        style={[{ flex: 1 }, options.contentStyle as ViewStyle]}
       >
         {/* The app draws its own bar. Without this, UIKit shows an empty one above each page. */}
         {target === "ios" ? <Header hidden /> : null}
