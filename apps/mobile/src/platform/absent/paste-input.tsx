@@ -1,4 +1,4 @@
-import { View, type ViewProps } from "@bake-native/react";
+import { View, type ViewProps } from "../views";
 
 export type PasteEventPayload =
   | { readonly type: "text"; readonly value: string }

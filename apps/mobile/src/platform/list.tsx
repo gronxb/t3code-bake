@@ -247,7 +247,7 @@ function HorizontalRow<Item>(props: LegendListProps<Item>) {
   );
 }
 
-function VerticalList<Item>(props: LegendListProps<Item>) {
+function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const list = useRef<ListHandle>(null);
   // Engine gap (#1170): `List` takes only a number written in the source, so the caller's
   // `estimatedItemSize` cannot reach it, and both sides count with the same one.
@@ -271,19 +271,12 @@ function VerticalList<Item>(props: LegendListProps<Item>) {
     contentInsetEndAdjustment !== undefined;
   const empty = Boolean(props.ListEmptyComponent);
   const keyOf = (item: Item, index: number) => keyExtractor?.(item, index) ?? String(index);
-  // A new list of rows for a new `extraData`: the rows show it, but it is not in `data`.
-  const rows = useMemo(
-    () => listRows(data, { header, footer, empty }),
-    [data, header, footer, empty, extraData],
-  );
-  const keys = useMemo(() => data.map(keyOf), [data]);
+  const rows = listRows(data, { header, footer, empty, extraData });
+  const keys = data.map(keyOf);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list's state outlives renders and answers outside of them
   useLayoutEffect(() => {
-    state.dataKey = props.dataKey;
-    state.data = data;
-    state.following = follows;
-    state.rows.setRows(keys, estimate);
+    state.show({ dataKey: props.dataKey, data, keys, following: follows, estimate });
     state.tell();
   });
 
@@ -291,7 +284,7 @@ function VerticalList<Item>(props: LegendListProps<Item>) {
     list.current?.scrollToOffset({ offset: Math.max(0, offset), animated: animated ?? false });
 
   useImperativeHandle(
-    props.ref,
+    ref,
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
@@ -333,9 +326,7 @@ function VerticalList<Item>(props: LegendListProps<Item>) {
   };
   const measure = (kind: "headerSize" | "footerSize") => (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
-    if (state[kind] === height) return;
-    state[kind] = height;
-    resized();
+    if (state.partMeasured(kind, height)) resized();
   };
 
   const drawRow = ({ item: row }: { item: ListRow<Item> }) => {
@@ -417,7 +408,7 @@ function VerticalList<Item>(props: LegendListProps<Item>) {
     });
   };
   const onLayout = (event: LayoutChangeEvent) => {
-    state.scrollLength = event.nativeEvent.layout.height;
+    state.viewportMeasured(event.nativeEvent.layout.height);
     props.onLayout?.(event);
     state.tell();
     start();

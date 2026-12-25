@@ -5,7 +5,13 @@ export type ListRow<Item> =
 
 export function listRows<Item>(
   data: ReadonlyArray<Item>,
-  parts: { readonly header: boolean; readonly footer: boolean; readonly empty: boolean },
+  parts: {
+    readonly header: boolean;
+    readonly footer: boolean;
+    readonly empty: boolean;
+    /** Not read here: the rows show it, so a new one has to make a new list. */
+    readonly extraData?: unknown;
+  },
 ): ReadonlyArray<ListRow<Item>> {
   const rows: Array<ListRow<Item>> = data.map((item, index) => ({ kind: "item", item, index }));
   if (parts.header) rows.unshift({ kind: "header" });

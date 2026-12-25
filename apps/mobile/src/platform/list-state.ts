@@ -88,6 +88,31 @@ export class ListState {
   listen = (channel: Channel, notify: (value: any) => void): (() => void) => this.on(channel, notify);
   listenToPosition = (_key: string, notify: () => void): (() => void) => this.on("totalSize", notify);
 
+  /** Takes the rows of a render; `tell` passes on what they change. */
+  show(content: {
+    readonly dataKey: unknown;
+    readonly data: ReadonlyArray<any>;
+    readonly keys: ReadonlyArray<string>;
+    readonly following: boolean;
+    readonly estimate: number;
+  }): void {
+    this.dataKey = content.dataKey;
+    this.data = content.data;
+    this.following = content.following;
+    this.rows.setRows(content.keys, content.estimate);
+  }
+
+  viewportMeasured(height: number): void {
+    this.scrollLength = height;
+  }
+
+  /** Whether the header or footer has another height than before. */
+  partMeasured(part: "headerSize" | "footerSize", height: number): boolean {
+    if (this[part] === height) return false;
+    this[part] = height;
+    return true;
+  }
+
   /** Takes what the host said; `tell` passes it on. */
   hostScrolled(event: ListScrollEvent): void {
     this.seen = true;

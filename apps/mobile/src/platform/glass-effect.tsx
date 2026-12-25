@@ -1,4 +1,4 @@
-import { View, type ViewProps } from "@bake-native/react";
+import { View, type ViewProps } from "./views";
 
 // Engine gap: no primitive draws Apple's glass. The app then takes the solid surfaces it already
 // has for iOS versions without glass, and for Android.

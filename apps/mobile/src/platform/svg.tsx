@@ -42,9 +42,25 @@ export function SvgAst(props: {
   const drawn = useMemo(() => (ast ? elements(ast.children) : null), [ast]);
   if (!ast) return null;
   const { className: _className, ...own } = ast.props;
-  const drawing = { ...own, ...override };
+  const drawing: Record<string, any> = { ...own, ...override };
   return (
-    createElement("svg", drawing, drawn)
+    <svg
+      width={drawing.width}
+      height={drawing.height}
+      viewBox={drawing.viewBox}
+      preserveAspectRatio={drawing.preserveAspectRatio}
+      fill={drawing.fill}
+      stroke={drawing.stroke}
+      strokeWidth={drawing.strokeWidth}
+      strokeLinecap={drawing.strokeLinecap}
+      strokeLinejoin={drawing.strokeLinejoin}
+      opacity={drawing.opacity}
+      color={drawing.color}
+      style={drawing.style}
+      className={drawing.className}
+    >
+      {drawn}
+    </svg>
   );
 }
 
