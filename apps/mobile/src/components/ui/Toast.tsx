@@ -4,7 +4,8 @@ import { MOBILE_MOTION, MOBILE_SHAPE } from "../../lib/designTokens";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
+import { useWindowDimensions } from "@bake-native/react";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 import { GestureDetector, usePanGesture } from "../../platform/gestures";
 import Animated, {

@@ -1,8 +1,9 @@
 import { resolveLocaleSelection } from "@t3tools/client-runtime/locales";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { getNativeLocales, GTProvider, setLocale } from "gt-react";
+import { GTProvider, setLocale } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { getDeviceLocales } from "../platform/device-locales";
 import { View } from "../platform/views";
 
 import { mobilePreferencesAtom } from "../state/preferences";
@@ -23,7 +24,7 @@ export function I18nProvider(props: { readonly children: ReactNode }) {
   const language = AsyncResult.isSuccess(preferences) ? preferences.value.language : undefined;
   const { catalogLocale, formattingLocale } = resolveLocaleSelection(
     language ?? DEFAULT_LOCALE,
-    getNativeLocales(),
+    getDeviceLocales(),
     SUPPORTED_LOCALES,
     DEFAULT_LOCALE,
   );

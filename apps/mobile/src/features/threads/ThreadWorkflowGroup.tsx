@@ -15,7 +15,7 @@ import { formatDuration, formatLiveDuration } from "@t3tools/shared/orchestratio
 import { T, useGT, useMessages, select } from "gt-react";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "../../platform/views";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";

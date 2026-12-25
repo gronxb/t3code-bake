@@ -5,7 +5,8 @@ import type { ImageManipulatorContext, ImageRef } from "../../platform/absent/pi
 import type { ImagePickerResult } from "../../platform/absent/pickers";
 import { useGT } from "gt-react";
 import { use, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { AppState, Dimensions, Linking, StyleSheet } from "@bake-native/react";
+import { AppState, Dimensions, Linking } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
 import { KeyboardController } from "../../platform/keyboard";

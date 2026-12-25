@@ -15,7 +15,7 @@ import {
 } from "./workspace/workspace-selection-store";
 import { workspaceTabColumns, workspaceTabPage } from "./workspace/workspace-tab-navigation";
 import { Platform } from "../../platform/host-platform";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { View } from "../../platform/views";
 import { Split, Stack, type SplitHostCommands } from "../../platform/screens";
 import { SafeAreaView } from "../../platform/safe-area";

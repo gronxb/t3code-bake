@@ -2,7 +2,7 @@ import { GlassView, isGlassEffectAPIAvailable } from "../../platform/glass-effec
 import type { ReactNode, Ref } from "react";
 import { Platform } from "../../platform/host-platform";
 import { View, type ViewProps } from "../../platform/views";
-import { type ViewStyle } from "@bake-native/react";
+import { type ViewStyle } from "../../platform/style";
 import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
 import { withUniwind } from "../../platform/uniwind";
 

@@ -1,4 +1,4 @@
-import type { StyleProp, ViewStyle } from "@bake-native/react";
+import type { StyleProp, ViewStyle } from "../../platform/style";
 import type { AppSymbolName } from "./AppSymbol";
 
 export type FloatingActionButtonProps = {

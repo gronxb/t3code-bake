@@ -11,7 +11,7 @@ import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import { type M, msg, useMessages } from "gt-react";
 import { memo } from "react";
 import { Pressable, ScrollView, View } from "../../platform/views";
-import { StyleSheet, type ViewStyle } from "@bake-native/react";
+import { StyleSheet, type ViewStyle } from "../../platform/style";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ViewProps } from "@bake-native/react";
+import type { ViewProps } from "./views";
 
 /**
  * Engine gap: no view blurs what lies behind it (`backdrop-filter`). The surfaces that use it lay

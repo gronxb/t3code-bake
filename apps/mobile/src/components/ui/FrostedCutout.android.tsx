@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { View } from "../../platform/views";
 import Svg, { Path } from "../../platform/svg";
 

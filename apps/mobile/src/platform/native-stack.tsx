@@ -1,13 +1,26 @@
 import { ScreenStack } from "@bake-native/react/screens";
 import { View } from "@bake-native/react";
 import {
+  createNavigatorFactory,
   NavigationProvider,
   StackActions,
+  StackRouter,
+  useNavigationBuilder,
+  type NavigatorTypeBagBase,
   type ParamListBase,
   type RouteProp,
+  type StackActionHelpers,
   type StackNavigationState,
+  type StackRouterOptions,
+  type StaticConfig,
+  type TypedNavigator,
 } from "@react-navigation/core";
-import type { NativeStackNavigationOptions } from "./native-stack-types";
+import type {
+  NativeStackNavigationEventMap,
+  NativeStackNavigationOptions,
+  NativeStackNavigatorProps,
+  NativeStackTypeBag,
+} from "./native-stack-types";
 import { createContext, type ReactNode } from "react";
 
 import { screenEntry } from "./native-stack-screens";
@@ -84,4 +97,53 @@ export function NativeStackView({ state, navigation, descriptors, describe }: Na
       }}
     />
   );
+}
+
+function NativeStackNavigator({
+  id,
+  initialRouteName,
+  UNSTABLE_routeNamesChangeBehavior,
+  children,
+  layout,
+  screenListeners,
+  screenOptions,
+  screenLayout,
+  UNSTABLE_router,
+}: NativeStackNavigatorProps) {
+  const { state, describe, descriptors, navigation, NavigationContent } = useNavigationBuilder<
+    StackNavigationState<ParamListBase>,
+    StackRouterOptions,
+    StackActionHelpers<ParamListBase>,
+    NativeStackNavigationOptions,
+    NativeStackNavigationEventMap
+  >(StackRouter, {
+    id,
+    initialRouteName,
+    UNSTABLE_routeNamesChangeBehavior,
+    children,
+    layout,
+    screenListeners,
+    screenOptions,
+    screenLayout,
+    UNSTABLE_router,
+  });
+  return (
+    <NavigationContent>
+      <NativeStackView
+        state={state}
+        describe={describe}
+        descriptors={descriptors}
+        navigation={navigation}
+      />
+    </NavigationContent>
+  );
+}
+
+export function createNativeStackNavigator<
+  const ParamList extends ParamListBase,
+  const NavigatorID extends string | undefined = string | undefined,
+  const TypeBag extends NavigatorTypeBagBase = NativeStackTypeBag<ParamList, NavigatorID>,
+  const Config extends StaticConfig<TypeBag> = StaticConfig<TypeBag>,
+>(config?: Config): TypedNavigator<TypeBag, Config> {
+  return createNavigatorFactory(NativeStackNavigator)(config);
 }

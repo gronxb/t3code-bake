@@ -10,22 +10,11 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import {
-
-  Pressable,
-  ScrollView,
-  Text as BaseText,
-  TextInput,
-  View,
-  useWindowDimensions,
-  type StyleProp,
-  type TextStyle,
-  type ViewRef,
-  type ViewStyle,
-} from "@bake-native/react";
+import { useWindowDimensions, type ViewRef } from "@bake-native/react";
 
 import { AbsentPart } from "./absent/AbsentPart";
-import { Modal } from "./views";
+import type { StyleProp, TextStyle, ViewStyle } from "./style";
+import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
 import { deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
 

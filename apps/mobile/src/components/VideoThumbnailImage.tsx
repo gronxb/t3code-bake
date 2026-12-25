@@ -6,7 +6,7 @@ import { Image } from "../platform/image";
 import { useIsFocused } from "@react-navigation/core";
 import type { VideoThumbnail } from "../platform/absent/video";
 import { useState } from "react";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../platform/style";
 
 import type { DraftComposerFileAttachment } from "../lib/composerImages";
 import { loadLocalAttachmentPreview } from "../lib/localAttachmentPreview";

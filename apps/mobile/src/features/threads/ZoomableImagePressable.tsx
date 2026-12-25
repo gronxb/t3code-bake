@@ -1,7 +1,7 @@
 import { useEffectEvent, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable } from "../../platform/views";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { Gesture, GestureDetector } from "../../platform/gestures";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "../../platform/reanimated";
 

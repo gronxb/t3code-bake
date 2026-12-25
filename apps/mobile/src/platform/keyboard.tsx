@@ -6,7 +6,9 @@ import {
   useKeyboardState as useHostKeyboardState,
   type KeyboardAvoidingViewProps,
 } from "@bake-native/react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
+
+import { useSharedValue, type SharedValue } from "./reanimated";
 
 export { KeyboardStickyView };
 
@@ -49,4 +51,20 @@ export function KeyboardProvider(props: {
   readonly statusBarTranslucent?: boolean;
 }) {
   return props.children;
+}
+
+/** Upstream's animated keyboard frame. BakeNative tells the end of the move, so the values step. */
+export function useReanimatedKeyboardAnimation(): {
+  readonly height: SharedValue<number>;
+  readonly progress: SharedValue<number>;
+} {
+  const { visible, height: shown } = useHostKeyboardState();
+  const height = useSharedValue(0);
+  const progress = useSharedValue(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- passes the host's keyboard state to shared values
+  useLayoutEffect(() => {
+    height.set(visible ? -shown : 0);
+    progress.set(visible ? 1 : 0);
+  }, [height, progress, shown, visible]);
+  return { height, progress };
 }

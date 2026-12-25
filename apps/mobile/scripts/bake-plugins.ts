@@ -1,6 +1,10 @@
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
+import { transformAsync } from "@babel/core";
+import { lowerTaggedTemplates, precomputeMessages } from "@generaltranslation/compiler/babel";
+import reactCompiler from "babel-plugin-react-compiler";
+
 const app = NodePath.resolve(import.meta.dirname, "..").replaceAll("\\", "/");
 const ownFile = (id: string) => {
   const file = id.split("?")[0]!.replaceAll("\\", "/");
@@ -47,6 +51,16 @@ export const assetRequires = {
   },
 };
 
+/** Upstream's name for a development build, which its bundler defines. */
+export const developmentFlag = {
+  name: "app-development-flag",
+  enforce: "pre" as const,
+  transform(code: string, id: string) {
+    if (ownFile(id) === undefined || !code.includes("__DEV__")) return;
+    return { code: code.replace(/\b__DEV__\b/g, String(process.argv.includes("dev"))), map: null };
+  },
+};
+
 /** Gives an Android vector drawable as `{ viewBox, paths }`, which src/platform/compose.tsx draws. */
 export const vectorDrawables = {
   name: "app-vector-drawables",
@@ -81,5 +95,28 @@ export const platformVariants = {
       code: code.replace("@platform-variants;", `${variant("ios", ios)}\n${variant("android", !ios)}`),
       map: null,
     };
+  },
+};
+
+/**
+ * React Compiler, as in upstream's build: some of its components count on the compiler to keep a
+ * value between renders. GT's plugins run first, because the compiler skips a component that holds
+ * a tagged template with a value in it. Types and JSX stay for the bundler.
+ */
+export const compiler = {
+  name: "app-react-compiler",
+  enforce: "pre" as const,
+  async transform(code: string, id: string) {
+    const file = ownFile(id);
+    if (file === undefined || !/\.tsx?$/.test(file) || file.endsWith(".generated.ts")) return;
+    const result = await transformAsync(code, {
+      filename: file,
+      babelrc: false,
+      configFile: false,
+      sourceMaps: true,
+      parserOpts: { plugins: file.endsWith("x") ? ["typescript", "jsx"] : ["typescript"] },
+      plugins: [precomputeMessages, lowerTaggedTemplates, [reactCompiler, { target: "19" }]],
+    });
+    return result?.code ? { code: result.code, map: result.map } : undefined;
   },
 };

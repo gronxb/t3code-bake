@@ -16,10 +16,10 @@ import {
   useState,
   type Ref,
 } from "react";
-import type { StyleProp, ViewStyle } from "@bake-native/react";
+import type { StyleProp, ViewStyle } from "../platform/style";
 import type { ViewProps } from "../platform/views";
 import type { NativeSyntheticEvent } from "../platform/react-native-gaps";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../platform/style";
 
 import {
   composerChipSizeSuffix,

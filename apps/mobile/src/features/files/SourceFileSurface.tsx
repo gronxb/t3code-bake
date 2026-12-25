@@ -32,7 +32,7 @@ import {
   NATIVE_SOURCE_CONTENT_WIDTH,
   nativeSourceRowId,
 } from "./nativeSourceFileAdapter";
-import { SourceText } from "@t3tools/mobile-source-text";
+import { Text as SourceText } from "../../platform/views";
 
 import {
   boundedSelectableSourceTokens,

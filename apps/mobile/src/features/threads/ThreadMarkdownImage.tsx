@@ -12,7 +12,7 @@ import { createContext, useContext, useId, useState, type ReactElement } from "r
 import { fetch } from "../../platform/fetch";
 import { parse, SvgAst, type JsxAST, type Middleware } from "../../platform/svg";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet, type ViewStyle } from "@bake-native/react";
+import { StyleSheet, type ViewStyle } from "../../platform/style";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";

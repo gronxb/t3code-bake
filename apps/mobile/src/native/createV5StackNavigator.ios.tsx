@@ -12,7 +12,7 @@ import {
   WorkspaceSlotOptionsContext,
   slotScreenOptions,
 } from "./v5-workspace-context";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../platform/style";
 import { View } from "../platform/views";
 import { Stack } from "../platform/screens";
 import { NativeScrollEdgeEffectsContext } from "./NativeScrollViewMarker";

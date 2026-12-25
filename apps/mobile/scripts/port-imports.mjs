@@ -22,7 +22,6 @@ const FROM_HERE = {
     "GestureResponderEvent",
     "I18nManager",
     "ImageSourcePropType",
-    "ImageStyle",
     "Insets",
     "NativeScrollEvent",
     "NativeSyntheticEvent",
@@ -39,6 +38,7 @@ const FROM_HERE = {
   ],
   "host-platform": ["Platform"],
   share: ["Share"],
+  style: ["ImageStyle", "StyleProp", "StyleSheet", "TextStyle", "ViewStyle"],
   views: [
     "Modal",
     "ModalProps",

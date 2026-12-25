@@ -1,6 +1,6 @@
 import { T } from "gt-react";
 import { ScrollView, View } from "../../../../platform/views";
-import { type StyleProp, type TextStyle } from "@bake-native/react";
+import { type StyleProp, type TextStyle } from "../../../../platform/style";
 
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {

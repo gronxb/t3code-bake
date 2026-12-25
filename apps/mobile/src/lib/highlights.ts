@@ -3,7 +3,7 @@ import {
   withEmbeddedScripts,
   type SyntaxToken,
 } from "@t3tools/client-runtime/work-log/embedded-scripts";
-import type { T3Highlights } from "@t3tools/mobile-highlights-native";
+import type { T3Highlights } from "../platform/highlights-native";
 import { NitroModules } from "../platform/absent/nitro";
 
 import { highlightLanguageId } from "./highlightLanguage";

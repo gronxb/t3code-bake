@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Platform } from "../platform/host-platform";
-import { type ViewStyle } from "@bake-native/react";
+import { type ViewStyle } from "../platform/style";
 import { I18nManager } from "../platform/react-native-gaps";
 import Animated, {
   FadeIn,

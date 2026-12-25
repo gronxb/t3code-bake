@@ -3,11 +3,9 @@ import type {
   LayoutRectangle,
   PressEvent,
   ScrollViewHandle,
-  StyleProp,
   TextInputHandle,
   ViewProps,
   ViewRef,
-  ViewStyle,
 } from "@bake-native/react";
 import { Alert, Animated, dir } from "@bake-native/react";
 import { useState } from "react";
@@ -20,8 +18,6 @@ export type TextInputInstance = TextInputHandle;
 export type ScrollViewInstance = ScrollViewHandle;
 export type GestureResponderEvent = PressEvent;
 export type ImageSourcePropType = NonNullable<ImageProps["source"]>;
-export type ImageStyle = ViewStyle;
-export type { StyleProp };
 export interface Insets {
   readonly top?: number;
   readonly right?: number;

@@ -4,7 +4,8 @@ import { useGT } from "gt-react";
 import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Platform } from "../platform/host-platform";
 import { Share } from "../platform/share";
-import { StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { StyleSheet } from "../platform/style";
+import { useWindowDimensions } from "@bake-native/react";
 import { View } from "../platform/views";
 import {
   EnrichedMarkdownText,

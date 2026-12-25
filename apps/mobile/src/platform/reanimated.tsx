@@ -1,10 +1,8 @@
 import {
   Image as HostImage,
-  ScrollView as HostScrollView,
-  StyleSheet,
-  Text as HostText,
   transform,
-  View as HostView,
+  type LayoutChangeEvent,
+  type LayoutRectangle,
   type ViewRef,
 } from "@bake-native/react";
 import {
@@ -31,6 +29,9 @@ import {
   type SharedValue,
   type TimingConfig,
 } from "./motion-values";
+import { StyleSheet } from "./style";
+import { ScrollView as HostScrollView, Text as HostText, View as HostView } from "./views";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 
 export { clamp, cubicBezier, Easing, interpolate, makeMutable, withTiming } from "./motion-values";
 export type { SharedValue } from "./motion-values";
@@ -210,6 +211,44 @@ class LayoutAnimation implements Entry {
   reduceMotion = (reduceMotion: TimingConfig["reduceMotion"]) => this.with({ reduceMotion });
 }
 
+export interface EntryAnimationsValues {
+  readonly targetOriginX: number;
+  readonly targetOriginY: number;
+  readonly targetWidth: number;
+  readonly targetHeight: number;
+}
+export interface LayoutAnimationsValues extends EntryAnimationsValues {
+  readonly currentOriginX: number;
+  readonly currentOriginY: number;
+  readonly currentWidth: number;
+  readonly currentHeight: number;
+}
+interface LayoutAnimationResult {
+  readonly initialValues: Style;
+  readonly animations: Style;
+  readonly callback?: (finished: boolean) => void;
+}
+export type EntryAnimationFunction = (values: EntryAnimationsValues) => LayoutAnimationResult;
+export type LayoutAnimationFunction = (values: LayoutAnimationsValues) => LayoutAnimationResult;
+
+type Measured = LayoutRectangle | null;
+/** A ref to an Animated view that also keeps where the view was last laid out. */
+export interface AnimatedRef<T> {
+  current: T | null;
+  layout: Measured;
+}
+export function useAnimatedRef<T = ViewRef>(): AnimatedRef<any> & { readonly __view?: T } {
+  const [ref] = useState(() => ({ current: null, layout: null }));
+  return ref;
+}
+/** The view's place in its parent, or null before its first layout. */
+export const measure = (ref: AnimatedRef<any>): Measured => ref.layout;
+
+export const useAnimatedScrollHandler =
+  (handler: (event: NativeScrollEvent) => void) =>
+  (event: NativeSyntheticEvent<NativeScrollEvent>): void =>
+    handler(event.nativeEvent);
+
 export const FadeIn = new LayoutAnimation(0);
 export const FadeInDown = new LayoutAnimation(25);
 export const FadeOut = new LayoutAnimation(0);
@@ -252,27 +291,44 @@ const sameLayout = (left: Style, right: Style) => {
 
 interface MotionProps {
   readonly style?: unknown;
-  readonly entering?: LayoutAnimation;
+  readonly entering?: LayoutAnimation | EntryAnimationFunction;
   // Not drawn yet: a leaving view goes at once, and a moved row jumps to its place. Both need the
   // place of a view before and after a commit, which this module cannot see.
   readonly exiting?: LayoutAnimation;
-  readonly layout?: LayoutAnimation;
+  readonly layout?: LayoutAnimation | LayoutAnimationFunction;
   readonly ref?: Ref<any>;
 }
 
 export function createAnimatedComponent<Component extends ComponentType<any>>(
   component: Component,
 ): (props: Omit<ComponentProps<Component>, keyof MotionProps> & MotionProps) => ReactElement {
-  return function AnimatedComponent({ style, entering, exiting: _exiting, layout: _layout, ref, ...props }) {
+  return function AnimatedComponent({
+    style,
+    entering,
+    exiting: _exiting,
+    layout: _layout,
+    ref,
+    onLayout,
+    ...props
+  }: any) {
     const [, render] = useReducer((count: number) => count + 1, 0);
     const view = useRef<ViewRef | null>(null);
     const [entry] = useState(() =>
-      entering ? { ...entering, progress: makeMutable(0) } : null,
+      typeof entering === "function"
+        ? { offsetY: 0, timing: {}, progress: makeMutable(0), start: entering as EntryAnimationFunction }
+        : entering
+          ? { ...entering, progress: makeMutable(0), start: null }
+          : null,
     );
+    // How far a function's entrance still has to go, once the view's place is known.
+    const [travel] = useState(() => makeMutable(0));
+    const entered = useRef(false);
     const animated = new Set<AnimatedStyle>();
     const resolve = (): Style => {
       const next = flatten(style, {}, animated);
       const progress = entry?.progress.value ?? 1;
+      if (entry?.start && progress === 1 && travel.value !== 0)
+        return { ...next, transform: [...(next.transform ?? []), { translateY: travel.value }] };
       if (!entry || progress === 1) return next;
       return {
         ...next,
@@ -311,7 +367,7 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
         if (!sameLayout(next, latest.current.drawn) || !paint(next)) render();
       };
       const stops = sources.map((source) => source.subscribe(change));
-      if (entry) stops.push(entry.progress.subscribe(change));
+      if (entry) stops.push(entry.progress.subscribe(change), travel.subscribe(change));
       return () => {
         for (const stop of stops) stop();
       };
@@ -319,17 +375,43 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
 
     // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the entrance once, when the view is there
     useEffect(() => {
-      if (!entry) return;
+      if (!entry || entry.start) return;
       entry.progress.set(withTiming(1, { easing: Easing.out(Easing.quad), ...entry.timing }));
       return () => entry.progress.stop();
     }, [entry]);
 
     const attach = (instance: ViewRef | null) => {
       view.current = instance;
-      if (typeof ref === "function") ref(instance);
+      if (typeof ref === "function") return ref(instance);
       else if (ref) ref.current = instance;
     };
-    return createElement(component, { ...props, ref: attach, style: drawn } as any);
+    const place = (event: LayoutChangeEvent) => {
+      const { x, y, width, height } = event.nativeEvent.layout;
+      if (ref && typeof ref === "object" && "layout" in ref) ref.layout = event.nativeEvent.layout;
+      if (entry?.start && !entered.current) {
+        entered.current = true;
+        const { initialValues, animations, callback } = entry.start({
+          targetOriginX: x,
+          targetOriginY: y,
+          targetWidth: width,
+          targetHeight: height,
+        });
+        travel.set((initialValues.originY ?? y) - y);
+        entry.progress.set(1);
+        const { config } = (isAnimation(animations.originY) ? animations.originY : {}) as {
+          config?: TimingConfig;
+        };
+        travel.set(withTiming(0, config, (finished) => callback?.(finished ?? false)));
+      }
+      onLayout?.(event);
+    };
+    const placed = onLayout || entry?.start || (ref && typeof ref === "object" && "layout" in ref);
+    return createElement(component, {
+      ...props,
+      ...(placed ? { onLayout: place } : null),
+      ref: attach,
+      style: drawn,
+    } as any);
   };
 }
 
@@ -342,6 +424,3 @@ const Animated = {
 };
 
 export default Animated;
-
-// Still missing, so their users do not compile yet: useAnimatedRef and measure,
-// useAnimatedScrollHandler, and own entrances (EntryAnimationsValues, LayoutAnimationFunction).

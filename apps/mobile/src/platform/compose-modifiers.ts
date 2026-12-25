@@ -1,4 +1,4 @@
-import type { ViewStyle } from "@bake-native/react";
+import type { ViewStyle } from "./style";
 
 /** One layout rule of a Material control. `fill`, `scroll` and `rotate` are read by the control. */
 export interface Modifier {
@@ -44,3 +44,7 @@ export function applyModifiers(modifiers: readonly Modifier[] = []) {
     onSize: last("onSize"),
   };
 }
+export const paddingAll = (value: number): Modifier => ({ style: { padding: value } });
+export const fillMaxSize = (): Modifier => ({ style: { width: "100%", height: "100%" } });
+export const background = (color: string): Modifier => ({ style: { backgroundColor: color } });
+export const cornerRadius = (radius: number): Modifier => ({ style: { borderRadius: radius } });

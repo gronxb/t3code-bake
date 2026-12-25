@@ -37,7 +37,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Animated as NativeAnimated, StyleSheet } from "@bake-native/react";
+import { Animated as NativeAnimated } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { Pressable, ScrollView, Text as RNText, View } from "../../platform/views";
 import { type ColorValue, useAnimatedValue } from "../../platform/react-native-gaps";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";

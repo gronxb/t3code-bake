@@ -10,7 +10,8 @@ import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
 import { Platform } from "./platform/host-platform";
 import { Pressable, ScrollView } from "./platform/views";
-import { StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { StyleSheet } from "./platform/style";
+import { useWindowDimensions } from "@bake-native/react";
 import { initialWindowMetrics } from "./platform/safe-area";
 import { useResolveClassNames } from "./platform/uniwind";
 

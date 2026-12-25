@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
-import { type StyleProp, type ViewStyle } from "@bake-native/react";
+import { type StyleProp, type ViewStyle } from "../../platform/style";
 import { I18nManager, type Insets } from "../../platform/react-native-gaps";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

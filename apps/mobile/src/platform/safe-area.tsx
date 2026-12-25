@@ -41,22 +41,14 @@ export function SafeAreaProvider({ children }: { readonly children: ReactNode })
     <SafeAreaInsetsContext value={insets}>
       <View
         aria-hidden
-        style={{
-          position: "absolute",
-          width: "env(safe-area-inset-left)",
-          height: "env(safe-area-inset-top)",
-        }}
+        className="absolute h-[env(safe-area-inset-top)] w-[env(safe-area-inset-left)]"
         onLayout={({ nativeEvent: { layout } }) =>
           update({ left: layout.width, top: layout.height })
         }
       />
       <View
         aria-hidden
-        style={{
-          position: "absolute",
-          width: "env(safe-area-inset-right)",
-          height: "env(safe-area-inset-bottom)",
-        }}
+        className="absolute h-[env(safe-area-inset-bottom)] w-[env(safe-area-inset-right)]"
         onLayout={({ nativeEvent: { layout } }) =>
           update({ right: layout.width, bottom: layout.height })
         }

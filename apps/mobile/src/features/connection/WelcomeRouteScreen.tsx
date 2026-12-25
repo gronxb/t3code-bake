@@ -5,7 +5,8 @@ import type { NativeStackNavigationProp } from "../../platform/native-stack";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "../../platform/views";
-import { StatusBar, StyleSheet } from "@bake-native/react";
+import { StatusBar } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import Animated, { FadeIn } from "../../platform/reanimated";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

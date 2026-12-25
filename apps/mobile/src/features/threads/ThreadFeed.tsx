@@ -185,7 +185,8 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import { Image, type LayoutChangeEvent, StyleSheet, useWindowDimensions } from "@bake-native/react";
+import { Image, type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { ScrollView, Pressable, Text as RNText, View } from "../../platform/views";
 import { Platform } from "../../platform/host-platform";
 import { Share } from "../../platform/share";

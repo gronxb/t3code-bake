@@ -11,7 +11,8 @@ import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } fro
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
-import { Linking, StyleSheet } from "@bake-native/react";
+import { Linking } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { Pressable, View } from "../../platform/views";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "../../platform/svg";
 import { useSafeAreaInsets } from "../../platform/safe-area";

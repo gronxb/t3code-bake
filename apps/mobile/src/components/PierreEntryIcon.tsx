@@ -1,6 +1,7 @@
 import { SymbolView } from "./ui/AppSymbol";
-import { Image, type StyleProp } from "@bake-native/react";
-import { type ImageStyle } from "../platform/react-native-gaps";
+import { Image } from "@bake-native/react";
+import { type StyleProp } from "../platform/style";
+import type { ImageStyle } from "../platform/style";
 
 import { markdownFileIconSource } from "../lib/markdownFileIcons";
 import { resolveMarkdownFileIcon } from "../lib/markdownLinks";

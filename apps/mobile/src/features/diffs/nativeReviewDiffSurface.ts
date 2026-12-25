@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../../platform/style";
 import { View, type ViewProps } from "../../platform/views";
 import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { requireNativeView } from "../../platform/native-modules";

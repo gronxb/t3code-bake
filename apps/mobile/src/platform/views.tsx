@@ -7,15 +7,16 @@ import {
   Text as HostText,
   TextInput as HostTextInput,
   View as HostView,
+  type LayoutChangeEvent,
   type ModalProps as HostModalProps,
   type PressableProps as HostPressableProps,
+  type PressableStateCallbackType,
   type ScrollViewHandle,
   type ScrollViewProps as HostScrollViewProps,
   type TextInputHandle,
   type TextInputProps as HostTextInputProps,
   type TextProps as HostTextProps,
   type ViewProps as HostViewProps,
-  type ViewStyle,
 } from "@bake-native/react";
 import {
   useEffect,
@@ -34,6 +35,7 @@ import type {
   TextLayoutEvent,
 } from "./react-native-gaps";
 import { scrollEventOf } from "./scroll-event";
+import { hostStyle, type StyleProp, type TextStyle, type ViewStyle } from "./style";
 import { useResolveClassNames } from "./uniwind";
 
 type PointerEvents = "auto" | "none" | "box-none" | "box-only";
@@ -51,6 +53,7 @@ interface Ignored {
   readonly hitSlop?: number | Insets | null;
 }
 interface Shared extends Ignored {
+  readonly style?: StyleProp<ViewStyle>;
   readonly pointerEvents?: PointerEvents;
   readonly focusable?: boolean;
   readonly onTouchStart?: (event: any) => void;
@@ -84,17 +87,24 @@ function toHost<Props extends Shared>(props: Props) {
   if (onTouchMove) rest.onPointerMove ??= onTouchMove;
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
-  if (pointerEvents !== undefined && typeof rest.style !== "function")
-    rest.style = [rest.style, { pointerEvents }];
-  return rest as Omit<Props, keyof Shared>;
+  const style: any = rest.style;
+  if (typeof style === "function") rest.style = (state: unknown) => hostStyle(style(state));
+  else {
+    if (style) rest.style = hostStyle(style);
+    if (pointerEvents !== undefined) rest.style = [rest.style, { pointerEvents }];
+  }
+  return rest as any;
 }
 
-export interface ViewProps extends HostViewProps, Shared {}
+export interface ViewProps extends Omit<HostViewProps, "style">, Shared {}
 export function View(props: ViewProps) {
   return <HostView {...toHost(props)} />;
 }
 
-export interface PressableProps extends HostPressableProps, Shared {
+export interface PressableProps extends Omit<HostPressableProps, "style">, Omit<Shared, "style"> {
+  readonly style?:
+    | StyleProp<ViewStyle>
+    | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>);
   readonly android_ripple?: unknown;
   readonly cancelable?: boolean;
   readonly unstable_pressDelay?: number;
@@ -105,11 +115,12 @@ export function Pressable(props: PressableProps) {
     cancelable: _2,
     unstable_pressDelay: _3,
     ...rest
-  } = toHost(props) as PressableProps;
+  } = toHost(props as any) as any;
   return <HostPressable {...rest} />;
 }
 
-export interface TextProps extends HostTextProps, Shared {
+export interface TextProps extends Omit<HostTextProps, "style">, Omit<Shared, "style"> {
+  readonly style?: StyleProp<TextStyle>;
   readonly selectable?: boolean;
   // Engine gaps: only the end of a line is cut, and a text tells neither its lines nor shrinks.
   readonly ellipsizeMode?: "head" | "middle" | "tail" | "clip";
@@ -135,11 +146,13 @@ export function Text(props: TextProps) {
     selectionColor: _9,
     onLongPress: _10,
     ...rest
-  } = toHost(props) as TextProps;
+  } = toHost(props) as any;
   return <HostText {...rest} />;
 }
 
-export interface ScrollViewProps extends Omit<HostScrollViewProps, "onScroll">, Shared {
+export interface ScrollViewProps
+  extends Omit<HostScrollViewProps, "onScroll" | "style" | "contentContainerStyle">, Shared {
+  readonly contentContainerStyle?: StyleProp<ViewStyle>;
   readonly contentContainerClassName?: string;
   readonly onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -174,7 +187,7 @@ export interface ScrollViewProps extends Omit<HostScrollViewProps, "onScroll">, 
   readonly persistentScrollbar?: boolean;
 }
 
-const FILL: ViewStyle = { flexGrow: 1 };
+const FILL = { flexGrow: 1 };
 
 export function ScrollView(props: ScrollViewProps) {
   const {
@@ -199,7 +212,7 @@ export function ScrollView(props: ScrollViewProps) {
     importantForAccessibility,
     accessibilityElementsHidden,
     testID,
-  } = toHost(props) as ScrollViewProps;
+  } = toHost(props) as any;
   const scroll = useRef<ScrollViewHandle>(null);
   useImperativeHandle(ref, () => scroll.current!, []);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the first place of the scroll view; the host has no prop for it
@@ -243,11 +256,11 @@ export function ScrollView(props: ScrollViewProps) {
         style={[
           { flexShrink: 0 },
           horizontal ? { flexDirection: "row" } : undefined,
-          contentContainerStyle,
+          hostStyle(contentContainerStyle),
         ]}
         onLayout={
           onContentSizeChange
-            ? ({ nativeEvent: { layout } }) => onContentSizeChange(layout.width, layout.height)
+            ? ({ nativeEvent: { layout } }: LayoutChangeEvent) => onContentSizeChange(layout.width, layout.height)
             : undefined
         }
       >
@@ -267,8 +280,9 @@ export interface TextInputRef extends TextInputHandle {
   clear(): void;
 }
 export interface TextInputProps
-  extends Omit<HostTextInputProps, "ref" | "onSubmitEditing" | "onFocus" | "onBlur">,
-    Shared {
+  extends Omit<HostTextInputProps, "ref" | "style" | "onSubmitEditing" | "onFocus" | "onBlur">,
+    Omit<Shared, "style"> {
+  readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
   readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onEndEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
@@ -347,7 +361,7 @@ export function TextInput(props: TextInputProps) {
     onBlur,
     style,
     ...rest
-  } = toHost(props) as TextInputProps;
+  } = toHost(props) as any;
   const input = useRef<TextInputHandle>(null);
   const focused = useRef(false);
   const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
@@ -358,7 +372,7 @@ export function TextInput(props: TextInputProps) {
     () => ({
       focus: () => input.current?.focus(),
       blur: () => input.current?.blur(),
-      setSelection: (start, end) => browserInput(input.current)?.setSelectionRange(start, end),
+      setSelection: (start: number, end: number) => browserInput(input.current)?.setSelectionRange(start, end),
       isFocused: () => focused.current,
       clear: () => rest.onChangeText?.(""),
     }),
@@ -400,12 +414,12 @@ export function TextInput(props: TextInputProps) {
       ref={input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
       style={[textAlign ? { textAlign } : undefined, style]}
-      onFocus={(event) => {
+      onFocus={(event: unknown) => {
         focused.current = true;
         if (selectTextOnFocus) browserInput(input.current)?.select();
         onFocus?.(event);
       }}
-      onBlur={(event) => {
+      onBlur={(event: unknown) => {
         focused.current = false;
         onBlur?.(event);
         onEndEditing?.({ nativeEvent: { text: latest.current.value } });
@@ -438,7 +452,7 @@ export function Modal({
   return <HostModal {...props} />;
 }
 
-export type ActivityIndicatorProps = HostViewProps & {
+export type ActivityIndicatorProps = ViewProps & {
   readonly color?: string;
   readonly colorClassName?: string;
   readonly size?: "small" | "large" | number;

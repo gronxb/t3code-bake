@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ViewProps } from "@bake-native/react";
+import type { ViewProps } from "./views";
 
 /**
  * Engine gap: a view cannot be masked by another (`mask-image`). The only user is the light that

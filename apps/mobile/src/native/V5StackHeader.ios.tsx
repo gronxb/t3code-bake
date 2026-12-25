@@ -4,7 +4,7 @@ import type {
 } from "../platform/native-stack";
 import { useGT } from "gt-react";
 import { isValidElement, useEffect, useRef } from "react";
-import { StyleSheet } from "@bake-native/react";
+import { StyleSheet } from "../platform/style";
 import { KeyboardController, useKeyboardState } from "../platform/keyboard";
 import { isDuoDevice } from "../lib/device-type";
 import { useMobileNavigationTheme } from "../lib/useMobileNavigationTheme";
