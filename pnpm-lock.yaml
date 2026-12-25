@@ -694,6 +694,9 @@ importers:
       '@formatjs/intl-pluralrules':
         specifier: 'catalog:'
         version: 5.4.6
+      '@generaltranslation/react-core':
+        specifier: 12.0.0
+        version: 12.0.0(patch_hash=95acc020c1e3fff37e3e9633033d8c567f443a6ae3142d05be97bb2c8d495895)(@types/react@19.3.0)(react@19.3.0)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
       '@material/material-color-utilities':
         specifier: 0.3.0
         version: 0.3.0
@@ -724,6 +727,9 @@ importers:
       effect:
         specifier: 4.2.0
         version: 4.2.0(patch_hash=db3741dfd156f1cb0bafa6ac837670a30ac512d0eacaf6d43ad6e8e54713d875)
+      gt-i18n:
+        specifier: 12.0.0
+        version: 12.0.0(patch_hash=05440c0d784e0b56ca9e0cd8e8b19912f0665637eb618b27051e20277d9b8831)(typescript@6.0.3)
       gt-react:
         specifier: 12.0.0
         version: 12.0.0(@types/react@19.3.0)(react@19.3.0)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))

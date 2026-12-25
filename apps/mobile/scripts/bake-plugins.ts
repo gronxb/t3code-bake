@@ -41,12 +41,16 @@ export const filesWithoutDom = {
   enforce: "pre" as const,
   load(id: string) {
     const file = id.split("?")[0]!;
-    const other = /[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)
-      ? file.replace("index.dom.js", "index.js")
-      : process.env.BAKE_TARGET !== "web" && /[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)
-        ? file.replace("index.client.mjs", "index.server.mjs")
-        : undefined;
-    return other && `export * from ${JSON.stringify(other)};`;
+    if (/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) {
+      return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
+    }
+    if (process.env.BAKE_TARGET === "web" || !/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file)) {
+      return undefined;
+    }
+    return [
+      `export * from ${JSON.stringify(file.replace("index.client.mjs", "index.server.mjs"))};`,
+      `export { GTProvider, getLocale, initializeGT, onLocaleChange, setLocale } from ${JSON.stringify(`${app}/src/platform/gt-react.ts`)};`,
+    ].join("\n");
   },
 };
 
