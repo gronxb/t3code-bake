@@ -17,7 +17,6 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@react-navigation/core", () => ({ useIsFocused: () => mocks.focused }));
 vi.mock("../platform/host-platform", () => ({ Platform: { OS: "ios" } }));
-vi.mock("../platform/style", () => ({ StyleSheet: { absoluteFill: {} } }));
 vi.mock("../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   Pressable: ({
@@ -35,6 +34,7 @@ vi.mock("../platform/views", () => ({
   ),
 }));
 vi.mock("@bake-native/react", () => ({
+  StyleSheet: { absoluteFill: {} },
   AppState: {
     get currentState() {
       return mocks.appState;

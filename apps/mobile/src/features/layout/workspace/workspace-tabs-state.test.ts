@@ -122,6 +122,7 @@ vi.mock("@bake-native/react", () => ({
     },
   },
   Keyboard: { dismiss: () => undefined },
+  StyleSheet: { absoluteFill: {}, create: <T>(styles: T) => styles },
   useWindowDimensions: () => ({ width: 400, height: 800, fontScale: 1 }),
 }));
 vi.mock("../../../platform/react-native-gaps", () => ({ I18nManager: { isRTL: false } }));
@@ -148,9 +149,6 @@ vi.mock("../../../platform/views", () => ({
     });
     return createElement("div", null, props.children);
   },
-}));
-vi.mock("../../../platform/style", () => ({
-  StyleSheet: { absoluteFill: {}, create: <T>(styles: T) => styles },
 }));
 vi.mock("../../../platform/safe-area", async () => {
   const { createContext, useContext } = await import("react");

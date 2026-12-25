@@ -90,8 +90,8 @@ vi.mock("@react-navigation/core", () => ({
 vi.mock("../platform/host-platform", () => ({
   Platform: { OS: "android", select: (values: { android?: unknown }) => values.android },
 }));
-vi.mock("../platform/style", () => ({ StyleSheet: { create: (styles: unknown) => styles } }));
 vi.mock("@bake-native/react", () => ({
+  StyleSheet: { create: (styles: unknown) => styles },
   useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
   AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) },
 }));

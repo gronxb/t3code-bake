@@ -7,7 +7,7 @@ import { expect, it, vi } from "vite-plus/test";
 type ScreenProps = ComponentProps<typeof NativeStack.Screen>;
 const screens = vi.hoisted(() => new Map<string, ScreenProps>());
 
-vi.mock("../platform/style", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("@bake-native/react", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
 vi.mock("../platform/views", () => ({
   View: ({ children }: { children?: ReactNode }) => children,
 }));
