@@ -46,6 +46,7 @@ import {
   pageBar,
   pageToolbar,
   type PageBarOptions,
+  withClose,
 } from "./page-bar";
 import { PageWithBars } from "./PageBar";
 
@@ -136,6 +137,26 @@ it("has a way back only over another page, and no bar where the page has none", 
   expect(pageBar({ title: "Page" }, false)?.hasBack).toBe(false);
   expect(pageBar({ title: "Page", headerBackVisible: false }, true)?.hasBack).toBe(false);
   expect(pageBar({ title: "Page", headerShown: false }, true)).toBeNull();
+});
+
+it("closes a sheet from its bar, unless the bar starts with a button of its own", () => {
+  const close = vi.fn();
+  const [added, ...rest] = withClose(pageBar({ title: "Sheet" }, false)!, "Close", close).leading;
+  expect(rest).toEqual([]);
+  expect(added).toMatchObject({ kind: "button", label: "Close", icon: "xmark" });
+  if (added?.kind === "button") added.onPress();
+  expect(close).toHaveBeenCalledOnce();
+
+  const pushed = pageBar({ title: "Page" }, true)!;
+  expect(withClose(pushed, "Close", close)).toBe(pushed);
+  const own = pageBar(
+    {
+      title: "Sheet",
+      unstable_headerLeftItems: () => [{ type: "button", label: "Cancel", onPress: () => {} }],
+    },
+    false,
+  )!;
+  expect(withClose(own, "Close", close)).toBe(own);
 });
 
 it("keeps room for the buttons on both sides of a long title", () => {

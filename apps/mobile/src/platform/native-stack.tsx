@@ -79,6 +79,9 @@ export interface NativeStackViewProps {
 /** Whether a stack is drawn inside a page of another one. */
 const InsidePageContext = createContext(false);
 
+/** Closes the sheet whose first page this is. */
+const SheetCloseContext = createContext<(() => void) | null>(null);
+
 /** Asks the page instead of the host's own back, which would remove it first. */
 function useHeldBack(active: boolean, onBack: () => boolean) {
   const back = useEffectEvent(onBack);
@@ -111,6 +114,7 @@ export function NativeStackView({
   // Engine gap (#1170): of the stacks with an id only the last one that opened hears the back key,
   // also after it is gone. So a stack inside a page, such as the one of a sheet, has no pages of the
   // host: it draws the page on top and takes Back itself.
+  const closeSheetAround = use(SheetCloseContext);
   const plain = use(InsidePageContext) && !presentationEnvelope && !workspace;
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
@@ -149,23 +153,35 @@ export function NativeStackView({
   }, [state.routes, visits]);
 
   const draw = ({ route, descriptor, hold }: (typeof screens)[number]) => {
+    const { options } = descriptor;
+    const isFirst = route.key === screens[0]!.route.key;
+    // Engine gap (#1170): a sheet has no grabber and does not follow a swipe down, the only way out
+    // of some of them. So their bar gets a close button where it has none.
+    const closeSheet = isFirst
+      ? closeSheetAround
+      : options.presentation === "formSheet" && options.gestureEnabled !== false
+        ? () => pop(route.key)
+        : null;
     const content = (
       <View
         style={[
           // Engine gap (#1170): the web box of a screen is no flex container, so it needs the height.
           { flex: 1, height: "100%" },
-          descriptor.options.contentStyle as object,
+          options.contentStyle as object,
           target === "ios" && hold !== "free" && { touchAction: "pan-y" },
         ]}
       >
         {/* The app draws its own bar. Without this, UIKit shows an empty one above each page. */}
         {target === "ios" ? <Header hidden /> : null}
         <PageFrame
-          options={descriptor.options}
-          canGoBack={route.key !== screens[0]!.route.key}
+          options={options}
+          canGoBack={!isFirst}
           onBack={() => pop(route.key)}
+          onClose={closeSheet}
         >
-          <InsidePageContext value>{descriptor.render()}</InsidePageContext>
+          <SheetCloseContext value={closeSheet}>
+            <InsidePageContext value>{descriptor.render()}</InsidePageContext>
+          </SheetCloseContext>
         </PageFrame>
       </View>
     );

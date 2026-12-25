@@ -27,7 +27,12 @@ vi.mock("@bake-native/react/ui", () => ({
   Header: ({ hidden }: { hidden: boolean }) => <i data-system-bar={hidden ? "hidden" : "shown"} />,
 }));
 vi.mock("../native/PageFrame", () => ({
-  PageFrame: ({ children }: { children: ReactNode }) => children,
+  PageFrame: ({ children, onClose }: { children: ReactNode; onClose: (() => void) | null }) => (
+    <>
+      {onClose ? <button data-close onClick={onClose} /> : null}
+      {children}
+    </>
+  ),
 }));
 
 import { useHeldState } from "./held-page";
@@ -351,4 +356,57 @@ it("hides UIKit's own bar on every page, as the app draws its bars", async () =>
   platform.target = "ios";
   await open(["Home", "Form"]);
   expect(container.querySelectorAll('[data-system-bar="hidden"]')).toHaveLength(2);
+});
+
+it("gives the first page of a sheet a close button, also from a stack inside it", async () => {
+  const close = () => container.querySelector<HTMLElement>("[data-close]");
+  await open(["Home", "Form"], { presentation: "formSheet" });
+  expect(container.querySelectorAll("[data-close]")).toHaveLength(1);
+  act(() => close()!.click());
+  await settle();
+  expect(routes()).toEqual(["Home"]);
+
+  await open(["Home", "Form"], { presentation: "formSheet", gestureEnabled: false });
+  expect(close()).toBeNull();
+  await open(["Home", "Form"]);
+  expect(close()).toBeNull();
+
+  const Inner = createNativeStackNavigator<Record<string, undefined>>();
+  let push: () => void;
+  const First = () => {
+    const { dispatch } = useNavigation();
+    push = () => dispatch(StackActions.push("Second"));
+    return <p id="first" />;
+  };
+  const Sheet = () => (
+    <Inner.Navigator>
+      <Inner.Screen name="First" component={First} />
+      <Inner.Screen name="Second">{() => <p id="second" />}</Inner.Screen>
+    </Inner.Navigator>
+  );
+  navigation = createNavigationContainerRef<Record<string, undefined>>();
+  act(() =>
+    root.render(
+      <BaseNavigationContainer
+        key="nested"
+        ref={navigation}
+        initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
+          <Stack.Screen name="Sheet" component={Sheet} options={{ presentation: "formSheet" }} />
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+  const inner = () => container.querySelector("#first, #second")!.parentElement!;
+  expect(inner().querySelector("[data-close]")).not.toBeNull();
+  act(() => push());
+  await settle();
+  expect(inner().querySelector("[data-close]")).toBeNull();
+  await host.backKey();
+  act(() => inner().querySelector<HTMLElement>("[data-close]")!.click());
+  await settle();
+  expect(routes()).toEqual(["Home"]);
 });

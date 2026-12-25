@@ -152,6 +152,22 @@ export function pageBar(options: PageBarOptions, canGoBack: boolean): PageBar | 
   };
 }
 
+/** The bar with a close button, unless it starts with a button of its own. */
+export function withClose(bar: PageBar, label: string, onPress: () => void): PageBar {
+  if (bar.hasBack || bar.leading.length > 0) return bar;
+  const close: BarItem = {
+    kind: "button",
+    key: "close",
+    label,
+    icon: "xmark",
+    disabled: false,
+    prominent: false,
+    tintColor: undefined,
+    onPress,
+  };
+  return { ...bar, leading: [close] };
+}
+
 /** The bar below a page. */
 export const pageToolbar = (options: PageBarOptions): ReadonlyArray<BarItem> =>
   barItems(options.unstable_headerToolbarItems);
