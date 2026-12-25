@@ -1,4 +1,5 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { act } from "react";
@@ -80,7 +81,7 @@ function Host() {
 const send = () =>
   start(source, message, {
     runtimeMode: "full-access",
-    modelSelection: { instanceId: "codex", model: "model" } as never,
+    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "model" },
   });
 
 beforeEach(() => {
