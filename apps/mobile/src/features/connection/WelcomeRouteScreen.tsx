@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/expo";
 import { useAtomValue } from "@effect/atom-react";
 import { useIsFocused, useNavigation } from "@react-navigation/core";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { NativeStackNavigationProp } from "../../platform/native-stack";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StatusBar, StyleSheet, View } from "@bake-native/react";

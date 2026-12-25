@@ -5,7 +5,7 @@ import { PullRequestInlineCommentScreen } from "./features/pull-requests/PullReq
 import { PullRequestDiscussionScreen } from "./features/pull-requests/PullRequestDiscussionScreen";
 import { createWorkspaceStackNavigator } from "./features/layout/createWorkspaceStackNavigator";
 import { createPathConfigForStaticNavigation, getPathFromState, NavigationState, StackActions, useNavigation } from "@react-navigation/core";
-import { createNativeStackScreen } from "@react-navigation/native-stack";
+import { createNativeStackScreen } from "./platform/native-stack";
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "@bake-native/react";

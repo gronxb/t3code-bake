@@ -58,7 +58,7 @@ import { dismissGitActionResult, useGitActionProgress } from "../../state/use-vc
 import { vcsEnvironment } from "../../state/vcs";
 import { LoadingScreen } from "../../components/LoadingScreen";
 import { Platform, Pressable, View } from "@bake-native/react";
-import { HeaderHeightContext } from "@react-navigation/elements";
+import { HeaderHeightContext } from "../../platform/native-stack";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";

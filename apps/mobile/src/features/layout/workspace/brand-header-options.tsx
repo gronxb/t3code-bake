@@ -1,4 +1,4 @@
-import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import type { NativeStackNavigationOptions } from "../../../platform/native-stack";
 import { mSource, msg } from "gt-react";
 import { Platform } from "@bake-native/react";
 

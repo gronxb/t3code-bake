@@ -2,7 +2,7 @@ import { NavigationContext, NavigationRouteContext, type ParamListBase } from "@
 import type {
   NativeStackNavigationOptions,
   NativeStackNavigationProp,
-} from "@react-navigation/native-stack";
+} from "../platform/native-stack";
 import { isValidElement, use, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   NativeWorkspaceTabActivityContext,

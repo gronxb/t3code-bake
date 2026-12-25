@@ -1,4 +1,4 @@
-import { HeaderHeightContext } from "@react-navigation/elements";
+import { HeaderHeightContext } from "../../platform/native-stack";
 import { use, useLayoutEffect } from "react";
 import { Platform } from "@bake-native/react";
 

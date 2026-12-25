@@ -3,7 +3,7 @@ import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
   NativeStackNavigationOptions,
-} from "@react-navigation/native-stack";
+} from "../platform/native-stack";
 import {
   Children,
   isValidElement,

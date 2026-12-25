@@ -1,4 +1,4 @@
-import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import type { NativeStackNavigationOptions } from "../platform/native-stack";
 import { Platform } from "@bake-native/react";
 
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";

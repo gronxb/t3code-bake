@@ -56,7 +56,7 @@ import {
 import type { MessageResolver } from "../../i18n/messages";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusEffect, useNavigation, usePreventRemove } from "@react-navigation/core";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { NativeStackNavigationProp } from "../../platform/native-stack";
 import { AppState, Platform, Pressable, TextInput as RNTextInput, View } from "@bake-native/react";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 

@@ -5,7 +5,7 @@ import type {
   NativeStackNavigationOptions,
   NativeStackNavigatorProps,
   NativeStackTypeBag,
-} from "@react-navigation/native-stack";
+} from "../../platform/native-stack";
 import type { ReactNode } from "react";
 
 import { useMobileNavigationTheme } from "../../lib/useMobileNavigationTheme";

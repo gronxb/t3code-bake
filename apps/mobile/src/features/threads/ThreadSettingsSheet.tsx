@@ -27,7 +27,7 @@ import {
   getProviderOptionCurrentValue,
 } from "@t3tools/shared/model";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
-import { type NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { type NativeStackNavigationProp } from "../../platform/native-stack";
 import * as Haptics from "../../platform/haptics";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {

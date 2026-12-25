@@ -1,4 +1,4 @@
-import { HeaderHeightContext } from "@react-navigation/elements";
+import { HeaderHeightContext } from "../platform/native-stack";
 import { use, useState, type ReactNode } from "react";
 import { View } from "@bake-native/react";
 import { type ColorValue } from "../platform/react-native-gaps";

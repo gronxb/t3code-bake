@@ -6,7 +6,7 @@ import {
   type NativeStackNavigationOptions,
   type NativeStackNavigatorProps,
   type NativeStackTypeBag,
-} from "@react-navigation/native-stack";
+} from "../../platform/native-stack";
 import { Fragment, use, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { withKnownPullRequestSummary } from "../../state/use-thread-pr";
 import {

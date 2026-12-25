@@ -1,7 +1,7 @@
 import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
-} from "@react-navigation/native-stack";
+} from "../../../platform/native-stack";
 import { mSource, msg } from "gt-react";
 
 import type { AppBarMenuItem } from "../../../components/ui/AppBar.types";

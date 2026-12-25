@@ -1,7 +1,7 @@
 import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
-} from "@react-navigation/native-stack";
+} from "../platform/native-stack";
 import { useGT } from "gt-react";
 import { isValidElement, useEffect, useRef } from "react";
 import { StyleSheet } from "@bake-native/react";

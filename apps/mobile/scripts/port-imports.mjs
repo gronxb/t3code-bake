@@ -50,6 +50,8 @@ const MODULES = {
   "@legendapp/list/keyboard": "list",
   "@legendapp/list/react-native": "list",
   "@legendapp/list/reanimated": "list",
+  "@react-navigation/elements": "native-stack",
+  "@react-navigation/native-stack": "native-stack",
   "expo-application": "application",
   "expo-blur": "blur",
   "expo-clipboard": "clipboard",

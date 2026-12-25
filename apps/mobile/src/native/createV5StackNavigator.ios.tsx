@@ -5,7 +5,7 @@ import {
   type NativeStackNavigationOptions,
   type NativeStackNavigatorProps,
   type NativeStackTypeBag,
-} from "@react-navigation/native-stack";
+} from "../platform/native-stack";
 import { use, useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import {
   NativeWorkspaceTabActivityContext,

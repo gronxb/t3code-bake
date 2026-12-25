@@ -1,1 +1,1 @@
-export { createNativeStackNavigator as createWorkspaceStackNavigator } from "@react-navigation/native-stack";
+export { createNativeStackNavigator as createWorkspaceStackNavigator } from "../../platform/native-stack";
