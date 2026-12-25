@@ -26,3 +26,6 @@ cd .. && ./gradlew :app:assembleDebug -Pthreaddesk.app=placeholder
 - **ABIs:** `bakenative.abis` in `gradle.properties`.
 - **Minimum Android version:** API 29, the lowest that BakeNative 0.13.0 supports (`android.minSdk` in `bake.config.ts`).
 - **Name, application ID and icon:** `app` in `bake.config.ts`. Without an icon the APK has Android's default one.
+- **Clear text:** a debug build may use `http://` and `ws://`; which addresses the app accepts is `checkClearTextAddress`
+  in `src/lib/clearTextAddress.ts`. A release is HTTPS only: `./gradlew :app:checkReleaseHttpsOnly` reads the merged
+  manifest, and every release build runs it.
