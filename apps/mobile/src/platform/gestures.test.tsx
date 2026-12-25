@@ -131,6 +131,82 @@ describe("GestureDetector", () => {
   });
 });
 
+describe("Pinch", () => {
+  const events: Array<string> = [];
+  const at = (event: { focalX: number; scale: number; numberOfPointers: number }) =>
+    `${event.focalX} x${event.scale} of ${event.numberOfPointers}`;
+  const pinch = Gesture.Pinch()
+    .onStart((event) => void events.push(`pinch ${at(event)}`))
+    .onUpdate((event) => void events.push(`zoom ${at(event)}`))
+    .onFinalize((_event, success) => void events.push(`pinched ${success}`));
+  const drag = Gesture.Pan()
+    .minDistance(5)
+    .onStart(() => void events.push("drag"))
+    .onUpdate(({ translationX }) => void events.push(`dragged ${translationX}`))
+    .onEnd(() => void events.push("dropped"));
+  const show = (pan = drag) => {
+    events.length = 0;
+    draw(
+      <GestureDetector gesture={Gesture.Simultaneous(pinch, pan)}>
+        <View testID="target" />
+      </GestureDetector>,
+    );
+    target().getBoundingClientRect = () => new DOMRect(10, 0, 200, 200);
+  };
+
+  it("runs with two fingers, in the view's own coordinates", () => {
+    show(drag.onTouchesDown((_event, manager) => manager.fail()));
+    point("pointerdown", 50, 1);
+    point("pointermove", 90, 1);
+    expect(events).toEqual([]);
+    point("pointermove", 50, 1);
+    point("pointerdown", 100, 2);
+    point("pointermove", 110, 2);
+    point("pointermove", 170, 2);
+    point("pointerup", 50, 1);
+    point("pointermove", 190, 2);
+    point("pointerup", 190, 2);
+    expect(events).toEqual(["pinch 70 x1 of 2", "zoom 100 x2 of 2", "pinched true"]);
+  });
+
+  it("hands the drag to the finger that stays, without a jump", () => {
+    show();
+    point("pointerdown", 50, 1);
+    point("pointermove", 60, 1);
+    point("pointerdown", 100, 2);
+    point("pointerup", 60, 1);
+    point("pointermove", 105, 2);
+    point("pointerup", 105, 2);
+    expect(events).toEqual(["drag", "dragged 10", "dragged 15", "dropped"]);
+  });
+
+  it("asks at every finger whether the drag may run", () => {
+    const touches: Array<number> = [];
+    show(
+      drag.onTouchesDown(({ numberOfTouches }, manager) => {
+        touches.push(numberOfTouches);
+        if (numberOfTouches === 2) manager.fail();
+      }),
+    );
+    point("pointerdown", 0, 1);
+    point("pointermove", 20, 1);
+    point("pointerdown", 100, 2);
+    point("pointermove", 40, 1);
+    expect(touches).toEqual([1, 2]);
+    expect(events.slice(0, 3)).toEqual(["drag", "dragged 20", "dropped"]);
+    expect(events.filter((event) => event.startsWith("dragged"))).toHaveLength(1);
+  });
+
+  it("reports a canceled pinch", () => {
+    show();
+    point("pointerdown", 0, 1);
+    point("pointerdown", 100, 2);
+    point("pointermove", 150, 2);
+    point("pointercancel", 150, 2);
+    expect(events.at(-1)).toBe("pinched false");
+  });
+});
+
 describe("Swipeable", () => {
   it("opens to the width of its actions, from a drag and from its methods", () => {
     const methods: { current: SwipeableMethods | null } = { current: null };
