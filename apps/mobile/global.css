@@ -82,6 +82,12 @@
   min-height: 0;
 }
 
+/* A browser paints a field white; the hosts draw no background. */
+:where(.field) {
+  background-color: transparent;
+  outline: none;
+}
+
 :where(.scroll) {
   flex-grow: 1;
   flex-shrink: 1;
