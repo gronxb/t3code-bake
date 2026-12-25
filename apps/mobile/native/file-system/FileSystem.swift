@@ -1,0 +1,334 @@
+// FileSystem on iOS and macOS: FileManager, Data base64/UTF-8 I/O and URLSession downloads.
+// Spec: FileSystem.native.ts next to this file; bake build generates FileSystemSpec.
+// Copied into the app by `bake add file-system` (registry/modules/file-system); the app owns it.
+#if canImport(BakeNativeApple)
+import BakeNativeApple
+#elseif canImport(BakeNativeKit)
+import BakeNativeKit
+#elseif canImport(BakeNativeAppKit)
+import BakeNativeAppKit
+#endif
+import Foundation
+import UniformTypeIdentifiers
+
+/// `native.FileSystem`: sandboxed file I/O, temporary file handoff and HTTP downloads on Apple hosts.
+public final class FileSystemModule: FileSystemSpec, @unchecked Sendable {
+  public let documentDirectory: String
+  public let cacheDirectory: String
+  public let tempDirectory: String
+
+  public typealias Downloader = @Sendable (URLRequest) async throws -> (URL, URLResponse)
+
+  private let fm: FileManager
+  private let tempURL: URL
+  private let downloader: Downloader
+
+  public init(
+    fileManager: FileManager = .default,
+    documentDirectory: URL? = nil,
+    cacheDirectory: URL? = nil,
+    tempDirectory: URL? = nil,
+    downloader: Downloader? = nil
+  ) {
+    self.fm = fileManager
+    let docs = documentDirectory
+      ?? fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+      ?? fileManager.temporaryDirectory
+    let cache = cacheDirectory
+      ?? fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
+      ?? fileManager.temporaryDirectory
+    let temp = tempDirectory ?? fileManager.temporaryDirectory
+    self.tempURL = temp
+    self.downloader = downloader ?? { request in try await URLSession.shared.download(for: request) }
+    self.documentDirectory = Self.ensureTrailingSlash(docs.absoluteString)
+    self.cacheDirectory = Self.ensureTrailingSlash(cache.absoluteString)
+    self.tempDirectory = Self.ensureTrailingSlash(temp.absoluteString)
+  }
+
+  public func toTempFile(uri: String) async throws -> FileInfo {
+    let handoffDir = tempURL.appendingPathComponent("bakenative-handoff", isDirectory: true)
+    do {
+      try fm.createDirectory(at: handoffDir, withIntermediateDirectories: true)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.toTempFile: \(error.localizedDescription)")
+    }
+
+    let lower = uri.lowercased()
+    if (lower.hasPrefix("http://") || lower.hasPrefix("https://")),
+       let remote = URL(string: uri),
+       let host = remote.host, !host.isEmpty {
+      let ext = remote.pathExtension
+      let name = ext.isEmpty ? UUID().uuidString : "\(UUID().uuidString).\(ext)"
+      let dest = handoffDir.appendingPathComponent(name)
+      let result = try await downloadFile(url: uri, to: dest.absoluteString, options: nil)
+      guard (200..<300).contains(result.status) else {
+        try? fm.removeItem(at: dest)
+        throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.toTempFile: HTTP \(result.status)")
+      }
+      return Self.fileInfo(for: dest, fm: fm)
+    }
+
+    let source = try Self.resolveFileURL(uri)
+    var isDir: ObjCBool = false
+    guard fm.fileExists(atPath: source.path, isDirectory: &isDir) else {
+      throw BakeNativeModuleError(code: "E_NOT_FOUND", "FileSystem.toTempFile: \"\(uri)\" does not exist")
+    }
+    guard !isDir.boolValue else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.toTempFile: \"\(uri)\" is a directory")
+    }
+    let ext = source.pathExtension
+    let name = ext.isEmpty ? UUID().uuidString : "\(UUID().uuidString).\(ext)"
+    let dest = handoffDir.appendingPathComponent(name)
+    do {
+      try fm.copyItem(at: source, to: dest)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.toTempFile: \(error.localizedDescription)")
+    }
+    return Self.fileInfo(for: dest, fm: fm)
+  }
+
+  public func getInfo(uri: String) async throws -> FileInfo {
+    let url = try Self.resolveFileURL(uri)
+    return Self.fileInfo(for: url, fm: fm)
+  }
+
+  public func readAsString(uri: String, options: ReadOptions?) async throws -> String {
+    let url = try Self.resolveFileURL(uri)
+    let data: Data
+    do {
+      data = try Data(contentsOf: url)
+    } catch {
+      let code = fm.fileExists(atPath: url.path) ? "E_FAILED" : "E_NOT_FOUND"
+      throw BakeNativeModuleError(code: code, "FileSystem.readAsString: \(error.localizedDescription)")
+    }
+    switch options?.encoding ?? .utf8 {
+    case .utf8:
+      guard let text = String(data: data, encoding: .utf8) else {
+        throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.readAsString: file is not valid UTF-8")
+      }
+      return text
+    case .base64:
+      return data.base64EncodedString()
+    }
+  }
+
+  public func writeAsString(uri: String, content: String, options: WriteOptions?) async throws {
+    let url = try Self.resolveFileURL(uri)
+    let data: Data
+    switch options?.encoding ?? .utf8 {
+    case .utf8:
+      data = Data(content.utf8)
+    case .base64:
+      let stripped = String(content.filter { !$0.isWhitespace })
+      guard let decoded = Data(base64Encoded: stripped) else {
+        throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.writeAsString: invalid base64 content")
+      }
+      data = decoded
+    }
+    do {
+      let parent = url.deletingLastPathComponent()
+      if !fm.fileExists(atPath: parent.path) {
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+      }
+      try data.write(to: url, options: .atomic)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.writeAsString: \(error.localizedDescription)")
+    }
+  }
+
+  public func delete(uri: String, options: DeleteOptions?) async throws {
+    let url = try Self.resolveFileURL(uri)
+    if !fm.fileExists(atPath: url.path) {
+      if options?.idempotent == true { return }
+      throw BakeNativeModuleError(code: "E_NOT_FOUND", "FileSystem.delete: \"\(uri)\" does not exist")
+    }
+    do {
+      try fm.removeItem(at: url)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.delete: \(error.localizedDescription)")
+    }
+  }
+
+  public func copy(from: String, to: String) async throws {
+    let src = try Self.resolveFileURL(from)
+    let dst = try Self.resolveFileURL(to)
+    var isDir: ObjCBool = false
+    guard fm.fileExists(atPath: src.path, isDirectory: &isDir) else {
+      throw BakeNativeModuleError(code: "E_NOT_FOUND", "FileSystem.copy: \"\(from)\" does not exist")
+    }
+    let srcStd = src.standardizedFileURL.path
+    let dstStd = dst.standardizedFileURL.path
+    if srcStd == dstStd {
+      return
+    }
+    if isDir.boolValue && dstStd.hasPrefix(srcStd.hasSuffix("/") ? srcStd : "\(srcStd)/") {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.copy: cannot copy directory \"\(from)\" into itself \"\(to)\"")
+    }
+    do {
+      let parent = dst.deletingLastPathComponent()
+      if !fm.fileExists(atPath: parent.path) {
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+      }
+      if fm.fileExists(atPath: dst.path) {
+        try fm.removeItem(at: dst)
+      }
+      try fm.copyItem(at: src, to: dst)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.copy: \(error.localizedDescription)")
+    }
+  }
+
+  public func move(from: String, to: String) async throws {
+    let src = try Self.resolveFileURL(from)
+    let dst = try Self.resolveFileURL(to)
+    var isDir: ObjCBool = false
+    guard fm.fileExists(atPath: src.path, isDirectory: &isDir) else {
+      throw BakeNativeModuleError(code: "E_NOT_FOUND", "FileSystem.move: \"\(from)\" does not exist")
+    }
+    let srcStd = src.standardizedFileURL.path
+    let dstStd = dst.standardizedFileURL.path
+    if srcStd == dstStd {
+      return
+    }
+    if isDir.boolValue && dstStd.hasPrefix(srcStd.hasSuffix("/") ? srcStd : "\(srcStd)/") {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.move: cannot move directory \"\(from)\" into itself \"\(to)\"")
+    }
+    do {
+      let parent = dst.deletingLastPathComponent()
+      if !fm.fileExists(atPath: parent.path) {
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+      }
+      if fm.fileExists(atPath: dst.path) {
+        try fm.removeItem(at: dst)
+      }
+      try fm.moveItem(at: src, to: dst)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.move: \(error.localizedDescription)")
+    }
+  }
+
+  public func makeDirectory(uri: String, options: MakeDirOptions?) async throws {
+    let url = try Self.resolveFileURL(uri)
+    var isDir: ObjCBool = false
+    if fm.fileExists(atPath: url.path, isDirectory: &isDir) {
+      if isDir.boolValue { return }
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.makeDirectory: \"\(uri)\" exists and is not a directory")
+    }
+    do {
+      try fm.createDirectory(at: url, withIntermediateDirectories: options?.intermediates ?? false)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.makeDirectory: \(error.localizedDescription)")
+    }
+  }
+
+  public func readDirectory(uri: String) async throws -> [String] {
+    let url = try Self.resolveFileURL(uri)
+    var isDir: ObjCBool = false
+    guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else {
+      throw BakeNativeModuleError(code: "E_NOT_FOUND", "FileSystem.readDirectory: \"\(uri)\" does not exist")
+    }
+    guard isDir.boolValue else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.readDirectory: \"\(uri)\" is not a directory")
+    }
+    do {
+      return try fm.contentsOfDirectory(atPath: url.path).sorted()
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.readDirectory: \(error.localizedDescription)")
+    }
+  }
+
+  public func downloadFile(url: String, to: String, options: DownloadOptions?) async throws -> DownloadResult {
+    let lower = url.lowercased()
+    guard (lower.hasPrefix("http://") || lower.hasPrefix("https://")),
+          let remote = URL(string: url),
+          let scheme = remote.scheme?.lowercased(),
+          (scheme == "http" || scheme == "https"),
+          let host = remote.host, !host.isEmpty else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem.downloadFile: \"\(url)\" must be an http:// or https:// URL")
+    }
+    let dest = try Self.resolveFileURL(to)
+    var request = URLRequest(url: remote)
+    if let headers = options?.headers {
+      for (k, v) in headers {
+        request.setValue(v, forHTTPHeaderField: k)
+      }
+    }
+    let (tempURL, response): (URL, URLResponse)
+    do {
+      (tempURL, response) = try await downloader(request)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.downloadFile: \(error.localizedDescription)")
+    }
+    let http = response as? HTTPURLResponse
+    let status = http?.statusCode ?? 200
+    var outHeaders: [String: String] = [:]
+    if let fields = http?.allHeaderFields {
+      for (k, v) in fields {
+        outHeaders[String(describing: k)] = String(describing: v)
+      }
+    }
+    do {
+      let parent = dest.deletingLastPathComponent()
+      if !fm.fileExists(atPath: parent.path) {
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+      }
+      if fm.fileExists(atPath: dest.path) {
+        try fm.removeItem(at: dest)
+      }
+      try fm.moveItem(at: tempURL, to: dest)
+    } catch {
+      throw BakeNativeModuleError(code: "E_FAILED", "FileSystem.downloadFile: \(error.localizedDescription)")
+    }
+    return DownloadResult(uri: dest.absoluteString, status: status, headers: outHeaders)
+  }
+
+  private static func ensureTrailingSlash(_ s: String) -> String {
+    s.hasSuffix("/") ? s : "\(s)/"
+  }
+
+  private static func resolveFileURL(_ raw: String) throws -> URL {
+    guard !raw.isEmpty else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem: URI must not be empty")
+    }
+    guard !raw.contains("\0") else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem: URI must not contain NUL byte")
+    }
+    let lower = raw.lowercased()
+    if lower.hasPrefix("file://") {
+      guard let url = URL(string: raw), url.isFileURL, !url.path.isEmpty else {
+        throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem: invalid file URI \"\(raw)\"")
+      }
+      return url
+    }
+    if raw.contains("://") || Self.hasSchemePrefix(raw) {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "FileSystem: unsupported URI scheme in \"\(raw)\"")
+    }
+    return URL(fileURLWithPath: raw)
+  }
+
+  private static func hasSchemePrefix(_ raw: String) -> Bool {
+    guard let colon = raw.firstIndex(of: ":"), colon != raw.startIndex else { return false }
+    let scheme = raw[..<colon]
+    guard let first = scheme.first, first.isASCII && first.isLetter else { return false }
+    return scheme.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "+" || $0 == "-" || $0 == ".") }
+  }
+
+  private static func fileInfo(for url: URL, fm: FileManager) -> FileInfo {
+    var isDir: ObjCBool = false
+    guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else {
+      return FileInfo(exists: false, uri: url.absoluteString, isDirectory: false, size: nil, modificationTime: nil, mimeType: nil)
+    }
+    let attrs = try? fm.attributesOfItem(atPath: url.path)
+    let size = isDir.boolValue ? nil : (attrs?[.size] as? NSNumber)?.intValue
+    let mtime = (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970
+    let mime = isDir.boolValue ? nil : UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
+    return FileInfo(
+      exists: true,
+      uri: url.absoluteString,
+      isDirectory: isDir.boolValue,
+      size: size,
+      modificationTime: mtime,
+      mimeType: mime
+    )
+  }
+}

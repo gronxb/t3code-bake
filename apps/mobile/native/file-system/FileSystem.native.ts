@@ -1,0 +1,113 @@
+// FileSystem: sandboxed file I/O, temporary file handoff, directory operations and HTTP downloads.
+//
+//   import { FileSystem } from '../native/file-system/FileSystem.native';
+//   const path = `${FileSystem.documentDirectory}notes.txt`;
+//   await FileSystem.writeAsString(path, 'hello');
+//   const text = await FileSystem.readAsString(path);
+//
+// The spec for FileSystem.swift (iOS & macOS), FileSystem.kt (Android), file_system.rs (Windows)
+// and FileSystem.web.ts.
+//
+// Read documentDirectory, cacheDirectory and tempDirectory in an effect or an event handler, never
+// during initial render: the build-time bake has no native modules, and paths drawn into the first
+// frame would be baked with empty/stale values.
+import { NativeModuleRegistry, type Int, type NativeModule } from '@bake-native/core';
+
+/** Text or binary string encoding for file reads and writes. */
+export type FileEncoding = 'utf8' | 'base64';
+
+/** Metadata for a file or directory URI. */
+export interface FileInfo {
+  exists: boolean;
+  uri: string;
+  isDirectory: boolean;
+  /** File size in bytes; omitted for directories and non-existent paths. */
+  size?: Int;
+  /** Last modification time as a Unix timestamp in seconds. */
+  modificationTime?: number;
+  mimeType?: string;
+}
+
+/** Options for readAsString. */
+export interface ReadOptions {
+  encoding?: FileEncoding;
+}
+
+/** Options for writeAsString. */
+export interface WriteOptions {
+  encoding?: FileEncoding;
+}
+
+/** Options for delete. */
+export interface DeleteOptions {
+  idempotent?: boolean;
+}
+
+/** Options for makeDirectory. */
+export interface MakeDirOptions {
+  intermediates?: boolean;
+}
+
+/** Options for downloadFile. */
+export interface DownloadOptions {
+  headers?: Record<string, string>;
+}
+
+/** Result of downloading a remote file to a local URI. */
+export interface DownloadResult {
+  uri: string;
+  status: Int;
+  headers: Record<string, string>;
+}
+
+/**
+ * Sandboxed local file system and file handoff primitives.
+ * @throws E_ARGUMENT invalid URI, unsupported scheme, invalid base64 content, or non-directory passed to readDirectory
+ * @throws E_NOT_FOUND the referenced file or directory does not exist
+ * @throws E_FAILED I/O, directory creation, HTTP download, or network operation failed
+ */
+export interface FileSystem extends NativeModule {
+  /**
+   * Writable persistent documents directory URI (trailing slash).
+   * Read in an effect or event handler, never during initial render.
+   */
+  readonly documentDirectory: string;
+  /**
+   * Writable cache directory URI that the OS may reclaim under storage pressure (trailing slash).
+   * Read in an effect or event handler, never during initial render.
+   */
+  readonly cacheDirectory: string;
+  /**
+   * Writable temporary directory URI for ephemeral handoff files (trailing slash).
+   * Read in an effect or event handler, never during initial render.
+   */
+  readonly tempDirectory: string;
+  /** Materializes any readable URI (`content://`, `file://`, `http(s)://`) as a local temporary file. */
+  toTempFile(uri: string): Promise<FileInfo>;
+  /** Returns existence and metadata for `uri`. */
+  getInfo(uri: string): Promise<FileInfo>;
+  /** Reads the contents of `uri` as a UTF-8 or base64 string. */
+  readAsString(uri: string, options?: ReadOptions): Promise<string>;
+  /** Writes a UTF-8 or base64 string to `uri`, creating parent directories as needed. */
+  writeAsString(uri: string, content: string, options?: WriteOptions): Promise<void>;
+  /** Deletes a file or directory at `uri`. */
+  delete(uri: string, options?: DeleteOptions): Promise<void>;
+  /** Copies a file or directory from `from` to `to`. */
+  copy(from: string, to: string): Promise<void>;
+  /** Moves or renames a file or directory from `from` to `to`. */
+  move(from: string, to: string): Promise<void>;
+  /** Creates a directory at `uri`. */
+  makeDirectory(uri: string, options?: MakeDirOptions): Promise<void>;
+  /** Lists direct entry names inside directory `uri`. */
+  readDirectory(uri: string): Promise<string[]>;
+  /** Downloads an HTTP(S) URL directly to `to`. */
+  downloadFile(url: string, to: string, options?: DownloadOptions): Promise<DownloadResult>;
+}
+
+export const FileSystem = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<FileSystem>('FileSystem');
+
+declare module '@bake-native/core' {
+  interface NativeModules {
+    FileSystem: FileSystem;
+  }
+}
