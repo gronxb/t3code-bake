@@ -26,7 +26,15 @@ import type {
   NativeStackNavigatorProps,
   NativeStackTypeBag,
 } from "./native-stack-types";
-import { use, useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import {
+  createContext,
+  Fragment,
+  use,
+  useEffect,
+  useEffectEvent,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { PageFrame } from "../native/PageFrame";
 import { NativeWorkspaceTabActivityContext } from "../native/v5-workspace-context";
@@ -63,7 +71,12 @@ export interface NativeStackViewProps {
   readonly descriptors: Record<string, Descriptor>;
   readonly describe: (route: any, placeholder: boolean) => Descriptor;
   readonly presentationEnvelope?: boolean;
+  /** The workspace's own stack: it lies in a page of the envelope and has pages of the host. */
+  readonly workspace?: boolean;
 }
+
+/** Whether a stack is drawn inside a page of another one. */
+const InsidePageContext = createContext(false);
 
 /** Asks the page instead of the host's own back, which would remove it first. */
 function useHeldBack(active: boolean, onBack: () => boolean) {
@@ -92,7 +105,12 @@ export function NativeStackView({
   descriptors,
   describe,
   presentationEnvelope = false,
+  workspace = false,
 }: NativeStackViewProps) {
+  // Engine gap (#1170): of the stacks with an id only the last one that opened hears the back key,
+  // also after it is gone. So a stack inside a page, such as the one of a sheet, has no pages of the
+  // host: it draws the page on top and takes Back itself.
+  const plain = use(InsidePageContext) && !presentationEnvelope && !workspace;
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
   const { preventedRoutes } = usePreventRemoveContext();
@@ -111,14 +129,12 @@ export function NativeStackView({
 
   const top = screens.at(-1)!;
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
-  useHeldBack(
-    tabActive && screens.length > 1 && holdsBackKey(top.hold, descriptorOf(top.route).options),
-    () => {
-      if (!descriptorOf(top.route).navigation.isFocused()) return false;
-      if (top.hold === "asks") pop(top.route.key);
-      return true;
-    },
-  );
+  const held = holdsBackKey(top.hold, descriptorOf(top.route).options);
+  useHeldBack(tabActive && screens.length > 1 && (plain || held), () => {
+    if (!descriptorOf(top.route).navigation.isFocused()) return false;
+    if (top.hold === "asks" || !held) pop(top.route.key);
+    return true;
+  });
   useLeaveGuard(screens.some(({ hold }) => hold === "asks"));
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops what a page kept once its route is gone
@@ -128,6 +144,37 @@ export function NativeStackView({
     }
   }, [state.routes, visits]);
 
+  const draw = ({ route, hold }: (typeof screens)[number]) => {
+    const descriptor = descriptorOf(route);
+    const content = (
+      <View
+        style={[
+          // Engine gap (#1170): the web box of a screen is no flex container, so it needs the height.
+          { flex: 1, height: "100%" },
+          descriptor.options.contentStyle as object,
+          target === "ios" && hold !== "free" && { touchAction: "pan-y" },
+        ]}
+      >
+        <PageFrame
+          options={descriptor.options}
+          canGoBack={route.key !== screens[0]!.route.key}
+          onBack={() => pop(route.key)}
+        >
+          <InsidePageContext value>{descriptor.render()}</InsidePageContext>
+        </PageFrame>
+      </View>
+    );
+    // The base page of the workspace is no route of its own, so it has no navigation object.
+    return descriptor.navigation ? (
+      <NavigationProvider route={descriptor.route} navigation={descriptor.navigation}>
+        {content}
+      </NavigationProvider>
+    ) : (
+      content
+    );
+  };
+  if (plain) return <Fragment key={top.route.key}>{draw(top)}</Fragment>;
+
   return (
     <ScreenStack
       // The workspace's stack lies in the first page of the stack that presents over it, and both
@@ -136,35 +183,7 @@ export function NativeStackView({
       // stack that covers all has none.
       stackId={presentationEnvelope ? undefined : state.key}
       screens={screens}
-      renderScreen={({ route, hold }) => {
-        const descriptor = descriptorOf(route);
-        const content = (
-          <View
-            style={[
-              // Engine gap (#1170): the web box of a screen is no flex container, so it needs the height.
-              { flex: 1, height: "100%" },
-              descriptor.options.contentStyle as object,
-              target === "ios" && hold !== "free" && { touchAction: "pan-y" },
-            ]}
-          >
-            <PageFrame
-              options={descriptor.options}
-              canGoBack={route.key !== screens[0]!.route.key}
-              onBack={() => pop(route.key)}
-            >
-              {descriptor.render()}
-            </PageFrame>
-          </View>
-        );
-        // The base page of the workspace is no route of its own, so it has no navigation object.
-        return descriptor.navigation ? (
-          <NavigationProvider route={descriptor.route} navigation={descriptor.navigation}>
-            {content}
-          </NavigationProvider>
-        ) : (
-          content
-        );
-      }}
+      renderScreen={draw}
       onDismiss={(screenKey) => {
         const key = screens.find((screen) => screen.key === screenKey)?.route.key;
         if (key === undefined) return;

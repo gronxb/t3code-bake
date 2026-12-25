@@ -62,6 +62,7 @@ function WorkspaceStackView(props: ViewProps) {
         {renderColumns(
           <NativeStackView
             {...props}
+            workspace
             state={{
               ...props.state,
               routes: workspaceRoutes,
