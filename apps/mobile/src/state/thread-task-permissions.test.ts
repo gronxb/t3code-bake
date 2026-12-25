@@ -152,6 +152,9 @@ vi.mock("./preferences", async () => {
   return { mobilePreferencesAtom: Atom.make(AsyncResult.success({})) };
 });
 vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("../platform/views", () => ({}));
+vi.mock("../components/ui/AppText", () => ({}));
+vi.mock("../components/ui/Sheet", () => ({}));
 vi.mock("@effect/atom-react", async () => {
   const { appAtomRegistry } = await import("./atom-registry");
   return { useAtomValue: <A>(atom: Atom.Atom<A>) => appAtomRegistry.get(atom) };

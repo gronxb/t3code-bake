@@ -66,6 +66,7 @@ const harness = vi.hoisted(() => ({
 }));
 
 vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("../components/ui/Dialog", () => ({ alert: vi.fn() }));
 
 vi.mock("../platform/file-system", () => ({
   Directory: harness.draftFile.Directory,
