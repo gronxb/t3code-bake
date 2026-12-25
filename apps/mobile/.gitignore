@@ -38,4 +38,8 @@ yarn-error.*
 
 # generated native folders
 /ios
-/android
+.bake/
+
+# The Android shell in android/ is kept; its output is not.
+/android/.gradle/
+/android/local.properties
