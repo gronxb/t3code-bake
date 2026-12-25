@@ -252,13 +252,14 @@ it("opens a page chosen while the host pops one with Home still under it", async
 
 it("gives the workspace's stack a place in the first page of the stack that covers all", async () => {
   const state = { key: "stack-1", index: 0, preloadedRoutes: [] };
-  const stack = (name: string, content: ReactNode, presentationEnvelope = false) => (
+  const stack = (name: string, content: ReactNode, envelope = false) => (
     <NativeStackView
       state={{ ...state, routes: [{ key: name, name }] } as any}
       navigation={{}}
       descriptors={{ [name]: { options: {}, render: () => content } as any }}
       describe={() => undefined as never}
-      presentationEnvelope={presentationEnvelope}
+      presentationEnvelope={envelope}
+      workspace={!envelope}
     />
   );
   act(() =>
@@ -277,4 +278,49 @@ it("gives the workspace's stack a place in the first page of the stack that cove
   const places = [...nested.querySelectorAll("[id^=bn-]")].map((place) => place.id);
   expect(nested.textContent).toBe("Home");
   expect(places).toEqual(["bn-screen-0", "bn-tab-stack-1", "bn-root-stack-1"]);
+});
+
+it("draws a stack inside a page without the host's pages, and goes back in it first", async () => {
+  const Inner = createNativeStackNavigator<Record<string, undefined>>();
+  let push: () => void;
+  const First = () => {
+    const { dispatch } = useNavigation();
+    push = () => dispatch(StackActions.push("Second"));
+    return <p id="first" />;
+  };
+  const Sheet = () => (
+    <Inner.Navigator>
+      <Inner.Screen name="First" component={First} />
+      <Inner.Screen name="Second">{() => <p id="second" />}</Inner.Screen>
+    </Inner.Navigator>
+  );
+  navigation = createNavigationContainerRef<Record<string, undefined>>();
+  act(() =>
+    root.render(
+      <BaseNavigationContainer
+        ref={navigation}
+        initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
+          <Stack.Screen name="Sheet" component={Sheet} />
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+  expect(container.querySelectorAll("[id^=bn-tab-]")).toHaveLength(1);
+
+  act(() => push());
+  await settle();
+  expect(container.querySelector("#second")).not.toBeNull();
+  expect(host.pages).toHaveLength(1);
+
+  await host.backKey();
+  expect(container.querySelector("#second")).toBeNull();
+  expect(container.querySelector("#first")).not.toBeNull();
+  expect(routes()).toEqual(["Home", "Sheet"]);
+
+  await host.backKey();
+  expect(routes()).toEqual(["Home"]);
 });
