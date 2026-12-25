@@ -1,10 +1,20 @@
+type PlistValue =
+  | string
+  | boolean
+  | readonly PlistValue[]
+  | { readonly [name: string]: PlistValue };
+
 /**
- * Plain http and ws to a server in the same network, in the debug app of `bake run ios` only. Every
- * other command makes an app that takes https and nothing else.
+ * The app opens `threaddesk://` links in every build. Plain http and ws to a server in the same
+ * network work only in the debug app of `bake run ios`: every other command makes an app that takes
+ * https and nothing else.
  */
-export function iosInfoPlist(
-  argv: readonly string[],
-): Readonly<Record<string, { readonly [name: string]: boolean }>> {
+export function iosInfoPlist(argv: readonly string[]): Readonly<Record<string, PlistValue>> {
   const debug = argv.includes("run") && !argv.includes("--release");
-  return debug ? { NSAppTransportSecurity: { NSAllowsLocalNetworking: true } } : {};
+  return {
+    CFBundleURLTypes: [
+      { CFBundleURLName: "dev.bakenative.threaddesk", CFBundleURLSchemes: ["threaddesk"] },
+    ],
+    ...(debug ? { NSAppTransportSecurity: { NSAllowsLocalNetworking: true } } : {}),
+  };
 }

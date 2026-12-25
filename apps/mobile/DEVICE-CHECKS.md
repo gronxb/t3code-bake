@@ -19,7 +19,8 @@ one of 25 December 2026 had the packaged app at `89f6630696` with the host of 0.
 bake-native `2b1bdc90a1`. It was cut short: "not counted" is a line that was begun and not seen to its end.
 
 "iPhone" is the run of 26 December 2026: a debug build of the app at `ee6b13831e` on the iOS 26.4
-simulator, with bake-native at `2b1bdc90a1`. The link `threaddesk://` was not run: that build declares no scheme.
+simulator, with bake-native at `2b1bdc90a1`. The link `threaddesk://` was not run: that build
+declared no scheme. The app declares it since then, not run yet.
 
 "Android" is the second run of 26 December 2026: a debug build of the app at `c587ff4437` on two
 emulators, Android 14 (API 34) and Android 9 (API 28), driven by touches, one run each. The engine was
