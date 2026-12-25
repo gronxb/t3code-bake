@@ -1,0 +1,163 @@
+import { createRequire } from "node:module";
+import { act, useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import type { MenuAction } from "../../platform/menu";
+
+vi.mock("./AppSymbol", () => ({ SymbolView: () => <i data-icon /> }));
+vi.mock("./AppSymbol.android", () => ({
+  SymbolView: () => <i data-icon />,
+  isAppSymbolName: () => true,
+}));
+vi.mock("../../features/settings/appearance/AppearancePreferencesProvider", () => ({
+  useAppearancePreferences: () => ({ appearance: { baseFontSize: 16 }, themeVariables: {} }),
+}));
+vi.mock("../../features/settings/appearance/useScaledTextRole", () => ({
+  useScaledTextRole: () => ({ fontSize: 14, lineHeight: 20 }),
+}));
+vi.mock("./useControlTheme", () => ({
+  useControlTheme: () => ({ colors: {}, colorScheme: "light", systemColorsActive: true }),
+}));
+vi.mock("./AppText", () => ({
+  AppText: (props: { readonly children?: ReactNode }) => <span>{props.children}</span>,
+}));
+
+vi.mock("../../lib/backHandler", () => ({ useHardwareBack: () => {} }));
+
+// The bundler gives a drawing; Node would run the file.
+createRequire(import.meta.url).extensions[".xml"] = (module) => {
+  module.exports = { viewBox: "0 0 24 24", paths: [] };
+};
+
+const actions: MenuAction[] = [
+  { id: "copy", title: "Copy", image: "doc.on.doc" },
+  {
+    id: "more",
+    title: "More",
+    image: "ellipsis",
+    subactions: [{ id: "deep", title: "Deep", image: "doc.on.doc" }],
+  },
+];
+
+function render(node: ReactNode) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly report: ResizeObserverCallback) {}
+      observe(target: Element) {
+        const contentRect = target.getBoundingClientRect();
+        this.report([{ target, contentRect } as ResizeObserverEntry], this);
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  // jsdom lays nothing out, so the menu always finds itself at the window's corner.
+  Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  document.getAnimations = () => [];
+  Element.prototype.checkVisibility = () => true;
+  const root = document.body.appendChild(document.createElement("div"));
+  act(() => createRoot(root).render(node));
+  const named = (role: string, name: string) =>
+    [...root.querySelectorAll<HTMLElement>(`[role="${role}"], ${role}`)].filter(
+      (node) => (node.getAttribute("aria-label") ?? node.textContent) === name,
+    );
+  return {
+    press: async (node: Element | null | undefined) => {
+      if (!node) throw new Error(`nothing to press in ${root.innerHTML}`);
+      await act(async () => {
+        node.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        // The host tells a layout in a later frame.
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      });
+    },
+    button: (name: string) => named("button", name)[0],
+    item: (name: string) => named("menuitem", name)[0],
+    menus: () => root.querySelectorAll('[role="menu"]').length,
+    /** What covers the page and closes a menu: a button without name and content. */
+    covers: () =>
+      [...root.querySelectorAll("button:not([aria-label])")].filter(
+        (node) => node.childElementCount === 0 && node.textContent === "",
+      ),
+  };
+}
+
+describe.each(["ios", "material"])("the menu of the %s look", (look) => {
+  const load = async () => {
+    vi.resetModules();
+    if (look === "material") vi.doMock("./MenuPopup", () => import("./MenuPopup.android"));
+    else vi.doUnmock("./MenuPopup");
+    const { AndroidAnchoredMenu } = await import("./AndroidAnchoredMenu.android");
+    const { OverlayPortalHost } = await import("./OverlayPortal");
+    const picked: string[] = [];
+    const page = render(
+      <>
+        <AndroidAnchoredMenu
+          actions={actions}
+          accessibilityLabel="Options"
+          onPressAction={({ nativeEvent }) => picked.push(nativeEvent.event)}
+        >
+          <i />
+        </AndroidAnchoredMenu>
+        <OverlayPortalHost />
+      </>,
+    );
+    await page.press(page.button("Options"));
+    expect(page.menus()).toBe(1);
+    return { ...page, picked };
+  };
+
+  it("leaves nothing on the page after a press beside it", async () => {
+    const page = await load();
+    await page.press(page.covers().find((node) => node.closest(".bake-modal")));
+    expect([page.menus(), page.covers().length]).toEqual([0, 0]);
+  });
+
+  it("picks an action once and closes, also when the press lands on the icon", async () => {
+    const page = await load();
+    await page.press(page.item("Copy")?.querySelector("[data-icon]") ?? page.item("Copy"));
+    expect([page.picked, page.menus(), page.covers().length]).toEqual([["copy"], 0, 0]);
+  });
+
+  it("goes one level down for a press on the icon of a submenu", async () => {
+    const page = await load();
+    await page.press(page.item("More")?.querySelector("[data-icon]") ?? page.item("More"));
+    await page.press(page.item("Deep"));
+    expect([page.picked, page.menus()]).toEqual([["deep"], 0]);
+  });
+});
+
+it("runs the action and the menu of a split button once per press", async () => {
+  vi.resetModules();
+  const { SplitButton } = await import("./SplitButton.android");
+  const ran: string[] = [];
+  function Page() {
+    const [count, setCount] = useState(0);
+    return (
+      <SplitButton
+        label={`Send ${count}`}
+        accessibilityLabel="Send"
+        icon="paperplane"
+        menuTitle="Other ways"
+        actions={actions}
+        onPress={() => {
+          ran.push("send");
+          setCount((current) => current + 1);
+        }}
+        onPressAction={(id) => ran.push(id)}
+      />
+    );
+  }
+  const page = render(<Page />);
+  await page.press(page.button("Send")?.querySelector("[data-icon]"));
+  expect(ran).toEqual(["send"]);
+  await page.press(page.button("Other ways"));
+  expect(page.menus()).toBe(1);
+  await page.press(page.item("Copy"));
+  expect([ran, page.menus()]).toEqual([["send", "copy"], 0]);
+  await page.press(page.button("Other ways"));
+  await page.press(page.covers().find((node) => node.closest(".bake-modal")));
+  expect(page.menus()).toBe(0);
+});

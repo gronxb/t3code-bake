@@ -527,21 +527,26 @@ export const DropdownMenu = Object.assign(
       readonly expanded: boolean;
       readonly onDismissRequest: () => void;
       readonly color?: Color;
+      /** The frame in the window to open beside, in place of the one of a `Trigger`. */
+      readonly anchor?: Anchor;
     },
   ) {
     const anchorRef = useRef<ViewRef | null>(null);
-    const [anchor, setAnchor] = useState<Anchor | null>(null);
+    const [measured, setMeasured] = useState<Anchor | null>(null);
+    const anchor = props.anchor ?? measured;
     const window = useWindowDimensions();
     const measure = () =>
       anchorRef.current?.measureInWindow((x, y, width, height) =>
-        setAnchor({ x, y, width, height }),
+        setMeasured({ x, y, width, height }),
       );
-    if (!props.expanded && anchor !== null) setAnchor(null);
+    if (!props.expanded && measured !== null) setMeasured(null);
     return (
       <>
-        <View ref={anchorRef} onLayout={props.expanded ? measure : undefined}>
-          {slot(props.children, Trigger)}
-        </View>
+        {props.anchor ? null : (
+          <View ref={anchorRef} onLayout={props.expanded ? measure : undefined}>
+            {slot(props.children, Trigger)}
+          </View>
+        )}
         {props.expanded ? (
           <Modal transparent visible onRequestClose={props.onDismissRequest} onShow={measure}>
             <Pressable

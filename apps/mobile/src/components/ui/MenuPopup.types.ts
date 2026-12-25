@@ -2,6 +2,7 @@ import type { MenuAction } from "../../platform/menu";
 
 export interface MenuPopupProps {
   readonly menuWidth: number;
+  /** The trigger's frame in the window. */
   readonly anchor: {
     readonly x: number;
     readonly y: number;

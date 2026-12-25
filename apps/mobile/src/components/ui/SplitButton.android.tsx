@@ -18,7 +18,7 @@ import {
   size,
 } from "../../platform/compose-modifiers";
 import { useState } from "react";
-import { Pressable } from "../../platform/views";
+import { View } from "../../platform/views";
 
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
 import { SymbolView } from "./AppSymbol";
@@ -63,12 +63,9 @@ export function SplitButton(props: SplitButtonProps) {
         </>
       ) : props.icon ? (
         <>
-          {/* The glyph host consumes touches, so it runs the action itself. */}
+          {/* No press of its own: one on the icon goes up to the button, as a click does. */}
           <RNHostView matchContents modifiers={[size(mediumIconSize, mediumIconSize)]}>
-            <Pressable
-              accessible={false}
-              disabled={!enabled}
-              onPress={props.onPress}
+            <View
               importantForAccessibility="no-hide-descendants"
               style={{ width: mediumIconSize, height: mediumIconSize }}
             >
@@ -77,7 +74,7 @@ export function SplitButton(props: SplitButtonProps) {
                 size={mediumIconSize}
                 tintColor={enabled ? buttonColors.contentColor : buttonColors.disabledContentColor}
               />
-            </Pressable>
+            </View>
           </RNHostView>
           <Box modifiers={[size(8 * scale, 1)]} />
         </>
@@ -107,43 +104,44 @@ export function SplitButton(props: SplitButtonProps) {
           </SplitButtonLeadingButton>
         </SplitButtonLayout.LeadingButton>
         <SplitButtonLayout.TrailingButton>
-          <SplitButtonTrailingButton
-            checked={expanded}
-            onCheckedChange={setExpanded}
-            enabled={menuEnabled}
-            colors={trailingColors}
-            modifiers={[
-              defaultMinSize({ minWidth: 48, minHeight: 48 }),
-              semantics({ contentDescription: props.menuTitle }),
-            ]}
+          {/* The menu is not inside the button: a press in it would go up and open it again. */}
+          <DropdownMenu
+            expanded={expanded && menuEnabled}
+            onDismissRequest={() => setExpanded(false)}
+            color={colors["--color-card-alt"]}
           >
-            <DropdownMenu
-              expanded={expanded && menuEnabled}
-              onDismissRequest={() => setExpanded(false)}
-              color={colors["--color-card-alt"]}
-            >
-              <DropdownMenu.Trigger>
+            <DropdownMenu.Trigger>
+              <SplitButtonTrailingButton
+                checked={expanded}
+                onCheckedChange={setExpanded}
+                enabled={menuEnabled}
+                colors={trailingColors}
+                modifiers={[
+                  defaultMinSize({ minWidth: 48, minHeight: 48 }),
+                  semantics({ contentDescription: props.menuTitle }),
+                ]}
+              >
                 <Icon
                   source={require("../../../assets/icons/chevron-down.xml")}
                   size={iconSize}
                   modifiers={[rotate(expanded ? 180 : 0)]}
                 />
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Items>
-                <MenuPopupItems
-                  menuWidth={menuWidth}
-                  actions={props.actions}
-                  title={props.menuTitle}
-                  parent={null}
-                  onPress={(action) => {
-                    setExpanded(false);
-                    if (action.id !== undefined) props.onPressAction(action.id);
-                  }}
-                  onBack={() => {}}
-                />
-              </DropdownMenu.Items>
-            </DropdownMenu>
-          </SplitButtonTrailingButton>
+              </SplitButtonTrailingButton>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Items>
+              <MenuPopupItems
+                menuWidth={menuWidth}
+                actions={props.actions}
+                title={props.menuTitle}
+                parent={null}
+                onPress={(action) => {
+                  setExpanded(false);
+                  if (action.id !== undefined) props.onPressAction(action.id);
+                }}
+                onBack={() => {}}
+              />
+            </DropdownMenu.Items>
+          </DropdownMenu>
         </SplitButtonLayout.TrailingButton>
       </SplitButtonLayout>
     </NativeThemeHost>

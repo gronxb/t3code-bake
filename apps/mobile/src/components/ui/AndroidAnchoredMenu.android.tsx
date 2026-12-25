@@ -246,17 +246,17 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
     }
   };
 
-  // The native popup is hosted on the trigger, so Compose re-places it whenever the trigger moves,
-  // as a composer does when the keyboard rises or hides just after opening.
+  // The popup stands beside the trigger, never inside it: a press goes up as a click does, also out
+  // of a modal, so inside the trigger every press in the menu would open the menu again.
   const nativePopup =
-    local === null || anchor === null || anchor.keyboardWasVisible ? null : (
+    local === null || overlay === null || anchor === null || anchor.keyboardWasVisible ? null : (
       <MenuPopup
-        // Compose aligns to the trigger's start if it fits; hinge-safe triggers keep menus on their side.
+        // The menu aligns to the trigger's start if it fits; hinge-safe triggers keep menus on their side.
         anchor={{
-          x: windowHinge ? left - local.x : 0,
-          y: 0,
-          width: windowHinge ? menuWidth : local.width,
-          height: local.height,
+          x: windowHinge ? left + overlay.x : anchor.x,
+          y: anchor.y,
+          width: windowHinge ? menuWidth : anchor.width,
+          height: anchor.height,
         }}
         menuWidth={menuWidth}
         actions={levelActions}
@@ -286,7 +286,6 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
           style={props.style}
         >
           {props.children(open)}
-          {nativePopup}
         </View>
       ) : (
         <Pressable
@@ -309,9 +308,9 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
           >
             {stripTriggerAccessibility(props.children)}
           </View>
-          {nativePopup}
         </Pressable>
       )}
+      {nativePopup}
       {anchor === null ? null : (
         <OverlayPortal>
           <View
