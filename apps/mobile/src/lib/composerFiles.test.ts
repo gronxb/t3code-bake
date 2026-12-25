@@ -89,9 +89,9 @@ vi.mock("../platform/file-system", () => {
   };
 });
 
-vi.mock("../platform/absent/pickers", () => ({ launchImageLibraryAsync: mocks.pickMedia }));
-vi.mock("../platform/absent/pickers", () => ({ getDocumentAsync: mocks.pickFile }));
 vi.mock("../platform/absent/pickers", () => ({
+  launchImageLibraryAsync: mocks.pickMedia,
+  getDocumentAsync: mocks.pickFile,
   SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
   ImageManipulator: { manipulate: mocks.manipulate },
 }));

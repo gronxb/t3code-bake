@@ -2,7 +2,6 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import * as NodeModule from "node:module";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { workspaceDetailRouter } from "../layout/workspace/workspace-detail-selection";
 import type { NavigationState } from "@react-navigation/core";
@@ -41,16 +40,8 @@ const state = vi.hoisted(() => ({
   environments: [{ environmentId: "environment", environmentLabel: "Environment" }],
 }));
 
-function loadRouters() {
-  const requireNavigation = NodeModule.createRequire(
-    NodeModule.createRequire(import.meta.url).resolve("@react-navigation/native/package.json"),
-  );
-  return requireNavigation("@react-navigation/routers") as {
-    StackRouter: typeof import("@react-navigation/core").StackRouter;
-    StackActions: typeof import("@react-navigation/core").StackActions;
-    CommonActions: typeof import("@react-navigation/core").CommonActions;
-  };
-}
+const { StackRouter, StackActions, CommonActions } =
+  await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
 
 vi.mock("../layout/workspace/useSelectWorkspaceDetail", async () => {
   const { selectWorkspaceDetail } = await import("../layout/workspace/workspace-detail-selection");
@@ -292,7 +283,6 @@ function mountProjectFlow(
   withPullRequest = false,
   screenName = "AddProjectLocal",
 ) {
-  const { StackRouter, StackActions, CommonActions } = loadRouters();
   const base = StackRouter({});
   const router = { ...base, ...workspaceDetailRouter(base) };
   const options = {

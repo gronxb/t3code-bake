@@ -14,9 +14,6 @@ import { restoreCloudComposerDrafts } from "../../state/use-composer-drafts";
 vi.mock("../../platform/absent/clerk", () => ({
   ClerkProvider: vi.fn(),
   useAuth: vi.fn(),
-}));
-
-vi.mock("../../platform/absent/clerk", () => ({
   tokenCache: {},
 }));
 

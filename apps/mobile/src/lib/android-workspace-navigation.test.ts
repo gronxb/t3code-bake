@@ -1,4 +1,4 @@
-import * as NodeModule from "node:module";
+import { CommonActions, StackActions, StackRouter } from "@react-navigation/core";
 import { describe, expect, it } from "vite-plus/test";
 import {
   androidWorkspaceTabNavigationState,
@@ -7,18 +7,6 @@ import {
 import { linkedThreadStep, returnToAndroidWorkspaceList } from "./android-workspace-navigation";
 import type { RootStackResetAction } from "./root-stack-reset";
 
-const require = NodeModule.createRequire(import.meta.url);
-const nativePackage = require.resolve("@react-navigation/native/package.json");
-const requireFromNative = NodeModule.createRequire(nativePackage);
-const corePackage = requireFromNative.resolve("@react-navigation/core/package.json");
-const requireFromCore = NodeModule.createRequire(corePackage);
-const { CommonActions, StackActions, StackRouter } = requireFromCore(
-  "@react-navigation/routers",
-) as {
-  readonly CommonActions: typeof import("@react-navigation/core").CommonActions;
-  readonly StackActions: typeof import("@react-navigation/core").StackActions;
-  readonly StackRouter: typeof import("@react-navigation/core").StackRouter;
-};
 const router = StackRouter({});
 const options = {
   routeNames: [

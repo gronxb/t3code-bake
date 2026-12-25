@@ -6,6 +6,7 @@ vi.mock("../../platform/views", () => ({
   View: (props: { readonly children?: ReactNode }) => <div>{props.children}</div>,
 }));
 vi.mock("@bake-native/react", () => ({
+  Platform: { OS: "android" },
   Keyboard: { dismiss: () => {} },
   BackHandler: { addEventListener: () => ({ remove: () => {} }) },
 }));

@@ -246,6 +246,8 @@ vi.mock("../native/SelectableMarkdownText", () => ({
   },
 }));
 vi.mock("../platform/list", () => ({
+  useViewabilityAmount: (callback: (token: { sizeVisible: number }) => void) =>
+    useEffect(() => callback({ sizeVisible: 1 }), [callback]),
   KeyboardAwareLegendList: (props: {
     data: ThreadFeedEntry[];
     renderItem(info: { item: ThreadFeedEntry; index: number }): ReactNode;
@@ -259,10 +261,6 @@ vi.mock("../platform/keyboard", () => ({
 }));
 vi.mock("../platform/absent/nitro", () => ({
   NitroModules: { hasHybridObject: () => false },
-}));
-vi.mock("../platform/list", () => ({
-  useViewabilityAmount: (callback: (token: { sizeVisible: number }) => void) =>
-    useEffect(() => callback({ sizeVisible: 1 }), [callback]),
 }));
 vi.mock("../platform/reanimated", () => {
   const transition = { delay: () => transition, duration: () => transition };
@@ -279,6 +277,7 @@ vi.mock("../platform/safe-area", () => ({
 vi.mock("../platform/haptics", () => ({ selectionAsync: async () => {} }));
 vi.mock("../platform/image", () => ({ Image: () => null }));
 vi.mock("../platform/fetch", () => ({}));
+vi.mock("../platform/share", () => ({}));
 vi.mock("../platform/svg", () => ({}));
 vi.mock("../platform/uniwind", () => ({}));
 vi.mock("../components/ui/Dialog", () => ({}));
@@ -368,7 +367,7 @@ vi.mock("../features/layout/AdaptiveWorkspaceLayout", () => ({
 vi.mock("../features/threads/thread-workflow-opening", () => ({ useWorkflowOpening: () => null }));
 vi.mock("../features/threads/useFileChipShare", () => ({ useFileChipShare: () => vi.fn() }));
 vi.mock("../features/threads/ZoomableImagePressable", async () => {
-  const { Pressable } = await import("../platform/react-native-gaps");
+  const { Pressable } = await import("../platform/views");
   return { ZoomableImagePressable: Pressable };
 });
 vi.mock("../features/review/ReviewCommentCard", () => ({ useReviewCommentColors: () => ({}) }));

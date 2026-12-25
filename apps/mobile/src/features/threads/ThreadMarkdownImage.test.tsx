@@ -94,8 +94,11 @@ vi.mock("../../platform/image", () => ({
 }));
 vi.mock("../../platform/fetch", () => ({ fetch: vi.fn() }));
 vi.mock("../../platform/svg", () => ({ parse: vi.fn(), SvgAst: () => null }));
-// The published build of the CSS middleware requires React Native itself; its source runs on the mocks.
-vi.mock("../../platform/svg-css", () => vi.importActual("react-native-svg/src/css/css.tsx"));
+vi.mock("../../platform/svg-css", () => ({
+  inlineStyles: () => {
+    throw new Error("The stylesheet cannot be applied.");
+  },
+}));
 vi.mock("../../components/ui/AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => <span>{children}</span>,

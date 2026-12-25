@@ -21,15 +21,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@react-navigation/core", async () => {
-  const { createRequire } = await import("node:module");
-  const { realpathSync } = await import("node:fs");
-  const require = createRequire(import.meta.url);
-  const nativeRequire = createRequire(
-    realpathSync(require.resolve("@react-navigation/native/package.json")),
-  );
-  // Use the shipped focus hook without importing the React Native view layer.
-  const { NavigationContext, useFocusEffect }: typeof import("@react-navigation/core") =
-    nativeRequire("@react-navigation/core");
+  const { NavigationContext, useFocusEffect } =
+    await vi.importActual<typeof import("@react-navigation/core")>("@react-navigation/core");
   return { NavigationContext, useFocusEffect };
 });
 vi.mock("@effect/atom-react", () => ({

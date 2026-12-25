@@ -37,7 +37,7 @@ vi.mock("../../platform/views", () => ({
     </button>
   ),
 }));
-vi.mock("@bake-native/react", () => ({ Alert: { alert: mocks.alert } }));
+vi.mock("@bake-native/react", () => ({ Platform: { OS: "ios" }, Alert: { alert: mocks.alert } }));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: () => AsyncResult.success({}),
   useAtomSet: () => () => {},
