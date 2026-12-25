@@ -276,7 +276,8 @@ export function PageBar(props: {
     <HeaderItemsWidthContext value={barItemsWidth(bar)}>
       <View
         className={cn("bg-sheet-solid", bar.hasLine && "border-b border-header-border")}
-        style={{ paddingTop: props.topInset, backgroundColor: props.backgroundColor }}
+        // Over the page, so that it does not cut off the shadow of the glass.
+        style={{ paddingTop: props.topInset, backgroundColor: props.backgroundColor, zIndex: 1 }}
       >
         <View
           className="flex-row items-center"

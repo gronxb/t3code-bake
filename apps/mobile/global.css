@@ -76,6 +76,11 @@
   align-content: flex-start;
 }
 
+/* Texts are painted in their place among positioned boxes, not below all of them. */
+:where(.box > .run) {
+  position: relative;
+}
+
 :where(.box, .run) {
   flex-shrink: 0;
   min-width: 0;
