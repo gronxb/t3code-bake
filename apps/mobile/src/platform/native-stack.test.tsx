@@ -28,7 +28,7 @@ vi.mock("../native/PageFrame", () => ({
 }));
 
 import { useHeldState } from "./held-page";
-import { createNativeStackNavigator } from "./native-stack";
+import { createNativeStackNavigator, NativeStackView } from "./native-stack";
 import type { NativeStackNavigationOptions } from "./native-stack-types";
 
 const hostEvent = (name: string, payload: string) => {
@@ -56,6 +56,11 @@ const host = {
     }
     return true;
   },
+  // The stack without an id, which has the whole window.
+  push: (key: string, template: string) => host.stack("", "push", { key, template }),
+  replace: (key: string, template: string) => host.stack("", "replace", { key, template }),
+  pop: () => host.stack("", "pop", { key: "", template: "" }),
+  reset: () => host.stack("", "reset", { key: "", template: "" }),
   remove() {
     const page = host.pages.pop();
     if (page) hostEvent("BakeNativeScreen.popped", page.id);
@@ -243,4 +248,33 @@ it("opens a page chosen while the host pops one with Home still under it", async
   expect(routes()).toEqual(["Home"]);
   expect(host.pages).toHaveLength(0);
   expect(container.querySelector("#home")).not.toBeNull();
+});
+
+it("gives the workspace's stack a place in the first page of the stack that covers all", async () => {
+  const state = { key: "stack-1", index: 0, preloadedRoutes: [] };
+  const stack = (name: string, content: ReactNode, presentationEnvelope = false) => (
+    <NativeStackView
+      state={{ ...state, routes: [{ key: name, name }] } as any}
+      navigation={{}}
+      descriptors={{ [name]: { options: {}, render: () => content } as any }}
+      describe={() => undefined as never}
+      presentationEnvelope={presentationEnvelope}
+    />
+  );
+  act(() =>
+    root.render(
+      <BaseNavigationContainer>
+        <Stack.Navigator>
+          <Stack.Screen name="Host">
+            {() => <div id="nested">{stack("workspace", stack("home", "Home"), true)}</div>}
+          </Stack.Screen>
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+  const nested = container.querySelector("#nested")!;
+  const places = [...nested.querySelectorAll("[id^=bn-]")].map((place) => place.id);
+  expect(nested.textContent).toBe("Home");
+  expect(places).toEqual(["bn-screen-0", "bn-tab-stack-1", "bn-root-stack-1"]);
 });

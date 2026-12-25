@@ -91,6 +91,7 @@ export function NativeStackView({
   navigation,
   descriptors,
   describe,
+  presentationEnvelope = false,
 }: NativeStackViewProps) {
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
@@ -129,7 +130,11 @@ export function NativeStackView({
 
   return (
     <ScreenStack
-      stackId={state.key}
+      // The workspace's stack lies in the first page of the stack that presents over it, and both
+      // draw routes of one navigator. The host takes a stack with an id for a tab: one id for both
+      // makes a push replace that first page, and of two tabs only one hears the back key. So the
+      // stack that covers all has none.
+      stackId={presentationEnvelope ? undefined : state.key}
       screens={screens}
       renderScreen={({ route, hold }) => {
         const descriptor = descriptorOf(route);
