@@ -6,10 +6,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
-vi.mock("@bake-native/react", async (original) => ({
-  ...(await original<object>()),
-  Alert: { alert: vi.fn() },
-}));
+vi.mock("../../components/ui/Dialog", () => ({ alert: vi.fn() }));
 vi.mock("../../state/orchestration", () => ({ orchestrationEnvironment: {} }));
 vi.mock("../../state/projects", () => ({ environmentProjects: {} }));
 vi.mock("../../state/threads", async () => {

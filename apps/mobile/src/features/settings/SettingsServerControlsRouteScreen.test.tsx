@@ -19,10 +19,9 @@ const { Children, mocks } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../platform/views", () => ({
+vi.mock("../../platform/views", async (original) => ({
+  ...(await original<object>()),
   View: Children,
-  Text: Children,
-  ScrollView: Children,
   Pressable: ({
     children,
     disabled,
@@ -39,7 +38,13 @@ vi.mock("../../platform/views", () => ({
     </button>
   ),
 }));
-vi.mock("@bake-native/react", () => ({ Platform: { OS: "ios" }, Alert: { alert: mocks.alert } }));
+vi.mock("@bake-native/react", async (original) => ({
+  ...(await original<object>()),
+  Platform: { OS: "ios" },
+  Alert: { alert: mocks.alert },
+}));
+vi.mock("../../platform/device", () => ({}));
+vi.mock("../../platform/secure-store", () => ({}));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: () => AsyncResult.success({}),
   useAtomSet: () => () => {},
