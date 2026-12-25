@@ -59,7 +59,7 @@ export function useHtmlRenderTheme() {
   });
 }
 
-function postTheme(view: WebView<object> | null, theme: HtmlRenderTheme) {
+function postTheme(view: WebView | null, theme: HtmlRenderTheme) {
   view?.injectJavaScript(
     `window.postMessage(${JSON.stringify(htmlRenderThemeMessage(theme))}, "*"); true;`,
   );
@@ -129,7 +129,7 @@ export function HtmlRenderWebView(props: {
   const [loaded, setLoaded] = useState(false);
   const [overflow, setOverflow] = useState(NO_OVERFLOW);
   const [preview, setPreview] = useState<FilePreviewSource | null>(null);
-  const webView = useRef<WebView<object>>(null);
+  const webView = useRef<WebView>(null);
   const crashes = useRef(0);
   const shownTheme = useRef<HtmlRenderTheme | null>(null);
   const source = { uri: props.uri + htmlRenderThemeFragment(initialTheme) };
@@ -167,7 +167,7 @@ export function HtmlRenderWebView(props: {
             }
       }
     >
-      <WebView<object>
+      <WebView
         key={generation}
         ref={webView}
         source={source}

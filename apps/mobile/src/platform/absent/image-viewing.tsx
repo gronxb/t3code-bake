@@ -7,13 +7,19 @@ import { Modal } from "../views";
 
 /** One picture over the whole window. Zooming with two fingers and swiping on are missing. */
 export default function ImageViewing(props: {
-  readonly images: ReadonlyArray<{ readonly uri?: string; readonly headers?: Record<string, string> }>;
+  readonly images: ReadonlyArray<{
+    readonly uri?: string;
+    readonly headers?: Record<string, string>;
+  }>;
   readonly imageIndex: number;
   readonly visible: boolean;
   readonly onRequestClose: () => void;
   readonly HeaderComponent?: ComponentType<{ imageIndex: number }>;
   readonly FooterComponent?: ComponentType<{ imageIndex: number }>;
-  readonly [prop: string]: any;
+  readonly presentationStyle?: "fullScreen" | "overFullScreen";
+  readonly swipeToCloseEnabled?: boolean;
+  readonly doubleTapToZoomEnabled?: boolean;
+  readonly onImageIndexChange?: (index: number) => void;
 }) {
   const window = useWindowDimensions();
   if (!props.visible) return null;
@@ -23,7 +29,7 @@ export default function ImageViewing(props: {
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#000000" }}>
         <Pressable accessible={false} style={{ flex: 1 }} onPress={props.onRequestClose}>
           <Image
-            source={props.images[imageIndex] as any}
+            source={props.images[imageIndex] ?? null}
             contentFit="contain"
             style={{ width: window.width, height: window.height }}
           />

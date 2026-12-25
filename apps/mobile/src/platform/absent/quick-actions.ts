@@ -5,7 +5,7 @@ export interface Action {
   readonly title: string;
   readonly subtitle?: string | null;
   readonly icon?: string | null;
-  readonly params?: Record<string, any> | null;
+  readonly params?: Record<string, unknown> | null;
 }
 export const initial: Action | undefined = undefined as Action | undefined;
 export const addListener = (_listener: (action: Action) => void) => NO_SUBSCRIPTION;

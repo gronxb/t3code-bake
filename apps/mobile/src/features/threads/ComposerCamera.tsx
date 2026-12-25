@@ -13,6 +13,7 @@ import { KeyboardController } from "../../platform/keyboard";
 import { CameraPanel } from "../../components/ui/CameraPanel";
 import * as Dialog from "../../components/ui/Dialog";
 import { removeTemporaryCapture } from "../../lib/composerImages";
+import { TouchTrack } from "../../lib/touchTrack";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 
 type Capture = {
@@ -171,6 +172,7 @@ function ComposerCamera({ request }: { request: Capture }) {
   const camera = useRef<CameraView>(null);
   const requestingMicrophone = useRef(false);
   const touch = useRef<{ id: number; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const [touches] = useState(() => new TouchTrack());
   const previewRatio = useRef(0);
   const [facing, setFacing] = useState<CameraType>("back");
   const [phase, dispatch] = useReducer(transition, "starting");
@@ -359,36 +361,36 @@ function ComposerCamera({ request }: { request: Capture }) {
           phase === "stopping" ||
           phase === "cancelOpening"
         }
-        onTouchStart={({ nativeEvent }) => {
-          if (!canRecord || nativeEvent.touches.length !== 1) return;
+        onPointerDown={({ pointerId: id }) => {
+          touches.down(id);
+          if (!canRecord || touches.count !== 1) return;
           if (phase === "recording") {
-            touch.current = { id: nativeEvent.identifier };
+            touch.current = { id };
             return;
           }
           if (phase !== "ready") return;
           // Pressable cancels a long press after 10 points of movement, even inside the shutter.
-          const id = nativeEvent.identifier;
           const timer = setTimeout(() => {
             touch.current = { id };
             dispatch("hold");
           }, 400);
           touch.current = { id, timer };
         }}
-        onTouchMove={({ nativeEvent }) => {
+        onPointerMove={(event) => {
           const press = touch.current;
-          if (press?.timer === undefined) return;
-          const point = nativeEvent.touches.find((item) => item.identifier === press.id);
-          if (!point) return;
-          const { locationX: x, locationY: y } = point;
+          if (press?.timer === undefined || event.pointerId !== press.id) return;
+          const { left, top } = event.currentTarget.getBoundingClientRect();
+          const x = event.clientX - left;
+          const y = event.clientY - top;
           if (x < 0 || y < 0 || x >= 80 || y >= 80) {
             clearTimeout(press.timer);
             touch.current = null;
           }
         }}
-        onTouchEnd={({ nativeEvent }) => {
+        onPointerUp={({ pointerId }) => {
+          touches.up(pointerId, performance.now());
           const press = touch.current;
-          if (!press || !nativeEvent.changedTouches.some((item) => item.identifier === press.id))
-            return;
+          if (press?.id !== pointerId) return;
           touch.current = null;
           if (press.timer !== undefined) {
             clearTimeout(press.timer);
@@ -397,16 +399,17 @@ function ComposerCamera({ request }: { request: Capture }) {
             dispatch("release");
           }
         }}
-        onTouchCancel={() => {
+        onPointerCancel={({ pointerId }) => {
+          touches.up(pointerId, performance.now());
           const press = touch.current;
           touch.current = null;
           clearTimeout(press?.timer);
           if (press && press.timer === undefined && video) close();
           else dispatch("release");
         }}
-        onPress={({ nativeEvent }) => {
-          // Accessibility activation has no touches. A second finger must not extend a hold.
-          if (canRecord && "touches" in nativeEvent) return;
+        onPress={() => {
+          // The finger's own events took the photo; only a screen reader presses without one.
+          if (canRecord && touches.isTouch(performance.now())) return;
           if (recording) dispatch("release");
           else void shoot();
         }}

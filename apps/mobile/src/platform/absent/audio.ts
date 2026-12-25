@@ -1,12 +1,12 @@
-// Sound and recording are not in this version: a recorder refuses, a player stays silent.
-import { absent, DENIED, NO_SUBSCRIPTION } from "./errors";
+// Sound and recording are not in this version: a recorder refuses, a player reports an error.
+import { absent, DENIED, NO_SUBSCRIPTION, NotInThisVersionError } from "./errors";
 
 export interface RecordingOptions {
   readonly extension: string;
   readonly sampleRate: number;
   readonly numberOfChannels: number;
   readonly bitRate: number;
-  readonly [option: string]: unknown;
+  readonly isMeteringEnabled?: boolean;
 }
 export interface RecorderState {
   readonly canRecord: boolean;
@@ -22,6 +22,12 @@ export interface RecordingStatus {
   readonly hasError: boolean;
   readonly error: string | null;
   readonly url: string | null;
+  readonly mediaServicesDidReset?: boolean;
+}
+export interface RecordingInput {
+  readonly uid: string;
+  readonly name: string;
+  readonly type: string;
 }
 export interface AudioStatus {
   readonly playing: boolean;
@@ -32,6 +38,8 @@ export interface AudioStatus {
   readonly playbackState: string;
   readonly isBuffering: boolean;
   readonly reasonForWaitingToPlay: string;
+  readonly timeControlStatus: string;
+  readonly error: string | null;
 }
 const SILENT: AudioStatus = {
   playing: false,
@@ -42,6 +50,8 @@ const SILENT: AudioStatus = {
   playbackState: "failed",
   isBuffering: false,
   reasonForWaitingToPlay: "",
+  timeControlStatus: "paused",
+  error: new NotInThisVersionError("Sound").message,
 };
 
 class AudioRecorder {
@@ -50,8 +60,10 @@ class AudioRecorder {
   readonly currentTime = 0;
   readonly isRecording = false;
   constructor(readonly options: RecordingOptions) {}
-  prepareToRecordAsync = absent("Voice recording");
-  record(_options?: unknown): void {}
+  prepareToRecordAsync: () => Promise<void> = absent("Voice recording");
+  record(_options?: unknown): void {
+    throw new NotInThisVersionError("Voice recording");
+  }
   pause(): void {}
   stop = async (): Promise<void> => {};
   release(): void {}
@@ -64,7 +76,11 @@ class AudioRecorder {
       url: null,
     };
   }
-  addListener(_name: string, _listener: (status: RecordingStatus) => void) {
+  getAvailableInputs(): ReadonlyArray<RecordingInput> {
+    return [];
+  }
+  setInput: (uid: string) => Promise<void> = absent("Choosing a microphone");
+  addListener(_name: "recordingStatusUpdate", _listener: (status: RecordingStatus) => void) {
     return NO_SUBSCRIPTION;
   }
 }
@@ -81,9 +97,10 @@ export class AudioPlayer {
   readonly duration = 0;
   readonly playing = false;
   readonly isLoaded = false;
+  readonly playbackRate: number = 1;
   readonly currentStatus = SILENT;
   play(): void {}
-  pause(): void {}
+  pause(_deactivateSession?: boolean): void {}
   remove(): void {}
   release(): void {}
   replace(_source: unknown): void {}
@@ -91,8 +108,17 @@ export class AudioPlayer {
   setPlaybackRate(_rate: number, _pitch?: string): void {}
   setActiveForLockScreen(..._arguments: ReadonlyArray<unknown>): void {}
   clearLockScreenControls(): void {}
-  addListener(_name: string, _listener: (status: AudioStatus) => void) {
-    return NO_SUBSCRIPTION;
+  /** Tells the error once, so nobody waits for the end of a sound that never starts. */
+  addListener(_name: "playbackStatusUpdate", listener: (status: AudioStatus) => void) {
+    let subscribed = true;
+    queueMicrotask(() => {
+      if (subscribed) listener(SILENT);
+    });
+    return {
+      remove() {
+        subscribed = false;
+      },
+    };
   }
 }
 export const createAudioPlayer = (_source?: unknown, _options?: unknown) => new AudioPlayer();
@@ -109,6 +135,5 @@ export const RecordingPresets = {
     bitRate: 128_000,
     android: {},
     ios: {},
-    web: {},
-  } as RecordingOptions,
+  },
 };

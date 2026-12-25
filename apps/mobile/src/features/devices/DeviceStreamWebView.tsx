@@ -118,7 +118,7 @@ function DeviceStreamDocumentView({
   readonly onRecoverProcess: () => boolean;
 }) {
   const m = useMessages();
-  const webView = useRef<WebView<object>>(null);
+  const webView = useRef<WebView>(null);
   const gt = useGT();
   const active = useRef(false);
   const failed = useRef(false);
@@ -184,7 +184,7 @@ function DeviceStreamDocumentView({
   };
   return (
     <View className="flex-1" style={{ backgroundColor: background }}>
-      <WebView<object>
+      <WebView
         ref={webView}
         source={source}
         originWhitelist={["*"]}

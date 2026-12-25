@@ -283,7 +283,7 @@ export function ThreadMcpApp(props: {
   const currentHost = useRef<{ id: string; host: McpAppHost } | null>(null);
 
   // Each keyed WebView owns its document host and reads changing context through `latest`.
-  const attachWebView = useStableCallback((view: WebView<object> | null) => {
+  const attachWebView = useStableCallback((view: WebView | null) => {
     if (view === null) return;
     const requireCurrentDocument = () => {
       if (currentHost.current?.host !== documentHost) {
@@ -631,7 +631,7 @@ export function ThreadMcpApp(props: {
           </Text>
         </View>
       ) : source !== null && !crashed ? (
-        <WebView<object>
+        <WebView
           key={documentIdentity.id}
           ref={attachWebView}
           onContentProcessDidTerminate={restart}

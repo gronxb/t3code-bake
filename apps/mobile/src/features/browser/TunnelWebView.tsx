@@ -34,7 +34,7 @@ const PreviewTunnel = requireNativeModule<{
 }>("T3PreviewTunnel");
 
 const NativeTunnelWebView = requireNativeView<
-  ViewProps & {
+  Omit<ViewProps, "ref"> & {
     readonly ref?: Ref<TunnelWebViewRef>;
     readonly environmentId: string;
     readonly url: string;
@@ -65,7 +65,7 @@ export function TunnelWebView({
   onAccess,
   topInset,
   ...props
-}: ViewProps & {
+}: Omit<ViewProps, "ref"> & {
   readonly environmentId: EnvironmentId;
   readonly url: string;
   readonly ref?: Ref<TunnelWebViewRef>;
@@ -97,7 +97,8 @@ export function TunnelWebView({
   // Styling goes on a plain View: a native view from `requireNativeView` ignores className.
   return (
     <View {...props}>
-      <Dynamic as={NativeTunnelWebView}
+      <Dynamic
+        as={NativeTunnelWebView}
         style={StyleSheet.absoluteFill}
         ref={ref}
         environmentId={environmentId}

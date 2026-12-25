@@ -11,9 +11,9 @@ export const absent =
   };
 export const NO_SUBSCRIPTION = { remove(): void {} };
 /** The answer of a permission that nobody can give here, so no screen asks for it again. */
-export const DENIED = {
-  status: "denied",
-  granted: false,
-  canAskAgain: false,
-  expires: "never",
-} as const;
+export const DENIED: {
+  readonly status: "denied" | "granted" | "undetermined";
+  readonly granted: boolean;
+  readonly canAskAgain: boolean;
+  readonly expires: "never" | number;
+} = { status: "denied", granted: false, canAskAgain: false, expires: "never" };
