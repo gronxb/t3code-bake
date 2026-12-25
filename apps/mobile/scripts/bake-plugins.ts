@@ -1,3 +1,4 @@
+import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
@@ -174,13 +175,33 @@ export const platformVariants = {
  * React Compiler, as in upstream's build: some of its components count on the compiler to keep a
  * value between renders. GT's plugins run first, because the compiler skips a component that holds
  * a tagged template with a value in it. Types and JSX stay for the bundler.
+ *
+ * It takes minutes for the whole app, so each result is kept under a hash of what it depends on.
  */
+const compiled = `${app}/node_modules/.cache/compiled`;
+const compilerVersions = [
+  "@babel/core",
+  "@generaltranslation/compiler",
+  "babel-plugin-react-compiler",
+]
+  .map(
+    (name) =>
+      JSON.parse(NodeFS.readFileSync(`${app}/node_modules/${name}/package.json`, "utf8")).version,
+  )
+  .join();
+
 export const compiler = {
   name: "app-react-compiler",
   enforce: "pre" as const,
   async transform(code: string, id: string) {
     const file = ownFile(id);
     if (file === undefined || !/\.tsx?$/.test(file) || file.endsWith(".generated.ts")) return;
+    const key = NodeCrypto.createHash("sha256")
+      .update([compilerVersions, file.slice(app.length), code].join("\0"))
+      .digest("hex");
+    const kept = `${compiled}/${key}.json`;
+    const found = await NodeFS.promises.readFile(kept, "utf8").catch(() => null);
+    if (found !== null) return JSON.parse(found) as { code: string; map: null };
     const result = await transformAsync(code, {
       filename: file,
       babelrc: false,
@@ -189,26 +210,14 @@ export const compiler = {
       parserOpts: { plugins: file.endsWith("x") ? ["typescript", "jsx"] : ["typescript"] },
       plugins: [precomputeMessages, lowerTaggedTemplates, [reactCompiler, { target: "19" }]],
     });
-    return result?.code ? { code: result.code, map: result.map } : undefined;
-  },
-};
-
-/**
- * Runs the web side of the native modules before the app: they get a file of their own, with the
- * registry they write to. Goes when BakeNative does it itself (#1170, its PR #1214).
- */
-export const importOrder = {
-  name: "app-import-order",
-  config: () => {
-    if (process.env.BAKE_TARGET !== "web") return undefined;
-    const group = {
-      name: "web-modules",
-      test: (id: string) =>
-        /\/(?:native\/[^/]+\/[^/]+\.web\.ts|\.bake\/native\/web\/[^/]+\.js)$/.test(
-          ownFile(id) ?? "",
-        ),
-      includeDependenciesRecursively: true,
-    };
-    return { build: { rolldownOptions: { output: { codeSplitting: { groups: [group] } } } } };
+    if (!result?.code) return undefined;
+    const output = { code: result.code, map: result.map };
+    // Written beside and renamed, so a build that is stopped leaves no half of a file.
+    const part = `${kept}.${NodeCrypto.randomUUID()}`;
+    await NodeFS.promises.mkdir(compiled, { recursive: true });
+    await NodeFS.promises.writeFile(part, JSON.stringify(output));
+    // Windows refuses while another build reads the same result, which is then just as good.
+    await NodeFS.promises.rename(part, kept).catch(() => NodeFS.promises.rm(part, { force: true }));
+    return output;
   },
 };

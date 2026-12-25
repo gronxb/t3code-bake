@@ -19,7 +19,6 @@ async function askToSendClearText(server: string): Promise<boolean> {
         msg`The connection to ${{ server }} is not encrypted. Others in the same network can read what you send and receive, and can use your access to this server.`,
       ),
       confirmText: m(msg("Connect anyway")),
-      destructive: true,
       onConfirm: () => resolve(true),
       onCancel: () => resolve(false),
     });
