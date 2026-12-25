@@ -1,15 +1,21 @@
+// First: the modules below may keep the `fetch` they find.
+import "../connection/installClearTextGuard";
+
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
+import * as Socket from "effect/socket/Socket";
 
 import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
 
+import { clearTextServers } from "../connection/clearTextServers";
 import * as Dpop from "../features/cloud/dpop";
 import * as ManagedRelayLayer from "../features/cloud/managedRelayLayer";
 import { resolveCloudPublicConfig } from "../features/cloud/publicConfig";
 import * as Tracing from "../features/observability/tracing";
 import * as NativeWebSocket from "../native/nativeWebSocket";
 import * as Persistence from "../persistence/layer";
+import { guardSocketConstructor } from "./clearTextGuard";
 import { disposeOnFoundationReplace, type FoundationHotModule } from "./foundation-fast-refresh";
 import { isProtectedDataAvailableSync, whenProtectedDataAvailable } from "./protectedData";
 
@@ -21,9 +27,14 @@ function configuredRelayUrl(): string {
 
 const layerHttpClient = layerRemoteHttpClient(fetch);
 
+const layerWebSocket = Layer.effect(
+  Socket.WebSocketConstructor,
+  Effect.map(Socket.WebSocketConstructor, (open) => guardSocketConstructor(open, clearTextServers)),
+).pipe(Layer.provide(NativeWebSocket.layer));
+
 type RuntimeLayerSource =
   | ReturnType<typeof ManagedRelayLayer.layer>
-  | typeof NativeWebSocket.layer
+  | typeof layerWebSocket
   | typeof Dpop.layer
   | typeof layerHttpClient
   | typeof Persistence.layer
@@ -31,7 +42,7 @@ type RuntimeLayerSource =
 
 const layerRuntime = Layer.merge(
   ManagedRelayLayer.layer(configuredRelayUrl()),
-  NativeWebSocket.layer,
+  layerWebSocket,
 ).pipe(
   Layer.provideMerge(Dpop.layer),
   Layer.provideMerge(layerHttpClient),

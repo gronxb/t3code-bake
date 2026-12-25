@@ -174,6 +174,16 @@ describe("mobile connection storage", () => {
       }).pipe(Effect.provide(PreferencesLayer)),
   );
 
+  it.effect("keeps the servers allowed without encryption across a new start", () =>
+    Effect.gen(function* () {
+      yield* savePreferencesPatch({ clearTextServers: ["192.168.1.5:3000"] }).pipe(
+        Effect.provide(Layer.fresh(PreferencesLayer)),
+      );
+      const loaded = yield* loadPreferences.pipe(Effect.provide(Layer.fresh(PreferencesLayer)));
+      expect(loaded.clearTextServers).toEqual(["192.168.1.5:3000"]);
+    }),
+  );
+
   it.effect("persists tab order locally and retains it when another preference changes", () =>
     Effect.gen(function* () {
       const navigationTabOrder = ["usage", "threads", "pullRequests"];

@@ -1,4 +1,16 @@
-import { MarkedText, markedTextEnglish, translatableMessage } from "../errors/translatable.ts";
+import {
+  errorI18nMessage,
+  MarkedText,
+  markedTextEnglish,
+  translatableMessage,
+} from "../errors/translatable.ts";
+import {
+  causeText,
+  requestPath,
+  safeCause,
+  safeResponseCause,
+  transportCause,
+} from "./safeCause.ts";
 import { msg, type Msg } from "gt-i18n";
 import type { EnvironmentScopeRequiredError } from "@t3tools/contracts/environmentConnectHttp";
 import {
@@ -187,6 +199,8 @@ const failRemoteRequest = (
   requestUrl: string,
   cause: unknown,
 ): Effect.Effect<never, RemoteEnvironmentRequestError> => {
+  // Errors and logs name the path only: the address is private, and its query can hold a ticket.
+  const path = requestPath(requestUrl);
   if (isRemoteEnvironmentAuthTimeoutError(cause)) {
     return Effect.fail(cause);
   }
@@ -197,9 +211,9 @@ const failRemoteRequest = (
     return Effect.fail(
       new RemoteEnvironmentAuthInvalidJsonError({
         ...translatableMessage(
-          msg`Remote environment endpoint returned an invalid response from ${{ url: requestUrl }}.`,
+          msg`Remote environment endpoint returned an invalid response from ${{ url: path }}.`,
         ),
-        cause,
+        cause: safeResponseCause(cause, requestUrl),
       }),
     );
   }
@@ -207,24 +221,31 @@ const failRemoteRequest = (
     const response = cause.response;
     if (response.status < 200 || response.status >= 300) {
       return Effect.fail(
-        new RemoteEnvironmentAuthUndeclaredStatusError({ requestUrl, status: response.status }),
+        new RemoteEnvironmentAuthUndeclaredStatusError({
+          requestUrl: path,
+          status: response.status,
+        }),
       );
     }
     return Effect.fail(
       new RemoteEnvironmentAuthInvalidJsonError({
         ...translatableMessage(
-          msg`Remote environment endpoint returned an invalid response from ${{ url: requestUrl }}.`,
+          msg`Remote environment endpoint returned an invalid response from ${{ url: path }}.`,
         ),
-        cause,
+        cause: safeResponseCause(cause, requestUrl),
       }),
     );
   }
+  // A request the app itself refused to send says so in words of its own.
+  const refusal = errorI18nMessage(transportCause(cause));
   return Effect.fail(
     new RemoteEnvironmentAuthFetchError({
       ...translatableMessage(
-        msg`Failed to fetch remote environment endpoint ${{ url: requestUrl }} (${{ cause: String(cause) }}).`,
+        ...(refusal ?? [
+          msg`Failed to fetch remote environment endpoint ${{ url: path }} (${{ cause: causeText(cause, requestUrl) }}).`,
+        ]),
       ),
-      cause,
+      cause: safeCause(cause, requestUrl),
     }),
   );
 };
@@ -261,7 +282,13 @@ export const executeEnvironmentHttpRequest = <A, E, R>(
     Effect.timeoutOption(Duration.millis(timeoutMs)),
     Effect.flatMap(
       Option.match({
-        onNone: () => Effect.fail(new RemoteEnvironmentAuthTimeoutError({ requestUrl, timeoutMs })),
+        onNone: () =>
+          Effect.fail(
+            new RemoteEnvironmentAuthTimeoutError({
+              requestUrl: requestPath(requestUrl),
+              timeoutMs,
+            }),
+          ),
         onSome: Effect.succeed,
       }),
     ),

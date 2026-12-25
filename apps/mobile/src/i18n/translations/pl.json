@@ -8870,5 +8870,14 @@
   "7411bdeb7cecff5d": ["Wylogować wszystkich pozostałych klientów na ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
   "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " to nieoficjalna aplikacja oparta na kodzie źródłowym ", ["product"], ". Nie jest powiązana z ", ["company"], " ani przez tę firmę zatwierdzona."]
+  "87e90297e0532da0": [["appName"], " to nieoficjalna aplikacja oparta na kodzie źródłowym ", ["product"], ". Nie jest powiązana z ", ["company"], " ani przez tę firmę zatwierdzona."],
+  "d32a038840f2f435": "Połączenie nieszyfrowane",
+  "7453fdbaeb6d1193": ["Połączenie z ", ["server"], " nie jest szyfrowane. Inne osoby w tej samej sieci mogą odczytać to, co wysyłasz i odbierasz, oraz użyć Twojego dostępu do tego serwera."],
+  "7bfc025e66f52611": "Połącz mimo to",
+  "18f8806cb40cb809": "Nie udało się zapisać wyboru. Spróbuj ponownie.",
+  "9a858fd0fe17ddde": "Nie połączono, ponieważ nie zezwolono na połączenie bez szyfrowania.",
+  "c53222e0ee283b59": "Ten adres jest nieprawidłowy.",
+  "b74d91bca3d89643": "To połączenie nie jest szyfrowane, a adres nie należy do Twojej sieci. Użyj adresu zaczynającego się od https://.",
+  "a1e862cfcfb16482": "To połączenie nie jest szyfrowane. Sparuj ponownie z tym adresem, aby na nie zezwolić.",
+  "cbbb82c203d25d74": "Serwer przekierował aplikację pod inny adres. Użyj adresu docelowego."
 }

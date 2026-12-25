@@ -8261,5 +8261,14 @@
   "7411bdeb7cecff5d": ["Déconnecter tous les autres clients sur ", ["environment"], " ?"],
   "a3ba97233cdeb61c": ["Déconnecter tous les autres clients sur ", ["count"], " environnements ?"],
   "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " est une application non officielle créée à partir du code source de ", ["product"], ". Elle n’est ni affiliée à ", ["company"], " ni approuvée par cette société."]
+  "87e90297e0532da0": [["appName"], " est une application non officielle créée à partir du code source de ", ["product"], ". Elle n’est ni affiliée à ", ["company"], " ni approuvée par cette société."],
+  "d32a038840f2f435": "Connexion non chiffrée",
+  "7453fdbaeb6d1193": ["La connexion à ", ["server"], " n’est pas chiffrée. D’autres personnes sur le même réseau peuvent lire ce que vous envoyez et recevez, et utiliser votre accès à ce serveur."],
+  "7bfc025e66f52611": "Se connecter quand même",
+  "18f8806cb40cb809": "Impossible d’enregistrer votre choix. Réessayez.",
+  "9a858fd0fe17ddde": "Non connecté, car vous n’avez pas autorisé la connexion sans chiffrement.",
+  "c53222e0ee283b59": "Cette adresse n’est pas valide.",
+  "b74d91bca3d89643": "Cette connexion n’est pas chiffrée et l’adresse n’est pas dans votre propre réseau. Utilisez une adresse qui commence par https://.",
+  "a1e862cfcfb16482": "Cette connexion n’est pas chiffrée. Associez à nouveau cette adresse pour l’autoriser.",
+  "cbbb82c203d25d74": "Le serveur a renvoyé l’application vers une autre adresse. Utilisez l’adresse finale."
 }

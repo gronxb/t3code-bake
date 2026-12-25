@@ -8241,5 +8241,14 @@
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " es una aplicación no oficial creada a partir del código fuente de ", ["product"], ". No está afiliada a ", ["company"], " ni cuenta con su respaldo."]
+  "87e90297e0532da0": [["appName"], " es una aplicación no oficial creada a partir del código fuente de ", ["product"], ". No está afiliada a ", ["company"], " ni cuenta con su respaldo."],
+  "d32a038840f2f435": "Conexión sin cifrar",
+  "7453fdbaeb6d1193": ["La conexión con ", ["server"], " no está cifrada. Otras personas en la misma red pueden leer lo que envías y recibes, y pueden usar tu acceso a este servidor."],
+  "7bfc025e66f52611": "Conectar de todos modos",
+  "18f8806cb40cb809": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+  "9a858fd0fe17ddde": "No se ha conectado porque no permitiste la conexión sin cifrar.",
+  "c53222e0ee283b59": "Esta dirección no es válida.",
+  "b74d91bca3d89643": "Esta conexión no está cifrada y la dirección no está en tu propia red. Usa una dirección que empiece por https://.",
+  "a1e862cfcfb16482": "Esta conexión no está cifrada. Vuelve a emparejar con esta dirección para permitirla.",
+  "cbbb82c203d25d74": "El servidor envió la aplicación a otra dirección. Usa la dirección final."
 }

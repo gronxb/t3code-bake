@@ -8001,5 +8001,14 @@
   "7411bdeb7cecff5d": ["Logga ut alla andra klienter på ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
   "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " är en inofficiell app som bygger på källkoden till ", ["product"], ". Den är inte knuten till ", ["company"], " och stöds inte av företaget."]
+  "87e90297e0532da0": [["appName"], " är en inofficiell app som bygger på källkoden till ", ["product"], ". Den är inte knuten till ", ["company"], " och stöds inte av företaget."],
+  "d32a038840f2f435": "Anslutningen är inte krypterad",
+  "7453fdbaeb6d1193": ["Anslutningen till ", ["server"], " är inte krypterad. Andra i samma nätverk kan läsa det du skickar och tar emot och använda din åtkomst till servern."],
+  "7bfc025e66f52611": "Anslut ändå",
+  "18f8806cb40cb809": "Ditt val kunde inte sparas. Försök igen.",
+  "9a858fd0fe17ddde": "Inte ansluten, eftersom du inte tillät anslutningen utan kryptering.",
+  "c53222e0ee283b59": "Adressen är ogiltig.",
+  "b74d91bca3d89643": "Anslutningen är inte krypterad och adressen finns inte i ditt eget nätverk. Använd en adress som börjar med https://.",
+  "a1e862cfcfb16482": "Anslutningen är inte krypterad. Parkoppla med adressen igen för att tillåta den.",
+  "cbbb82c203d25d74": "Servern skickade appen till en annan adress. Använd den slutliga adressen i stället."
 }

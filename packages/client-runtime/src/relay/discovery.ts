@@ -207,7 +207,6 @@ export const make = Effect.fn("RelayEnvironmentDiscovery.make")(function* (
         if (shouldReport) {
           yield* Effect.logWarning("Relay environment health check reported offline", {
             environmentId: result.success.environmentId,
-            endpoint: result.success.endpoint.httpBaseUrl,
             message: result.success.error,
             traceId: result.success.traceId,
           });

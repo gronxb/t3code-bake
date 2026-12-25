@@ -14,11 +14,29 @@ import * as Atom from "effect/reactivity/Atom";
 import type { FoundationHotModule } from "../lib/foundation-fast-refresh";
 import { hotSwappableAtomRuntime } from "../lib/hot-swappable-atom-runtime";
 import * as Runtime from "../lib/runtime";
+import { MobilePreferencesStore } from "../persistence/mobile-preferences";
 import { appAtomRegistry } from "../state/atom-registry";
 import * as BackgroundActivity from "./background-activity";
+import { clearTextServers } from "./clearTextServers";
 import * as ConnectionPlatform from "./platform";
 
 declare const module: { readonly hot?: FoundationHotModule } | undefined;
+
+clearTextServers.connect({
+  load: () =>
+    Runtime.runtime
+      .runPromise(MobilePreferencesStore.use((store) => store.load))
+      .then((preferences) => preferences.clearTextServers ?? []),
+  save: async (server) => {
+    await Runtime.runtime.runPromise(
+      MobilePreferencesStore.use((store) =>
+        store.update(({ clearTextServers: saved = [] }) => ({
+          clearTextServers: [...new Set([...saved, server])],
+        })),
+      ),
+    );
+  },
+});
 
 const layerProvidedConnectionPlatform = ConnectionPlatform.layer.pipe(Layer.provide(Runtime.layer));
 

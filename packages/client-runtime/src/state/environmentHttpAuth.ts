@@ -26,6 +26,7 @@ import {
   RemoteEnvironmentAuthTimeoutError,
   type RemoteEnvironmentRequestError,
 } from "../rpc/http.ts";
+import { requestPath } from "../rpc/safeCause.ts";
 
 export interface EnvironmentHttpAuthHeaders {
   readonly authorization?: string;
@@ -341,7 +342,7 @@ const executeEnvironmentRequest = Effect.fnUntraced(function* <
           Effect.andThen(
             Effect.fail(
               new RemoteEnvironmentAuthTimeoutError({
-                requestUrl: requestUrlFor(httpBaseUrl),
+                requestUrl: requestPath(requestUrlFor(httpBaseUrl)),
                 timeoutMs: input.timeoutMs,
               }),
             ),
