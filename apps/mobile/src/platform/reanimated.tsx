@@ -239,8 +239,18 @@ export function useAnimatedRef<T = ViewRef>(): AnimatedRef<any> & { readonly __v
   const [ref] = useState(() => ({ current: null, layout: null }));
   return ref;
 }
-/** The view's place in its parent, or null before its first layout. */
-export const measure = (ref: AnimatedRef<any>): Measured => ref.layout;
+/**
+ * The view's place in its parent, or null before its first layout. The size is the one of now: the
+ * layout events of one change come one after another, so a second view's last event can be older.
+ */
+export function measure(ref: AnimatedRef<ViewRef>): Measured {
+  let now = ref.layout;
+  // The host answers before the call returns.
+  ref.current?.measureInWindow((_x, _y, width, height) => {
+    if (now) now = { ...now, width, height };
+  });
+  return now;
+}
 
 export const useAnimatedScrollHandler =
   (handler: (event: NativeScrollEvent) => void) =>
