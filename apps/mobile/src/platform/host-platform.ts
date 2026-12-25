@@ -6,7 +6,7 @@ import { Platform as Host } from "@bake-native/react";
  * (scripts/bake-plugins.ts). `target` is the host the app really runs on.
  */
 type Look = "ios" | "android";
-const look: Look = Host.OS === "ios" ? "ios" : "android";
+const look: Look = process.env.EXPO_OS === "ios" || Host.OS === "ios" ? "ios" : "android";
 
 export const target = Host.OS;
 /** Runs in a window with a mouse and a keyboard. */

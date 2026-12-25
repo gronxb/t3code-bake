@@ -18,6 +18,7 @@ import {
   BAR_BUTTON_SIZE,
   BAR_MARGIN,
   barItemsWidth,
+  barSideWidths,
   type BarItem,
   type PageBar as Bar,
 } from "./page-bar";
@@ -231,6 +232,7 @@ export function PageBar(props: {
 }) {
   const gt = useGT();
   const { bar } = props;
+  const sides = barSideWidths(bar);
   const back: BarItem = {
     kind: "button",
     key: "back",
@@ -251,13 +253,19 @@ export function PageBar(props: {
           className="flex-row items-center"
           style={{ minHeight: IOS_NAV_BAR_HEIGHT, paddingHorizontal: BAR_MARGIN, gap: BAR_MARGIN }}
         >
-          <View className="shrink-0 grow basis-0 flex-row items-center">
+          <View
+            className="shrink-0 grow basis-0 flex-row items-center"
+            style={{ minWidth: sides.leading }}
+          >
             <BarItems items={bar.hasBack ? [back, ...bar.leading] : bar.leading} />
           </View>
           <View className="min-w-0 shrink">
             <BarTitle bar={bar} />
           </View>
-          <View className="shrink-0 grow basis-0 flex-row items-center justify-end">
+          <View
+            className="shrink-0 grow basis-0 flex-row items-center justify-end"
+            style={{ minWidth: sides.trailing }}
+          >
             <BarItems items={bar.trailing} />
           </View>
         </View>

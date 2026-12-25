@@ -1,5 +1,4 @@
 import { useGT, useLocale } from "gt-react";
-import { iosThreadMenuTitle } from "@t3tools/client-runtime/mobile-thread-title";
 
 import { Toolbar } from "./Toolbar";
 import { AppActivityIndicator } from "./AppActivityIndicator";
@@ -120,15 +119,8 @@ export function AppBar(props: AppBarProps) {
       ]
     : trailingMenus;
   if (props.embedded || props.sheet) return null;
-  const { title, subtitle } =
-    props.titleMenu?.items.length && !groupTrailing
-      ? iosThreadMenuTitle(
-          props.title,
-          props.subtitle ?? "",
-          props.titleMenu.paneWidth,
-          actions.length + visibleMenus.length,
-        )
-      : props;
+  // The app draws this bar and shortens both lines in it, so neither is cut to the width that UIKit leaves.
+  const { title, subtitle } = props;
   return (
     <>
       <NativeStackScreenOptions

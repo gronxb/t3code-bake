@@ -117,6 +117,12 @@ body,
   margin: 0;
 }
 
+/* As the root of the hosts: a page that grows from nothing fills it. */
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
 @keyframes material-progress {
   from {
     transform: translateX(-100%);

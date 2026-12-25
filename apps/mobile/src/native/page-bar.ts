@@ -159,10 +159,20 @@ export const pageToolbar = (options: PageBarOptions): ReadonlyArray<BarItem> =>
 export const BAR_MARGIN = 8;
 export const BAR_BUTTON_SIZE = 44;
 
+const itemsWidth = (items: ReadonlyArray<BarItem>): number =>
+  items.reduce(
+    (width, item) => width + (item.kind === "space" ? (item.width ?? 0) : BAR_BUTTON_SIZE),
+    0,
+  );
+
+/** What the buttons before and after the title need. The title gets the rest. */
+export const barSideWidths = (bar: PageBar) => ({
+  leading: (bar.hasBack ? BAR_BUTTON_SIZE : 0) + itemsWidth(bar.leading),
+  trailing: itemsWidth(bar.trailing),
+});
+
 /** What the bar's buttons and margins take from the width of a title that sizes itself. */
 export function barItemsWidth(bar: PageBar): number {
-  let width = 4 * BAR_MARGIN + (bar.hasBack ? BAR_BUTTON_SIZE : 0);
-  for (const item of [...bar.leading, ...bar.trailing])
-    width += item.kind === "space" ? (item.width ?? 0) : BAR_BUTTON_SIZE;
-  return width;
+  const { leading, trailing } = barSideWidths(bar);
+  return 4 * BAR_MARGIN + leading + trailing;
 }

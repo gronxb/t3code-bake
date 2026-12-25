@@ -8,7 +8,7 @@ import {
   useRoute,
   type NavigationAction,
 } from "@react-navigation/core";
-import { act, type CSSProperties, type ReactNode } from "react";
+import { act, useLayoutEffect, type CSSProperties, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
@@ -99,6 +99,13 @@ function Form() {
 let type: (text: string) => void;
 let discard: () => void;
 
+/** A page of the iOS look, which writes its buttons into the options of its bar. */
+function WithButtons() {
+  const shown = useNavigation();
+  useLayoutEffect(() => shown.setOptions({ title: "Buttons" }), [shown]);
+  return <p id="buttons" />;
+}
+
 async function open(names: string[], options: NativeStackNavigationOptions = {}) {
   navigation = createNavigationContainerRef<Record<string, undefined>>();
   act(() =>
@@ -110,6 +117,7 @@ async function open(names: string[], options: NativeStackNavigationOptions = {})
         <Stack.Navigator screenListeners={{ transitionEnd: left }}>
           <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
           <Stack.Screen name="Form" component={Form} options={options} />
+          <Stack.Screen name="WithButtons" component={WithButtons} />
           <Stack.Screen name="Above">{() => <p id="above" />}</Stack.Screen>
         </Stack.Navigator>
       </BaseNavigationContainer>,
@@ -151,6 +159,15 @@ it("asks a page with unsaved input before the host's back, and lets it go after 
   expect(routes()).toEqual(["Home"]);
   expect(form()).toBeNull();
   expect(host.pages).toHaveLength(0);
+});
+
+it("lets a page that slides away keep its own navigation", async () => {
+  await open(["Home", "WithButtons"]);
+  act(() => navigation.goBack());
+  expect(container.querySelector("#buttons")).not.toBeNull();
+  await settle();
+  expect(container.querySelector("#buttons")).toBeNull();
+  expect(routes()).toEqual(["Home"]);
 });
 
 it("leaves the host's back alone on a page without input", async () => {

@@ -1,3 +1,5 @@
 import { ActivityIndicator } from "@bake-native/react";
 
-export const AppActivityIndicator = ActivityIndicator;
+import { withUniwind } from "../../platform/uniwind";
+
+export const AppActivityIndicator = withUniwind(ActivityIndicator);

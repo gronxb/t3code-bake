@@ -116,11 +116,14 @@ export function NativeStackView({
   const { preventedRoutes } = usePreventRemoveContext();
   const [visits, setVisits] = useState<Readonly<Record<string, number>>>({});
   const screens = state.routes.map((route) => {
-    const { options } = descriptorOf(route);
+    const descriptor = descriptorOf(route);
+    const { options } = descriptor;
     const visit = visits[route.key];
     return {
       ...screenEntry(visit ? `${route.key}:${visit}` : route.key, options, target === "ios"),
       route,
+      // A page that slides away is drawn from its last entry: its route has no descriptor any more.
+      descriptor,
       hold: pageHold(options, preventedRoutes[route.key]?.preventRemove === true),
     };
   });
@@ -129,9 +132,9 @@ export function NativeStackView({
 
   const top = screens.at(-1)!;
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
-  const held = holdsBackKey(top.hold, descriptorOf(top.route).options);
+  const held = holdsBackKey(top.hold, top.descriptor.options);
   useHeldBack(tabActive && screens.length > 1 && (plain || held), () => {
-    if (!descriptorOf(top.route).navigation.isFocused()) return false;
+    if (!top.descriptor.navigation.isFocused()) return false;
     if (top.hold === "asks" || !held) pop(top.route.key);
     return true;
   });
@@ -144,8 +147,7 @@ export function NativeStackView({
     }
   }, [state.routes, visits]);
 
-  const draw = ({ route, hold }: (typeof screens)[number]) => {
-    const descriptor = descriptorOf(route);
+  const draw = ({ route, descriptor, hold }: (typeof screens)[number]) => {
     const content = (
       <View
         style={[

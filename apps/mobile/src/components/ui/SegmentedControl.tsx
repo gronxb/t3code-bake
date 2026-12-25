@@ -1,2 +1,2 @@
-// Engine gap (#1170): the engine has no segmented control of the system, so iOS shows the drawn one.
+// Drawn by the app, as SwiftUI's segmented picker takes no colors for its track and texts.
 export { SegmentedControl, type SegmentedControlProps } from "./SegmentedControl.shared";

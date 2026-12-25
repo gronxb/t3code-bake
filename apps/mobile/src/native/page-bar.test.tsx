@@ -39,7 +39,14 @@ vi.mock("../components/ui/Menu", () => ({
 vi.mock("../components/ui/useControlTheme", () => ({ useControlTheme: () => ({ colors: {} }) }));
 
 import type { NativeStackHeaderItem } from "../platform/native-stack-types";
-import { barMenu, pageBar, pageToolbar, type PageBarOptions } from "./page-bar";
+import {
+  barItemsWidth,
+  barMenu,
+  barSideWidths,
+  pageBar,
+  pageToolbar,
+  type PageBarOptions,
+} from "./page-bar";
 import { PageWithBars } from "./PageBar";
 
 const places = [
@@ -129,4 +136,22 @@ it("has a way back only over another page, and no bar where the page has none", 
   expect(pageBar({ title: "Page" }, false)?.hasBack).toBe(false);
   expect(pageBar({ title: "Page", headerBackVisible: false }, true)?.hasBack).toBe(false);
   expect(pageBar({ title: "Page", headerShown: false }, true)).toBeNull();
+});
+
+it("keeps room for the buttons on both sides of a long title", () => {
+  const button = (label: string): NativeStackHeaderItem => ({
+    type: "button",
+    label,
+    onPress: () => {},
+  });
+  const bar = pageBar(
+    {
+      title: "A title that is longer than the bar",
+      unstable_headerLeftItems: () => [button("Files")],
+      unstable_headerRightItems: () => [button("More")],
+    } as PageBarOptions,
+    true,
+  )!;
+  expect(barSideWidths(bar)).toEqual({ leading: 88, trailing: 44 });
+  expect(barItemsWidth(bar)).toBe(88 + 44 + 32);
 });

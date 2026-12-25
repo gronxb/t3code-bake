@@ -13,6 +13,12 @@ const ownFile = (id: string) => {
 };
 
 /**
+ * `APP_LOOK=ios bake dev --target web` shows the iOS look in a browser, to find faults without a
+ * simulator. The parts that SwiftUI draws are empty there.
+ */
+const iosLook = process.env.BAKE_TARGET === "ios" || process.env.APP_LOOK === "ios";
+
+/**
  * The app has two looks: iOS, and Android's Material one. Desktop and the browser take Android's,
  * whose controls and icons this app draws itself. Android and iOS resolve their own files already.
  */
@@ -20,11 +26,14 @@ export const materialFiles = {
   name: "app-material-files",
   enforce: "pre" as const,
   resolveId(source: string, importer: string | undefined) {
-    if (process.env.BAKE_TARGET === "ios" || !source.startsWith(".") || !importer) return;
+    if (process.env.BAKE_TARGET === "ios" || !importer) return;
+    if (iosLook && source === "@bake-native/react/ui/swift-ui")
+      return `${app}/scripts/swift-ui-preview.tsx`;
+    if (!source.startsWith(".")) return;
     const from = ownFile(importer);
     if (from === undefined) return;
     const base = NodePath.resolve(NodePath.dirname(from), source);
-    for (const suffix of [".android.tsx", ".android.ts"])
+    for (const suffix of iosLook ? [".ios.tsx", ".ios.ts"] : [".android.tsx", ".android.ts"])
       if (NodeFS.existsSync(base + suffix)) return (base + suffix).replaceAll("\\", "/");
     return;
   },
@@ -120,11 +129,7 @@ export const developmentFlag = {
           /\bprocess\.env\.(EXPO_PUBLIC_\w+|EXPO_OS)\b/g,
           (_, name: string) =>
             JSON.stringify(
-              name === "EXPO_OS"
-                ? process.env.BAKE_TARGET === "ios"
-                  ? "ios"
-                  : "android"
-                : process.env[name],
+              name === "EXPO_OS" ? (iosLook ? "ios" : "android") : process.env[name],
             ) ?? "undefined",
         ),
       map: null,
@@ -159,7 +164,7 @@ export const platformVariants = {
   enforce: "pre" as const,
   transform(code: string, id: string) {
     if (ownFile(id) !== `${app}/global.css`) return;
-    const ios = process.env.BAKE_TARGET === "ios";
+    const ios = iosLook;
     const variant = (name: string, applies: boolean) =>
       `@custom-variant ${name} (${applies ? "&" : "&.other-platform"});`;
     return {

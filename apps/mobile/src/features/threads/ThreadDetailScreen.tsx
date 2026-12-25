@@ -395,6 +395,11 @@ export interface ThreadDetailScreenProps {
 
 // iOS questions overlay the controls; Android questions stack with child approvals.
 const ComposerPanels = Platform.OS === "android" ? Animated.ScrollView : Animated.View;
+// A plain view takes no scroll props.
+const COMPOSER_PANELS_SCROLL =
+  Platform.OS === "android"
+    ? ({ keyboardShouldPersistTaps: "handled", nestedScrollEnabled: true } as const)
+    : undefined;
 
 // A child, so focus and app state changes do not re-render the thread body.
 // The native stack keeps covered screens mounted, so gate on focus too.
@@ -2070,8 +2075,7 @@ function ThreadDetailBody(
                   <ComposerPanels
                     className="w-full"
                     style={Platform.OS === "android" ? composerPanelsHeightStyle : undefined}
-                    keyboardShouldPersistTaps="handled"
-                    nestedScrollEnabled
+                    {...COMPOSER_PANELS_SCROLL}
                   >
                     {props.queuedRunEdit !== null ? (
                       <Animated.View
