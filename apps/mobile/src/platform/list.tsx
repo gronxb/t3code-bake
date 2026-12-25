@@ -99,6 +99,8 @@ export interface UnusedListOptions {
   readonly keyboardOffset?: unknown;
   readonly keyboardShouldPersistTaps?: string | boolean;
   readonly maintainScrollAtEndThreshold?: number;
+  // Engine gap (#1170): the host keeps the visible rows in place only when its first row changes, and
+  // here that is the header. Loading earlier messages moves the reader until the host does more.
   readonly maintainVisibleContentPosition?: unknown;
   readonly nestedScrollEnabled?: boolean;
   readonly numColumns?: number;
