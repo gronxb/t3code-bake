@@ -32,13 +32,6 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gap
 import { useSharedValue, type SharedValue } from "./reanimated";
 import { RowGeometry } from "./row-geometry";
 import { ScrollView, View } from "./views";
-import {
-  movedPlace,
-  offsetForPlace,
-  reachedRow,
-  visiblePlaceOptions,
-  visiblePlaces,
-} from "./visible-place";
 import { cn } from "../lib/cn";
 
 export interface LegendListRenderItemProps<Item> {
@@ -106,6 +99,9 @@ export interface UnusedListOptions {
   readonly keyboardOffset?: unknown;
   readonly keyboardShouldPersistTaps?: string | boolean;
   readonly maintainScrollAtEndThreshold?: number;
+  // Engine gap (#1170): the host keeps the visible rows in place only when its first row changes, and
+  // here that is the header. Loading earlier messages moves the reader until the host does more.
+  readonly maintainVisibleContentPosition?: unknown;
   readonly nestedScrollEnabled?: boolean;
   readonly numColumns?: number;
   readonly refreshControl?: ReactElement;
@@ -143,8 +139,6 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly initialScrollIndex?: number | { index: number; viewOffset?: number };
   readonly initialScrollOffset?: number;
   readonly maintainScrollAtEnd?: unknown;
-  /** Keeps the rows on the screen in place when the data changes above them. */
-  readonly maintainVisibleContentPosition?: unknown;
   /** Room that something over the list's end takes. */
   readonly contentInsetEndAdjustment?: SharedValue<number>;
   readonly contentInset?: { readonly top?: number; readonly bottom?: number };
@@ -286,8 +280,6 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   );
   const started = useRef(false);
   const askedAt = useRef(-1);
-  /** The row the host was told to scroll to, and where on the screen it belongs. */
-  const returning = useRef<{ readonly key: string; readonly top: number } | null>(null);
   const content = splitContentStyle(props.contentContainerStyle);
   const top = content.top + (props.contentInset?.top ?? 0);
   const bottom = content.bottom + (props.contentInset?.bottom ?? 0);
@@ -305,22 +297,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list's state outlives renders and answers outside of them
   useLayoutEffect(() => {
-    // The host keeps the place itself when its first row changes. Under a header it does not, and
-    // with the header on the screen that is for the list to do.
-    const keeps = visiblePlaceOptions<Item>(props.maintainVisibleContentPosition);
-    const { headerSize, scroll } = state;
-    const places =
-      keeps && header && scroll < headerSize && !state.isFollowingEnd
-        ? visiblePlaces(state.rows, { scroll, height: state.scrollLength, headerSize })
-        : [];
-    const allowed = (index: number) =>
-      keeps?.shouldRestorePosition?.(data[index]!, index, data) ?? true;
     state.show({ dataKey: props.dataKey, data, keys, following: follows, estimate });
-    const moved = movedPlace(places, state.rows, allowed);
-    if (moved) {
-      returning.current = { key: keys[moved.index]!, top: moved.top };
-      list.current?.scrollToIndex({ index: moved.index + 1, animated: false });
-    }
     state.tell();
   });
 
@@ -429,19 +406,8 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     });
   };
 
-  /** The host puts a row at the view's top; this moves it to its place, once the host is there. */
-  const putBack = (event: ListScrollEvent) => {
-    const place = returning.current;
-    if (!place || !reachedRow(event, state.headerSize)) return;
-    returning.current = null;
-    const position = state.positionByKey(place.key);
-    if (position === undefined) return;
-    toOffset(offsetForPlace(place.top, state.contentLength - state.headerSize - position, event));
-  };
-
   const onScroll = (event: ListScrollEvent) => {
     state.hostScrolled(event);
-    putBack(event);
     tellViewable();
     props.onScroll?.({
       nativeEvent: {
