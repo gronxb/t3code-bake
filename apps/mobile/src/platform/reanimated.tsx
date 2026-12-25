@@ -4,6 +4,7 @@ import {
   type LayoutChangeEvent,
   type LayoutRectangle,
   type ViewRef,
+  StyleSheet,
 } from "@bake-native/react";
 import {
   createElement,
@@ -29,7 +30,6 @@ import {
   type SharedValue,
   type TimingConfig,
 } from "./motion-values";
-import { StyleSheet } from "./style";
 import { ScrollView as HostScrollView, Text as HostText, View as HostView } from "./views";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 

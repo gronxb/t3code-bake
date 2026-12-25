@@ -31,8 +31,9 @@ const RAIL_INSET = 12;
 const ITEM_HEIGHT = 48;
 const ICON_SIZE = 24;
 const TIMING = { duration: 300, easing: Easing.out(Easing.cubic) };
-const SHADOW = "0px 3px 5px -1px rgba(0, 0, 0, 0.2), 0px 6px 10px 0px rgba(0, 0, 0, 0.14)";
-const LOW_SHADOW = "0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3)";
+const SHADOW =
+  "shadow-[0px_3px_5px_-1px_rgba(0,0,0,0.2),0px_6px_10px_0px_rgba(0,0,0,0.14)]";
+const LOW_SHADOW = "shadow-[0px_1px_3px_1px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 
 export interface WorkspaceNavigationBarProps {
   readonly rail: boolean;
@@ -115,12 +116,12 @@ function FloatingTabs(props: WorkspaceNavigationBarProps) {
     <View style={{ flex: 1, padding: 8 }}>
       <View
         accessibilityRole="tablist"
+        className={SHADOW}
         style={{
           flex: 1,
           flexDirection: "row",
           borderRadius: 999,
           backgroundColor: props.containerColor,
-          boxShadow: SHADOW,
         }}
       >
         {props.tabs.map((tab) => {
@@ -231,13 +232,13 @@ function Rail(props: WorkspaceNavigationBarProps) {
         </Animated.View>
       ) : null}
       <Animated.View
+        className={overlay ? SHADOW : undefined}
         style={[
           {
             height: "100%",
             paddingTop: props.safeAreaTop,
             paddingBottom: props.safeAreaBottom + 12,
             backgroundColor: props.containerColor,
-            boxShadow: overlay ? SHADOW : undefined,
           },
           surface,
         ]}
@@ -262,10 +263,10 @@ function Rail(props: WorkspaceNavigationBarProps) {
               toggle(false);
               props.onNewThread();
             }}
+            className={LOW_SHADOW}
             style={{
               borderRadius: 16,
               backgroundColor: props.actionColor,
-              boxShadow: LOW_SHADOW,
               opacity: props.newEnabled ? 1 : 0.4,
             }}
           >

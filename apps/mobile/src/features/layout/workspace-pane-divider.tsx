@@ -2,7 +2,7 @@ import { useGT } from "gt-react";
 import { useEffectEvent, useState } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { type AccessibilityActionEvent } from "../../platform/react-native-gaps";
 import { Gesture, GestureDetector } from "../../platform/gestures";
 import { runOnJS } from "../../platform/reanimated";

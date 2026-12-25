@@ -198,7 +198,6 @@ export function PullRequestEditScreen({ route }: StaticScreenProps<PullRequestEd
             ? "min-h-12 rounded-[20px] bg-grouped-card px-4 text-base text-foreground"
             : "min-h-48 rounded-[20px] bg-grouped-card p-4 text-base text-foreground"
         }
-        style={params.field === "title" ? undefined : { textAlignVertical: "top" }}
       />
       {readOnlyReason ? (
         <Text className="text-xs text-foreground-muted">{readOnlyReason}</Text>

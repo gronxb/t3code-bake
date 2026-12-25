@@ -66,8 +66,7 @@ export function ProviderSubagentBar(props: {
         </View>
         <Text
           numberOfLines={1}
-          className="font-sans text-xs text-foreground-secondary"
-          style={{ fontVariant: ["tabular-nums"] }}
+          className="font-sans text-xs text-foreground-secondary tabular-nums"
         >
           {visibleStatus}
         </Text>

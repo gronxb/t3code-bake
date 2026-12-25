@@ -12,7 +12,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
-import { ScopedTheme, ScopedVariables, Uniwind } from "../../../platform/uniwind";
+import { ScopedTheme, ScopedVariables, setTextClassName } from "../../../platform/uniwind";
 
 import {
   resolveAppearance,
@@ -175,7 +175,9 @@ let appliedRuntimeState: MobileThemeRuntimeState | null = null;
 function applyThemeRuntime(next: MobileThemeRuntimeState) {
   for (const operation of createMobileThemeRuntimeOperations(appliedRuntimeState, next)) {
     if (operation.kind === "update-text-variables") {
-      Uniwind.updateCSSVariables(operation.themeName, operation.variables);
+      setTextClassName(
+        `text-scale-${next.baseFontSize} text-family-${next.fontId} mono-family-${next.monoFontId}`,
+      );
       continue;
     }
     if (operation.kind === "set-appearance-mode") {

@@ -1,7 +1,7 @@
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { Children, Fragment, isValidElement, useEffect, type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { View } from "../../platform/views";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 

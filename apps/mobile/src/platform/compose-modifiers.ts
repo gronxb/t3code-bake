@@ -1,4 +1,6 @@
-import type { ViewStyle } from "./style";
+import type { ViewStyle } from "@bake-native/react";
+
+import { I18nManager } from "./react-native-gaps";
 
 /** One layout rule of a Material control. `fill`, `scroll` and `rotate` are read by the control. */
 export interface Modifier {
@@ -19,7 +21,12 @@ export const defaultMinSize = (min: { minWidth?: number; minHeight?: number }): 
   style: min,
 });
 export const padding = (start: number, top: number, end: number, bottom: number): Modifier => ({
-  style: { paddingInlineStart: start, paddingTop: top, paddingInlineEnd: end, paddingBottom: bottom },
+  style: {
+    [I18nManager.isRTL ? "paddingRight" : "paddingLeft"]: start,
+    [I18nManager.isRTL ? "paddingLeft" : "paddingRight"]: end,
+    paddingTop: top,
+    paddingBottom: bottom,
+  },
 });
 export const rotate = (degrees: number): Modifier => ({
   style: { transform: `rotate(${degrees}deg)` },

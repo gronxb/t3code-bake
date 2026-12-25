@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { View } from "../../platform/views";
-import Svg, { Path } from "../../platform/svg";
 
 import type { FrostedCutoutProps } from "./FrostedCutout.types";
 
@@ -25,14 +24,14 @@ export function FrostedCutout(props: FrostedCutoutProps) {
       }}
     >
       {width > 0 ? (
-        <Svg height={height} width={width}>
-          <Path
+        <svg height={height} width={width}>
+          <path
             d={`M0,0 H${width} V${height} H0 Z ${hole}`}
             fill={props.appearance === "light" ? "#ffffff" : "#000000"}
             fillOpacity={0.55}
             fillRule="evenodd"
           />
-        </Svg>
+        </svg>
       ) : null}
     </View>
   );

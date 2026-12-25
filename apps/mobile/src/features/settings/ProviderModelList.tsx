@@ -15,8 +15,7 @@ import {
 import * as Haptics from "../../platform/haptics";
 import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import { Animated, useWindowDimensions } from "@bake-native/react";
-import { StyleSheet } from "../../platform/style";
+import { Animated, useWindowDimensions, StyleSheet } from "@bake-native/react";
 import { Pressable, View } from "../../platform/views";
 import { type ViewInstance } from "../../platform/react-native-gaps";
 import { Gesture, GestureDetector } from "../../platform/gestures";

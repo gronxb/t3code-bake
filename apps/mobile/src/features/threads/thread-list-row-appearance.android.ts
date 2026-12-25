@@ -1,5 +1,5 @@
 import { mSource, msg } from "gt-react";
-import type { ViewStyle } from "../../platform/style";
+import type { ViewStyle } from "@bake-native/react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { MobileThemeVariables } from "../../lib/mobileTheme";

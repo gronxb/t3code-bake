@@ -2,7 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { requireNativeModule, requireNativeView } from "../../platform/native-modules";
 import { useRef, type Ref } from "react";
 import { Platform } from "../../platform/host-platform";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { View, type ViewProps } from "../../platform/views";
 import { type NativeSyntheticEvent } from "../../platform/react-native-gaps";
 

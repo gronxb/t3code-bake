@@ -16,27 +16,24 @@ import { resolveClassNames, type ResolvedStyle, type ThemeVariables } from "./un
 const ThemeName = createContext("light");
 const Variables = createContext<ThemeVariables>(defaults.light);
 
-// The text sizes and font names are the same in every theme, so one set of them is kept.
-let textVariables: ThemeVariables = {};
+// The size and font of text are the same in every theme. Each is a class of generated-theme.*.css.
+let textClassName = "";
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
-
-export const Uniwind = {
-  updateCSSVariables(_themeName: string, variables: ThemeVariables): void {
-    if (Object.entries(variables).every(([name, value]) => textVariables[name] === value)) return;
-    textVariables = { ...textVariables, ...variables };
-    for (const listener of listeners) listener();
-  },
-};
+export function setTextClassName(next: string): void {
+  if (next === textClassName) return;
+  textClassName = next;
+  for (const listener of listeners) listener();
+}
 
 export function ScopedTheme(props: { readonly theme: string; readonly children: ReactNode }) {
   return <ThemeName value={props.theme}>{props.children}</ThemeName>;
 }
 
-/** Sets the theme's CSS variables for its children, and gives them to useResolveClassNames(). */
+/** Puts the theme's class around its children; `variables` are its values for useResolveClassNames(). */
 export function ScopedVariables(props: {
   readonly variables: ThemeVariables;
   readonly children: ReactNode;
@@ -44,29 +41,17 @@ export function ScopedVariables(props: {
   const theme = use(ThemeName);
   const text = useSyncExternalStore(
     subscribe,
-    () => textVariables,
-    () => textVariables,
-  );
-  const style = useMemo(
-    () => ({ flex: 1, ...toPixels(text), ...props.variables }),
-    [text, props.variables],
+    () => textClassName,
+    () => textClassName,
   );
   return (
     <Variables value={props.variables}>
-      <View className={theme.endsWith("dark") ? "dark" : "light"} style={style}>
+      <View className={`flex-1 theme-${theme} ${theme.endsWith("dark") ? "dark" : ""} ${text}`}>
         {props.children}
       </View>
     </Variables>
   );
 }
-
-const toPixels = (variables: ThemeVariables) =>
-  Object.fromEntries(
-    Object.entries(variables).map(([name, value]) => [
-      name,
-      typeof value === "number" ? `${value}px` : value,
-    ]),
-  );
 
 export function useResolveClassNames(classNames: string | undefined): ResolvedStyle {
   const variables = use(Variables);

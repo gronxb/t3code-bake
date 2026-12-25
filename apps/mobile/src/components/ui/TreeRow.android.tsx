@@ -1,3 +1,4 @@
+import { I18nManager } from "../../platform/react-native-gaps";
 import { useState } from "react";
 import { type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
 import { Pressable, View } from "../../platform/views";
@@ -92,7 +93,7 @@ export function TreeRow(props: TreeRowProps) {
         pointerEvents="box-none"
         className="absolute justify-center"
         style={{
-          end: endOffset,
+          [I18nManager.isRTL ? "left" : "right"]: endOffset,
           ...(props.footer ? { top: footerAlignedTop } : { top: 0, bottom: 0 }),
         }}
       >

@@ -2,7 +2,7 @@ import type { MenuAction, MenuComponentProps } from "../../platform/menu";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { use, useRef, useState } from "react";
 import type { PressableProps } from "../../platform/views";
-import type { StyleProp, ViewStyle } from "../../platform/style";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
 import type { AccessibilityProps, ViewInstance } from "../../platform/react-native-gaps";
 import { Pressable, ScrollView, View } from "../../platform/views";
 import { useKeyboardState } from "../../platform/keyboard";

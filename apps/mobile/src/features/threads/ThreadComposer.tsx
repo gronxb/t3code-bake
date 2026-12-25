@@ -1092,7 +1092,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           animateLayout={false}
           style={{
             borderRadius: usesLargeControls ? 31 : 27,
-            borderCurve: "circular",
             overflow: "hidden",
             paddingVertical: surfacePaddingVertical,
           }}

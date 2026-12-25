@@ -26,7 +26,6 @@ import { Pressable, View } from "../../platform/views";
 import { useNowMinuteMs } from "../../lib/clock";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { Defs, Path, Pattern, Rect, Svg } from "../../platform/svg";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -157,7 +156,6 @@ function AccountSegment({
   readonly solid?: boolean;
 }) {
   const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
-  const patternId = useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
   return (
     <View
@@ -173,33 +171,15 @@ function AccountSegment({
       {size.width > 0 && size.height > 0 ? (
         // Numeric canvas dimensions clear Android SVG geometry cached before a segment resized.
         // The shapes are numeric too: iOS resolves percentages against the canvas size it first drew.
-        <Svg width={size.width} height={size.height} accessible={false}>
-          <Defs>
-            <Pattern id={patternId} width={6} height={6} patternUnits="userSpaceOnUse">
-              <Path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke={color} strokeWidth={1} opacity={0.22} />
-            </Pattern>
-          </Defs>
-          <Rect
+        <svg width={size.width} height={size.height} aria-hidden>
+          <rect
             width={(size.width * usageLimitDisplayPercent(remaining, showUsed)) / 100}
             height={size.height}
             fill={color}
             opacity={solid ? 0.85 : 0.35}
           />
-          {refillPercent > 0 ? (
-            <Rect
-              x={
-                (size.width *
-                  (showUsed
-                    ? Math.max(0, 100 - remaining - refillPercent)
-                    : 100 - Math.min(100 - remaining, refillPercent))) /
-                100
-              }
-              width={(size.width * Math.min(100 - remaining, refillPercent)) / 100}
-              height={size.height}
-              fill={`url(#${patternId})`}
-            />
-          ) : null}
-        </Svg>
+          {/* Engine gap (#1170): <pattern>. The share that refills next is hatched here. */}
+        </svg>
       ) : null}
     </View>
   );

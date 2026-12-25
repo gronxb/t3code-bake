@@ -1,3 +1,4 @@
+import { cn } from "../../lib/cn";
 import { useGT } from "gt-react";
 import { type RefObject, use, useRef, useState } from "react";
 import { Keyboard } from "@bake-native/react";
@@ -299,13 +300,15 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
       {options}
       {searching ? (
         <View
-          className="border-b border-header-border bg-header"
+          className={cn(
+            "border-b border-header-border bg-header",
+            hasLeadingSearchControl ? "ps-[4px]" : "ps-[16px]",
+            hasTrailingSearchControl ? "pe-[4px]" : "pe-[16px]",
+          )}
           // Match Material TopAppBar's 4dp icon inset on sides with an action button; pad bare field sides to 16dp.
           style={{
             paddingTop,
             paddingBottom,
-            paddingStart: hasLeadingSearchControl ? 4 : 16,
-            paddingEnd: hasTrailingSearchControl ? 4 : 16,
             borderBottomWidth: props.hideBottomBorder ? 0 : undefined,
           }}
         >

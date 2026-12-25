@@ -37,11 +37,9 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Animated as NativeAnimated } from "@bake-native/react";
-import { StyleSheet } from "../../platform/style";
+import { Animated as NativeAnimated, StyleSheet } from "@bake-native/react";
 import { Pressable, ScrollView, Text as RNText, View } from "../../platform/views";
 import { type ColorValue, useAnimatedValue } from "../../platform/react-native-gaps";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import type { AssetImageDimensions } from "@t3tools/contracts/assets";
 import {
   type EnvironmentId,
@@ -365,20 +363,20 @@ export function ShimmeringWorkContent(props: {
           <MaskedView
             style={StyleSheet.absoluteFill}
             maskElement={
-              <Svg width="100%" height="100%">
-                <Defs>
-                  <LinearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
-                    <Stop offset="0" stopColor="white" stopOpacity={0} />
-                    <Stop offset="0.15" stopColor="white" stopOpacity={0.12} />
-                    <Stop offset="0.35" stopColor="white" stopOpacity={0.55} />
-                    <Stop offset="0.5" stopColor="white" stopOpacity={1} />
-                    <Stop offset="0.65" stopColor="white" stopOpacity={0.55} />
-                    <Stop offset="0.85" stopColor="white" stopOpacity={0.12} />
-                    <Stop offset="1" stopColor="white" stopOpacity={0} />
-                  </LinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-              </Svg>
+              <svg width="100%" height="100%">
+                <defs>
+                  <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
+                    <stop offset="0" stopColor="white" stopOpacity={0} />
+                    <stop offset="0.15" stopColor="white" stopOpacity={0.12} />
+                    <stop offset="0.35" stopColor="white" stopOpacity={0.55} />
+                    <stop offset="0.5" stopColor="white" stopOpacity={1} />
+                    <stop offset="0.65" stopColor="white" stopOpacity={0.55} />
+                    <stop offset="0.85" stopColor="white" stopOpacity={0.12} />
+                    <stop offset="1" stopColor="white" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+              </svg>
             }
           >
             <NativeAnimated.View
@@ -859,23 +857,23 @@ function ThreadWorkGroupList(props: {
 function EdgeFade(props: { readonly color: string; readonly direction: "up" | "down" }) {
   const gradientId = `work-group-fade-${useId().replaceAll(":", "")}`;
   return (
-    <Svg width="100%" height="100%">
-      <Defs>
-        <LinearGradient id={gradientId} x1="0%" x2="0%" y1="0%" y2="100%">
-          <Stop
+    <svg width="100%" height="100%">
+      <defs>
+        <linearGradient id={gradientId} x1="0%" x2="0%" y1="0%" y2="100%">
+          <stop
             offset={0}
             stopColor={props.color}
             stopOpacity={props.direction === "down" ? 1 : 0}
           />
-          <Stop
+          <stop
             offset={1}
             stopColor={props.color}
             stopOpacity={props.direction === "down" ? 0 : 1}
           />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-    </Svg>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+    </svg>
   );
 }
 
@@ -1987,12 +1985,8 @@ function ToolActivityImage(props: {
     <View className="h-4 w-4 items-center justify-center overflow-hidden rounded-[3px] bg-screen">
       {!loaded || failed ? <WorkLogIcon icon={props.fallback} color={props.color} /> : null}
       {!failed ? (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            props.themeAppearance === "light" ? { filter: [{ brightness: 0.7 }] } : undefined,
-          ]}
-        >
+        // Engine gap (#1170): `filter: brightness(0.7)` darkens the picture on a light theme.
+        <View style={StyleSheet.absoluteFill}>
           <Image
             source={props.source}
             cachePolicy="memory-disk"

@@ -219,7 +219,6 @@ export function PullRequestReviewSheet({
         maxLength={65536}
         onChangeText={setBody}
         className="min-h-36 rounded-[20px] bg-grouped-card p-4 text-base text-foreground"
-        style={{ textAlignVertical: "top" }}
       />
       {reviewing && store.draft.comments.length ? (
         <View className="gap-2">

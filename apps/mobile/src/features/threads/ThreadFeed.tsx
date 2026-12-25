@@ -185,8 +185,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import { Image, type LayoutChangeEvent, useWindowDimensions } from "@bake-native/react";
-import { StyleSheet } from "../../platform/style";
+import { Image, type LayoutChangeEvent, useWindowDimensions, StyleSheet } from "@bake-native/react";
 import { ScrollView, Pressable, Text as RNText, View } from "../../platform/views";
 import { Platform } from "../../platform/host-platform";
 import { Share } from "../../platform/share";
@@ -3597,6 +3596,11 @@ type DisclosureLayout = {
 };
 const DISCLOSURE_DETAIL_DELAY_MS = 135;
 const DISCLOSURE_DETAIL_FADE_MS = 70;
+// The classes hold the same times: THREAD_DISCLOSURE_TRANSITION_MS and the two above.
+const DISCLOSURE_MOVE_TRANSITION =
+  "transition-[transform] duration-[180ms] ease-[cubic-bezier(0,0,0.58,1)]";
+const DISCLOSURE_DETAIL_TRANSITION =
+  "transition-opacity duration-[70ms] delay-[135ms] ease-[cubic-bezier(0,0,0.58,1)]";
 const unsubscribeNothing = () => {};
 
 function feedContentEnd(state: ReturnType<LegendListRef["getState"]>): number | undefined {
@@ -3652,19 +3656,19 @@ function DisclosureRow(props: {
   const offset = useSyncExternalStore(subscribe, getOffset, getOffset);
   const entering = !!layout && previous === undefined;
   return (
-    <Animated.View
-      collapsable={false}
+    <View
+      className={
+        layout?.playing
+          ? entering
+            ? DISCLOSURE_DETAIL_TRANSITION
+            : DISCLOSURE_MOVE_TRANSITION
+          : undefined
+      }
       style={
         layout
           ? {
               opacity: entering && !layout.playing ? 0 : props.dimmed ? 0.76 : 1,
-              transform: [{ translateY: offset }],
-              transitionProperty: layout?.playing ? (entering ? "opacity" : "transform") : "none",
-              transitionDuration: entering
-                ? DISCLOSURE_DETAIL_FADE_MS
-                : THREAD_DISCLOSURE_TRANSITION_MS,
-              transitionDelay: entering ? DISCLOSURE_DETAIL_DELAY_MS : 0,
-              transitionTimingFunction: "ease-out",
+              transform: `translateY(${offset}px)`,
             }
           : props.dimmed
             ? SYNC_DIMMED_STYLE
@@ -3672,7 +3676,7 @@ function DisclosureRow(props: {
       }
     >
       {props.children}
-    </Animated.View>
+    </View>
   );
 }
 

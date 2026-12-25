@@ -9,7 +9,6 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { Platform } from "../../platform/host-platform";
 import { View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { useAtomValue } from "@effect/atom-react";
 import type { AssetResource } from "@t3tools/contracts/assets";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -483,16 +482,16 @@ function FilesToolbarBottomFade() {
       importantForAccessibility="no-hide-descendants"
       className="absolute inset-x-0 bottom-0 z-[1] h-28"
     >
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="files-toolbar-bottom-fade" x1="0%" x2="0%" y1="0%" y2="100%">
-            <Stop offset="0%" stopColor={sheetColor} stopOpacity={0} />
-            <Stop offset="58%" stopColor={sheetColor} stopOpacity={0.72} />
-            <Stop offset="100%" stopColor={sheetColor} stopOpacity={0.96} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#files-toolbar-bottom-fade)" />
-      </Svg>
+      <svg width="100%" height="100%">
+        <defs>
+          <linearGradient id="files-toolbar-bottom-fade" x1="0%" x2="0%" y1="0%" y2="100%">
+            <stop offset="0%" stopColor={sheetColor} stopOpacity={0} />
+            <stop offset="58%" stopColor={sheetColor} stopOpacity={0.72} />
+            <stop offset="100%" stopColor={sheetColor} stopOpacity={0.96} />
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#files-toolbar-bottom-fade)" />
+      </svg>
     </View>
   );
 }

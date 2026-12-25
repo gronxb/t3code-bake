@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
-import { type StyleProp, type ViewStyle } from "../../platform/style";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
 import { I18nManager, type Insets } from "../../platform/react-native-gaps";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -76,7 +76,7 @@ export function RecentSearchList(props: {
             <View
               style={{
                 opacity: 0.6,
-                ...(I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined),
+                ...(I18nManager.isRTL ? { transform: "scaleX(-1)" } : undefined),
               }}
             >
               <SymbolView

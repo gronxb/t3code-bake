@@ -15,9 +15,8 @@ import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import type { ReactNode } from "react";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import Animated, { FadeIn } from "../../platform/reanimated";
-import Svg, { Circle, Path } from "../../platform/svg";
 import { useResolveClassNames } from "../../platform/uniwind";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -69,9 +68,9 @@ function StepMark(props: { readonly tone: StepTone; readonly palette: Palette })
           ? palette.failed
           : palette.muted;
   return (
-    <Svg width={20} height={20} viewBox="0 0 20 20">
+    <svg width={20} height={20} viewBox="0 0 20 20">
       {/* Keyed by state: react-native-svg keeps a dash pattern once the prop is removed. */}
-      <Circle
+      <circle
         key={tone}
         cx={10}
         cy={10}
@@ -83,9 +82,9 @@ function StepMark(props: { readonly tone: StepTone; readonly palette: Palette })
         strokeDasharray={tone === "input" ? "2.6 2.2" : undefined}
       />
       {tone === "working" || tone === "input" || tone === "quiet" ? (
-        <Circle cx={10} cy={10} r={3.4} fill={ring} fillOpacity={tone === "quiet" ? 0.6 : 1} />
+        <circle cx={10} cy={10} r={3.4} fill={ring} fillOpacity={tone === "quiet" ? 0.6 : 1} />
       ) : tone === "done" ? (
-        <Path
+        <path
           d="M6.3 10.3l2.5 2.4 4.9-5"
           fill="none"
           stroke={palette.muted}
@@ -94,7 +93,7 @@ function StepMark(props: { readonly tone: StepTone; readonly palette: Palette })
           strokeLinejoin="round"
         />
       ) : tone === "failed" ? (
-        <Path
+        <path
           d="M10 6.2v4.6M10 13.6v.1"
           fill="none"
           stroke={palette.failed}
@@ -102,9 +101,9 @@ function StepMark(props: { readonly tone: StepTone; readonly palette: Palette })
           strokeLinecap="round"
         />
       ) : (
-        <Path d="M6.6 10h6.8" fill="none" stroke={palette.muted} strokeWidth={1.6} />
+        <path d="M6.6 10h6.8" fill="none" stroke={palette.muted} strokeWidth={1.6} />
       )}
-    </Svg>
+    </svg>
   );
 }
 
@@ -121,8 +120,8 @@ function StepDot(props: { readonly tone: StepTone; readonly palette: Palette }) 
           : palette.muted;
   const filled = tone !== "quiet";
   return (
-    <Svg width={10} height={10} viewBox="0 0 10 10">
-      <Circle
+    <svg width={10} height={10} viewBox="0 0 10 10">
+      <circle
         cx={5}
         cy={5}
         r={4}
@@ -132,7 +131,7 @@ function StepDot(props: { readonly tone: StepTone; readonly palette: Palette }) 
         strokeOpacity={tone === "done" ? 0 : 1}
         strokeWidth={2}
       />
-    </Svg>
+    </svg>
   );
 }
 
@@ -236,40 +235,40 @@ function Rail(props: { readonly first: boolean; readonly last: boolean }) {
 /** Where a fork leaves the rail under its mark, and where it rejoins below its last step. */
 function BranchOut(props: { readonly palette: Palette }) {
   return (
-    <Svg
+    <svg
       pointerEvents="none"
       width={32}
       height={24}
       viewBox="0 0 32 24"
       style={[styles.absolute, { left: 9, top: ROW / 2 + 10 }]}
     >
-      <Path
+      <path
         d="M1 0V3Q1 10 8 10H23Q30 10 30 17V24"
         fill="none"
         stroke={props.palette.rail}
         strokeWidth={2}
       />
-    </Svg>
+    </svg>
   );
 }
 
 function BranchBack(props: { readonly palette: Palette }) {
   return (
     <>
-      <Svg
+      <svg
         pointerEvents="none"
         width={32}
         height={16}
         viewBox="0 0 32 16"
         style={[styles.absolute, { left: 9, top: SUB_ROW / 2 }]}
       >
-        <Path
+        <path
           d="M30 0Q30 8 23 8H8Q1 8 1 15V16"
           fill="none"
           stroke={props.palette.rail}
           strokeWidth={2}
         />
-      </Svg>
+      </svg>
       <View
         pointerEvents="none"
         className="absolute w-0.5 bg-border"

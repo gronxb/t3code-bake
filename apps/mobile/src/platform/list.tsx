@@ -4,6 +4,9 @@ import {
   type LayoutChangeEvent,
   type ListHandle,
   type ListScrollEvent,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
 } from "@bake-native/react";
 import {
   createContext,
@@ -27,7 +30,6 @@ import { ListState } from "./list-state";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 import { useSharedValue, type SharedValue } from "./reanimated";
 import { RowGeometry } from "./row-geometry";
-import { hostStyle, StyleSheet, type StyleProp, type ViewStyle } from "./style";
 import { ScrollView, View } from "./views";
 import { cn } from "../lib/cn";
 
@@ -440,7 +442,7 @@ function VerticalList<Item>(props: LegendListProps<Item>) {
         alignToEnd={props.alignItemsAtEnd}
         stickyToBottom={follows}
         onScroll={onScroll}
-        style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, hostStyle(content.box)]}
+        style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, content.box]}
       />
     </View>
   );

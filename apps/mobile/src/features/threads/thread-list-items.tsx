@@ -276,7 +276,6 @@ const DONE_STATUS_LABEL: StatusLabel = {
 const TABULAR_DURATION_STYLE = {
   fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   fontWeight: "700",
-  fontVariant: ["tabular-nums"],
 } as const;
 
 function ThreadListDuration(props: {
@@ -294,7 +293,7 @@ function ThreadListDuration(props: {
   return (
     <>
       {props.leadingSpace ? " " : null}
-      <RNText style={TABULAR_DURATION_STYLE}>
+      <RNText className="tabular-nums" style={TABULAR_DURATION_STYLE}>
         {formatWorkingDurationLabel(shownMs, messages)}
       </RNText>
     </>
@@ -559,7 +558,7 @@ function ThreadListShelfHeader(
           sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted"
         }
         type="monochrome"
-        style={{ transform: [{ rotate: props.expanded ? "0deg" : "-90deg" }] }}
+        style={{ transform: props.expanded ? "none" : "rotate(-90deg)" }}
       />
     </Pressable>
   );
@@ -679,7 +678,7 @@ const ThreadListProjectFolderHeader = memo(function ThreadListProjectFolderHeade
           size={12}
           tintColorClassName={mutedTint}
           type="monochrome"
-          style={{ transform: [{ rotate: props.collapsed ? "-90deg" : "0deg" }] }}
+          style={{ transform: props.collapsed ? "rotate(-90deg)" : "none" }}
         />
       </Pressable>
     </View>
@@ -954,7 +953,7 @@ export const ThreadListGroupHeader = memo(function ThreadListGroupHeader(props: 
               size={12}
               tintColorClassName={mutedTint}
               type="monochrome"
-              style={{ transform: [{ rotate: heading.collapsed ? "-90deg" : "0deg" }] }}
+              style={{ transform: heading.collapsed ? "rotate(-90deg)" : "none" }}
             />
           </View>
           {heading.group.icon ? <ThreadGroupIcon icon={heading.group.icon} size={18} /> : null}
@@ -1055,7 +1054,7 @@ const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMore
           sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted"
         }
         type="monochrome"
-        style={{ transform: [{ rotate: count === 0 ? "180deg" : "0deg" }] }}
+        style={{ transform: count === 0 ? "rotate(180deg)" : "none" }}
       />
       <Text
         className={cn(

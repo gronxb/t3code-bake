@@ -17,6 +17,9 @@ import {
   type TextInputProps as HostTextInputProps,
   type TextProps as HostTextProps,
   type ViewProps as HostViewProps,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
 } from "@bake-native/react";
 import {
   useEffect,
@@ -35,8 +38,8 @@ import type {
   TextLayoutEvent,
 } from "./react-native-gaps";
 import { scrollEventOf } from "./scroll-event";
-import { hostStyle, type StyleProp, type TextStyle, type ViewStyle } from "./style";
 import { useResolveClassNames } from "./uniwind";
+import { cn } from "../lib/cn";
 
 type PointerEvents = "auto" | "none" | "box-none" | "box-only";
 
@@ -61,6 +64,9 @@ interface Shared extends Ignored {
   readonly onTouchEnd?: (event: any) => void;
   readonly onTouchCancel?: (event: any) => void;
 }
+
+// Only the children of a "box-none" view take a press, as in CSS where they turn it on again.
+const BOX_NONE = "pointer-events-none *:pointer-events-auto";
 
 /** Splits upstream's props into the ones the host takes, and the style they add. */
 function toHost<Props extends Shared>(props: Props) {
@@ -88,11 +94,9 @@ function toHost<Props extends Shared>(props: Props) {
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
   const style: any = rest.style;
-  if (typeof style === "function") rest.style = (state: unknown) => hostStyle(style(state));
-  else {
-    if (style) rest.style = hostStyle(style);
-    if (pointerEvents !== undefined) rest.style = [rest.style, { pointerEvents }];
-  }
+  if (pointerEvents === "box-none") rest.className = cn(rest.className, BOX_NONE);
+  else if (pointerEvents !== undefined && typeof style !== "function")
+    rest.style = [style, { pointerEvents: pointerEvents === "none" ? "none" : "auto" }];
   return rest as any;
 }
 
@@ -256,7 +260,7 @@ export function ScrollView(props: ScrollViewProps) {
         style={[
           { flexShrink: 0 },
           horizontal ? { flexDirection: "row" } : undefined,
-          hostStyle(contentContainerStyle),
+          contentContainerStyle,
         ]}
         onLayout={
           onContentSizeChange

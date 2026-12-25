@@ -2,7 +2,7 @@ import { useMessages, useLocale } from "gt-react";
 import { memo, useMemo, useState } from "react";
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
 import { ScrollView, Text as NativeText, View } from "../../platform/views";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { type ColorValue } from "../../platform/react-native-gaps";
 import {
   isFileQuoteReviewComment,

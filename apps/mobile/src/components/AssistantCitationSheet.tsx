@@ -92,7 +92,6 @@ export function AssistantCitationSheet(props: {
               value={comment}
               onChangeText={setComment}
               className="min-h-24 px-4 py-3 text-base text-foreground"
-              style={{ textAlignVertical: "top" }}
             />
             {commentTooLong ? (
               <Text textRole="body" className="px-4 pb-3 text-foreground-muted">

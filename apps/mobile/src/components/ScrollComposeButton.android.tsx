@@ -10,7 +10,7 @@ import {
 import { useGT } from "gt-react";
 import { useState } from "react";
 import { Pressable, View } from "../platform/views";
-import { type StyleProp, type ViewStyle } from "../platform/style";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
 import { I18nManager } from "../platform/react-native-gaps";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -45,10 +45,8 @@ export function ScrollComposeButton(props: {
       <View
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
-        style={{
-          transform: [{ scale }],
-          transformOrigin: I18nManager.isRTL ? "top left" : "top right",
-        }}
+        className={I18nManager.isRTL ? "origin-top-left" : "origin-top-right"}
+        style={{ transform: `scale(${scale})` }}
       >
         <NativeThemeHost
           matchContents={{ vertical: true }}

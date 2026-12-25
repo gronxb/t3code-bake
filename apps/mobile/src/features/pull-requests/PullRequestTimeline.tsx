@@ -45,7 +45,7 @@ function TimelineEvent(props: {
           <View className="absolute top-0 bottom-0 w-px bg-border-subtle" />
           <View className="size-8 items-center justify-center rounded-full border border-border-subtle bg-grouped-card">
             {props.icon === "commit" ? (
-              <View style={{ transform: [{ rotate: "90deg" }] }}>
+              <View style={{ transform: "rotate(90deg)" }}>
                 <IconGitCommit
                   size={17}
                   color={colors["--color-foreground-muted"] ?? "#838383"}

@@ -87,7 +87,6 @@ export function IssueEditScreen({ route }: StaticScreenProps<IssueEditParams>) {
             ? "min-h-12 rounded-[20px] bg-grouped-card px-4 text-base text-foreground"
             : "min-h-48 rounded-[20px] bg-grouped-card p-4 text-base text-foreground"
         }
-        style={isTitle ? undefined : { textAlignVertical: "top" }}
       />
       {detail && !allowed ? (
         <Text className="text-xs text-foreground-muted">

@@ -2,9 +2,10 @@ import {
   Image as HostImage,
   View as HostView,
   type ImageProps as HostImageProps,
+  type StyleProp,
+  type ViewStyle,
 } from "@bake-native/react";
 
-import { hostStyle, type ImageStyle, type StyleProp } from "./style";
 
 export interface ImageSource {
   readonly uri?: string;
@@ -27,7 +28,7 @@ export interface ImageLoadEventData {
 export interface ImageProps
   extends Omit<HostImageProps, "source" | "resizeMode" | "style" | "onLoad" | "onError"> {
   readonly source?: Source;
-  readonly style?: StyleProp<ImageStyle>;
+  readonly style?: StyleProp<ViewStyle>;
   readonly contentFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   readonly resizeMode?: "cover" | "contain" | "stretch" | "center";
   readonly placeholder?: Source;
@@ -87,7 +88,7 @@ function ImageView({
   ...props
 }: ImageProps) {
   const uri = uriOf(source) ?? uriOf(placeholder);
-  const shape = [hostStyle(style), pointerEvents ? { pointerEvents } : undefined];
+  const shape = [style, pointerEvents ? { pointerEvents } : undefined];
   // Without a source upstream draws an empty view of the same size.
   if (!uri) return <HostView className={props.className} style={shape} />;
   return (

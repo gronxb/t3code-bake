@@ -3,7 +3,7 @@ import { useGT } from "gt-react";
 import type { ReactElement } from "react";
 import { Platform } from "../platform/host-platform";
 import { View, type PressableProps } from "../platform/views";
-import { type StyleProp, type ViewStyle } from "../platform/style";
+import type { StyleProp, ViewStyle } from "@bake-native/react";
 
 import type { useMediaActions } from "../state/mediaActions";
 import { SymbolView } from "./ui/AppSymbol";

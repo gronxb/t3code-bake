@@ -1,8 +1,7 @@
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import { LoadingIndicator } from "../../platform/compose";
 import { size as composeSize } from "../../platform/compose-modifiers";
-import { StyleSheet } from "../../platform/style";
-import { type ActivityIndicatorProps } from "@bake-native/react";
+import { type ActivityIndicatorProps, StyleSheet } from "@bake-native/react";
 import { View } from "../../platform/views";
 import { useResolveClassNames, withUniwind } from "../../platform/uniwind";
 

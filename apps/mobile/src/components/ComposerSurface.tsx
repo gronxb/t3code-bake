@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Platform } from "../platform/host-platform";
-import { type ViewStyle } from "../platform/style";
+import type { ViewStyle } from "@bake-native/react";
 import { I18nManager } from "../platform/react-native-gaps";
 import Animated, {
   FadeIn,
@@ -209,10 +209,8 @@ export function ComposerSurface(props: {
         })
       : targetBorderRadius,
   );
-  const borderCurve = props.style.borderCurve;
   const animatedShapeStyle = useAnimatedStyle(() => ({
     borderRadius: animatedBorderRadius.value,
-    ...(borderCurve ? { borderCurve } : {}),
   }));
   const layoutTransition = shouldAnimate ? COMPOSER_LAYOUT_TRANSITION : undefined;
 

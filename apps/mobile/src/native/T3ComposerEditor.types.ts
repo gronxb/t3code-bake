@@ -2,7 +2,7 @@ import type { SelectableMarkdownModel } from "./SelectableMarkdownText.types";
 import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type { Ref } from "react";
-import type { StyleProp, TextStyle, ViewStyle } from "../platform/style";
+import type { StyleProp, TextStyle, ViewStyle } from "@bake-native/react";
 
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 

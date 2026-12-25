@@ -1,5 +1,5 @@
 import { requireNativeView } from "../../platform/native-modules";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { type ViewProps } from "../../platform/views";
 
 import type { FrostedCutoutProps } from "./FrostedCutout.types";

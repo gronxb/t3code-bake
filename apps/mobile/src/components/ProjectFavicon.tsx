@@ -147,7 +147,6 @@ export function ProjectIconGlyphView(props: {
             fontSize: size * 0.8,
             lineHeight: size,
             textAlign: "center",
-            includeFontPadding: false,
           }}
         >
           {glyph.emoji}
@@ -177,7 +176,6 @@ export function ProjectIconGlyphView(props: {
           fontSize: size * (countGlyphs(glyph.text) === 1 ? 0.6 : 0.515625),
           lineHeight: size,
           textAlign: "center",
-          includeFontPadding: false,
         }}
       >
         {glyph.text}

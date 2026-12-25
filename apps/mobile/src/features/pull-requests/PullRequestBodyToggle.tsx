@@ -1,6 +1,5 @@
 import { useGT } from "gt-react";
 import { Pressable, View } from "../../platform/views";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 
@@ -16,15 +15,15 @@ export function PullRequestBodyToggle(props: {
     <>
       {!expanded ? (
         <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-20">
-          <Svg width="100%" height="100%">
-            <Defs>
-              <LinearGradient id="body-fade" x1="0%" y1="0%" x2="0%" y2="100%">
-                <Stop offset="0" stopColor={fadeColor} stopOpacity={0} />
-                <Stop offset="1" stopColor={fadeColor} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#body-fade)" />
-          </Svg>
+          <svg width="100%" height="100%">
+            <defs>
+              <linearGradient id="body-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0" stopColor={fadeColor} stopOpacity={0} />
+                <stop offset="1" stopColor={fadeColor} />
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#body-fade)" />
+          </svg>
         </View>
       ) : null}
       <Pressable

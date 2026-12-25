@@ -10,10 +10,16 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { useWindowDimensions, type ViewRef } from "@bake-native/react";
+import {
+  useWindowDimensions,
+  type ViewRef,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from "@bake-native/react";
 
+import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
-import type { StyleProp, TextStyle, ViewStyle } from "./style";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
 import { deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
@@ -25,8 +31,8 @@ interface Common {
 }
 
 const ContentColor = createContext<Color>(undefined);
-const SHADOW = "0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3)";
-const FAB_SHADOW = "0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3)";
+const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
+const FAB_SHADOW = "shadow-[0px_4px_8px_3px_rgba(0,0,0,0.15),0px_1px_3px_0px_rgba(0,0,0,0.3)]";
 
 /** The slots of a control are marker elements: `<TopAppBar.Title>`. */
 function slot(children: ReactNode, type: unknown): ReactNode {
@@ -206,7 +212,11 @@ interface ButtonProps extends Common {
 const PRESSED = "active:opacity-80";
 
 function Touch(
-  props: ButtonProps & { readonly base: ViewStyle; readonly role?: "button" | "menuitem" },
+  props: ButtonProps & {
+    readonly base: ViewStyle;
+    readonly className?: string;
+    readonly role?: "button" | "menuitem";
+  },
 ) {
   const { style, label, testID, onSize } = applyModifiers(props.modifiers);
   const enabled = props.enabled ?? true;
@@ -229,7 +239,7 @@ function Touch(
       })}
       disabled={!enabled}
       onPress={() => props.onClick?.()}
-      className={PRESSED}
+      className={props.className ? `${PRESSED} ${props.className}` : PRESSED}
       style={[props.base, background ? { backgroundColor: background } : undefined, style]}
     >
       <ContentColor value={content ?? inherited}>{props.children}</ContentColor>
@@ -237,24 +247,24 @@ function Touch(
   );
 }
 
-const button = (paddingInline: number, extra?: ViewStyle): ViewStyle => ({
+const button = (paddingHorizontal: number, extra?: ViewStyle): ViewStyle => ({
   minHeight: 40,
   minWidth: 58,
-  borderRadius: 999,
-  paddingInline,
-  paddingBlock: 8,
+  paddingHorizontal,
+  paddingVertical: 8,
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
   ...extra,
 });
 
-export const Button = (props: ButtonProps) => <Touch {...props} base={button(24)} />;
+export const Button = (props: ButtonProps) => <Touch {...props} className="rounded-full" base={button(24)} />;
 export const FilledTonalButton = Button;
-export const TextButton = (props: ButtonProps) => <Touch {...props} base={button(12)} />;
+export const TextButton = (props: ButtonProps) => <Touch {...props} className="rounded-full" base={button(12)} />;
 export const OutlinedButton = (props: ButtonProps) => (
   <Touch
     {...props}
+    className="rounded-full"
     base={button(24, {
       borderWidth: 1,
       borderStyle: "solid",
@@ -284,23 +294,22 @@ const FabText = marker();
 function fab(radius: number) {
   return Object.assign(
     function Fab({ containerColor, onClick, expanded, modifiers, children }: FabProps) {
-      const text = slot(children, FabText);
+      const text = expanded === false ? null : slot(children, FabText);
       return (
         <Touch
           {...(modifiers && { modifiers })}
           onClick={onClick}
           colors={{ containerColor }}
+          className={text ? `${FAB_SHADOW} ps-[16px] pe-[20px] gap-[12px]` : FAB_SHADOW}
           base={{
             borderRadius: radius,
-            boxShadow: FAB_SHADOW,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
-            ...(text && expanded !== false && { paddingInlineStart: 16, paddingInlineEnd: 20, gap: 12 }),
           }}
         >
           {slot(children, FabIcon)}
-          {text && expanded !== false ? text : null}
+          {text}
         </Touch>
       );
     },
@@ -328,7 +337,8 @@ export const SplitButtonLayout = Object.assign(
 export const SplitButtonLeadingButton = (props: ButtonProps) => (
   <Touch
     {...props}
-    base={button(16, { borderStartEndRadius: 4, borderEndEndRadius: 4 })}
+    className="rounded-s-full rounded-e-[4px]"
+    base={button(16)}
   />
 );
 export function SplitButtonTrailingButton({
@@ -343,7 +353,8 @@ export function SplitButtonTrailingButton({
     <Touch
       {...props}
       onClick={() => onCheckedChange(!checked)}
-      base={button(12, { minWidth: 48, borderStartStartRadius: 4, borderEndStartRadius: 4 })}
+      className="rounded-s-[4px] rounded-e-full"
+      base={button(12, { minWidth: 48 })}
     />
   );
 }
@@ -374,7 +385,7 @@ export const TopAppBar = Object.assign(
             height: 64,
             flexDirection: "row",
             alignItems: "center",
-            paddingInline: 4,
+            paddingHorizontal: 4,
             backgroundColor: props.colors?.containerColor,
           },
           style,
@@ -382,7 +393,7 @@ export const TopAppBar = Object.assign(
       >
         {navigation}
         <ContentColor value={props.colors?.titleContentColor}>
-          <View style={{ flex: 1, minWidth: 0, marginInlineStart: navigation ? 0 : 12 }}>
+          <View className={navigation ? undefined : "ms-[12px]"} style={{ flex: 1, minWidth: 0 }}>
             {slot(props.children, Title)}
           </View>
         </ContentColor>
@@ -405,14 +416,14 @@ export function HorizontalFloatingToolbar(
   return (
     <ContentColor value={props.colors?.toolbarContentColor}>
       <View
+        className={SHADOW}
         style={{
           minHeight: 64,
           borderRadius: 999,
-          paddingInline: 8,
+          paddingHorizontal: 8,
           flexDirection: "row",
           alignItems: "center",
           backgroundColor: props.colors?.toolbarContainerColor,
-          boxShadow: SHADOW,
         }}
       >
         {props.children}
@@ -430,10 +441,12 @@ export const Shape = {
       bottomEnd: number;
     };
   }): ViewStyle => ({
-    borderStartStartRadius: shape.cornerRadii.topStart,
-    borderStartEndRadius: shape.cornerRadii.topEnd,
-    borderEndStartRadius: shape.cornerRadii.bottomStart,
-    borderEndEndRadius: shape.cornerRadii.bottomEnd,
+    [!I18nManager.isRTL ? "borderTopLeftRadius" : "borderTopRightRadius"]: shape.cornerRadii.topStart,
+    [!I18nManager.isRTL ? "borderTopRightRadius" : "borderTopLeftRadius"]: shape.cornerRadii.topEnd,
+    [!I18nManager.isRTL ? "borderBottomLeftRadius" : "borderBottomRightRadius"]:
+      shape.cornerRadii.bottomStart,
+    [!I18nManager.isRTL ? "borderBottomRightRadius" : "borderBottomLeftRadius"]:
+      shape.cornerRadii.bottomEnd,
   }),
 };
 
@@ -470,7 +483,7 @@ export const DropdownMenuItem = Object.assign(
         role="menuitem"
         base={{
           minHeight: 48,
-          paddingInline: 12,
+          paddingHorizontal: 12,
           gap: 12,
           flexDirection: "row",
           alignItems: "center",
@@ -552,6 +565,7 @@ function MenuSurface(props: {
   return (
     <View
       accessibilityRole="menu"
+      className={SHADOW}
       style={{
         position: "absolute",
         ...(alignEnd
@@ -562,11 +576,10 @@ function MenuSurface(props: {
         borderRadius: 4,
         overflow: "hidden",
         backgroundColor: props.color,
-        boxShadow: SHADOW,
       }}
     >
       <ScrollView
-        contentContainerStyle={{ paddingBlock: 8 }}
+        contentContainerStyle={{ paddingVertical: 8 }}
         style={{ flexShrink: 1 }}
         showsVerticalScrollIndicator={false}
       >
@@ -856,13 +869,11 @@ export function Switch(props: {
         }}
       >
         <View
+          className={`${value ? "ms-[22px]" : "ms-[6px]"} transition-[margin,width,height] duration-150`}
           style={{
             width: thumb,
             height: thumb,
             borderRadius: thumb / 2,
-            marginInlineStart: value ? 22 : 6,
-            transitionProperty: "margin, width, height",
-            transitionDuration: "150ms",
             backgroundColor: value ? colors.checkedThumbColor : colors.uncheckedThumbColor,
           }}
         />
@@ -926,30 +937,24 @@ export function Slider(
       style={[{ height: 48, flexDirection: "row", alignItems: "center", gap: 6 }, style]}
     >
       <View
+        className="rounded-s-[8px] rounded-e-[2px]"
         style={{
           height: 16,
           flexGrow: fraction,
           flexBasis: 0,
           backgroundColor: props.colors?.activeTrackColor,
-          borderStartStartRadius: 8,
-          borderEndStartRadius: 8,
-          borderStartEndRadius: 2,
-          borderEndEndRadius: 2,
         }}
       />
       <View
         style={{ width: 4, height: 44, borderRadius: 2, backgroundColor: props.colors?.thumbColor }}
       />
       <View
+        className="rounded-s-[2px] rounded-e-[8px]"
         style={{
           height: 16,
           flexGrow: 1 - fraction,
           flexBasis: 0,
           backgroundColor: props.colors?.inactiveTrackColor,
-          borderStartEndRadius: 8,
-          borderEndEndRadius: 8,
-          borderStartStartRadius: 2,
-          borderEndStartRadius: 2,
         }}
       />
     </View>

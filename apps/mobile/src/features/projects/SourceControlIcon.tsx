@@ -1,9 +1,6 @@
 import type { SourceControlIcon as SourceControlIconArtwork } from "@t3tools/client-runtime/source-control-clients";
 import { useId } from "react";
-import Svg, { Defs, LinearGradient, Path, Stop } from "../../platform/svg";
-import { withUniwind } from "../../platform/uniwind";
-
-const ThemedSvg = withUniwind(Svg);
+import { useResolveClassNames } from "../../platform/uniwind";
 
 /** Draws a host's mark from its definition's artwork; `currentColor` follows `color`. */
 export function SourceControlIcon(props: {
@@ -15,6 +12,7 @@ export function SourceControlIcon(props: {
   // Gradient ids must not collide when one screen shows the same mark more than once.
   const idPrefix = useId().replace(/[^\w-]/gu, "");
   const size = props.size ?? 18;
+  const themed = useResolveClassNames(props.colorClassName).accentColor;
   const { icon } = props;
   if (icon === null) return null;
   const paint = (value: SourceControlIconArtwork["paths"][number]["fill"]) =>
@@ -25,18 +23,17 @@ export function SourceControlIcon(props: {
         : `url(#${idPrefix}-${value.gradient})`;
 
   return (
-    <ThemedSvg
+    <svg
       width={size}
       height={size}
       viewBox={icon.viewBox}
-      color={props.color}
-      colorClassName={props.colorClassName}
+      style={{ color: props.color ?? themed }}
       fill="none"
     >
       {icon.gradients ? (
-        <Defs>
+        <defs>
           {icon.gradients.map((gradient) => (
-            <LinearGradient
+            <linearGradient
               key={gradient.id}
               id={`${idPrefix}-${gradient.id}`}
               x1={gradient.x1}
@@ -47,19 +44,19 @@ export function SourceControlIcon(props: {
               gradientUnits="userSpaceOnUse"
             >
               {gradient.stops.map((stop) => (
-                <Stop
+                <stop
                   key={stop.offset}
                   offset={stop.offset}
                   stopColor={stop.color}
                   stopOpacity={stop.opacity}
                 />
               ))}
-            </LinearGradient>
+            </linearGradient>
           ))}
-        </Defs>
+        </defs>
       ) : null}
       {icon.paths.map((path, index) => (
-        <Path
+        <path
           // Paths repeat with different paints, so their data is not a key.
           // oxlint-disable-next-line react/no-array-index-key
           key={index}
@@ -71,6 +68,6 @@ export function SourceControlIcon(props: {
           strokeWidth={path.strokeWidth}
         />
       ))}
-    </ThemedSvg>
+    </svg>
   );
 }

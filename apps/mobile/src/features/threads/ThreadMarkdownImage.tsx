@@ -12,7 +12,7 @@ import { createContext, useContext, useId, useState, type ReactElement } from "r
 import { fetch } from "../../platform/fetch";
 import { parse, SvgAst, type JsxAST, type Middleware } from "../../platform/svg";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet, type ViewStyle } from "../../platform/style";
+import { StyleSheet, type ViewStyle } from "@bake-native/react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
@@ -309,7 +309,7 @@ function ThreadMarkdownSvg(props: { readonly ast: JsxAST | null }) {
   return props.ast === null ? (
     <ThreadMarkdownImageLoading />
   ) : (
-    <SvgAst ast={props.ast} override={{ width: "100%", height: "100%", accessible: false }} />
+    <SvgAst ast={props.ast} override={{ width: "100%", height: "100%", "aria-hidden": true }} />
   );
 }
 

@@ -96,7 +96,7 @@ export const vectorDrawables = {
   },
 };
 
-/** Writes the `ios:` and `android:` variants of the target into global.css: one always applies. */
+/** Puts the theme of the target, and its `ios:` and `android:` variants, into global.css. */
 export const platformVariants = {
   name: "app-platform-variants",
   enforce: "pre" as const,
@@ -106,10 +106,9 @@ export const platformVariants = {
     const variant = (name: string, applies: boolean) =>
       `@custom-variant ${name} (${applies ? "&" : "&.other-platform"});`;
     return {
-      code: code.replace(
-        "@platform-variants;",
-        `${variant("ios", ios)}\n${variant("android", !ios)}`,
-      ),
+      code: code
+        .replace("./generated-theme.css", `./generated-theme.${ios ? "ios" : "android"}.css`)
+        .replace("@platform-variants;", `${variant("ios", ios)}\n${variant("android", !ios)}`),
       map: null,
     };
   },

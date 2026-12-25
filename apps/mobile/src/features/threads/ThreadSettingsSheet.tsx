@@ -1,3 +1,4 @@
+import { EdgeFade } from "../../components/ui/EdgeFade";
 import {
   getPromptControlledTraits,
   getTraitSelectChange,
@@ -1013,17 +1014,14 @@ function ModelRail() {
 const PickerFade = withUniwind(
   function PickerFadeView({ edge, color }: { edge: "top" | "bottom"; color?: string }) {
     if (!color) return null;
-    const clear = themeColorWithAlpha(color, 0);
     return (
       <View
         pointerEvents="none"
         className="absolute inset-x-0"
-        style={{
-          [edge]: 0,
-          height: edge === "top" ? 12 : 20,
-          experimental_backgroundImage: `linear-gradient(to ${edge}, ${clear}, ${color})`,
-        }}
-      />
+        style={{ [edge]: 0, height: edge === "top" ? 12 : 20 }}
+      >
+        <EdgeFade to={edge} color={color} />
+      </View>
     );
   },
   { color: { fromClassName: "colorClassName", styleProperty: "accentColor" } },

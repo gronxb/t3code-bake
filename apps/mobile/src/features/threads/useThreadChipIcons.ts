@@ -112,7 +112,7 @@ const threadChipIconAtom = Atom.family(
         (link ? resolveThreadLink(get, link, target.environmentId) : null) ??
         scopeThreadRef(target.environmentId, target.threadId);
       const icon = get(threadProjectChipIconAtom(ref));
-      return icon && readProjectChipImage(get, icon, chip.scheme);
+      return icon && readProjectChipImage(icon);
     }).pipe(Atom.withLabel("mobile-thread-chip-icon")),
 );
 

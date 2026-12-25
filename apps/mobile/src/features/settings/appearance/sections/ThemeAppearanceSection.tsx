@@ -1,7 +1,6 @@
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { memo, useId } from "react";
 import { Pressable, View } from "../../../../platform/views";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "../../../../platform/svg";
 import { ScopedTheme, ScopedVariables } from "../../../../platform/uniwind";
 
 import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared/themePreview";
@@ -78,9 +77,9 @@ const PreviewOrb = memo(function PreviewOrb(props: {
           props.appearance === "dark" ? "rgba(255, 255, 255, 0.14)" : "rgba(0, 0, 0, 0.1)",
       }}
     >
-      <Svg accessibilityElementsHidden height="100%" viewBox="0 0 64 64" width="100%">
-        <Defs>
-          <RadialGradient
+      <svg aria-hidden height="100%" viewBox="0 0 64 64" width="100%">
+        <defs>
+          <radialGradient
             cx={previewPercentage(spec.accent.center[0])}
             cy={previewPercentage(spec.accent.center[1])}
             fx={previewPercentage(spec.accent.center[0])}
@@ -88,20 +87,20 @@ const PreviewOrb = memo(function PreviewOrb(props: {
             id={accentGradientId}
             r={previewPercentage(accentRadius)}
           >
-            <Stop offset="0%" stopColor={colors.accent} stopOpacity={1} />
-            <Stop
+            <stop offset="0%" stopColor={colors.accent} stopOpacity={1} />
+            <stop
               offset={previewPercentage(spec.accent.middleOffset)}
               stopColor={colors.accent}
               stopOpacity={spec.accent.middleOpacity}
             />
-            <Stop
+            <stop
               offset={previewPercentage(spec.accent.endOffset)}
               stopColor={colors.accent}
               stopOpacity={0}
             />
-            <Stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient
+            <stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient
             cx={previewPercentage(spec.action.center[0])}
             cy={previewPercentage(spec.action.center[1])}
             fx={previewPercentage(spec.action.center[0])}
@@ -109,23 +108,23 @@ const PreviewOrb = memo(function PreviewOrb(props: {
             id={actionGradientId}
             r={previewPercentage(actionRadius)}
           >
-            <Stop
+            <stop
               offset="0%"
               stopColor={colors.messageAction}
               stopOpacity={spec.action.startOpacity}
             />
-            <Stop
+            <stop
               offset={previewPercentage(spec.action.endOffset)}
               stopColor={colors.messageAction}
               stopOpacity={0}
             />
-            <Stop offset="100%" stopColor={colors.messageAction} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx="32" cy="32" fill={mixThemePreviewBase(colors, props.appearance)} r="32" />
-        <Circle cx="32" cy="32" fill={`url(#${actionGradientId})`} r="32" />
-        <Circle cx="32" cy="32" fill={`url(#${accentGradientId})`} r="32" />
-      </Svg>
+            <stop offset="100%" stopColor={colors.messageAction} stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" fill={mixThemePreviewBase(colors, props.appearance)} r="32" />
+        <circle cx="32" cy="32" fill={`url(#${actionGradientId})`} r="32" />
+        <circle cx="32" cy="32" fill={`url(#${accentGradientId})`} r="32" />
+      </svg>
     </View>
   );
 });

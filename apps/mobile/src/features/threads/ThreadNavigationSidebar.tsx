@@ -31,7 +31,7 @@ import { THREAD_LIST_ROW_LAYOUT } from "./threadListAnimations";
 import { useAtomValue } from "@effect/atom-react";
 import { use, useMemo, useRef, useState } from "react";
 import { Platform } from "../../platform/host-platform";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { View } from "../../platform/views";
 import { GestureDetector, useNativeGesture } from "../../platform/gestures";
 import type { SwipeableMethods } from "../../platform/swipeable";

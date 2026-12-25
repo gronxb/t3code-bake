@@ -1,5 +1,6 @@
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css" source(none);
+/* bake-plugins.ts names the file of the target. */
 @import "./generated-theme.css";
 @source "./src";
 /* Ordinary words that are also utilities, which nothing uses and a native target cannot draw. */

@@ -24,7 +24,6 @@ import { useState } from "react";
 import { Platform } from "../../../platform/host-platform";
 import { Pressable, View } from "../../../platform/views";
 import { Share } from "../../../platform/share";
-import Svg, { Path } from "../../../platform/svg";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";
 import { SymbolView } from "../../../components/ui/AppSymbol";
@@ -241,9 +240,9 @@ function PairingQrCode({ url }: { readonly url: string }) {
       accessibilityLabel={gt`Pairing link. Scan to open on another device`}
       className="overflow-hidden rounded-2xl bg-white p-2"
     >
-      <Svg width={232} height={232} viewBox={`0 0 ${size} ${size}`}>
-        <Path d={path} fill="#000" />
-      </Svg>
+      <svg width={232} height={232} viewBox={`0 0 ${size} ${size}`}>
+        <path d={path} fill="#000" />
+      </svg>
     </View>
   );
 }

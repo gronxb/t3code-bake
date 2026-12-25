@@ -17,8 +17,7 @@ import { useState } from "react";
 import { Platform } from "../../../platform/host-platform";
 import { View } from "../../../platform/views";
 import { tryOpenExternalUrl } from "../../../lib/openExternalUrl";
-import Svg, { Path } from "../../../platform/svg";
-import { withUniwind } from "../../../platform/uniwind";
+import { useResolveClassNames } from "../../../platform/uniwind";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../components/ui/AppText";
@@ -36,7 +35,6 @@ import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 
 const UNBOUND = "";
-const ThemedSvg = withUniwind(Svg);
 const ICON_SIZE = Platform.OS === "android" ? 20 : 18;
 
 /** Art per tracker kind; the server supplies everything else about a tracker. */
@@ -130,15 +128,15 @@ function EnvironmentTrackers(props: {
 
 export function IssueTrackerMark(props: { readonly tracker: string }) {
   const mark = TRACKER_MARKS[props.tracker];
+  const color = useResolveClassNames("accent-icon").accentColor;
   return mark ? (
-    <ThemedSvg
+    <svg
       width={ICON_SIZE}
       height={ICON_SIZE}
       viewBox={`0 0 ${mark.box} ${mark.box}`}
-      colorClassName="accent-icon"
     >
-      <Path fill="currentColor" d={mark.path} />
-    </ThemedSvg>
+      <path fill={color} d={mark.path} />
+    </svg>
   ) : (
     <SymbolView name="circle.dashed" size={ICON_SIZE} tintColorClassName="accent-icon" />
   );

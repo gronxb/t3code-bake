@@ -69,7 +69,7 @@ function TreeRowLeading(
               left: MARK_CENTER - step,
               width: step + MARK / 2 - MARK_CLEARANCE - MARK_CENTER,
               bottom: "50%",
-              transform: [{ translateY: HALF_STROKE }],
+              transform: `translateY(${HALF_STROKE}px)`,
               borderLeftWidth: 1,
               borderBottomWidth: 1,
               borderBottomLeftRadius: CORNER,

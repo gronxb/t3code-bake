@@ -4,8 +4,7 @@ import { MOBILE_MOTION, MOBILE_SHAPE } from "../../lib/designTokens";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
-import { StyleSheet } from "../../platform/style";
-import { useWindowDimensions } from "@bake-native/react";
+import { useWindowDimensions, StyleSheet } from "@bake-native/react";
 import { AccessibilityInfo } from "../../platform/react-native-gaps";
 import { GestureDetector, usePanGesture } from "../../platform/gestures";
 import Animated, {
@@ -165,17 +164,10 @@ function ToastContent(props: ToastProps & { readonly glassReady?: boolean }) {
   );
   return Platform.OS === "ios" ? (
     <View
-      style={{
-        borderRadius,
-        boxShadow: [
-          {
-            offsetX: 0,
-            offsetY: 0,
-            blurRadius: 8,
-            color: colorScheme === "dark" ? "rgba(0, 0, 0, 0.22)" : "rgba(0, 0, 0, 0.08)",
-          },
-        ],
-      }}
+      className={
+        colorScheme === "dark" ? "shadow-[0_0_8px_rgba(0,0,0,0.22)]" : "shadow-[0_0_8px_rgba(0,0,0,0.08)]"
+      }
+      style={{ borderRadius }}
     >
       {surface}
     </View>

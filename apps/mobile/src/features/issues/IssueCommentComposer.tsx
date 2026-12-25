@@ -276,7 +276,6 @@ export function IssueCommentComposer(props: {
           tone={props.audiences && audience === "internal" ? "warning" : undefined}
           style={{
             borderRadius: chrome.borderRadius,
-            borderCurve: "circular",
             overflow: "hidden",
             paddingVertical: chrome.paddingVertical,
           }}

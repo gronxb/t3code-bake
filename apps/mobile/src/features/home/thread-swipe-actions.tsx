@@ -17,8 +17,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { LayoutChangeEvent } from "@bake-native/react";
-import type { StyleProp, ViewStyle } from "../../platform/style";
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from "@bake-native/react";
 import type { AccessibilityActionEvent, AccessibilityActionInfo, ColorValue, NativeScrollEvent, NativeSyntheticEvent } from "../../platform/react-native-gaps";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";

@@ -697,17 +697,10 @@ function ThreadListSelectionBar(props: {
       ) : null}
       {Platform.OS === "ios" ? (
         <View
-          style={{
-            borderRadius,
-            boxShadow: [
-              {
-                offsetX: 0,
-                offsetY: 0,
-                blurRadius: 8,
-                color: colorScheme === "dark" ? "rgba(0, 0, 0, 0.22)" : "rgba(0, 0, 0, 0.08)",
-              },
-            ],
-          }}
+          className={
+            colorScheme === "dark" ? "shadow-[0_0_8px_rgba(0,0,0,0.22)]" : "shadow-[0_0_8px_rgba(0,0,0,0.08)]"
+          }
+          style={{ borderRadius }}
         >
           {surface}
         </View>

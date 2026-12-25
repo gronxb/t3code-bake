@@ -3,7 +3,6 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Pressable, View } from "../../platform/views";
 import { type LayoutChangeEvent } from "@bake-native/react";
 import { type ColorValue, type ViewInstance } from "../../platform/react-native-gaps";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "../../platform/svg";
 import { AppText as Text } from "../../components/ui/AppText";
 
 const FOLDED_HEIGHT = 176;
@@ -101,15 +100,15 @@ export function CollapsibleUserMessageBody(props: {
         </View>
         {collapsed ? (
           <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-7">
-            <Svg width="100%" height="100%">
-              <Defs>
-                <LinearGradient id={gradientId} x1="0%" x2="0%" y1="0%" y2="100%">
-                  <Stop offset={0} stopColor={props.bubbleColor} stopOpacity={0} />
-                  <Stop offset={1} stopColor={props.bubbleColor} stopOpacity={1} />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-            </Svg>
+            <svg width="100%" height="100%">
+              <defs>
+                <linearGradient id={gradientId} x1="0%" x2="0%" y1="0%" y2="100%">
+                  <stop offset={0} stopColor={props.bubbleColor} stopOpacity={0} />
+                  <stop offset={1} stopColor={props.bubbleColor} stopOpacity={1} />
+                </linearGradient>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+            </svg>
           </View>
         ) : null}
       </View>

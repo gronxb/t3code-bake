@@ -161,7 +161,7 @@ import { IconWifiOff } from "../../platform/tabler-icons.generated";
 import { IconWorld } from "../../platform/tabler-icons.generated";
 import { IconX } from "../../platform/tabler-icons.generated";
 import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "../../platform/symbols";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import { View } from "../../platform/views";
 import { withUniwind } from "../../platform/uniwind";
 

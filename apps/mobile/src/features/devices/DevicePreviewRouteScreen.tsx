@@ -354,7 +354,7 @@ export function DevicePreviewScreen({
           className="absolute self-center"
           style={{
             top: Math.max(insets.top, 12),
-            transform: [{ translateX: (handleBounds.left - handleBounds.right) / 2 }],
+            transform: `translateX(${(handleBounds.left - handleBounds.right) / 2}px)`,
           }}
         >
           <GlassSurface className="flex-row items-center gap-1 p-1">

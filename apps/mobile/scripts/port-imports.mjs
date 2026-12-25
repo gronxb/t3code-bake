@@ -38,7 +38,6 @@ const FROM_HERE = {
   ],
   "host-platform": ["Platform"],
   share: ["Share"],
-  style: ["ImageStyle", "StyleProp", "StyleSheet", "TextStyle", "ViewStyle"],
   views: [
     "Modal",
     "ModalProps",

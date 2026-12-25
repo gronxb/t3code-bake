@@ -11,10 +11,8 @@ import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } fro
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
-import { Linking } from "@bake-native/react";
-import { StyleSheet } from "../../platform/style";
+import { Linking, StyleSheet } from "@bake-native/react";
 import { Pressable, View } from "../../platform/views";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "../../platform/svg";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { cn } from "../../lib/cn";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
@@ -369,15 +367,15 @@ function PairingScanCard(props: {
       )}
       style={{ height: SCAN_CARD_HEIGHT }}
     >
-      <Svg accessibilityElementsHidden height="100%" style={StyleSheet.absoluteFill} width="100%">
-        <Defs>
-          <RadialGradient id="pairing-scan-backdrop" cx="50%" cy="50%" r="50%">
-            <Stop offset="0%" stopColor={light ? "#f4f4f5" : "#2e2e2e"} />
-            <Stop offset="100%" stopColor={light ? "#d9d9dc" : "#0e0e0e"} />
-          </RadialGradient>
-        </Defs>
-        <Rect fill="url(#pairing-scan-backdrop)" height="100%" width="100%" />
-      </Svg>
+      <svg aria-hidden height="100%" style={StyleSheet.absoluteFill} width="100%">
+        <defs>
+          <radialGradient id="pairing-scan-backdrop" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={light ? "#f4f4f5" : "#2e2e2e"} />
+            <stop offset="100%" stopColor={light ? "#d9d9dc" : "#0e0e0e"} />
+          </radialGradient>
+        </defs>
+        <rect fill="url(#pairing-scan-backdrop)" height="100%" width="100%" />
+      </svg>
 
       {props.cameraActive ? (
         <>

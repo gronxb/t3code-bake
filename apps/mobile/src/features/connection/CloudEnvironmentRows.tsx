@@ -422,7 +422,7 @@ function CloudEnvironmentRowShell(props: {
               type="monochrome"
               style={{
                 marginTop: 3,
-                transform: [{ rotate: isErrorExpanded ? "180deg" : "0deg" }],
+                transform: isErrorExpanded ? "rotate(180deg)" : "none",
               }}
             />
           ) : null}

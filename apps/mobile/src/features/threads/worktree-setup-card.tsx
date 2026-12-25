@@ -44,7 +44,7 @@ function Elapsed({
   const duration = (running ? now : Date.parse(endedAt ?? "")) - start;
   if (!Number.isFinite(duration)) return null;
   return (
-    <Text className="text-2xs text-foreground-secondary" style={{ fontVariant: ["tabular-nums"] }}>
+    <Text className="text-2xs text-foreground-secondary tabular-nums">
       {running ? formatLiveDuration(duration, m, locale) : formatDuration(Math.max(0, duration), m)}
     </Text>
   );
@@ -273,10 +273,9 @@ function HeaderLabel({
       numberOfLines={1}
       className={
         failed
-          ? "flex-1 text-sm text-danger-foreground"
-          : "flex-1 text-sm text-foreground-secondary"
+          ? "flex-1 text-sm text-danger-foreground tabular-nums"
+          : "flex-1 text-sm text-foreground-secondary tabular-nums"
       }
-      style={{ fontVariant: ["tabular-nums"] }}
     >
       {label}
     </Text>
@@ -390,7 +389,7 @@ function StageRow({
           <AppActivityIndicator
             size="small"
             colorClassName="accent-icon-muted"
-            style={{ transform: [{ scale: 0.75 }] }}
+            style={{ transform: "scale(0.75)" }}
           />
         ) : (
           <SymbolView

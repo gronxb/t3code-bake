@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/core";
 import { use, useEffect, useState, type ReactNode } from "react";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, TextInput, View } from "../../platform/views";
-import { StyleSheet } from "../../platform/style";
+import { StyleSheet } from "@bake-native/react";
 import Animated, {
   interpolate,
   useAnimatedStyle,

@@ -131,7 +131,6 @@ export function PullRequestInlineCommentScreen({ route }: StaticScreenProps<Inli
         value={body}
         onChangeText={setBody}
         className="min-h-32 rounded-[20px] bg-grouped-card p-4 text-base text-foreground"
-        style={{ textAlignVertical: "top" }}
       />
       <Text className="text-xs text-foreground-muted">
         <T>Saved comments are private until you submit your review.</T>

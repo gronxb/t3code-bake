@@ -240,7 +240,7 @@ export function ConnectionEnvironmentRow(props: {
               size={12}
               tintColorClassName="accent-icon-subtle"
               type="monochrome"
-              style={{ transform: [{ rotate: props.expanded ? "180deg" : "0deg" }] }}
+              style={{ transform: props.expanded ? "rotate(180deg)" : "none" }}
             />
           </Pressable>
         ) : null}

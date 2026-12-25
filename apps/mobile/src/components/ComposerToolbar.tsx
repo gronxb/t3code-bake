@@ -1,9 +1,9 @@
+import { EdgeFade } from "./ui/EdgeFade";
 import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
 import { Platform } from "../platform/host-platform";
 import { Pressable, ScrollView, View, type PressableProps } from "../platform/views";
-import { type LayoutChangeEvent } from "@bake-native/react";
-import { type StyleProp, type ViewStyle } from "../platform/style";
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from "@bake-native/react";
 import { type NativeScrollEvent, type NativeSyntheticEvent } from "../platform/react-native-gaps";
 
 import Animated, { FadeIn, useReducedMotion } from "../platform/reanimated";
@@ -246,14 +246,10 @@ export function ComposerToolbarScroller(props: {
               (props.fadeSurface === "sheet" ? "from-sheet" : "from-card"),
           )}
           pointerEvents="none"
-          style={{
-            width: COMPOSER_TOOLBAR_FADE_WIDTH,
-            experimental_backgroundImage:
-              props.fadeOpaque === undefined
-                ? undefined
-                : `linear-gradient(to right, ${props.fadeOpaque} 0%, ${props.fadeTransparent ?? "transparent"} 100%)`,
-          }}
-        />
+          style={{ width: COMPOSER_TOOLBAR_FADE_WIDTH }}
+        >
+          {props.fadeOpaque !== undefined && <EdgeFade to="left" color={props.fadeOpaque} />}
+        </View>
       ) : null}
       {scrollEdges.showRightFade ? (
         <View
@@ -264,14 +260,10 @@ export function ComposerToolbarScroller(props: {
               (props.fadeSurface === "sheet" ? "to-sheet" : "to-card"),
           )}
           pointerEvents="none"
-          style={{
-            width: COMPOSER_TOOLBAR_FADE_WIDTH,
-            experimental_backgroundImage:
-              props.fadeOpaque === undefined
-                ? undefined
-                : `linear-gradient(to right, ${props.fadeTransparent ?? "transparent"} 0%, ${props.fadeOpaque} 100%)`,
-          }}
-        />
+          style={{ width: COMPOSER_TOOLBAR_FADE_WIDTH }}
+        >
+          {props.fadeOpaque !== undefined && <EdgeFade to="right" color={props.fadeOpaque} />}
+        </View>
       ) : null}
     </View>
   );

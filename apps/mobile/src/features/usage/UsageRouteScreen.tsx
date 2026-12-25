@@ -492,18 +492,19 @@ function UsageUpdating({
 }) {
   const reduceMotion = useReduceMotionEnabled();
   // The delay keeps a quick refresh from flashing the content.
-  const dimStyle = {
-    opacity: dimmed ? 0.5 : 1,
-    transitionProperty: "opacity",
-    transitionDuration: reduceMotion ? 0 : 150,
-    transitionDelay: dimmed ? 150 : 0,
-  } as const;
 
   return (
     <View>
-      <Animated.View style={dimStyle} className="gap-6" accessibilityState={{ busy: dimmed }}>
+      <View
+        className={cn(
+          "gap-6",
+          dimmed ? "opacity-50 delay-150" : "opacity-100",
+          !reduceMotion && "transition-opacity duration-150",
+        )}
+        accessibilityState={{ busy: dimmed }}
+      >
         {children}
-      </Animated.View>
+      </View>
       {label !== null ? (
         <Animated.View
           entering={FadeIn.delay(150).duration(150).reduceMotion(ReduceMotion.System)}

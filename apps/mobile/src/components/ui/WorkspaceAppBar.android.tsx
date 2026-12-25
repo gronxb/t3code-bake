@@ -1,3 +1,4 @@
+import { I18nManager } from "../../platform/react-native-gaps";
 import { useGT } from "gt-react";
 import { Box, Icon, RNHostView } from "../../platform/compose";
 import { size } from "../../platform/compose-modifiers";
@@ -174,8 +175,9 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           className="flex-row items-center gap-1"
           style={{
             height,
-            paddingStart: ACTION_END_INSET,
-            paddingEnd: filterMenu ? ACTION_END_INSET : 16,
+            // The physical sides: an inset from a constant cannot be a class.
+            [I18nManager.isRTL ? "paddingRight" : "paddingLeft"]: ACTION_END_INSET,
+            [I18nManager.isRTL ? "paddingLeft" : "paddingRight"]: filterMenu ? ACTION_END_INSET : 16,
           }}
         >
           <AndroidHeaderIconButton
