@@ -27,6 +27,7 @@ import {
   credentialMissingError,
   environmentMismatchError,
   mapRemoteEnvironmentError,
+  connectionIdWithoutAddress,
   profileMissingError,
 } from "./errors.ts";
 import {
@@ -125,7 +126,7 @@ const makeBearerBroker = Effect.fn("clientRuntime.connection.broker.makeBearer")
       return yield* new ConnectionBlockedError({
         reason: "configuration",
         ...translatableDetail(
-          msg`Connection profile ${{ connectionId: target.connectionId }} is not a bearer connection.`,
+          msg`Connection profile ${{ connectionId: connectionIdWithoutAddress(target.connectionId) }} is not a bearer connection.`,
         ),
       });
     }
@@ -207,7 +208,7 @@ const makeSshBroker = Effect.fn("clientRuntime.connection.broker.makeSsh")(funct
       return yield* new ConnectionBlockedError({
         reason: "configuration",
         ...translatableDetail(
-          msg`Connection profile ${{ connectionId: target.connectionId }} is not an SSH connection.`,
+          msg`Connection profile ${{ connectionId: connectionIdWithoutAddress(target.connectionId) }} is not an SSH connection.`,
         ),
       });
     }

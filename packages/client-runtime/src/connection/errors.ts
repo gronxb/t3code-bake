@@ -18,10 +18,16 @@ import {
   ConnectionTransientError,
 } from "./model.ts";
 
+/** A saved connection's ID without the server's address that ends it (`bearer:<environment>:<origin>`). */
+export const connectionIdWithoutAddress = (connectionId: string): string =>
+  connectionId.replace(/:(?:https?|wss?):\/\/.*$/i, "");
+
 export function profileMissingError(connectionId: string): ConnectionBlockedError {
   return new ConnectionBlockedError({
     reason: "configuration",
-    ...translatableDetail(msg`Connection profile ${{ connectionId }} is unavailable.`),
+    ...translatableDetail(
+      msg`Connection profile ${{ connectionId: connectionIdWithoutAddress(connectionId) }} is unavailable.`,
+    ),
     hop: "device",
   });
 }
@@ -29,7 +35,9 @@ export function profileMissingError(connectionId: string): ConnectionBlockedErro
 export function credentialMissingError(connectionId: string): ConnectionBlockedError {
   return new ConnectionBlockedError({
     reason: "authentication",
-    ...translatableDetail(msg`Connection credential ${{ connectionId }} is unavailable.`),
+    ...translatableDetail(
+      msg`Connection credential ${{ connectionId: connectionIdWithoutAddress(connectionId) }} is unavailable.`,
+    ),
     hop: "device",
   });
 }

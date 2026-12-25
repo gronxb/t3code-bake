@@ -7749,5 +7749,14 @@
   "7411bdeb7cecff5d": ["Sign out all other clients on ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
   "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " is an unofficial app made from the source code of ", ["product"], ". It is not affiliated with or endorsed by ", ["company"]]
+  "87e90297e0532da0": [["appName"], " is an unofficial app made from the source code of ", ["product"], ". It is not affiliated with or endorsed by ", ["company"]],
+  "d32a038840f2f435": "Connection not encrypted",
+  "7453fdbaeb6d1193": ["The connection to ", ["server"], " is not encrypted. Others in the same network can read what you send and receive, and can use your access to this server."],
+  "7bfc025e66f52611": "Connect anyway",
+  "18f8806cb40cb809": "Your choice could not be saved. Try again.",
+  "9a858fd0fe17ddde": "Not connected, because you did not allow the connection without encryption.",
+  "c53222e0ee283b59": "This address is not valid.",
+  "b74d91bca3d89643": "This connection is not encrypted, and the address is not in your own network. Use an address that starts with https://.",
+  "a1e862cfcfb16482": "This connection is not encrypted. Pair with this address again to allow it.",
+  "cbbb82c203d25d74": "The server sent the app to another address. Use the final address instead."
 }

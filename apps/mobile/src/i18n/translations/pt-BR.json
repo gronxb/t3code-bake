@@ -8205,5 +8205,14 @@
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " é um app não oficial feito a partir do código-fonte do ", ["product"], ". Não é afiliado à ", ["company"], " nem endossado por ela."]
+  "87e90297e0532da0": [["appName"], " é um app não oficial feito a partir do código-fonte do ", ["product"], ". Não é afiliado à ", ["company"], " nem endossado por ela."],
+  "d32a038840f2f435": "Conexão não criptografada",
+  "7453fdbaeb6d1193": ["A conexão com ", ["server"], " não é criptografada. Outras pessoas na mesma rede podem ler o que você envia e recebe e usar seu acesso a este servidor."],
+  "7bfc025e66f52611": "Conectar mesmo assim",
+  "18f8806cb40cb809": "Não foi possível salvar sua escolha. Tente novamente.",
+  "9a858fd0fe17ddde": "Não conectado, porque você não permitiu a conexão sem criptografia.",
+  "c53222e0ee283b59": "Este endereço não é válido.",
+  "b74d91bca3d89643": "Esta conexão não é criptografada e o endereço não está na sua própria rede. Use um endereço que comece com https://.",
+  "a1e862cfcfb16482": "Esta conexão não é criptografada. Faça o pareamento com este endereço novamente para permiti-la.",
+  "cbbb82c203d25d74": "O servidor enviou o app para outro endereço. Use o endereço final."
 }

@@ -8401,5 +8401,14 @@
   "7411bdeb7cecff5d": ["Alle anderen Clients auf ", ["environment"], " abmelden?"],
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
   "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
-  "87e90297e0532da0": [["appName"], " ist eine inoffizielle App, die aus dem Quellcode von ", ["product"], " entstanden ist. Sie steht in keiner Verbindung zu ", ["company"], " und wird von dem Unternehmen nicht unterstützt."]
+  "87e90297e0532da0": [["appName"], " ist eine inoffizielle App, die aus dem Quellcode von ", ["product"], " entstanden ist. Sie steht in keiner Verbindung zu ", ["company"], " und wird von dem Unternehmen nicht unterstützt."],
+  "d32a038840f2f435": "Verbindung nicht verschlüsselt",
+  "7453fdbaeb6d1193": ["Die Verbindung zu ", ["server"], " ist nicht verschlüsselt. Andere im selben Netzwerk können lesen, was du sendest und empfängst, und deinen Zugriff auf diesen Server nutzen."],
+  "7bfc025e66f52611": "Trotzdem verbinden",
+  "18f8806cb40cb809": "Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.",
+  "9a858fd0fe17ddde": "Nicht verbunden, weil du die Verbindung ohne Verschlüsselung nicht erlaubt hast.",
+  "c53222e0ee283b59": "Diese Adresse ist ungültig.",
+  "b74d91bca3d89643": "Diese Verbindung ist nicht verschlüsselt, und die Adresse liegt nicht in deinem eigenen Netzwerk. Verwende eine Adresse, die mit https:// beginnt.",
+  "a1e862cfcfb16482": "Diese Verbindung ist nicht verschlüsselt. Kopple dich erneut mit dieser Adresse, um sie zu erlauben.",
+  "cbbb82c203d25d74": "Der Server hat die App an eine andere Adresse weitergeleitet. Verwende stattdessen die endgültige Adresse."
 }

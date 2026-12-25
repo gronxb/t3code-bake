@@ -161,6 +161,8 @@ export interface Preferences {
   readonly crashReportsEnabled?: boolean;
   /** Unset means on: connection traces are sent unless the user turns them off. */
   readonly connectionTracesEnabled?: boolean;
+  /** Servers (`host:port`) the user allowed to connect to without encryption. */
+  readonly clearTextServers?: readonly string[];
   readonly connectOnboardingOptOutAccounts?: ReadonlyArray<string>;
   readonly collapsedProjectGroups?: readonly string[];
   /** Per host, when the newest T3 Connect device this phone has announced first signed in. */
@@ -291,6 +293,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     mathRenderingEnabled?: boolean;
     crashReportsEnabled?: boolean;
     connectionTracesEnabled?: boolean;
+    clearTextServers?: readonly string[];
     connectOnboardingOptOutAccounts?: ReadonlyArray<string>;
     collapsedProjectGroups?: readonly string[];
     connectDevicesSeenThrough?: Readonly<Record<string, number>>;
@@ -429,6 +432,11 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.connectionTracesEnabled === "boolean") {
     preferences.connectionTracesEnabled = parsed.connectionTracesEnabled;
+  }
+  if (Array.isArray(parsed.clearTextServers)) {
+    preferences.clearTextServers = parsed.clearTextServers.filter(
+      (server): server is string => typeof server === "string",
+    );
   }
   if (Array.isArray(parsed.connectOnboardingOptOutAccounts)) {
     preferences.connectOnboardingOptOutAccounts = parsed.connectOnboardingOptOutAccounts.filter(
