@@ -139,6 +139,8 @@ body,
 /* The empty first screen, before the chosen theme is read: it goes by the device, as the original's
    splash does. The colors are `--color-screen` of the two default themes. */
 .first-screen {
+  /* The page root is only as high as its content, and this view is empty. */
+  min-height: 100vh;
   background-color: #fcfcfc;
 }
 @media (prefers-color-scheme: dark) {
