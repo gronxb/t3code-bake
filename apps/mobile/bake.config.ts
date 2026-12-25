@@ -28,7 +28,17 @@ export default defineConfig({
       },
     },
   },
-  targets: ["web", "ios", "android", "mac", "windows"],
+  targets: [
+    "web",
+    "ios",
+    {
+      target: "android",
+      // Without the first one, no server connects: the connection listens to the network.
+      usesPermissions: ["android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE"],
+    },
+    "mac",
+    "windows",
+  ],
   fonts: [
     { family: "DMSans-Regular", src: "./assets/fonts/DMSans-Regular.ttf", weight: 400 },
     { family: "DMSans-Medium", src: "./assets/fonts/DMSans-Medium.ttf", weight: 500 },
