@@ -21,7 +21,7 @@ import type {
   NativeStackNavigatorProps,
   NativeStackTypeBag,
 } from "../../platform/native-stack";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 
 import { useMobileNavigationTheme } from "../../lib/useMobileNavigationTheme";
 
@@ -93,9 +93,12 @@ export function ThreadPreviewRoute(
     <NavigationIndependentTree>
       <NavigationContainer theme={theme} onUnhandledAction={host.dispatch}>
         <Dynamic as={Preview.Navigator} key={`${environmentId}:${threadId}`}>
-          <Dynamic as={Preview.Screen} name="Thread" initialParams={{ environmentId, threadId }}>
-            {(screen) => props.children(screen.route)}
-          </Dynamic>
+          {/* A navigator reads its screens from its own children, so no `Dynamic` may stand between. */}
+          {createElement(Preview.Screen, {
+            name: "Thread",
+            initialParams: { environmentId, threadId },
+            children: (screen) => props.children(screen.route),
+          })}
         </Dynamic>
       </NavigationContainer>
     </NavigationIndependentTree>

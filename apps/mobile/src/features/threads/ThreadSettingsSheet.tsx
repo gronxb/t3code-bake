@@ -34,6 +34,7 @@ import * as Haptics from "../../platform/haptics";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   createContext,
+  createElement,
   use,
   useEffect,
   useEffectEvent,
@@ -1269,12 +1270,12 @@ export function ThreadSettingsPickerScreen(props: ThreadSettingsSessionProps) {
         initialRouteName="ThreadSettingsModels"
         screenOptions={screenOptions}
       >
-        <Dynamic
-          as={ThreadSettingsPickerStack.Screen}
-          name="ThreadSettingsModels"
-          component={ThreadSettingsModelsScreen}
-          options={{ headerBackVisible: false, title: "" }}
-        />
+        {/* A navigator reads its screens from its own children, so no `Dynamic` may stand between. */}
+        {createElement(ThreadSettingsPickerStack.Screen, {
+          name: "ThreadSettingsModels",
+          component: ThreadSettingsModelsScreen,
+          options: { headerBackVisible: false, title: "" },
+        })}
       </Dynamic>
     </ThreadSettingsSessionProvider>
   );
