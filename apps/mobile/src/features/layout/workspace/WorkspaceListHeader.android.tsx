@@ -2,6 +2,7 @@ import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigation, useNavigationState } from "@react-navigation/core";
 import { BackHandler, Keyboard } from "@bake-native/react";
+import { APP_NAME } from "../../../lib/mobileBranding";
 import { type TextInputInstance } from "../../../platform/react-native-gaps";
 
 import { AppBar } from "../../../components/ui/AppBar";
@@ -67,7 +68,7 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
 
   return (
     <AppBar
-      title="T3 Code"
+      title={APP_NAME}
       titleContent={
         <WorkspaceBrandTitle
           accessibilityLabel={props.accessibilityLabel}

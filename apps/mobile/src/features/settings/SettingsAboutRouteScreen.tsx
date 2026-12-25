@@ -14,6 +14,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useDeadlinePassed } from "../../lib/clock";
+import { APP_NAME } from "../../lib/mobileBranding";
 import { openStorePage, storePlatform, storeUpdateAtom } from "../app-store/storeUpdate";
 import {
   type AppUpdateCheckState,
@@ -133,7 +134,10 @@ function AppSettingsSection() {
   );
 
   return (
-    <SettingsSection title={gt({ context: "settings section about this mobile app" })`App`}>
+    <SettingsSection
+      title={gt({ context: "settings section about this mobile app" })`App`}
+      footer={gt`${{ appName: APP_NAME }} is an unofficial app made from the source code of ${{ product: "T3 Code" }}. It is not affiliated with or endorsed by ${{ company: "T3 Tools, Inc." }}`}
+    >
       {storeUpdate === null ? null : (
         <SettingsRow
           icon="arrow.down.circle"

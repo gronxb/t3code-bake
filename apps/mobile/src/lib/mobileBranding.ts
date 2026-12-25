@@ -1,3 +1,6 @@
+/** This app. "T3 Code" stays only where a text means the program on the computer. */
+export const APP_NAME = "Thread Desk";
+
 export type MobileStageLabel = "Dev" | "Nightly";
 
 export function resolveMobileStageLabel(appVariant: unknown): MobileStageLabel | null {

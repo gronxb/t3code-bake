@@ -1,10 +1,2 @@
-import Constants from "../platform/constants";
-
-const appVariant = Constants.expoConfig?.extra?.appVariant;
-
-export const T3_CODE_BRAND_MARK_SOURCE =
-  appVariant === "development"
-    ? require("../../../../assets/dev/blueprint-web-apple-touch-180.png")
-    : appVariant === "preview"
-      ? require("../../../../assets/nightly/nightly-web-apple-touch-180.png")
-      : require("../../../../assets/prod/t3-black-web-apple-touch-180.png");
+// Drawn by scripts/generate-brand-art.mts. The export keeps upstream's name, so that merges stay small.
+export const T3_CODE_BRAND_MARK_SOURCE = require("../../assets/brand/mark.png");
