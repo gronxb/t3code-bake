@@ -168,6 +168,10 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       }
     </AndroidAnchoredMenu>
   ) : null;
+  // The physical sides: an inset from a constant cannot be a class.
+  const [startPadding, endPadding] = I18nManager.isRTL
+    ? (["paddingRight", "paddingLeft"] as const)
+    : (["paddingLeft", "paddingRight"] as const);
   return (
     <View className="bg-header" style={{ paddingTop, paddingBottom }}>
       {searching ? (
@@ -175,9 +179,8 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           className="flex-row items-center gap-1"
           style={{
             height,
-            // The physical sides: an inset from a constant cannot be a class.
-            [I18nManager.isRTL ? "paddingRight" : "paddingLeft"]: ACTION_END_INSET,
-            [I18nManager.isRTL ? "paddingLeft" : "paddingRight"]: filterMenu ? ACTION_END_INSET : 16,
+            [startPadding]: ACTION_END_INSET,
+            [endPadding]: filterMenu ? ACTION_END_INSET : 16,
           }}
         >
           <AndroidHeaderIconButton

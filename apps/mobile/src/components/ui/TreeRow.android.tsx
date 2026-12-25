@@ -77,6 +77,7 @@ export function TreeRow(props: TreeRowProps) {
     return mainRow;
   }
 
+  const endSide = I18nManager.isRTL ? "left" : "right";
   const endOffset = TREE_PAD_X + (onPress ? TREE_DISCLOSURE_SIZE : 0);
   // Before the first layout pass, estimate from footnote (19) + gap (2) + caption1 (17);
   // `onHeaderBandLayout` replaces this with the exact wrapped/scaled header band height.
@@ -93,7 +94,7 @@ export function TreeRow(props: TreeRowProps) {
         pointerEvents="box-none"
         className="absolute justify-center"
         style={{
-          [I18nManager.isRTL ? "left" : "right"]: endOffset,
+          [endSide]: endOffset,
           ...(props.footer ? { top: footerAlignedTop } : { top: 0, bottom: 0 }),
         }}
       >

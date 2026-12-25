@@ -1,5 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from "@bake-native/react";
-import { useImperativeHandle, useState, type ReactNode, type Ref } from "react";
+import { useImperativeHandle, type ReactNode, type Ref } from "react";
 
 import { GestureDetector, usePanGesture, type AnyGesture } from "./gestures";
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from "./reanimated";
@@ -51,15 +51,16 @@ export interface SwipeableProps {
 }
 
 /** A row that uncovers actions at its sides when it is dragged. */
-export default function Swipeable(props: SwipeableProps) {
+export default function Swipeable({ ref, ...props }: SwipeableProps) {
   const translation = useSharedValue(0);
   const progress = useSharedValue(0);
   const start = useSharedValue(0);
-  const [widths] = useState(() => ({ left: 0, right: 0 }));
+  const leftWidth = useSharedValue(0);
+  const rightWidth = useSharedValue(0);
 
   const move = (to: number) => {
     translation.set(to);
-    const width = to > 0 ? widths.left : widths.right;
+    const width = to > 0 ? leftWidth.value : rightWidth.value;
     progress.set(width === 0 ? 0 : Math.abs(to) / width);
   };
   const settle = (to: number) => {
@@ -78,14 +79,14 @@ export default function Swipeable(props: SwipeableProps) {
   };
   const methods: SwipeableMethods = {
     close: () => settle(0),
-    openLeft: () => settle(widths.left),
-    openRight: () => settle(-widths.right),
+    openLeft: () => settle(leftWidth.value),
+    openRight: () => settle(-rightWidth.value),
     reset: () => {
       translation.stop();
       move(0);
     },
   };
-  useImperativeHandle(props.ref, () => methods);
+  useImperativeHandle(ref, () => methods);
 
   const pan = usePanGesture({
     enabled: props.enabled,
@@ -101,10 +102,10 @@ export default function Swipeable(props: SwipeableProps) {
         );
       move(
         swipeOffset(start.value + translationX / (props.friction ?? 1), {
-          left: props.renderLeftActions ? widths.left : 0,
-          right: props.renderRightActions ? widths.right : 0,
-          overshootLeft: props.overshootLeft ?? widths.left > 0,
-          overshootRight: props.overshootRight ?? widths.right > 0,
+          left: props.renderLeftActions ? leftWidth.value : 0,
+          right: props.renderRightActions ? rightWidth.value : 0,
+          overshootLeft: props.overshootLeft ?? leftWidth.value > 0,
+          overshootRight: props.overshootRight ?? rightWidth.value > 0,
           friction: props.overshootFriction ?? 1,
         }),
       );
@@ -113,9 +114,10 @@ export default function Swipeable(props: SwipeableProps) {
       if (props.onSwipeableRelease?.(translation, canceled)) return;
       settle(
         swipeEnd(canceled ? 0 : translation.value, start.value, velocityX, {
-          ...widths,
-          leftThreshold: props.leftThreshold ?? widths.left / 2,
-          rightThreshold: props.rightThreshold ?? widths.right / 2,
+          left: leftWidth.value,
+          right: rightWidth.value,
+          leftThreshold: props.leftThreshold ?? leftWidth.value / 2,
+          rightThreshold: props.rightThreshold ?? rightWidth.value / 2,
         }),
       );
     },
@@ -126,16 +128,18 @@ export default function Swipeable(props: SwipeableProps) {
     <GestureDetector gesture={pan}>
       <View style={[{ overflow: "hidden" }, props.containerStyle]}>
         {props.renderLeftActions ? (
-          <Side end={false} onWidth={(width) => void (widths.left = width)}>
+          <Side end={false} onWidth={(width) => leftWidth.set(width)}>
             {props.renderLeftActions(progress, translation, methods)}
           </Side>
         ) : null}
         {props.renderRightActions ? (
-          <Side end onWidth={(width) => void (widths.right = width)}>
+          <Side end onWidth={(width) => rightWidth.set(width)}>
             {props.renderRightActions(progress, translation, methods)}
           </Side>
         ) : null}
-        <Animated.View style={[slide, props.childrenContainerStyle]}>{props.children}</Animated.View>
+        <Animated.View style={[slide, props.childrenContainerStyle]}>
+          {props.children}
+        </Animated.View>
       </View>
     </GestureDetector>
   );
