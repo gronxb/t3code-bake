@@ -23,6 +23,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "../../platform/reanimated";
+import { rowsInView } from "../../platform/list-rows";
 import { RowGeometry } from "../../platform/row-geometry";
 import { ScrollView, Text, View } from "../../platform/views";
 import type {
@@ -145,8 +146,6 @@ function useCodeFont(style: Required<NativeReviewDiffStyle>) {
       style={{
         position: "absolute",
         width: codeFontSize * MEASURED,
-        height: 0,
-        overflow: "hidden",
       }}
     >
       <View
@@ -161,7 +160,14 @@ function useCodeFont(style: Required<NativeReviewDiffStyle>) {
         }}
         style={{ alignSelf: "flex-start" }}
       >
-        <Text style={{ fontFamily: codeFontFamily, fontSize: codeFontSize, whiteSpace: "pre" }}>
+        <Text
+          style={{
+            fontFamily: codeFontFamily,
+            fontSize: codeFontSize,
+            whiteSpace: "pre",
+            opacity: 0,
+          }}
+        >
           {"M".repeat(MEASURED)}
         </Text>
       </View>
@@ -447,6 +453,8 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
           ref={list}
           data={listRows}
           estimatedItemHeight={22}
+          // A native list never draws more rows than this: a view full of single lines, and one cut at each end.
+          initialCount={rowsInView(view.height || window.height, style.rowHeight)}
           keyExtractor={(item) => (typeof item === "string" ? item : `row:${item.row.id}`)}
           recycleItems={false}
           renderItem={({ item }) =>

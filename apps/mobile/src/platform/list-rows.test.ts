@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { listRows, nearEnd } from "./list-rows";
+import { listRows, nearEnd, rowsInView } from "./list-rows";
 
 describe("listRows", () => {
   it("puts the header before the items and the footer after them", () => {
@@ -28,5 +28,14 @@ describe("nearEnd", () => {
     });
     expect(nearEnd(at(699), 0.5)).toBe(false);
     expect(nearEnd(at(700), 0.5)).toBe(true);
+  });
+});
+
+describe("rowsInView", () => {
+  it("fills a view that starts and ends inside a row, and never asks for less than the default", () => {
+    expect(rowsInView(22 * 40, 22)).toBeGreaterThanOrEqual(41);
+    expect(rowsInView(22 * 40 + 1, 22)).toBeGreaterThanOrEqual(42);
+    expect(rowsInView(300, 40)).toBe(24);
+    expect(rowsInView(0, 22)).toBe(24);
   });
 });

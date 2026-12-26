@@ -31,3 +31,7 @@ export const nearEnd = (
 ): boolean =>
   scroll.contentHeight - scroll.viewportHeight - scroll.scrollOffset <=
   threshold * scroll.viewportHeight;
+
+/** How many rows of `lowest` height can show in a view at once, with one that is cut at each end. */
+export const rowsInView = (height: number, lowest: number): number =>
+  Math.max(24, Math.ceil(height / lowest) + 2);
