@@ -39,6 +39,16 @@ does nothing, a tap on the list closes the menu. "Branches & worktrees" went on 
 server gave no answer; it has made-up branches and changes since then, not run yet on a device. An app that is
 deleted and installed again still knows its servers, because iOS keeps the keychain.
 
+The fourth iPhone run of that day had the app at `8e563953a1` and bake-native at `611b2ecbdf`, packed with
+`bake package` from the app's own shell; the key for plain http in the local network was added by hand. Right
+now: the numbers of a list, "System" in light and dark, and the menu of a row, which closes at all three
+places. Passed too: 5, 6, the Git menu with "More" and the branches, the three answers to an approval, and
+"Stop agent?" with a tap beside it and Cancel. Still open: "Worked for" moves the tapped row and all above
+it up by 28 points, which was the app's own list adapter and is changed since, not run yet on a device; the
+glass shadows of the header end at the upper edge of the page (engine, #1170). New: "Review changes" opens
+on an empty comparison of main with main, and "Uncommitted" shows the raw patch with "Native diff view
+unavailable"; the row "Ran 2 commands and changed 1 file" stands on the text below it without a gap.
+
 "Android" is the second run of 26 December 2026: a debug build of the app at `c587ff4437` on two
 emulators, Android 14 (API 34) and Android 9 (API 28), driven by touches, one run each. The engine was
 bake-native at `2b1bdc90a1`, which is newer than 0.13.0 and not released, built for `arm64-v8a` only.
