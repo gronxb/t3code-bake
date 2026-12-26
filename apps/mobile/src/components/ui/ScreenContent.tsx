@@ -34,13 +34,19 @@ export function ScreenContent({
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { layout } = useAdaptiveWorkspaceLayout();
+  const body =
+    avoidsKeyboard && !fitToContents ? (
+      <KeyboardPaddedBody>{children}</KeyboardPaddedBody>
+    ) : (
+      children
+    );
   if (Platform.OS !== "android") {
     return onLayout ? (
       <View className="flex-1" onLayout={onLayout}>
-        {children}
+        {body}
       </View>
     ) : (
-      children
+      body
     );
   }
 
@@ -57,11 +63,7 @@ export function ScreenContent({
           marginHorizontal: (insetHorizontal ?? layout.usesSplitView) ? 4 : 0,
         }}
       >
-        {avoidsKeyboard && !fitToContents ? (
-          <KeyboardPaddedBody>{children}</KeyboardPaddedBody>
-        ) : (
-          children
-        )}
+        {body}
       </View>
     </View>
   );
