@@ -2,7 +2,7 @@ import { Pressable, View, useWindowDimensions } from "@bake-native/react";
 import type { ComponentType } from "react";
 
 import { Image } from "../image";
-import { Modal } from "../views";
+import { Modal } from "../modal";
 
 /** One picture over the whole window. Zooming with two fingers and swiping on are missing. */
 export default function ImageViewing(props: {
@@ -21,10 +21,14 @@ export default function ImageViewing(props: {
   readonly onImageIndexChange?: (index: number) => void;
 }) {
   const window = useWindowDimensions();
-  if (!props.visible) return null;
   const { HeaderComponent: Header, FooterComponent: Footer, imageIndex } = props;
   return (
-    <Modal transparent visible onRequestClose={props.onRequestClose}>
+    <Modal
+      transparent
+      visible={props.visible}
+      animationType="fade"
+      onRequestClose={props.onRequestClose}
+    >
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#000000" }}>
         <Pressable accessible={false} style={{ flex: 1 }} onPress={props.onRequestClose}>
           <Image

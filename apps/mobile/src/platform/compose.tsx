@@ -28,6 +28,7 @@ import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-pla
 import { MOBILE_FONT_FAMILIES } from "../lib/fontFamilies";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
 import { LOADING_SIZE, loadingFrame, loadingPath } from "./loading-shape";
+import { Modal as MovingModal } from "./modal";
 import { hostClock } from "./motion-values";
 import { dialogWidth, interactiveMargin, menuOrigin, sliderTicks } from "./compose-metrics";
 
@@ -683,7 +684,8 @@ export function BasicAlertDialog(props: DialogProps) {
   const { style } = applyModifiers(props.modifiers);
   const { dismissOnBackPress = true, dismissOnClickOutside = true } = props.properties ?? {};
   return (
-    <Modal
+    // The motion of a dialog's window belongs to the phone's theme; this is the one of React Native.
+    <MovingModal
       transparent
       visible
       animationType="fade"
@@ -713,7 +715,7 @@ export function BasicAlertDialog(props: DialogProps) {
           {props.children}
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </MovingModal>
   );
 }
 

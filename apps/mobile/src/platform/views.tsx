@@ -327,6 +327,7 @@ export interface TextInputProps
     event: NativeSyntheticEvent<{ readonly selection: TextSelection }>,
   ) => void;
   readonly selectTextOnFocus?: boolean;
+  // Engine gap (#1170): no colour for the caret, the selection and its handles.
   readonly selectionColor?: string;
   readonly selectionColorClassName?: string;
   readonly selectionHandleColorClassName?: string;
@@ -470,14 +471,12 @@ export function TextInput(props: TextInputProps) {
 }
 
 export interface ModalProps extends HostModalProps {
-  readonly animationType?: "none" | "slide" | "fade";
   readonly presentationStyle?: string;
   readonly statusBarTranslucent?: boolean;
   readonly navigationBarTranslucent?: boolean;
   readonly onShow?: () => void;
 }
 export function Modal({
-  animationType: _1,
   presentationStyle: _2,
   statusBarTranslucent: _3,
   navigationBarTranslucent: _4,

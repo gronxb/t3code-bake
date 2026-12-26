@@ -26,8 +26,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, useWindowDimensions } from "@bake-native/react";
+import { Modal } from "../../platform/modal";
 import {
-  Modal,
   Pressable,
   Text as NativeText,
   TextInput,

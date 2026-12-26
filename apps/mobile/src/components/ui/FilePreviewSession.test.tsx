@@ -90,8 +90,10 @@ vi.mock("../../state/atom-registry", () => ({
 vi.mock("../../platform/native-modules", () => ({ requireNativeModule: vi.fn() }));
 vi.mock("../../platform/clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("../../platform/haptics", () => ({ notificationAsync: vi.fn() }));
-vi.mock("../../platform/views", () => ({
+vi.mock("../../platform/modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android", Version: 35 } }));
