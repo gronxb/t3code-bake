@@ -56,28 +56,19 @@ const alpha = (color: string, part: number) =>
     .toString(16)
     .padStart(2, "0")}`;
 
-function Strokes(props: {
-  readonly size: number;
-  readonly color: string;
-  readonly width: number;
-  readonly children: ReactNode;
-}) {
-  return (
-    <svg
-      width={props.size}
-      height={props.size}
-      viewBox={`0 0 ${props.size} ${props.size}`}
-      fill="none"
-      stroke={props.color}
-      strokeWidth={props.width}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden={true}
-    >
-      {props.children}
-    </svg>
-  );
-}
+/** A drawing of round strokes. */
+const strokes = (size: number, color: string, width: number) =>
+  ({
+    width: size,
+    height: size,
+    viewBox: `0 0 ${size} ${size}`,
+    fill: "none",
+    stroke: color,
+    strokeWidth: width,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  }) as const;
 
 function Chevron(props: {
   readonly size: number;
@@ -89,9 +80,9 @@ function Chevron(props: {
     ? `${at(0.4)},${at(0.28)} ${at(0.6)},${at(0.5)} ${at(0.4)},${at(0.72)}`
     : `${at(0.28)},${at(0.42)} ${at(0.5)},${at(0.62)} ${at(0.72)},${at(0.42)}`;
   return (
-    <Strokes size={props.size} color={props.color} width={2}>
+    <svg {...strokes(props.size, props.color, 2)}>
       <polyline points={points} />
-    </Strokes>
+    </svg>
   );
 }
 
@@ -102,14 +93,14 @@ function FileIcon(props: { readonly row: Row; readonly theme: NativeReviewDiffTh
   const moved =
     changeType === "renamed" || changeType === "rename-pure" || changeType === "rename-changed";
   return (
-    <Strokes size={22} color={color} width={2}>
+    <svg {...strokes(22, color, 2)}>
       <rect x={1} y={1} width={20} height={20} rx={6} />
       {moved ? (
         <path d="M6.7 7L9.8 11L6.7 15M12.2 7L15.3 11L12.2 15" strokeWidth={1.8} />
       ) : (
         <circle cx={11} cy={11} r={3} fill={color} stroke="none" />
       )}
-    </Strokes>
+    </svg>
   );
 }
 
@@ -117,10 +108,10 @@ function ViewedBox(props: { readonly checked: boolean; readonly theme: NativeRev
   const { checked, theme } = props;
   const color = checked ? theme.hunkText : theme.mutedText;
   return (
-    <Strokes size={22} color={color} width={1.8}>
+    <svg {...strokes(22, color, 1.8)}>
       <rect x={1} y={1} width={20} height={20} rx={6} fill={checked ? color : "none"} />
       {checked ? <path d="M6.6 11L9.8 15L16 7" stroke={theme.background} strokeWidth={2} /> : null}
-    </Strokes>
+    </svg>
   );
 }
 
@@ -459,11 +450,11 @@ function NoticeRow(props: {
         borderBottomColor: alpha(theme.border, 0.65),
       }}
     >
-      <Strokes size={16} color={color} width={1.7}>
+      <svg {...strokes(16, color, 1.7)}>
         <circle cx={8} cy={8} r={7} />
         <path d="M8 4.8V9.3" />
         <circle cx={8} cy={12.2} r={1} fill={color} stroke="none" />
-      </Strokes>
+      </svg>
       <Text
         numberOfLines={1}
         style={{
