@@ -110,21 +110,19 @@ function RunRow(props: {
       <Text className="font-t3-medium text-base text-foreground" numberOfLines={1}>
         {run.title}
       </Text>
-      {run.subject === undefined ? null : (
+      {run.subject === undefined ? null : props.onOpenSubject === null ? (
+        // Plain text, not a disabled link: a disabled press view would keep the row's press.
+        <Text className="self-start text-xs text-foreground-secondary" numberOfLines={1}>
+          {workflowSubjectLine(run.subject)}
+        </Text>
+      ) : (
         <Pressable
           accessibilityRole="link"
-          disabled={props.onOpenSubject === null}
-          onPress={props.onOpenSubject ?? undefined}
+          onPress={props.onOpenSubject}
           hitSlop={6}
           className="self-start active:opacity-60"
         >
-          <Text
-            className={cn(
-              "text-xs",
-              props.onOpenSubject === null ? "text-foreground-secondary" : "text-primary",
-            )}
-            numberOfLines={1}
-          >
+          <Text className="text-xs text-primary" numberOfLines={1}>
             {workflowSubjectLine(run.subject)}
           </Text>
         </Pressable>

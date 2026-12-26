@@ -78,7 +78,7 @@ function render(node: ReactNode) {
     menus: () => root.querySelectorAll('[role="menu"]').length,
     /** What covers the page and closes a menu: a button without name and content. */
     covers: () =>
-      [...root.querySelectorAll("button:not([aria-label])")].filter(
+      [...root.querySelectorAll(":is(button, [role=button]):not([aria-label])")].filter(
         (node) => node.childElementCount === 0 && node.textContent === "",
       ),
   };
@@ -140,8 +140,8 @@ it("is one stop for the keyboard, also around a button", async () => {
       </Pressable>
     </AndroidAnchoredMenu>,
   );
-  const buttons = [...document.querySelectorAll("button")].filter((node) =>
-    node.querySelector("[data-around]"),
+  const buttons = [...document.querySelectorAll<HTMLElement>("button, [role=button]")].filter(
+    (node) => node.querySelector("[data-around]"),
   );
   expect(buttons.map((node) => node.tabIndex)).toEqual([0, -1]);
 });

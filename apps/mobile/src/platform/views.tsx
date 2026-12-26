@@ -120,7 +120,7 @@ const keepPress = (event: { stopPropagation(): void }) => event.stopPropagation(
 
 /**
  * Of two press views, one inside the other, only the inner one hears a press, as the screens were
- * written for. A click alone would go up to the outer one as well. A disabled one lets it through.
+ * written for. A click alone would go up to the outer one as well.
  */
 export function Pressable(props: PressableProps) {
   const {
