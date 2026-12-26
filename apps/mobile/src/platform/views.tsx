@@ -158,9 +158,10 @@ export function Text(props: TextProps) {
     selectionColorClassName: _8,
     selectionColor: _9,
     onLongPress: _10,
+    numberOfLines,
     ...rest
-  } = toHost(props, "run") as any;
-  return <HostText {...rest} />;
+  } = toHost(props, props.numberOfLines === 1 ? "run one-line" : "run") as any;
+  return <HostText {...rest} numberOfLines={numberOfLines === 1 ? undefined : numberOfLines} />;
 }
 
 export interface ScrollViewProps

@@ -86,3 +86,15 @@ it("gives every view around a page's content the start values of a box", () => {
     expect([name, at(name).classList.contains("box")]).toEqual([name, true]);
   expect(at("marker").classList.contains("flex-1")).toBe(true);
 });
+
+it("cuts a text of one line after a letter, and one of two lines by the line clamp", () => {
+  const at = render(
+    <>
+      <Text testID="one" numberOfLines={1} />
+      <Text testID="two" numberOfLines={2} />
+    </>,
+  );
+  const clamp = (name: string) => at(name).style.getPropertyValue("-webkit-line-clamp");
+  expect([at("one").className, clamp("one")]).toEqual([expect.stringContaining("one-line"), ""]);
+  expect([at("two").classList.contains("one-line"), clamp("two")]).toEqual([false, "2"]);
+});

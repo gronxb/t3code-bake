@@ -87,6 +87,14 @@
   min-height: 0;
 }
 
+/* A line clamp ends after a whole word, in CSS. The phones' own labels with one line end after a letter,
+   and so does this. */
+:where(.one-line) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A view that lets presses through while its children take theirs. Its own rule comes last, so one
    inside another lets them through as well; a class of the child wins over both. */
 :where(.box-none > *) {
