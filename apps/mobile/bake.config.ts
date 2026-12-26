@@ -28,6 +28,9 @@ export default defineConfig({
         backgroundColor: "#2a1910",
       },
     },
+    // The desktop takes no PNG: each system has its own icon file.
+    mac: { icon: "./assets/brand/icon.icns" },
+    windows: { icon: "./assets/brand/icon.ico" },
   },
   targets: [
     "web",
@@ -46,6 +49,27 @@ export default defineConfig({
     { family: "DMSans-Bold", src: "./assets/fonts/DMSans-Bold.ttf", weight: 700 },
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Regular.ttf", weight: 400 },
     { family: "MesloLGS-NF-Regular", src: "./assets/fonts/MesloLGS-NF-Bold.ttf", weight: 700 },
+  ],
+  // What the build cannot find a licence text for: the workspace itself, a package without its file, fonts.
+  notices: [
+    {
+      name: "T3 Code",
+      license: "MIT",
+      file: "../../LICENSE",
+      url: "https://github.com/pingdotgg/t3code",
+    },
+    {
+      name: "remark-math",
+      license: "MIT",
+      file: "./assets/licenses/remark-math.txt",
+      version: "6.0.0",
+    },
+    { name: "DM Sans", license: "OFL-1.1", file: "./assets/fonts/DMSans-OFL.txt" },
+    {
+      name: "MesloLGS NF",
+      license: "Apache-2.0",
+      file: "./assets/licenses/meslo-lgs-nf.txt",
+    },
   ],
   vite: {
     plugins: [
