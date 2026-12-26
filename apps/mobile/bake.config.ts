@@ -11,6 +11,7 @@ import {
   platformVariants,
   vectorDrawables,
 } from "./scripts/bake-plugins.ts";
+import { workspaceNotices } from "./scripts/workspace-notices.ts";
 import { iosInfoPlist } from "./scripts/ios-info-plist.ts";
 
 export default defineConfig({
@@ -68,6 +69,7 @@ export default defineConfig({
       file: "./assets/licenses/remark-math.txt",
       version: "6.0.0",
     },
+    ...workspaceNotices(import.meta.dirname),
     { name: "DM Sans", license: "OFL-1.1", file: "./assets/fonts/DMSans-OFL.txt" },
     {
       name: "MesloLGS NF",
