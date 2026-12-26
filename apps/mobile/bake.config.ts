@@ -76,6 +76,12 @@ export default defineConfig({
       license: "Apache-2.0",
       file: "./assets/licenses/meslo-lgs-nf.txt",
     },
+    {
+      name: "AndroidX Compose Material 3 (shapes of the loading indicator)",
+      license: "Apache-2.0",
+      file: "./assets/licenses/androidx-material3.txt",
+      url: "https://android.googlesource.com/platform/frameworks/support",
+    },
   ],
   vite: {
     plugins: [

@@ -5,6 +5,7 @@ import {
   createContext,
   isValidElement,
   use,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -26,6 +27,8 @@ import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from 
 import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { MOBILE_FONT_FAMILIES } from "../lib/fontFamilies";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
+import { LOADING_SIZE, loadingFrame, loadingPath } from "./loading-shape";
+import { hostClock } from "./motion-values";
 import { dialogWidth, interactiveMargin, menuOrigin, sliderTicks } from "./compose-metrics";
 
 type Color = string | undefined;
@@ -907,22 +910,35 @@ export const OutlinedTextField = Object.assign(
 
 // ─── Progress, switch, slider ──────────────────────────────────────────
 
-/** A soft nine-sided disc: Material's loading indicator, which turns while work is going on. */
-const LOADING_SHAPE = (() => {
-  const points = Array.from({ length: 72 }, (_, index) => {
-    const angle = (index / 72) * 2 * Math.PI;
-    const radius = 17.5 + 1.5 * Math.cos(angle * 9);
-    return `${(24 + radius * Math.sin(angle)).toFixed(2)} ${(24 - radius * Math.cos(angle)).toFixed(2)}`;
-  });
-  return `M${points.join("L")}Z`;
-})();
+/** Material's loading indicator: a shape that turns, and becomes the next of seven every 650 ms. */
 export function LoadingIndicator(props: Common & { readonly color?: Color }) {
   const inherited = use(ContentColor);
   const { style } = applyModifiers(props.modifiers);
+  const [shape, setShape] = useState(() => loadingPath(loadingFrame(0)));
+  useEffect(() => {
+    if (hostClock.reducedMotion()) return;
+    const start = hostClock.now();
+    let cancel: () => void;
+    const step = () => {
+      const frame = loadingFrame(hostClock.now() - start);
+      setShape(loadingPath(frame));
+      if (frame.rest === 0) {
+        cancel = hostClock.frame(step);
+      } else {
+        const timer = setTimeout(step, frame.rest);
+        cancel = () => clearTimeout(timer);
+      }
+    };
+    step();
+    return () => cancel();
+  }, []);
   return (
-    <View className="animate-spin" style={[{ width: 48, height: 48 }, style]}>
-      <svg width="100%" height="100%" viewBox="0 0 48 48">
-        <path d={LOADING_SHAPE} fill={props.color ?? inherited ?? "#000000"} />
+    <View
+      className="animate-[spin_4666ms_linear_infinite] motion-reduce:animate-none"
+      style={[{ width: LOADING_SIZE, height: LOADING_SIZE }, style]}
+    >
+      <svg width="100%" height="100%" viewBox={`0 0 ${LOADING_SIZE} ${LOADING_SIZE}`}>
+        <path d={shape} fill={props.color ?? inherited ?? "#000000"} />
       </svg>
     </View>
   );
