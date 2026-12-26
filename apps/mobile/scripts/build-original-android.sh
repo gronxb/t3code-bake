@@ -32,7 +32,8 @@ fi
 set -euo pipefail
 ROOT=$1; export ANDROID_HOME=$2 JAVA_HOME=$3; KEEP=$4 COMMIT=$5 NODE=$6 PNPM=$7
 export ANDROID_SDK_ROOT=$ANDROID_HOME GRADLE_USER_HOME=$ROOT/home/.gradle
-export JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=$ROOT/tmp # a Mac's Java does not read TMPDIR
+# Java on a Mac reads neither TMPDIR nor HOME.
+export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$ROOT/tmp -Duser.home=$ROOT/home" ANDROID_USER_HOME=$ROOT/home/.android
 export CI=1 DO_NOT_TRACK=1 EXPO_NO_TELEMETRY=1 EXPO_NO_GIT_STATUS=1 EXPO_NO_DOTENV=1
 export APP_VARIANT=production T3CODE_MOBILE_UPDATES_ENABLED=0
 # The watcher stops only this job's own process group.
@@ -42,7 +43,6 @@ export APP_VARIANT=production T3CODE_MOBILE_UPDATES_ENABLED=0
   done ) & WATCH=$!
 finish() {
   code=$?; kill $WATCH 2>/dev/null || true
-  [ -x "$ROOT/src/apps/mobile/android/gradlew" ] && (cd "$ROOT/src/apps/mobile/android" && ./gradlew --stop >/dev/null 2>&1) || true
   echo "job ends: $code"
 }
 trap finish EXIT
@@ -73,7 +73,7 @@ grep -rn "observe\|updates" android/app/src/main/AndroidManifest.xml | cut -c1-2
 
 step "Gradle"
 cd android
-NODE_ENV=production ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false --max-workers=4 --console=plain 2>&1 | grep -vE "^> Task .*(UP-TO-DATE|NO-SOURCE|SKIPPED)$|^$" | tail -n 400
+NODE_ENV=production ./gradlew --no-daemon :app:assembleRelease -Pkotlin.compiler.execution.strategy=in-process -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false --max-workers=4 --console=plain 2>&1 | grep -vE "^> Task .*(UP-TO-DATE|NO-SOURCE|SKIPPED)$|^$" | tail -n 400
 APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
 cp "$APK" "$ROOT/original.apk"
 shasum -a 256 "$ROOT/original.apk"; unzip -l "$ROOT/original.apk" | grep -E "index.android.bundle|lib/[^/]+/libreactnative.so"
