@@ -5119,11 +5119,11 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   };
 
   const working = props.activeWorkStartedAt !== null || props.runlessWorkActive === true;
-  const captureDisclosurePosition = (anchorKey: string, pauseLiveFollow = false) => {
+  const captureDisclosurePosition = (anchorKey: string, pauseLiveFollow = false, hold = true) => {
     const list = listRef.current;
     if (list && (pauseLiveFollow || !(working && list.getState().isFollowingEnd))) {
       list.cancelScroll();
-      list.anchorVisibleContent({ key: anchorKey });
+      list.anchorVisibleContent({ key: anchorKey, hold });
     }
     if (list && !working && !reduceMotion) {
       const state = list.getState();
@@ -5279,7 +5279,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       const nextKey = groupedFeed[groupedFeed.findIndex((item) => item.id === anchorKey) + 1]?.id;
       // Once the message top is scrolled away, collapse toward it like the web: what follows stays put.
       if (anchor && anchor.offset > 0 && nextKey) {
-        onToggleWorkRow(rowId, nextKey);
+        // Engine gap (#1170): the list cannot hold a given row. It holds this one, below the message,
+        // only as long as it goes along with its end.
+        preserveDisclosurePosition(nextKey, false, false);
+        toggleWorkRow(rowId);
         return;
       }
     }
@@ -5393,7 +5396,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       list?.clearCaches({ mode: "sizes" });
     }
     if (list && reflowAnchor) {
-      list.anchorVisibleContent({ key: reflowAnchor.key });
+      list.anchorVisibleContent({ key: reflowAnchor.key, hold: false });
       const state = list.getState();
       const position = state.positionByKey(reflowAnchor.key);
       if (position !== undefined) {

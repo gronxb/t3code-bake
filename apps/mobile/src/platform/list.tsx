@@ -25,6 +25,7 @@ import {
   type RefObject,
 } from "react";
 
+import { useEndFollow } from "./list-follow";
 import { listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
@@ -272,10 +273,12 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   // `estimatedItemSize` cannot reach it, and both sides count with the same one.
   const estimate = 100;
   const { data, extraData, keyExtractor, renderItem } = props;
-  const follows = Boolean(props.maintainScrollAtEnd);
+  const wanted = Boolean(props.maintainScrollAtEnd);
   const [state] = useState(
-    () => new ListState(new RowGeometry(estimate), follows || props.initialScrollAtEnd === true),
+    () => new ListState(new RowGeometry(estimate), wanted || props.initialScrollAtEnd === true),
   );
+  const end = useEndFollow(state, wanted);
+  const { follows } = end;
   const started = useRef(false);
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);
@@ -319,10 +322,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         toOffset(state.scroll - viewOffset - Math.max(0, room), animated);
       },
       async scrollToEnd(options) {
-        list.current?.scrollToEnd({ animated: options?.animated ?? false });
+        const animated = options?.animated ?? false;
+        end.toEnd(animated);
+        list.current?.scrollToEnd({ animated });
       },
       cancelScroll() {},
       anchorVisibleContent(options) {
+        if (options?.hold !== false) end.letGo();
         const index = options?.key === undefined ? state.start : state.indexByKey(options.key);
         const key = index === undefined ? undefined : state.rows.keyAt(index);
         if (index === undefined || key === undefined) return undefined;
@@ -336,7 +342,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         if (state.rows.setSize(key, height)) state.tell();
       },
     }),
-    [header, state],
+    [end, header, state],
   );
 
   const resized = () => {
@@ -406,6 +412,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
 
   const onScroll = (event: ListScrollEvent) => {
     state.hostScrolled(event);
+    end.scrolled(event);
     tellViewable();
     props.onScroll?.({
       nativeEvent: {
