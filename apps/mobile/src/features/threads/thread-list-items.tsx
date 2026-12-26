@@ -1384,7 +1384,6 @@ export const ThreadListPendingRow = memo(function ThreadListPendingRow(props: {
               shouldOpenOnLongPress
             >
               <RowPressable
-                // First: after a spread, the build asks @bake-native/react for a createElement it lacks (#1170).
                 key={pendingTask.key}
                 {...swipeAccessibility}
                 accessibilityHint={

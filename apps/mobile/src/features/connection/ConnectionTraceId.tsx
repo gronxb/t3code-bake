@@ -39,9 +39,11 @@ export function ConnectionTraceId({
               }
             : undefined
         }
-        // Engine gap (#1170): a press cannot be stopped, so what stands around this text is pressed too.
-        onPress={() => {
-          if (activation === "press") copy();
+        onPress={(event) => {
+          if (activation !== "press") return;
+          // Only this text is pressed, not what stands around it.
+          event.stopPropagation();
+          copy();
         }}
       >
         {traceId}
