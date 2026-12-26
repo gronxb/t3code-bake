@@ -60,6 +60,39 @@ export function springTiming(
   };
 }
 
+export interface SpringConfig {
+  readonly mass?: number;
+  readonly damping?: number;
+  readonly stiffness?: number;
+  /** px per second at the start. One that leads away from the target counts as none. */
+  readonly velocity?: number;
+  /** Always true here: the spring ends where it first reaches its target. */
+  readonly overshootClamping?: boolean;
+}
+
+/** Reanimated's spring over `distance` as a timing. From critical damping on it is the critical one. */
+export function clampedSpring(
+  distance: number,
+  { mass = 2, damping = 1000, stiffness = 700, velocity = 0 }: SpringConfig,
+): Required<Pick<TimingConfig, "duration" | "easing">> {
+  const frequency = Math.sqrt(stiffness / mass);
+  const ratio = Math.min(1, damping / (2 * Math.sqrt(stiffness * mass)));
+  const decay = ratio * frequency;
+  const swing = frequency * Math.sqrt(1 - ratio * ratio);
+  const push = decay - Math.max(0, distance === 0 ? 0 : velocity / distance);
+  const seconds =
+    swing > 0 ? Math.atan2(swing, -push) / swing : push < 0 ? -1 / push : 12 / frequency;
+  return {
+    duration: seconds * 1000,
+    easing: (progress) => {
+      const t = progress * seconds;
+      const wave =
+        swing > 0 ? Math.cos(swing * t) + (push / swing) * Math.sin(swing * t) : 1 + push * t;
+      return 1 - Math.exp(-decay * t) * wave;
+    },
+  };
+}
+
 export interface TimingConfig {
   readonly duration?: number;
   readonly delay?: number;
@@ -70,7 +103,8 @@ export interface TimingConfig {
 export interface Animation {
   readonly animation: "timing";
   readonly toValue: unknown;
-  readonly config: TimingConfig;
+  /** A spring's time depends on the way it has to go. */
+  readonly config: TimingConfig | ((distance: number) => TimingConfig);
   readonly callback?: (finished: boolean) => void;
 }
 
@@ -101,6 +135,19 @@ export function withTiming<T>(
 ): T {
   return { animation: "timing", toValue, config, callback } satisfies Animation as T;
 }
+
+/** `withSpring` of upstream's library, for the springs that stop at their target. */
+export const withClampedSpring = (
+  toValue: number,
+  config: SpringConfig,
+  callback?: (finished?: boolean) => void,
+): number =>
+  ({
+    animation: "timing",
+    toValue,
+    config: (distance) => clampedSpring(distance, config),
+    callback,
+  }) satisfies Animation as unknown as number;
 
 export interface SharedValue<T> {
   value: T;
@@ -140,10 +187,12 @@ export function makeMutable<T>(initial: T, clock: MotionClock = hostClock): Shar
 
   const run = ({ toValue, config, callback }: Animation) => {
     const from = current;
-    const { duration = 300, delay = 0, easing = Easing.inOut(Easing.quad) } = config;
+    const timing =
+      typeof config === "function" ? config((toValue as number) - (from as number)) : config;
+    const { duration = 300, delay = 0, easing = Easing.inOut(Easing.quad) } = timing;
     const reduced =
-      config.reduceMotion === "always" ||
-      (config.reduceMotion !== "never" && clock.reducedMotion());
+      timing.reduceMotion === "always" ||
+      (timing.reduceMotion !== "never" && clock.reducedMotion());
     if (reduced || typeof from !== "number" || typeof toValue !== "number" || from === toValue) {
       assign(toValue as T);
       callback?.(true);

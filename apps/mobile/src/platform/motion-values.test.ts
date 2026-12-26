@@ -6,6 +6,7 @@ import {
   Easing,
   interpolate,
   makeMutable,
+  clampedSpring,
   springTiming,
   watch,
   withTiming,
@@ -119,6 +120,41 @@ it("moves like a spring and ends at rest", () => {
   expect(highest).toBeGreaterThan(1);
   const still = springTiming(1600, 1);
   for (let part = 0; part <= 1; part += 0.05) expect(still.easing(part)).toBeLessThanOrEqual(1);
+});
+
+it("follows the physics of a spring that stops at its target", () => {
+  // The thread rows' spring, the library's default one, and a toss towards the target.
+  const rows = { mass: 0.7, damping: 26, stiffness: 330 };
+  for (const [distance, config] of [
+    [-144, rows],
+    [-144, { ...rows, velocity: -2400 }],
+    [80, { mass: 1, damping: 40, stiffness: 400, velocity: 3000 }],
+  ] as const) {
+    const { duration, easing } = clampedSpring(distance, config);
+    const velocity = "velocity" in config ? config.velocity : 0;
+    let place = 0;
+    let speed = velocity;
+    let ms = 0;
+    while (Math.abs(place) < Math.abs(distance) && ms < 5000) {
+      for (let step = 0; step < 100; step += 1) {
+        speed +=
+          ((-config.stiffness * (place - distance) - config.damping * speed) / config.mass) * 1e-5;
+        place += speed * 1e-5;
+      }
+      ms += 1;
+      if (ms < duration) expect(distance * easing(ms / duration)).toBeCloseTo(place, 0);
+    }
+    expect(Math.abs(ms - duration)).toBeLessThan(2);
+    expect(easing(1)).toBeCloseTo(1, 5);
+  }
+  // Away from the target counts as no speed.
+  expect(clampedSpring(100, { ...rows, velocity: -900 }).duration).toBe(
+    clampedSpring(100, rows).duration,
+  );
+  const calm = clampedSpring(100, {});
+  for (let part = 0; part < 1; part += 0.05)
+    expect(calm.easing(part + 0.05)).toBeGreaterThan(calm.easing(part));
+  expect(calm.easing(1)).toBeCloseTo(1, 3);
 });
 
 it("writes a list of transform steps as CSS, in their order", () => {

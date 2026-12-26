@@ -75,7 +75,7 @@ describe("GestureDetector", () => {
     point("pointerup", 20);
     expect(calls).toEqual([
       ...["own down", "begin", "own down"],
-      ...["own move", "start", "update 20", "own move"],
+      ...["own move", "start", "update 0", "own move"],
       ...["own up", "end true", "finalize true"],
     ]);
   });
@@ -90,7 +90,7 @@ describe("GestureDetector", () => {
     point("pointermove", 20);
     point("pointercancel", 20);
     expect(calls).toEqual([
-      ...["own move", "start", "update 20"],
+      ...["own move", "start", "update 0"],
       ...["own cancel", "end false", "finalize false"],
     ]);
   });
@@ -177,7 +177,7 @@ describe("Pinch", () => {
     point("pointerup", 60, 1);
     point("pointermove", 105, 2);
     point("pointerup", 105, 2);
-    expect(events).toEqual(["drag", "dragged 10", "dragged 15", "dropped"]);
+    expect(events).toEqual(["drag", "dragged 0", "dragged 5", "dropped"]);
   });
 
   it("asks at every finger whether the drag may run", () => {
@@ -193,7 +193,7 @@ describe("Pinch", () => {
     point("pointerdown", 100, 2);
     point("pointermove", 40, 1);
     expect(touches).toEqual([1, 2]);
-    expect(events.slice(0, 3)).toEqual(["drag", "dragged 20", "dropped"]);
+    expect(events.slice(0, 3)).toEqual(["drag", "dragged 0", "dropped"]);
     expect(events.filter((event) => event.startsWith("dragged"))).toHaveLength(1);
   });
 
@@ -233,10 +233,40 @@ describe("Swipeable", () => {
     point("pointermove", -200);
     point("pointerup", -200);
     expect(offsets).toEqual([-80]);
-    expect(calls).toEqual(["drag right", "open right"]);
+    expect(calls).toEqual(["drag left", "open left"]);
     act(() => methods.current!.close());
     expect(calls.at(-1)).toBe("close right");
     act(() => methods.current!.openRight());
-    expect(calls.at(-1)).toBe("open right");
+    expect(calls.at(-1)).toBe("open left");
+  });
+  it("closes an open row by a tap on it, and leaves a tap on its actions alone", () => {
+    const methods: { current: SwipeableMethods | null } = { current: null };
+    draw(
+      <Swipeable
+        ref={methods}
+        renderRightActions={() => <View testID="action" onPointerUp={log("action")} />}
+        onSwipeableWillClose={log("close")}
+      >
+        <View testID="target" />
+      </Swipeable>,
+    );
+    const tap = (element: Element) => {
+      for (const type of ["pointerdown", "pointerup"]) {
+        const event = new MouseEvent(type, { bubbles: true });
+        Object.assign(event, { pointerId: 1, pointerType: "touch" });
+        act(() => void element.dispatchEvent(event));
+      }
+    };
+    const cover = () => target().nextElementSibling;
+    tap(target());
+    expect(calls).toEqual([]);
+    expect(cover()).toBeNull();
+    act(() => methods.current!.openRight());
+    tap(host.querySelector("[data-testid=action]")!);
+    expect(calls).toEqual(["action"]);
+    // What covers the open row takes the tap, so nothing in the row hears it.
+    tap(cover()!);
+    expect(calls).toEqual(["action", "close"]);
+    expect(cover()).toBeNull();
   });
 });

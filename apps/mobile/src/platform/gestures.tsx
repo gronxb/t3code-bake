@@ -104,8 +104,9 @@ export function usePanGesture(
     readonly onBegin?: (event: PanEvent) => void;
     readonly onUpdate?: (event: PanEvent) => void;
     readonly onDeactivate?: (event: PanEvent) => void;
+    readonly onFinalize?: (event: PanEvent) => void;
   },
-): AnyGesture {
+): GestureBuilder {
   const { onDeactivate, ...rest } = config;
   return new GestureBuilder({ kind: "pan", ...rest, onEnd: onDeactivate });
 }
@@ -131,7 +132,7 @@ interface PointerEventLike {
 
 interface Press {
   readonly id: number;
-  readonly start: PointerSample;
+  start: PointerSample;
   readonly target: PointerEventLike["currentTarget"];
   readonly pointerType: number;
   readonly pan?: GestureConfig;
@@ -178,6 +179,8 @@ export function GestureDetector(props: {
 
   const begin = (current: Press) => {
     current.state = "dragging";
+    // A drag counts from where it was recognized, so nothing jumps by the way that took.
+    current.start = current.samples.at(-1)!;
     current.target.setPointerCapture?.(current.id);
     current.pan?.onStart?.(describePress(current), true);
   };

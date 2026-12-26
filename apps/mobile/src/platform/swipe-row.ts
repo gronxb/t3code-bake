@@ -23,17 +23,19 @@ export function swipeOffset(
 
 const TOSS_SECONDS = 0.05;
 
-/** Where a row goes when it is let go: open to one side, or closed. */
+/** Where a row goes that rests open to the `side` of 1 (right) or -1 (left), or closed (0). */
 export function swipeEnd(
-  offset: number,
-  from: number,
-  velocity: number,
-  limits: Limits & { readonly leftThreshold: number; readonly rightThreshold: number },
+  drag: { readonly translationX: number; readonly velocityX: number },
+  side: number,
+  limits: Limits & {
+    readonly friction: number;
+    readonly leftThreshold: number;
+    readonly rightThreshold: number;
+  },
 ): number {
-  const aim = offset + velocity * TOSS_SECONDS;
-  if (from > 0) return aim > limits.left / 2 ? limits.left : 0;
-  if (from < 0) return aim < -limits.right / 2 ? -limits.right : 0;
-  if (limits.left > 0 && aim > limits.leftThreshold) return limits.left;
-  if (limits.right > 0 && aim < -limits.rightThreshold) return -limits.right;
-  return 0;
+  const moved = (drag.translationX + TOSS_SECONDS * drag.velocityX) / limits.friction;
+  if (side > 0) return moved > -limits.leftThreshold ? limits.left : 0;
+  if (side < 0) return moved < limits.rightThreshold ? -limits.right : 0;
+  if (moved > limits.leftThreshold) return limits.left;
+  return moved < -limits.rightThreshold ? -limits.right : 0;
 }
