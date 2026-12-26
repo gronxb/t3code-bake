@@ -4,6 +4,7 @@ import type { AppBarMenuItem } from "../components/ui/AppBar.types";
 import type { MenuAction } from "../platform/menu";
 import type { NativeStackHeaderItem } from "../platform/native-stack-types";
 import type { SearchBarOptions } from "../platform/screens";
+import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
 
 interface BarControl {
   readonly key: string;
@@ -193,14 +194,26 @@ export function barGroups(items: ReadonlyArray<BarItem>): ReadonlyArray<Readonly
   return groups;
 }
 
-export const BAR_MARGIN = 8;
+/** From the edge of the page to the bar's first control, and from the controls to the title. */
+export const BAR_MARGIN = NATIVE_LIQUID_GLASS_SUPPORTED ? 16 : 8;
+const BAR_GAP = NATIVE_LIQUID_GLASS_SUPPORTED ? 12 : 8;
 export const BAR_BUTTON_SIZE = 44;
 
+/** Around the icons on one glass: from its ends, and between two icons. */
+export const GLASS_END = 14.5;
+export const GLASS_BETWEEN = 35;
+const WIDEST_ICON = 25;
+
+const groupWidth = (group: ReadonlyArray<BarItem>): number =>
+  NATIVE_LIQUID_GLASS_SUPPORTED && group.length > 1
+    ? 2 * GLASS_END + (group.length - 1) * GLASS_BETWEEN + group.length * WIDEST_ICON
+    : group.reduce(
+        (width, item) => width + (item.kind === "space" ? (item.width ?? 0) : BAR_BUTTON_SIZE),
+        0,
+      );
+
 const itemsWidth = (items: ReadonlyArray<BarItem>): number =>
-  items.reduce(
-    (width, item) => width + (item.kind === "space" ? (item.width ?? 0) : BAR_BUTTON_SIZE),
-    0,
-  );
+  barGroups(items).reduce((width, group) => width + groupWidth(group), 0);
 
 /** What the buttons before and after the title need. The title gets the rest. */
 export const barSideWidths = (bar: PageBar) => ({
@@ -208,8 +221,15 @@ export const barSideWidths = (bar: PageBar) => ({
   trailing: itemsWidth(bar.trailing),
 });
 
+/** The room around the title. On glass, a title without a control beside it starts at the margin. */
+export const barTitleGaps = (bar: PageBar) => ({
+  leading: NATIVE_LIQUID_GLASS_SUPPORTED && !bar.hasBack && bar.leading.length === 0 ? 0 : BAR_GAP,
+  trailing: NATIVE_LIQUID_GLASS_SUPPORTED && bar.trailing.length === 0 ? 0 : BAR_GAP,
+});
+
 /** What the bar's buttons and margins take from the width of a title that sizes itself. */
 export function barItemsWidth(bar: PageBar): number {
   const { leading, trailing } = barSideWidths(bar);
-  return 4 * BAR_MARGIN + leading + trailing;
+  const gaps = barTitleGaps(bar);
+  return 2 * BAR_MARGIN + gaps.leading + gaps.trailing + leading + trailing;
 }

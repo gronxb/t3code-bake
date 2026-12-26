@@ -19,9 +19,12 @@ import { NATIVE_LIQUID_GLASS_SUPPORTED } from "./native-glass";
 import {
   BAR_BUTTON_SIZE,
   BAR_MARGIN,
+  GLASS_BETWEEN,
+  GLASS_END,
   barGroups,
   barItemsWidth,
   barSideWidths,
+  barTitleGaps,
   type BarItem,
   type PageBar as Bar,
 } from "./page-bar";
@@ -30,11 +33,20 @@ import {
 // search field or bottom toolbar. The bars here go once it has them. Until then content does not
 // slide under a bar.
 
-const GROUP_GAP = NATIVE_LIQUID_GLASS_SUPPORTED ? BAR_MARGIN : 0;
+const GROUP_GAP = NATIVE_LIQUID_GLASS_SUPPORTED ? 8 : 0;
+/** Two lines of UIKit's bar: 18 and 13 points, with 16 from one baseline to the next. */
+const TITLE = { fontSize: 18, lineHeight: 21 };
+const SUBTITLE = { fontSize: 13, lineHeight: 15 };
 
 type Control = Extract<BarItem, { readonly icon: string | undefined }>;
 
-function ControlFace({ item }: { readonly item: Control }) {
+/** What a control on a shared glass keeps free beside its icon. One on its own has the least width instead. */
+interface Room {
+  readonly paddingLeft: number;
+  readonly paddingRight: number;
+}
+
+function ControlFace({ item, room }: { readonly item: Control; readonly room?: Room }) {
   const { colors } = useControlTheme();
   const color = item.disabled
     ? colors["--color-icon-subtle"]
@@ -49,7 +61,7 @@ function ControlFace({ item }: { readonly item: Control }) {
         item.prominent && item.disabled && "bg-subtle-strong",
       )}
       style={{
-        minWidth: item.prominent ? 34 : BAR_BUTTON_SIZE,
+        minWidth: room ? undefined : item.prominent ? 34 : BAR_BUTTON_SIZE,
         minHeight: item.prominent ? 34 : BAR_BUTTON_SIZE,
         ...(item.prominent && !item.disabled && { backgroundColor: item.tintColor }),
       }}
@@ -59,13 +71,19 @@ function ControlFace({ item }: { readonly item: Control }) {
           {item.label}
         </AppText>
       ) : (
-        <SymbolView name={iosSymbol(item.icon)} size={item.prominent ? 17 : 21} tintColor={color} />
+        <SymbolView
+          name={iosSymbol(item.icon)}
+          size={item.prominent ? 17 : 21}
+          // As wide as the symbol itself, so that the room between two of them is even.
+          style={{ width: "auto" }}
+          tintColor={color}
+        />
       )}
     </View>
   );
 }
 
-function BarControl({ item }: { readonly item: Control }) {
+function BarControl({ item, room }: { readonly item: Control; readonly room?: Room }) {
   const button = (
     <Pressable
       accessibilityRole="button"
@@ -74,9 +92,9 @@ function BarControl({ item }: { readonly item: Control }) {
       disabled={item.disabled}
       onPress={item.kind === "button" ? item.onPress : undefined}
       className="items-center justify-center active:opacity-50"
-      style={{ minWidth: BAR_BUTTON_SIZE, minHeight: BAR_BUTTON_SIZE }}
+      style={{ minHeight: BAR_BUTTON_SIZE, ...(room ?? { minWidth: BAR_BUTTON_SIZE }) }}
     >
-      <ControlFace item={item} />
+      <ControlFace item={item} room={room} />
     </Pressable>
   );
   return item.kind === "button" || item.disabled ? (
@@ -92,16 +110,29 @@ function BarControl({ item }: { readonly item: Control }) {
   );
 }
 
-const BarRow = ({ items }: { readonly items: ReadonlyArray<BarItem> }) =>
-  items.map((item) =>
+function BarRow(props: { readonly items: ReadonlyArray<BarItem>; readonly together?: boolean }) {
+  const { items, together = false } = props;
+  return items.map((item, index) =>
     item.kind === "space" ? (
       <View key={item.key} style={item.width === undefined ? { flex: 1 } : { width: item.width }} />
     ) : item.kind === "own" ? (
       <View key={item.key}>{item.element}</View>
     ) : (
-      <BarControl key={item.key} item={item} />
+      <BarControl
+        key={item.key}
+        item={item}
+        room={
+          together
+            ? {
+                paddingLeft: index === 0 ? GLASS_END : GLASS_BETWEEN / 2,
+                paddingRight: index === items.length - 1 ? GLASS_END : GLASS_BETWEEN / 2,
+              }
+            : undefined
+        }
+      />
     ),
   );
+}
 
 /** Controls of a bar, on glass where the system has it. */
 function BarItems({ items }: { readonly items: ReadonlyArray<BarItem> }) {
@@ -117,7 +148,7 @@ function BarItems({ items }: { readonly items: ReadonlyArray<BarItem> }) {
         className="flex-row items-center"
         style={{ borderRadius: 999 }}
       >
-        <BarRow items={group} />
+        <BarRow items={group} together={group.length > 1} />
       </GlassView>
     ) : (
       <BarRow key={first.key} items={group} />
@@ -130,23 +161,39 @@ function BarTitle({ bar }: { readonly bar: Bar }) {
   const { titleMenu } = bar;
   const text = (
     <View className={bar.titleLeads ? "items-start" : "items-center"}>
-      <View className="max-w-full flex-row items-center gap-1">
+      <View
+        className="max-w-full flex-row items-center"
+        style={{ gap: NATIVE_LIQUID_GLASS_SUPPORTED ? 8.5 : 4 }}
+      >
         <AppText
           accessibilityRole="header"
           numberOfLines={1}
-          className="shrink text-lg font-t3-bold text-header-foreground"
+          className="shrink font-t3-extrabold text-header-foreground"
+          style={TITLE}
         >
           {bar.title}
         </AppText>
-        {titleMenu.length > 0 ? (
+        {titleMenu.length === 0 ? null : NATIVE_LIQUID_GLASS_SUPPORTED ? (
+          <View
+            className="items-center justify-center rounded-full bg-subtle-strong"
+            style={{ width: 17.5, height: 17.5 }}
+          >
+            <SymbolView
+              name="chevron.down"
+              size={9}
+              weight="bold"
+              tintColorClassName="accent-icon-muted"
+            />
+          </View>
+        ) : (
           <SymbolView name="chevron.down" size={11} tintColorClassName="accent-icon-muted" />
-        ) : null}
+        )}
       </View>
       {bar.subtitle === undefined ? null : (
         <AppText
           numberOfLines={1}
-          className="max-w-full text-xs text-foreground-muted"
-          style={bar.subtitleColor === undefined ? undefined : { color: bar.subtitleColor }}
+          className="max-w-full text-foreground-muted"
+          style={[SUBTITLE, bar.subtitleColor !== undefined && { color: bar.subtitleColor }]}
         >
           {bar.subtitle}
         </AppText>
@@ -261,6 +308,7 @@ export function PageBar(props: {
   const gt = useGT();
   const { bar } = props;
   const sides = barSideWidths(bar);
+  const gaps = barTitleGaps(bar);
   const back: BarItem = {
     kind: "button",
     key: "back",
@@ -281,7 +329,7 @@ export function PageBar(props: {
       >
         <View
           className="flex-row items-center"
-          style={{ minHeight: IOS_NAV_BAR_HEIGHT, paddingHorizontal: BAR_MARGIN, gap: BAR_MARGIN }}
+          style={{ minHeight: IOS_NAV_BAR_HEIGHT, paddingHorizontal: BAR_MARGIN }}
         >
           <View
             className={cn("shrink-0 flex-row items-center", !bar.titleLeads && "grow basis-0")}
@@ -289,12 +337,18 @@ export function PageBar(props: {
           >
             <BarItems items={bar.hasBack ? [back, ...bar.leading] : bar.leading} />
           </View>
-          <View className="min-w-0 shrink">
+          <View
+            className={cn("min-w-0 shrink", bar.titleLeads && "grow")}
+            style={{ marginLeft: gaps.leading, marginRight: gaps.trailing }}
+          >
             <BarTitle bar={bar} />
           </View>
           <View
-            className="shrink-0 grow basis-0 flex-row items-center justify-end"
-            style={{ minWidth: sides.trailing, gap: GROUP_GAP }}
+            className={cn(
+              "shrink-0 flex-row items-center justify-end",
+              !bar.titleLeads && "grow basis-0",
+            )}
+            style={{ minWidth: bar.titleLeads ? undefined : sides.trailing, gap: GROUP_GAP }}
           >
             <BarItems items={bar.trailing} />
           </View>
