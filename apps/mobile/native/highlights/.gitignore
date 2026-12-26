@@ -1,0 +1,4 @@
+# Made by scripts/build-highlights.mts
+build/
+windows/target/
+windows/Cargo.lock

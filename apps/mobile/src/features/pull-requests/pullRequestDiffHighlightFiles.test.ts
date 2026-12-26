@@ -14,11 +14,9 @@ import {
   createPullRequestDiffHighlightFiles,
 } from "./pullRequestDiffHighlightFiles";
 
-vi.mock("../../platform/absent/nitro", async () => {
-  const { createWasmHighlightsModule } = await import("../../lib/highlights.testing");
-  const highlights = createWasmHighlightsModule();
-  return { NitroModules: { hasHybridObject: () => true, createHybridObject: () => highlights } };
-});
+vi.mock("../../../native/highlights/Highlights.native", async () => ({
+  Highlights: (await import("../../../native/highlights/Highlights.web")).highlights,
+}));
 
 const target = {
   environmentId: EnvironmentId.make("remote-environment"),

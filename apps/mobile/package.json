@@ -18,6 +18,7 @@
     "sync:link-icons": "node scripts/sync-link-icons.ts",
     "sync:pierre-icons": "node scripts/sync-pierre-file-icons.mjs",
     "generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-uniwind-themes.mts",
+    "build:highlights": "node scripts/build-highlights.mts",
     "generate:highlights": "node scripts/generate-highlights.mts"
   },
   "dependencies": {

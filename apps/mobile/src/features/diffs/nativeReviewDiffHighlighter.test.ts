@@ -11,20 +11,16 @@ const tokenization = vi.hoisted(() => ({
   afterCall: undefined as (() => void) | undefined,
 }));
 
-vi.mock("../../platform/absent/nitro", async () => {
-  const { createWasmHighlightsModule } = await import("../../lib/highlights.testing");
-  const module = createWasmHighlightsModule();
+vi.mock("../../../native/highlights/Highlights.native", async () => {
+  const { highlights } = await import("../../../native/highlights/Highlights.web");
   return {
-    NitroModules: {
-      hasHybridObject: () => true,
-      createHybridObject: () => ({
-        tokenize(code: string, language: number) {
-          tokenization.calls.push(code);
-          const records = module.tokenize(code, language);
-          tokenization.afterCall?.();
-          return records;
-        },
-      }),
+    Highlights: {
+      tokenize(code: string, language: number) {
+        tokenization.calls.push(code);
+        const records = highlights.tokenize(code, language);
+        tokenization.afterCall?.();
+        return records;
+      },
     },
   };
 });
