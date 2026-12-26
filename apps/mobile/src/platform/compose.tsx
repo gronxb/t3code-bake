@@ -20,7 +20,7 @@ import {
 import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
-import { deriveMenuVerticalPlacement } from "../lib/menu-placement";
+import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
 
 type Color = string | undefined;
@@ -527,6 +527,7 @@ export const DropdownMenu = Object.assign(
       readonly expanded: boolean;
       readonly onDismissRequest: () => void;
       readonly color?: Color;
+      readonly menuWidth: number;
       /** The frame in the window to open beside, in place of the one of a `Trigger`. */
       readonly anchor?: Anchor;
     },
@@ -555,7 +556,12 @@ export const DropdownMenu = Object.assign(
               onPress={props.onDismissRequest}
             />
             {anchor ? (
-              <MenuSurface anchor={anchor} window={window} color={props.color}>
+              <MenuSurface
+                anchor={anchor}
+                window={window}
+                width={props.menuWidth}
+                color={props.color}
+              >
                 {slot(props.children, Items)}
               </MenuSurface>
             ) : null}
@@ -570,11 +576,17 @@ export const DropdownMenu = Object.assign(
 function MenuSurface(props: {
   readonly anchor: Anchor;
   readonly window: { width: number; height: number };
+  readonly width: number;
   readonly color?: Color;
   readonly children: ReactNode;
 }) {
   const { anchor, window } = props;
-  const alignEnd = anchor.x + anchor.width / 2 > window.width / 2;
+  const left = deriveDropdownLeft({
+    anchorX: anchor.x,
+    anchorWidth: anchor.width,
+    menuWidth: props.width,
+    windowWidth: window.width,
+  });
   const vertical = deriveMenuVerticalPlacement({
     anchorY: anchor.y,
     anchorHeight: anchor.height,
@@ -590,9 +602,7 @@ function MenuSurface(props: {
       className={SHADOW}
       style={{
         position: "absolute",
-        ...(alignEnd
-          ? { right: Math.max(8, window.width - anchor.x - anchor.width) }
-          : { left: Math.max(8, anchor.x) }),
+        left,
         ...vertical,
         minWidth: 112,
         borderRadius: 4,

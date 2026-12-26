@@ -108,6 +108,7 @@ export function SplitButton(props: SplitButtonProps) {
           <DropdownMenu
             expanded={expanded && menuEnabled}
             onDismissRequest={() => setExpanded(false)}
+            menuWidth={menuWidth}
             color={colors["--color-card-alt"]}
           >
             <DropdownMenu.Trigger>

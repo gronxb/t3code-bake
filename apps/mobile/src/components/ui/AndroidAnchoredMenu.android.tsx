@@ -57,6 +57,7 @@ type TriggerAccessibilityProps = {
   readonly accessibilityState?: AccessibilityProps["accessibilityState"];
   readonly importantForAccessibility?: ViewProps["importantForAccessibility"];
   readonly hitSlop?: PressableProps["hitSlop"];
+  readonly focusable?: boolean;
   readonly disabled?: boolean;
   readonly children?: ReactNode;
 };
@@ -89,6 +90,8 @@ function stripTriggerAccessibility(node: ReactNode, depth = 0): ReactNode {
       accessibilityHint: undefined,
       accessibilityState: undefined,
       importantForAccessibility: "no-hide-descendants",
+      // The keyboard stops once, at the trigger: a key press here would not reach it.
+      focusable: false,
     });
   }
   if (element.props.children !== undefined) {

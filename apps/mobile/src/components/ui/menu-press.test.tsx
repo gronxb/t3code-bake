@@ -129,6 +129,23 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
   });
 });
 
+it("is one stop for the keyboard, also around a button", async () => {
+  vi.resetModules();
+  const { AndroidAnchoredMenu } = await import("./AndroidAnchoredMenu.android");
+  const { Pressable } = await import("../../platform/views");
+  render(
+    <AndroidAnchoredMenu actions={actions}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Around">
+        <i data-around />
+      </Pressable>
+    </AndroidAnchoredMenu>,
+  );
+  const buttons = [...document.querySelectorAll("button")].filter((node) =>
+    node.querySelector("[data-around]"),
+  );
+  expect(buttons.map((node) => node.tabIndex)).toEqual([0, -1]);
+});
+
 it("runs the action and the menu of a split button once per press", async () => {
   vi.resetModules();
   const { SplitButton } = await import("./SplitButton.android");

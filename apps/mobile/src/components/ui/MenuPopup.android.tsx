@@ -150,6 +150,7 @@ export function MenuPopup(props: MenuPopupProps) {
       <DropdownMenu
         expanded
         anchor={props.anchor}
+        menuWidth={props.menuWidth}
         onDismissRequest={props.onClose}
         color={colors["--color-card-alt"]}
       >

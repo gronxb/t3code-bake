@@ -24,6 +24,21 @@ export function deriveMenuHorizontalPlacement(input: {
   return { left, width };
 }
 
+/** Where Compose's dropdown stands: at the trigger's start if it fits, else at its end, else at the window's edge. */
+export function deriveDropdownLeft(input: {
+  readonly anchorX: number;
+  readonly anchorWidth: number;
+  readonly menuWidth: number;
+  readonly windowWidth: number;
+}) {
+  const { anchorX, anchorWidth, menuWidth, windowWidth } = input;
+  const atEnd = anchorX + anchorWidth - menuWidth;
+  const farEdge = windowWidth - menuWidth;
+  if (anchorX >= 0 && anchorX <= farEdge) return anchorX;
+  if (atEnd >= 0 && atEnd <= farEdge) return atEnd;
+  return anchorX + anchorWidth / 2 < windowWidth / 2 ? 0 : farEdge;
+}
+
 /** In the overlay's coordinates; `bottom` is measured up from the overlay's bottom edge. */
 export function deriveMenuVerticalPlacement(input: {
   readonly anchorY: number;
