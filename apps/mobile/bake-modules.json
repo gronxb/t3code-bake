@@ -78,22 +78,6 @@
         "HapticsTests.swift": "03cda86442c3b7807afdf87900626ede518c2f67442815dd850cfcbc36907eaa"
       }
     },
-    "kv-storage": {
-      "registry": "bakenative",
-      "module": "KvStorage",
-      "version": "1.0.2",
-      "sha256": "50432ffcbcd7374a98bce79fad5d97b8da1428f55f2abf963e7cc9f2578fcd0a",
-      "files": {
-        "KvStorage.kt": "976ce26fc0302fc74ff719406116879088c333d31b4e9dfc77cc520f6ed47eca",
-        "KvStorage.native.ts": "071bbafa7c9eb726b650731d021384c501fb1554c43f56f3002d2124d9d36c51",
-        "KvStorage.swift": "d0555dc160ae85a9c5e305df6f06bfb198b46f7e52b46cf92c2eaa1138f33503",
-        "KvStorage.web.ts": "fc950534692c32e8a99b5f5b67aa0e7369da7777d449c7747c2c46684fe03689",
-        "KvStorageTest.kt": "064a5832faaa3bbe194b85ae06e16d75438f64bc3a53489af8d38c0c21ca5969",
-        "KvStorageTests.swift": "c94d8b60338a1ef1484e7bc46fcc7b0f9f487b3449a76437d50f2fca6ec834ae",
-        "createKvStorage.ts": "09c09ef819c518ca654e4fffef7484808a160b6b6497e2b2df1edb86bbbc6705",
-        "kv_storage.rs": "0f9ff714e0ead3a6799981060c06bede1341833d494a0bb98a2e39f8cf57c279"
-      }
-    },
     "lifecycle": {
       "registry": "bakenative",
       "module": "Lifecycle",
