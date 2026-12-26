@@ -16,7 +16,7 @@ import { Platform } from "./host-platform";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "./reanimated";
 import { useSafeAreaInsets } from "./safe-area";
 import { sheetHeightAfterDrag, sheetHeights } from "./sheet-detents";
-import { Modal } from "./views";
+import { boxed, Modal } from "./views";
 
 export interface FormSheetProps {
   readonly isOpen: boolean;
@@ -169,12 +169,14 @@ export function FullWindowOverlay(props: {
   );
 }
 
+const Marker = boxed(View);
+
 /** Tells UIKit which scroll view a bar belongs to. Here a bar is a plain view above the content. */
 export function ScrollViewMarker({
   scrollEdgeEffects: _scrollEdgeEffects,
   ...props
 }: ViewProps & { readonly scrollEdgeEffects?: unknown }) {
-  return <View {...props} />;
+  return <Marker {...props} />;
 }
 
 export interface SearchBarCommands {

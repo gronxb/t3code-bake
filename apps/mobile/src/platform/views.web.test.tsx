@@ -2,6 +2,10 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
+import { GestureHandlerRootView } from "./gestures";
+import { KeyboardAvoidingView, KeyboardStickyView } from "./keyboard";
+import { SafeAreaView } from "./safe-area";
+import { ScrollViewMarker } from "./screens";
 import { Pressable, ScrollView, Text, TextInput, View } from "./views";
 
 const render = (page: React.ReactNode) => {
@@ -65,4 +69,20 @@ it("gives a press to the inner of two press views only, and through a disabled o
   expect(press("silent")).toEqual([]);
   expect(press("off-content")).toEqual(["outer"]);
   expect(press("plain")).toEqual(["outer"]);
+});
+
+it("gives every view around a page's content the start values of a box", () => {
+  // Without them such a view grows with a list inside it, and the page scrolls in place of the list.
+  const at = render(
+    <>
+      <ScrollViewMarker testID="marker" className="flex-1" />
+      <GestureHandlerRootView testID="gestures" />
+      <KeyboardAvoidingView testID="avoiding" />
+      <KeyboardStickyView testID="sticky" className="box-none" />
+      <SafeAreaView testID="safe" />
+    </>,
+  );
+  for (const name of ["marker", "gestures", "avoiding", "sticky", "safe"])
+    expect([name, at(name).classList.contains("box")]).toEqual([name, true]);
+  expect(at("marker").classList.contains("flex-1")).toBe(true);
 });

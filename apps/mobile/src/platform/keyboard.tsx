@@ -2,15 +2,17 @@ import {
   Keyboard,
   KeyboardAvoidingView as HostKeyboardAvoidingView,
   KeyboardController as HostKeyboardController,
-  KeyboardStickyView,
+  KeyboardStickyView as HostKeyboardStickyView,
   useKeyboardState as useHostKeyboardState,
   type KeyboardAvoidingViewProps,
 } from "@bake-native/react";
 import { useLayoutEffect, type ReactNode } from "react";
 
 import { useSharedValue, type SharedValue } from "./reanimated";
+import { boxed } from "./views";
 
-export { KeyboardStickyView };
+export const KeyboardStickyView = boxed(HostKeyboardStickyView);
+const AvoidingView = boxed(HostKeyboardAvoidingView);
 
 export const KeyboardEvents = Keyboard;
 
@@ -43,7 +45,7 @@ export function KeyboardAvoidingView({
   readonly automaticOffset?: boolean;
   readonly collapsable?: boolean;
 }) {
-  return <HostKeyboardAvoidingView {...props} />;
+  return <AvoidingView {...props} />;
 }
 
 export function KeyboardProvider(props: {
