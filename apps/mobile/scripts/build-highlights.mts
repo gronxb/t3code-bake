@@ -1,5 +1,5 @@
 // Compiles modules/t3-highlights for the app module native/highlights: `android` with the NDK,
-// `apple` with Xcode (on a Mac). Windows needs no step, its crate compiles the same sources.
+// `ios` with Xcode (on a Mac). Windows needs no step, its crate compiles the same sources.
 //
 //   node scripts/build-highlights.mts android
 import * as NodeChildProcess from "node:child_process";
@@ -89,8 +89,8 @@ function android(): void {
   }
 }
 
-function apple(): void {
-  const work = emptyFolder("apple");
+function ios(): void {
+  const work = emptyFolder("ios");
   // The module map in a folder of its own name: two libraries with one at the top would collide.
   const headers = NodePath.join(work, "headers");
   NodeFS.mkdirSync(NodePath.join(headers, "HighlightsC"), { recursive: true });
@@ -104,7 +104,6 @@ function apple(): void {
   const parts = [
     ["iphoneos", "-miphoneos-version-min=15.0", ["arm64"]],
     ["iphonesimulator", "-mios-simulator-version-min=15.0", ["arm64", "x86_64"]],
-    ["macosx", "-mmacosx-version-min=12.0", ["arm64", "x86_64"]],
   ] as const;
   const libraries = parts.flatMap(([sdk, version, architectures]) => {
     const folder = NodePath.join(work, sdk);
@@ -138,7 +137,7 @@ function apple(): void {
   console.log(framework);
 }
 
-const builds: Record<string, () => void> = { android, apple };
+const builds: Record<string, () => void> = { android, ios };
 const build = builds[process.argv[2] ?? ""];
-if (!build) throw new Error("Usage: node scripts/build-highlights.mts android|apple");
+if (!build) throw new Error("Usage: node scripts/build-highlights.mts android|ios");
 build();

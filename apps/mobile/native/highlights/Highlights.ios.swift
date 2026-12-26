@@ -1,4 +1,4 @@
-// Highlights on iOS and macOS: the C lexer in HighlightsC.xcframework, which
+// Highlights on iOS: the C lexer in HighlightsC.xcframework, which
 // scripts/build-highlights.mts compiles. Spec: Highlights.native.ts next to this file.
 #if canImport(BakeNativeApple)
 import BakeNativeApple

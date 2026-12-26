@@ -1,29 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { highlights } from "../../../native/highlights/Highlights.web";
 import { highlightCode } from "../../lib/highlights";
 
 import type { NativeReviewDiffRow } from "./nativeReviewDiffSurface";
 import type { NativeReviewDiffFile } from "./nativeReviewDiffTypes";
 import { highlightNativeReviewDiffVisibleRows } from "./nativeReviewDiffHighlighter";
 
-const tokenization = vi.hoisted(() => ({
+const tokenization = {
   calls: [] as string[],
   afterCall: undefined as (() => void) | undefined,
-}));
+};
 
-vi.mock("../../../native/highlights/Highlights.native", async () => {
-  const { highlights } = await import("../../../native/highlights/Highlights.web");
-  return {
-    Highlights: {
-      tokenize(code: string, language: number) {
-        tokenization.calls.push(code);
-        const records = highlights.tokenize(code, language);
-        tokenization.afterCall?.();
-        return records;
-      },
-    },
-  };
-});
+const tokenize = highlights.tokenize;
+highlights.tokenize = (code, language) => {
+  tokenization.calls.push(code);
+  const records = tokenize(code, language);
+  tokenization.afterCall?.();
+  return records;
+};
 
 afterEach(() => {
   tokenization.calls = [];

@@ -13,7 +13,7 @@ interface LineRecordHighlighter {
 
 let highlighter: LineRecordHighlighter | undefined;
 
-export const highlights: Highlights = {
+export const highlights: Pick<Highlights, "tokenize"> = {
   tokenize(code, language) {
     highlighter ??= createHighlighter() as unknown as LineRecordHighlighter;
     // The records lie in memory that the next call reuses.

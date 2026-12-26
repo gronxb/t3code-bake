@@ -3,7 +3,8 @@ import {
   withEmbeddedScripts,
   type SyntaxToken,
 } from "@t3tools/client-runtime/work-log/embedded-scripts";
-import { Highlights } from "../../native/highlights/Highlights.native";
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { Highlights } from "../../native/highlights/Highlights.native";
 import { highlightLanguageId } from "./highlightLanguage";
 import { HIGHLIGHTS_THEME_STYLES } from "./highlights.generated";
 
@@ -35,7 +36,9 @@ export interface TokenizedCode {
 /** Keep native records compact; expand only lines a client will display. */
 export function tokenizeCode(code: string, language: string): TokenizedCode {
   const id = highlightLanguageId(language);
-  const tokens = id === 0 ? null : Highlights.tokenize(code, id);
+  // Engine gap (#1170): a packaged macOS app takes no module with a C library, so there code is plain text.
+  const highlights = id === 0 ? null : NativeModuleRegistry.get<Highlights>("Highlights");
+  const tokens = highlights?.tokenize(code, id);
   const records = tokens ? Uint32Array.from(tokens) : null;
   const offsets = [0];
   if (records) {

@@ -1,3 +1,4 @@
+import "../../../native/highlights/Highlights.web";
 import { highlightCode } from "../../lib/highlights";
 
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
@@ -13,10 +14,6 @@ import {
   createPullRequestDiffHighlightCache,
   createPullRequestDiffHighlightFiles,
 } from "./pullRequestDiffHighlightFiles";
-
-vi.mock("../../../native/highlights/Highlights.native", async () => ({
-  Highlights: (await import("../../../native/highlights/Highlights.web")).highlights,
-}));
 
 const target = {
   environmentId: EnvironmentId.make("remote-environment"),

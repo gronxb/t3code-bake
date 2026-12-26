@@ -3,11 +3,13 @@
 //   import { Highlights } from '../native/highlights/Highlights.native';
 //   const records = Highlights.tokenize('const a = 1;', languageId);
 //
-// The spec for Highlights.swift (iOS and macOS), Highlights.kt with android/jni.c, highlights.rs with
+// The spec for Highlights.ios.swift, Highlights.kt with android/jni.c, highlights.rs with
 // the crate in windows/, and Highlights.web.ts, which runs the package's own WebAssembly.
 //
 // Engine gap (#1170): an app module takes no C sources. `scripts/build-highlights.mts` compiles them
-// for Android and Apple before `bake build`; on Windows the crate's build script does it.
+// for Android and iOS before `bake build`; on Windows the crate's build script does it.
+// macOS has no module: `bake package desktop` compiles modules with `swiftc` alone and takes no
+// library beside them. So ask for this one with `NativeModuleRegistry.get`, which may give null.
 import { NativeModuleRegistry, type Int, type NativeModule } from "@bake-native/core";
 
 /** Splits code into tokens. It knows no colors: a token id is an index into a theme. */
