@@ -16,6 +16,8 @@ import { iosInfoPlist } from "./scripts/ios-info-plist.ts";
 export default defineConfig({
   renderer: "react",
   prefetch: false,
+  // The page begins at the top of the window, as in the original; its headers keep the safe area free.
+  viewportFit: "cover",
   app: {
     name: "Thread Desk",
     appId: "dev.bakenative.threaddesk",
