@@ -135,6 +135,7 @@ import {
   type ForkLatest,
 } from "@t3tools/client-runtime/state/composer-dispatch";
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
+import { APP_NAME } from "../../lib/mobileBranding";
 import {
   resolveComposerSendPresentation,
   type ComposerSendPresentation,
@@ -853,7 +854,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: props.environmentId,
       threadTitle: props.selectedThread.title,
-      projectTitle: props.environmentLabel ?? "T3 Code",
+      projectTitle: props.environmentLabel ?? APP_NAME,
     });
   };
 

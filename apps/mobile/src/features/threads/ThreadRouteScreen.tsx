@@ -84,6 +84,7 @@ import { useEnvironmentPresentation } from "../../state/presentation";
 import { useRemoteEnvironmentRuntime } from "../../state/use-remote-environment-registry";
 import { useKnownTerminalSessions } from "../../state/use-terminal-session";
 import { uuidv4 } from "../../lib/uuid";
+import { APP_NAME } from "../../lib/mobileBranding";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -1179,7 +1180,7 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "T3 Code",
+      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? APP_NAME,
     });
   };
 
@@ -1458,7 +1459,7 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "T3 Code",
+      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? APP_NAME,
     });
     navigation.dispatch(
       StackActions.replace("Thread", {

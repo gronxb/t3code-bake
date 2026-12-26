@@ -48,6 +48,7 @@ import { environmentServerConfigsAtom, serverEnvironment } from "../../state/ser
 import { useEnvironmentScope } from "../../state/session";
 import { useModelMentions } from "../../state/model-mentions";
 import { assetImageSource } from "../../lib/assetImageSource";
+import { APP_NAME } from "../../lib/mobileBranding";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
   beginQueuedRunEdit,
@@ -307,7 +308,7 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                 threadTitle: threadShell?.title ?? "",
                 projectTitle:
                   appAtomRegistry.get(environmentServerConfigsAtom).get(target.environmentId)
-                    ?.environment.label ?? "T3 Code",
+                    ?.environment.label ?? APP_NAME,
               });
             }}
           />

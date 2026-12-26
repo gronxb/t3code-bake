@@ -9,6 +9,7 @@ import { SymbolView } from "../../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {
   getMobileThemePreviewColors,
+  DEFAULT_MOBILE_THEME_ID,
   MOBILE_THEME_OPTIONS,
   type MobileThemeAppearance,
   type MobileThemeId,
@@ -20,7 +21,10 @@ import type { MessageResolver } from "../../../../i18n/messages";
 import { cn } from "../../../../lib/cn";
 import { useAppearancePreferences } from "../AppearancePreferencesProvider";
 
+// The first two carry the names of other products upstream; the colors are the same.
 const THEME_NAMES: Readonly<Record<string, string | Msg>> = {
+  [DEFAULT_MOBILE_THEME_ID]: msg({ context: "color theme name" })`Default`,
+  "t3-chat": msg({ context: "color theme name" })`Berry`,
   grove: msg({ context: "color theme name" })`Grove`,
   ocean: msg({ context: "color theme name" })`Ocean`,
   ember: msg({ context: "color theme name" })`Ember`,
