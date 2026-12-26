@@ -5,6 +5,7 @@ import {
   createContext,
   isValidElement,
   use,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactElement,
@@ -20,11 +21,12 @@ import {
 import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
 import { KeyboardAvoidingView } from "./keyboard";
+import Animated, { springTiming, useAnimatedStyle, useSharedValue, withTiming } from "./reanimated";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
 import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { MOBILE_FONT_FAMILIES } from "../lib/fontFamilies";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
-import { interactiveMargin, sliderTicks } from "./compose-metrics";
+import { dialogWidth, interactiveMargin, menuOrigin, sliderTicks } from "./compose-metrics";
 
 type Color = string | undefined;
 interface Common {
@@ -593,6 +595,9 @@ export const DropdownMenu = Object.assign(
   { Trigger, Items },
 );
 
+const MENU_SCALE = springTiming(1400, 0.9);
+const MENU_FADE = springTiming(3800, 1);
+
 function MenuSurface(props: {
   readonly anchor: Anchor;
   readonly window: { width: number; height: number };
@@ -616,19 +621,34 @@ function MenuSurface(props: {
     margin: 8,
     minHeight: 110,
   });
+  // A menu grows out of the control that opened it.
+  const scale = useSharedValue(0.8);
+  const alpha = useSharedValue(0);
+  useLayoutEffect(() => {
+    scale.set(withTiming(1, MENU_SCALE));
+    alpha.set(withTiming(1, MENU_FADE));
+  }, [alpha, scale]);
+  const opening = useAnimatedStyle(() => ({
+    opacity: alpha.value,
+    transform: [{ scale: scale.value }],
+  }));
   return (
-    <View
+    <Animated.View
       accessibilityRole="menu"
       className={SHADOW}
-      style={{
-        position: "absolute",
-        left,
-        ...vertical,
-        minWidth: 112,
-        borderRadius: 4,
-        overflow: "hidden",
-        backgroundColor: props.color,
-      }}
+      style={[
+        {
+          position: "absolute",
+          left,
+          ...vertical,
+          minWidth: 112,
+          borderRadius: 4,
+          overflow: "hidden",
+          backgroundColor: props.color,
+          transformOrigin: `${menuOrigin(anchor, left, props.width)}% ${"top" in vertical ? 0 : 100}%`,
+        },
+        opening,
+      ]}
     >
       <ScrollView
         contentContainerStyle={{ paddingVertical: 8 }}
@@ -637,7 +657,7 @@ function MenuSurface(props: {
       >
         {props.children}
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -668,8 +688,9 @@ export function BasicAlertDialog(props: DialogProps) {
           inset: 0,
           alignItems: "center",
           justifyContent: "center",
-          padding: 24,
-          backgroundColor: "rgba(0, 0, 0, 0.32)",
+          paddingVertical: 24,
+          // A dialog is a window of its own, so Android's theme makes the page dark, not Material.
+          backgroundColor: "rgba(0, 0, 0, 0.6)",
         }}
       >
         <Pressable
@@ -702,6 +723,7 @@ export const AlertDialog = Object.assign(
       };
     },
   ) {
+    const width = dialogWidth(useWindowDimensions());
     const text = slot(props.children, DialogText);
     const dismiss = slot(props.children, DismissButton);
     const confirm = slot(props.children, ConfirmButton);
@@ -709,7 +731,7 @@ export const AlertDialog = Object.assign(
       <BasicAlertDialog
         onDismissRequest={props.onDismissRequest}
         {...(props.properties && { properties: props.properties })}
-        modifiers={[{ style: { width: 560, minWidth: 280 } }]}
+        modifiers={[{ style: { width } }]}
       >
         <View
           accessibilityRole="alertdialog"
@@ -811,7 +833,7 @@ export const OutlinedTextField = Object.assign(
         style={{
           alignSelf: "stretch",
           marginTop: 8,
-          minWidth: 280,
+          width: 280,
           maxWidth: "100%",
           minHeight: 56,
           borderRadius: 4,

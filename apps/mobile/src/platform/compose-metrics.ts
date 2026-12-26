@@ -16,6 +16,23 @@ export function interactiveMargin(style: ViewStyle): ViewStyle | undefined {
   return marginVertical || marginHorizontal ? { marginVertical, marginHorizontal } : undefined;
 }
 
+/** How wide a dialog may get: Android's own limit on a phone, Material's on a larger screen. */
+export const dialogWidth = (window: { readonly width: number; readonly height: number }): number =>
+  Math.min(window.width, Math.min(window.width, window.height) >= 600 ? 560 : 320);
+
+/** The place on a menu's width, in percent, that it grows from: the middle of what it shares with its control. */
+export function menuOrigin(
+  anchor: { readonly x: number; readonly width: number },
+  left: number,
+  width: number,
+): number {
+  const right = left + width;
+  if (left >= anchor.x + anchor.width) return 0;
+  if (right <= anchor.x) return 100;
+  const middle = (Math.max(anchor.x, left) + Math.min(anchor.x + anchor.width, right)) / 2;
+  return ((middle - left) / width) * 100;
+}
+
 const TRACK_CORNER = 8;
 /** Half a thumb and the gap beside it. */
 const THUMB_ROOM = 8;

@@ -39,7 +39,13 @@ export interface FormSheetProps {
 // Material 3: a modal bottom sheet is at most 640 wide, and centered in a wider window.
 const MAX_WIDTH = 640;
 const IOS = Platform.OS === "ios";
-const TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
+const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) };
+// react-native-screens moves its Android sheet in 250 ms, on the curve that Android moves values on.
+const TIMING = IOS
+  ? SETTLE
+  : { duration: 250, easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2 };
+/** How dark the page behind an open sheet gets. */
+const SHADE = 0.3;
 
 export function FormSheet(props: FormSheetProps) {
   const [mounted, setMounted] = useState(props.isOpen);
@@ -98,13 +104,13 @@ function OpenSheet({
     onDeactivate: ({ translationY, velocityY }) => {
       const next = sheetHeightAfterDrag(heights, detent, translationY, velocityY);
       if (next === "close") {
-        if (preventNativeDismiss) dragged.set(withTiming(0, TIMING));
+        if (preventNativeDismiss) dragged.set(withTiming(0, SETTLE));
         askToLeave();
         return;
       }
       dragged.set(translationY + heights[next]! - height);
       setDetent(next);
-      dragged.set(withTiming(0, TIMING));
+      dragged.set(withTiming(0, SETTLE));
     },
   });
   const top = heights.at(-1)!;
@@ -116,12 +122,16 @@ function OpenSheet({
       },
     ],
   }));
-  const shade = useAnimatedStyle(() => ({ opacity: visible.value }));
+  // The page gets light again while the sheet is pulled below its lowest place.
+  const lowest = heights[0]!;
+  const shade = useAnimatedStyle(() => ({
+    opacity: SHADE * visible.value * Math.min(1, Math.max(0, height - dragged.value) / lowest),
+  }));
 
   return (
     <Modal transparent visible onRequestClose={askToLeave}>
       <Animated.View
-        style={[{ position: "absolute", inset: 0, backgroundColor: "rgba(0, 0, 0, 0.32)" }, shade]}
+        style={[{ position: "absolute", inset: 0, backgroundColor: "#000000" }, shade]}
       >
         <Pressable accessible={false} style={{ flex: 1 }} onPress={askToLeave} />
       </Animated.View>
