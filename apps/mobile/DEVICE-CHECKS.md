@@ -49,6 +49,13 @@ glass shadows of the header end at the upper edge of the page (engine, #1170). N
 on an empty comparison of main with main, and "Uncommitted" shows the raw patch with "Native diff view
 unavailable"; the row "Ran 2 commands and changed 1 file" stands on the text below it without a gap.
 
+The fifth iPhone run of that day had the app at `e0ad143587` (branch `port/iphone-round-10`) with an engine that
+knows `viewportFit` (bake-native#1356, not on its `main` yet). "Worked for": the tapped row moved 0 points on
+opening and closing, at the very end of the thread and scrolled up by 99 and 468 points. The shadows of the glass
+buttons are whole, and nothing stands under the clock in the list, a thread, Settings, Appearance and "Branch
+changes". The menu of a row and "System" are right. Not looked at: the welcome page, following the end again
+after a held row while an answer streams, and turning the phone.
+
 "Android" is the second run of 26 December 2026: a debug build of the app at `c587ff4437` on two
 emulators, Android 14 (API 34) and Android 9 (API 28), driven by touches, one run each. The engine was
 bake-native at `2b1bdc90a1`, which is newer than 0.13.0 and not released, built for `arm64-v8a` only.
