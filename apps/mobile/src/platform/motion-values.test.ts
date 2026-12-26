@@ -6,6 +6,7 @@ import {
   Easing,
   interpolate,
   makeMutable,
+  springTiming,
   watch,
   withTiming,
   type MotionClock,
@@ -95,6 +96,29 @@ describe("curves", () => {
     expect(interpolate(2, [0, 1], [0, 10])).toBe(20);
     expect(interpolate(1.5, [0, 1, 2], [0, 10, 0])).toBe(5);
   });
+});
+
+it("moves like a spring and ends at rest", () => {
+  // Material's default spring for places: a stiffness of 700 and a damping ratio of 0.9.
+  const { duration, easing } = springTiming(700, 0.9);
+  const at = (ms: number) => easing(ms / duration);
+  expect(at(0)).toBe(0);
+  expect(easing(1)).toBeCloseTo(1, 2);
+  // The spring's own equation, x'' = -700 (x - 1) - 2 * 0.9 * sqrt(700) x', in small steps.
+  let place = 0;
+  let speed = 0;
+  let highest = 0;
+  for (let ms = 1; ms <= duration; ms += 1) {
+    for (let step = 0; step < 100; step += 1) {
+      speed += (-700 * (place - 1) - 1.8 * Math.sqrt(700) * speed) * 1e-5;
+      place += speed * 1e-5;
+    }
+    highest = Math.max(highest, place);
+    expect(at(ms)).toBeCloseTo(place, 2);
+  }
+  expect(highest).toBeGreaterThan(1);
+  const still = springTiming(1600, 1);
+  for (let part = 0; part <= 1; part += 0.05) expect(still.easing(part)).toBeLessThanOrEqual(1);
 });
 
 it("writes a list of transform steps as CSS, in their order", () => {

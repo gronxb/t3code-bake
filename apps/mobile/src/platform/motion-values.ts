@@ -37,6 +37,29 @@ export const Easing = {
   bezier: cubicBezier,
 };
 
+/**
+ * Compose's springs as a timing: the same way from start to end, cut where the rest cannot be seen.
+ * `damping` is Compose's damping ratio, at most 1.
+ */
+export function springTiming(
+  stiffness: number,
+  damping: number,
+): Required<Pick<TimingConfig, "duration" | "easing">> {
+  const frequency = Math.sqrt(stiffness);
+  const decay = damping * frequency;
+  const swing = frequency * Math.sqrt(1 - damping * damping);
+  const seconds = 8 / decay;
+  return {
+    duration: seconds * 1000,
+    easing: (progress) => {
+      const t = progress * seconds;
+      const wave =
+        swing === 0 ? 1 + decay * t : Math.cos(swing * t) + (decay / swing) * Math.sin(swing * t);
+      return 1 - Math.exp(-decay * t) * wave;
+    },
+  };
+}
+
 export interface TimingConfig {
   readonly duration?: number;
   readonly delay?: number;

@@ -34,7 +34,15 @@ import {
 import { ScrollView as HostScrollView, Text as HostText, View as HostView } from "./views";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 
-export { clamp, cubicBezier, Easing, interpolate, makeMutable, withTiming } from "./motion-values";
+export {
+  clamp,
+  cubicBezier,
+  Easing,
+  interpolate,
+  makeMutable,
+  springTiming,
+  withTiming,
+} from "./motion-values";
 export type { SharedValue } from "./motion-values";
 export type DerivedValue<T> = Omit<SharedValue<T>, "set">;
 

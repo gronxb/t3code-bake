@@ -36,7 +36,7 @@ const ContentColor = createContext<Color>(undefined);
 /** What a field's label stands on, over the field's edge. */
 const SurfaceColor = createContext<Color>(undefined);
 /** Compose writes in the system's face, not in the font the app is set to. */
-const FACE = { fontFamily: MOBILE_FONT_FAMILIES.system.regular };
+export const FACE = { fontFamily: MOBILE_FONT_FAMILIES.system.regular };
 /** The part of Material's type scale that the texts here do not give themselves. */
 const TRACKING: Readonly<Record<string, number>> = { bodyLarge: 0.5, bodySmall: 0.4 };
 const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
