@@ -6,7 +6,7 @@ published `bake-native` package, so a build needs no BakeNative checkout.
 Needs Xcode and XcodeGen. Install the packages from the repository root first:
 
 ```sh
-pnpm install --filter '@t3tools/mobile...' --ignore-scripts
+pnpm install --filter '{./apps/mobile}...' --ignore-scripts
 ```
 
 The debug app on a simulator, from `apps/mobile`:
