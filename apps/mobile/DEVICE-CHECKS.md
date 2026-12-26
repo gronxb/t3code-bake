@@ -73,6 +73,18 @@ with a changed name asks, and "Keep editing" keeps the text. New faults: a start
 white frame before the content (#1170), and "Select text" in a file showed "Web page: not in this version".
 The second is repaired at `97c016c603`, not run on a device yet. Not proved: Back once more after "Discard".
 
+A run on an Android phone of that day had the app at `eae5fcb874` and bake-native at `ce312bf0d`, driven by
+touches over adb, without a crash. Passed: 1, 3 to 5, 7, 8, 10, 11, 13, 16 to 18, 21, 25, 26, 28, 29, 32, 34 and 35. Also: unsaved text asks at Back, "Select text" and the preview of a file work, and "Discard" leaves the page
+for good. Not run there: the other fifteen. "Review changes" showed the raw patch; it has colours since
+`329e814d50`, not seen on a device yet. New faults are in #1170: closing a question opens the keyboard again, and
+puts the cursor into a field nobody tapped.
+
+Hosted runners walked the packaged app at `eae5fcb874` through the accessibility interface and with a mouse
+wheel (runs 51936595491 on Windows, 51937920667 on macOS, 26 and 25 of 30 checks). Red on both: 9 and 11, because
+the button to the end stays after the list arrived (engine, #1170); 16, because the sent message was not found
+above its long answer, cause open; 34, because the script did not open the card with the button. On macOS also 25,
+in a window 640 points high. These runs say nothing about how it looks or about Korean typing.
+
 ## Pairing and the list
 
 |     | Do                                                 | Must be seen                                                            | Windows | Android                                                      | iPhone                                                       |
