@@ -178,3 +178,33 @@ it("runs the action and the menu of a split button once per press", async () => 
   await page.press(page.covers().find((node) => node.closest(".bake-modal")));
   expect(page.menus()).toBe(0);
 });
+
+it("opens a row's menu for the right button of a mouse, without the row's own press", async () => {
+  vi.resetModules();
+  const { Menu } = await import("./Menu.android");
+  const { OverlayPortalHost } = await import("./OverlayPortal");
+  const { Pressable } = await import("../../platform/views");
+  const pressed: string[] = [];
+  const page = render(
+    <>
+      <Menu actions={actions} shouldOpenOnLongPress>
+        <Pressable accessibilityLabel="Row" onPress={() => pressed.push("row")}>
+          <i data-row />
+        </Pressable>
+      </Menu>
+      <OverlayPortalHost />
+    </>,
+  );
+  const row = document.querySelector("[data-row]");
+  const mouse = (type: string, button: number) =>
+    act(async () => {
+      row?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, button }));
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+  await mouse("pointerdown", 0);
+  await mouse("pointerup", 0);
+  expect(page.menus()).toBe(0);
+  await mouse("pointerdown", 2);
+  await mouse("pointerup", 2);
+  expect([page.menus(), pressed]).toEqual([1, []]);
+});

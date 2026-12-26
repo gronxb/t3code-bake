@@ -29,6 +29,11 @@ export function Menu(props: MenuProps) {
           return cloneElement(child, {
             onLongPress: openFromHold,
             onPointerDown: (event) => {
+              // A mouse's right button makes no press and no hold: it asks for the menu itself.
+              if (event.button === 2) {
+                open();
+                return;
+              }
               track.onPointerDown(event);
               onPointerDown?.(event);
             },
