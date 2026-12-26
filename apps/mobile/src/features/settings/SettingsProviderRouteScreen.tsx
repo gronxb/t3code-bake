@@ -1,10 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  useNavigation,
-  useRoute,
-  usePreventRemove,
-  type StaticScreenProps,
-} from "@react-navigation/core";
+import { useNavigation, usePreventRemove, type StaticScreenProps } from "@react-navigation/core";
 import {
   canManageProviderAccount,
   classifyProviderEnvironmentAccess,
@@ -50,7 +45,6 @@ import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Keyboard } from "@bake-native/react";
 import { Pressable, View } from "../../platform/views";
 import { type ScrollViewInstance } from "../../platform/react-native-gaps";
-import { useHeldState } from "../../platform/held-page";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -98,7 +92,7 @@ export function SettingsProviderRouteScreen({
   const session = useAtomValue(environmentSession.sessionStateAtom(environmentId));
   const navigation = useNavigation();
   // Held here so a dropped connection, which replaces the page below, keeps what was typed.
-  const [draft, setDraft] = useHeldState(useRoute().key, EMPTY_PROVIDER_DRAFT);
+  const [draft, setDraft] = useState(EMPTY_PROVIDER_DRAFT);
   const guarded = hasProviderDraft(draft);
   const leavingRef = useRef(false);
   usePreventRemove(guarded, ({ data }) => {

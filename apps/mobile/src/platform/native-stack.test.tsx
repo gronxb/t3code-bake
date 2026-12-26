@@ -5,10 +5,9 @@ import {
   StackActions,
   useNavigation,
   usePreventRemove,
-  useRoute,
   type NavigationAction,
 } from "@react-navigation/core";
-import { act, useLayoutEffect, type CSSProperties, type ReactNode } from "react";
+import { act, useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
@@ -19,10 +18,8 @@ vi.mock("./host-platform", () => ({
   },
 }));
 vi.mock("./views", () => ({
-  View: (props: { children: ReactNode; className?: string; style: CSSProperties[] }) => (
-    <div className={props.className} style={Object.assign({}, ...props.style.filter(Boolean))}>
-      {props.children}
-    </div>
+  View: (props: { children: ReactNode; style: CSSProperties[] }) => (
+    <div style={Object.assign({}, ...props.style.filter(Boolean))}>{props.children}</div>
   ),
 }));
 vi.mock("@bake-native/react/ui", () => ({
@@ -37,7 +34,6 @@ vi.mock("../native/PageFrame", () => ({
   ),
 }));
 
-import { useHeldState } from "./held-page";
 import { createNativeStackNavigator, NativeStackView } from "./native-stack";
 import type { NativeStackNavigationOptions } from "./native-stack-types";
 
@@ -50,10 +46,15 @@ const hostEvent = (name: string, payload: string) => {
 };
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)));
 
-/** A host that owns its pages: it removes one first and tells the app afterwards. */
+/** A host that owns its pages: it removes one first and tells the app afterwards, unless it is held. */
 const host = {
   pages: [] as Array<{ id: string; template: string }>,
-  stack(_stack: string, action: string, { key, template }: { key: string; template: string }) {
+  held: new Set<string>(),
+  stack(
+    _stack: string,
+    action: string,
+    { key, template, on }: { key: string; template: string; on?: boolean },
+  ) {
     if (action === "push" || action === "replace") {
       // Like the real hosts: without a page of its own on top, replace is a plain push.
       if (action === "replace") host.remove();
@@ -63,6 +64,10 @@ const host = {
       setTimeout(host.remove);
     } else if (action === "reset") {
       host.pages = [];
+      host.held.clear();
+    } else if (action === "preventDismiss") {
+      if (on) host.held.add(key);
+      else host.held.delete(key);
     }
     return true;
   },
@@ -71,19 +76,27 @@ const host = {
   replace: (key: string, template: string) => host.stack("", "replace", { key, template }),
   pop: () => host.stack("", "pop", { key: "", template: "" }),
   reset: () => host.stack("", "reset", { key: "", template: "" }),
+  preventDismiss: (key: string, on: boolean) =>
+    host.stack("", "preventDismiss", { key, template: "", on }),
   remove() {
     const page = host.pages.pop();
     if (page) hostEvent("BakeNativeScreen.popped", page.id);
+  },
+  /** Back by the user: a held page stays, and the app hears of the try. */
+  back() {
+    const page = host.pages.at(-1);
+    if (page && host.held.has(page.id)) hostEvent("BakeNativeScreen.prevented", page.id);
+    else host.remove();
   },
   /** BackHandler hears Escape here and the back key on Android; the host acts if nobody took it. */
   async backKey() {
     const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     act(() => void window.dispatchEvent(event));
-    if (!event.defaultPrevented) act(host.remove);
+    if (!event.defaultPrevented) act(host.back);
     await settle();
   },
   async swipe() {
-    act(host.remove);
+    act(host.back);
     await settle();
   },
 };
@@ -96,9 +109,8 @@ let root: Root;
 let navigation: ReturnType<typeof createNavigationContainerRef<Record<string, undefined>>>;
 
 function Form() {
-  const { key } = useRoute();
   const { dispatch } = useNavigation();
-  const [text, setText] = useHeldState(key, "");
+  const [text, setText] = useState("");
   usePreventRemove(text !== "", ({ data }) => {
     refused(data.action);
     discard = () => dispatch(data.action);
@@ -143,6 +155,7 @@ beforeEach(() => {
   registerWebModule("BakeNativeScreen", host);
   platform.target = "android";
   host.pages = [];
+  host.held.clear();
   refused.mockReset();
   left.mockReset();
   container = document.body.appendChild(document.createElement("div"));
@@ -217,27 +230,37 @@ it("lets only the page on top decide", async () => {
   expect(form()?.textContent).toBe("typed");
 });
 
-it("closes the iOS back swipe for a held page only", async () => {
+it("holds the page itself with the host, and frees it again", async () => {
   platform.target = "ios";
   await open(["Home", "Form"]);
-  const page = () => form()?.parentElement?.classList.contains("touch-pan-y");
+  const held = () => host.held.has(host.pages[0]!.id);
   expect(host.pages[0]?.template).toBe("iosFromRight");
-  expect(page()).toBe(false);
+  expect(held()).toBe(false);
   act(() => type("typed"));
-  expect(page()).toBe(true);
+  expect(held()).toBe(true);
   act(() => type(""));
-  expect(page()).toBe(false);
+  expect(held()).toBe(false);
 });
 
-it("brings a page back with its input when the host removed it all the same", async () => {
+it("closes the iOS back swipe of a page that has no gesture, without a question", async () => {
+  platform.target = "ios";
+  await open(["Home", "Form"], { presentation: "fullScreenModal", gestureEnabled: false });
+  await host.swipe();
+  expect(refused).not.toHaveBeenCalled();
+  expect(routes()).toEqual(["Home", "Form"]);
+});
+
+it("asks at every swipe, and the page keeps its input", async () => {
   await open(["Home", "Form"]);
   act(() => type("typed"));
+  const page = form();
   for (const times of [1, 2]) {
     await host.swipe();
     expect(refused).toHaveBeenCalledTimes(times);
     expect(routes()).toEqual(["Home", "Form"]);
     expect(host.pages).toHaveLength(1);
-    expect(form()?.textContent).toBe("typed");
+    expect(form()).toBe(page);
+    expect(page?.textContent).toBe("typed");
   }
 
   act(() => discard());

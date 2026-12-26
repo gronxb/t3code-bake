@@ -26,21 +26,13 @@ import type {
   NativeStackNavigatorProps,
   NativeStackTypeBag,
 } from "./native-stack-types";
-import {
-  createContext,
-  Fragment,
-  use,
-  useEffect,
-  useEffectEvent,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, Fragment, use, useEffect, useEffectEvent, type ReactNode } from "react";
 
 import { PageFrame } from "../native/PageFrame";
 import { NativeWorkspaceTabActivityContext } from "../native/v5-workspace-context";
-import { expectReturn, forgetPage, holdsBackKey, pageHold } from "./held-page";
 import { target } from "./host-platform";
 import { screenEntry } from "./native-stack-screens";
+import { pageHold } from "./page-hold";
 import { useLeaveGuard } from "./page-leave";
 
 export type {
@@ -81,10 +73,10 @@ const InsidePageContext = createContext(false);
 /** Closes the sheet whose first page this is. */
 const SheetCloseContext = createContext<(() => void) | null>(null);
 
-/** Asks the page instead of the host's own back, which would remove it first. */
-function useHeldBack(active: boolean, onBack: () => boolean) {
+/** Hears the back key for pages that the host does not have. */
+function useOwnBack(active: boolean, onBack: () => boolean) {
   const back = useEffectEvent(onBack);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the host's back while the page on top is held
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the host's back while a stack draws its pages itself
   useEffect(() => {
     if (!active || !hasNativeScreens()) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => back());
@@ -98,9 +90,6 @@ function useHeldBack(active: boolean, onBack: () => boolean) {
  * Engine gaps: a sheet cannot stop at a part of the height (`sheetAllowedDetents`), so it covers
  * the page. And the host does not tell when a screen has finished moving in, so `transitionEnd`
  * comes only for a screen that left; WelcomeRouteScreen and usePullRequestDiff wait for both.
- *
- * Engine gap (#1170): the host cannot hold a page, so its back is caught before it, and a page
- * that it removed all the same comes back as a new visit, which the host takes for a new screen.
  */
 export function NativeStackView({
   state,
@@ -118,17 +107,21 @@ export function NativeStackView({
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
   const { preventedRoutes } = usePreventRemoveContext();
-  const [visits, setVisits] = useState<Readonly<Record<string, number>>>({});
   const screens = state.routes.map((route) => {
     const descriptor = descriptorOf(route);
     const { options } = descriptor;
-    const visit = visits[route.key];
+    const hold = pageHold(
+      options,
+      preventedRoutes[route.key]?.preventRemove === true,
+      target === "ios",
+    );
     return {
-      ...screenEntry(visit ? `${route.key}:${visit}` : route.key, options, target === "ios"),
+      ...screenEntry(route.key, options, target === "ios"),
+      preventDismiss: hold !== "free",
       route,
       // A page that slides away is drawn from its last entry: its route has no descriptor any more.
       descriptor,
-      hold: pageHold(options, preventedRoutes[route.key]?.preventRemove === true),
+      hold,
     };
   });
   const pop = (routeKey: string) =>
@@ -136,22 +129,14 @@ export function NativeStackView({
 
   const top = screens.at(-1)!;
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
-  const held = holdsBackKey(top.hold, top.descriptor.options);
-  useHeldBack(tabActive && screens.length > 1 && (plain || held), () => {
+  useOwnBack(plain && tabActive && screens.length > 1, () => {
     if (!top.descriptor.navigation.isFocused()) return false;
-    if (top.hold === "asks" || !held) pop(top.route.key);
+    if (top.hold !== "stays") pop(top.route.key);
     return true;
   });
   useLeaveGuard(screens.some(({ hold }) => hold === "asks"));
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops what a page kept once its route is gone
-  useEffect(() => {
-    for (const key of Object.keys(visits)) {
-      if (!state.routes.some((route) => route.key === key)) forgetPage(key);
-    }
-  }, [state.routes, visits]);
-
-  const draw = ({ route, descriptor, hold }: (typeof screens)[number]) => {
+  const draw = ({ route, descriptor }: (typeof screens)[number]) => {
     const { options } = descriptor;
     const isFirst = route.key === screens[0]!.route.key;
     // Engine gap (#1170): a sheet has no grabber and does not follow a swipe down, the only way out
@@ -162,10 +147,7 @@ export function NativeStackView({
         ? () => pop(route.key)
         : null;
     const content = (
-      <View
-        className={target === "ios" && hold !== "free" ? "touch-pan-y" : undefined}
-        style={[{ flex: 1 }, options.contentStyle]}
-      >
+      <View style={[{ flex: 1 }, options.contentStyle]}>
         {/* The app draws its own bar. Without this, UIKit shows an empty one above each page. */}
         {target === "ios" ? <Header hidden /> : null}
         <PageFrame
@@ -200,19 +182,13 @@ export function NativeStackView({
       stackId={presentationEnvelope ? undefined : state.key}
       screens={screens}
       renderScreen={draw}
-      onDismiss={(screenKey) => {
-        const key = screens.find((screen) => screen.key === screenKey)?.route.key;
-        if (key === undefined) return;
+      onDismiss={(key) => {
         pop(key);
-        const stays = (navigation.getState() as typeof state).routes.some(
-          (route) => route.key === key,
-        );
-        if (stays) {
-          expectReturn(key);
-          setVisits((current) => ({ ...current, [key]: (current[key] ?? 0) + 1 }));
-        } else {
-          navigation.emit({ type: "transitionEnd", data: { closing: true }, target: key });
-        }
+        navigation.emit({ type: "transitionEnd", data: { closing: true }, target: key });
+      }}
+      // The page asks by itself: usePreventRemove hears the pop.
+      onDismissPrevented={(key) => {
+        if (screens.find((screen) => screen.key === key)?.hold === "asks") pop(key);
       }}
     />
   );

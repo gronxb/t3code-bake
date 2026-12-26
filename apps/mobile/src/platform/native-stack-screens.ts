@@ -22,8 +22,7 @@ const TEMPLATES: Readonly<Record<string, string>> = {
 /**
  * How the host moves a screen in and out, from the navigator's options for it.
  *
- * Engine gap (#1170): UIKit's own back swipe cannot be held, and a screen keeps the movement it
- * came with. The engine's iOS movement looks alike, and its swipe obeys `touch-action`.
+ * Engine gap (#1170): a screen keeps the movement it came with.
  */
 export function screenEntry(key: string, options: StackScreenOptions, ios = false): ScreenEntry {
   const presented = options.presentation !== undefined && options.presentation !== "card";
