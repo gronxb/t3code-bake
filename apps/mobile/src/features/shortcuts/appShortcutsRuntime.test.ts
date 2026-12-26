@@ -25,7 +25,8 @@ vi.mock("../../platform/absent/quick-actions", () => ({
   }),
   setItems: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android" } }));
+const host = vi.hoisted(() => ({ target: "android" }));
+vi.mock("../../platform/host-platform", () => host);
 vi.mock("../../lib/rootNavigation", () => ({
   whenRootNavigationReady: (callback: () => void) => {
     if (quickActionsState.navigationReady) {
@@ -58,7 +59,11 @@ vi.mock("./appShortcuts", async () => {
   return actual;
 });
 
-import type { RecentThreadShortcut } from "../../persistence/imperative";
+import {
+  loadRecentThreadShortcuts,
+  saveRecentThreadShortcuts,
+  type RecentThreadShortcut,
+} from "../../persistence/imperative";
 import { createRecentThreadShortcuts, installAppShortcuts } from "./appShortcutsRuntime";
 
 const thread = (threadId: string, title = threadId): RecentThreadShortcut => ({
@@ -90,6 +95,18 @@ describe("createRecentThreadShortcuts", () => {
 });
 
 describe("installAppShortcuts", () => {
+  it.each(["windows", "macos"])("reads and saves no recent threads on %s", async (target) => {
+    host.target = target;
+    try {
+      installAppShortcuts(vi.fn())();
+      await Promise.resolve();
+      expect(loadRecentThreadShortcuts).not.toHaveBeenCalled();
+      expect(saveRecentThreadShortcuts).not.toHaveBeenCalled();
+    } finally {
+      host.target = "android";
+    }
+  });
+
   const flushReady = async () => {
     for (const callback of quickActionsState.readyQueue.splice(0)) callback();
     await Promise.resolve();

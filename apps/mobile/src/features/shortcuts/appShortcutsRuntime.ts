@@ -1,6 +1,6 @@
 import { getMessages } from "gt-react";
 import * as QuickActions from "../../platform/absent/quick-actions";
-import { Platform } from "../../platform/host-platform";
+import { target } from "../../platform/host-platform";
 import type { NavigationState } from "@react-navigation/core";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Atom from "effect/reactivity/Atom";
@@ -137,7 +137,7 @@ const activeThreadShortcutAtom = Atom.make((get): RecentThreadShortcut | null =>
 /** Wired to the root navigation container's state changes. */
 export function recordAppShortcutNavigationState(state: NavigationState): void {
   // Launcher shortcuts are Android-only; iOS never subscribes to thread shells.
-  if (Platform.OS !== "android") return;
+  if (target !== "android") return;
   const next = activeThreadRef(state);
   const current = appAtomRegistry.get(activeThreadRefAtom);
   if (next?.environmentId === current?.environmentId && next?.threadId === current?.threadId) {
@@ -178,7 +178,7 @@ export function installAppShortcuts(navigate: (href: string) => void): () => voi
       navigate(href);
     }
   });
-  if (Platform.OS !== "android") {
+  if (target !== "android") {
     return () => {
       disposed = true;
       subscription.remove();

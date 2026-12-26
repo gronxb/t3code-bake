@@ -159,7 +159,11 @@ vi.mock("../../platform/secure-store", () => ({
   },
 }));
 
+const host = vi.hoisted(() => ({ isDesktop: false }));
 vi.mock("../../platform/host-platform", () => ({
+  get isDesktop() {
+    return host.isDesktop;
+  },
   Platform: {
     get OS() {
       return "ios";
@@ -481,6 +485,19 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     expect(end).toHaveBeenCalledWith("immediate");
     expect(widgetMocks.dismissEnded).toHaveBeenCalled();
     expect(appStateMock.listeners).toHaveLength(0);
+  });
+
+  it.each([
+    [false, 1],
+    [true, 0],
+  ])("without an account it clears the saved record (desktop: %s)", (isDesktop, times) => {
+    host.isDesktop = isDesktop;
+    try {
+      setAgentAwarenessRelayTokenProvider(null);
+      expect(clearAgentAwarenessRegistrationRecord).toHaveBeenCalledTimes(times);
+    } finally {
+      host.isDesktop = false;
+    }
   });
 
   it.effect("registers the APNs device when cloud auth becomes available", () => {

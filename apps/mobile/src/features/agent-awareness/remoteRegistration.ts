@@ -11,7 +11,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import { AppState } from "@bake-native/react";
-import { Platform } from "../../platform/host-platform";
+import { isDesktop, Platform } from "../../platform/host-platform";
 import { getMessages, msg } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
@@ -237,9 +237,12 @@ export function setAgentAwarenessRelayTokenProvider(
     endLocalLiveActivities("live activity cleanup after cloud sign-out failed");
     publishWidget({ kind: "signed-out" });
     setRegistrationStatus("unknown");
-    void clearAgentAwarenessRegistrationRecord().catch((error: unknown) => {
-      logRegistrationError("clear registration record on sign-out failed", error);
-    });
+    // A desktop never registers, and this runs at every start: without a record nothing is written.
+    if (!isDesktop) {
+      void clearAgentAwarenessRegistrationRecord().catch((error: unknown) => {
+        logRegistrationError("clear registration record on sign-out failed", error);
+      });
+    }
     return;
   }
   ensurePushTokenListener();
