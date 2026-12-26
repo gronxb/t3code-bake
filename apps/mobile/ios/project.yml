@@ -8,7 +8,7 @@ include:
     relativePaths: false
 settings:
   base:
-    BAKENATIVE_DISPLAY_NAME: "Thread Desk"
+    BAKENATIVE_DISPLAY_NAME: "T3 Code by Bake Native"
 options:
   bundleIdPrefix: dev.bakenative.threaddesk
   deploymentTarget:

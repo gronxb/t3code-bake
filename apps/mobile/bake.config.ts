@@ -18,7 +18,7 @@ export default defineConfig({
   renderer: "react",
   prefetch: false,
   app: {
-    name: "Thread Desk",
+    name: "T3 Code by Bake Native",
     appId: "dev.bakenative.threaddesk",
     icon: "./assets/brand/icon.png",
     splash: {
@@ -30,7 +30,7 @@ export default defineConfig({
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/brand/icon-foreground.png",
-        backgroundColor: "#2a1910",
+        backgroundColor: "#000000",
       },
     },
     // The desktop takes no PNG: each system has its own icon file.

@@ -20,8 +20,8 @@ const expoConfig: AppConfig = {
   scheme: APP_SCHEME,
   ios: { bundleIdentifier: APP_ID },
   android: { package: APP_ID },
-  // No relay, sign-in or trace address: this build talks only to the servers a person adds.
-  extra: { appVariant: "development", iosPersonalTeamBuild: false },
+  // "production", as in the original from a store: no "Dev" beside the name. No relay, sign-in or trace address: this build talks only to the servers a person adds.
+  extra: { appVariant: "production", iosPersonalTeamBuild: false },
 };
 
 export default {

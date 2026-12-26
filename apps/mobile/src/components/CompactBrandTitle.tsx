@@ -8,10 +8,11 @@ import { View } from "../platform/views";
 import { AppText as Text } from "./ui/AppText";
 import { T3Wordmark } from "./T3Wordmark";
 import { IPAD_HOME_TITLE_OFFSET } from "../lib/layoutMetrics";
-import { APP_NAME, resolveMobileStageLabel } from "../lib/mobileBranding";
+import { APP_MAKER, APP_NAME, resolveMobileStageLabel } from "../lib/mobileBranding";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 
 const BRAND_MAX_FONT_SCALE = 1.4;
+const WORDMARK_SUFFIX = "Code";
 
 export function brandTitleOffset(): number {
   if (Platform.OS !== "ios") return 0;
@@ -61,7 +62,16 @@ export function CompactBrandTitle(
         className="font-t3-medium text-foreground-muted"
         style={{ fontSize: 21 * scale, letterSpacing: -0.5 * scale }}
       >
-        {APP_NAME}
+        {WORDMARK_SUFFIX}
+      </Text>
+      <Text
+        allowFontScaling={props.allowFontScaling}
+        maxFontSizeMultiplier={BRAND_MAX_FONT_SCALE}
+        numberOfLines={1}
+        className="font-t3-medium text-foreground-muted"
+        style={{ fontSize: 10 * scale, marginTop: 6 * scale }}
+      >
+        {APP_MAKER}
       </Text>
       {showStage ? (
         <View
