@@ -1,5 +1,5 @@
-// Runs the C of modules/t3-highlights and the WebAssembly it was made from over every source file of
-// this repository, and stops at the first file whose tokens differ. Needs Rust and a C compiler.
+// Runs the C of modules/t3-highlights and the WebAssembly it was made from over the source files of
+// this repository (without the copies in .repos), and stops at the first file whose tokens differ. Needs Rust and a C compiler.
 //
 //   node scripts/compare-highlights.mts
 import * as NodeChildProcess from "node:child_process";
@@ -13,7 +13,10 @@ import { HIGHLIGHTS_LANGUAGE_IDS } from "../src/lib/highlights.generated.ts";
 const root = NodePath.resolve(import.meta.dirname, "../../..");
 const crate = NodePath.join(import.meta.dirname, "../native/highlights/windows/Cargo.toml");
 
-const files = NodeChildProcess.execFileSync("git", ["ls-files"], { cwd: root, maxBuffer: 1 << 28 })
+const files = NodeChildProcess.execFileSync("git", ["ls-files", ":!.repos"], {
+  cwd: root,
+  maxBuffer: 1 << 28,
+})
   .toString()
   .split("\n")
   .flatMap((file) => {
@@ -48,7 +51,9 @@ const highlighter = createHighlighter() as unknown as {
 let tokens = 0;
 for (const [index, { id, file, text }] of files.entries()) {
   const records = highlighter.tokenizeLineRecords(id, highlighter.writeInput(text));
-  if (records.join(",") !== native[index]) throw new Error(`${file}: the tokens differ`);
+  const hash =
+    records.reduce((sum, record) => Math.imul(sum ^ record, 0x01000193), 0x811c9dc5) >>> 0;
+  if (`${records.length} ${hash}` !== native[index]) throw new Error(`${file}: the tokens differ`);
   tokens += records.length / 2;
 }
 if (files.length === 0 || native.length !== files.length)

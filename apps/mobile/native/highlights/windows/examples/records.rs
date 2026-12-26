@@ -1,5 +1,5 @@
 //! For scripts/compare-highlights.mts: each line of the input is a language id and a file, each line
-//! of the output the records of that file, or `null`.
+//! of the output how many records that file has and a hash of them (FNV-1a), or `null`.
 use std::io::Read;
 
 fn main() {
@@ -10,8 +10,10 @@ fn main() {
         let source = std::fs::read_to_string(file).unwrap();
         match highlights_c::tokenize(&source, language.parse().unwrap()) {
             Some(records) => {
-                let words: Vec<_> = records.iter().map(u32::to_string).collect();
-                println!("{}", words.join(","));
+                let hash = records
+                    .iter()
+                    .fold(0x811c_9dc5_u32, |hash, record| (hash ^ record).wrapping_mul(0x0100_0193));
+                println!("{} {hash}", records.len());
             }
             None => println!("null"),
         }
