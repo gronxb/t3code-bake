@@ -36,6 +36,7 @@ vi.mock("../native/PageFrame", () => ({
 
 import { createNativeStackNavigator, NativeStackView } from "./native-stack";
 import type { NativeStackNavigationOptions } from "./native-stack-types";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "./safe-area";
 
 const hostEvent = (name: string, payload: string) => {
   const listeners = (globalThis as any).__bakeHostListeners as Map<
@@ -434,4 +435,42 @@ it("gives the first page of a sheet a close button, also from a stack inside it"
   act(() => inner().querySelector<HTMLElement>("[data-close]")!.click());
   await settle();
   expect(routes()).toEqual(["Home"]);
+});
+
+it("keeps each page clear of the camera of a turned phone once, also in a stack inside it", async () => {
+  const Inner = createNativeStackNavigator<Record<string, undefined>>();
+  const seen: object[] = [];
+  function First() {
+    seen.push(useSafeAreaInsets());
+    return <p id="first" />;
+  }
+  const Sheet = () => (
+    <Inner.Navigator>
+      <Inner.Screen name="First" component={First} />
+    </Inner.Navigator>
+  );
+  act(() =>
+    root.render(
+      <SafeAreaInsetsContext value={{ top: 0, right: 40, bottom: 21, left: 62 }}>
+        <BaseNavigationContainer initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}>
+          <Stack.Navigator>
+            <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
+            <Stack.Screen name="Sheet" component={Sheet} />
+          </Stack.Navigator>
+        </BaseNavigationContainer>
+      </SafeAreaInsetsContext>,
+    ),
+  );
+  await settle();
+  const sides = (id: string) => {
+    const sum = { left: 0, right: 0 };
+    for (let at = container.querySelector<HTMLElement>(id); at; at = at.parentElement) {
+      sum.left += Number.parseFloat(at.style.paddingLeft) || 0;
+      sum.right += Number.parseFloat(at.style.paddingRight) || 0;
+    }
+    return sum;
+  };
+  expect(sides("#home")).toEqual({ left: 62, right: 40 });
+  expect(sides("#first")).toEqual({ left: 62, right: 40 });
+  expect(seen.at(-1)).toEqual({ top: 0, right: 0, bottom: 21, left: 0 });
 });

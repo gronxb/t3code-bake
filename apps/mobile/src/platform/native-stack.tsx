@@ -34,6 +34,7 @@ import { target } from "./host-platform";
 import { screenEntry } from "./native-stack-screens";
 import { pageHold } from "./page-hold";
 import { useLeaveGuard } from "./page-leave";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "./safe-area";
 
 export type {
   NativeStackHeaderItem,
@@ -104,6 +105,9 @@ export function NativeStackView({
   // host: it draws the page on top and takes Back itself.
   const closeSheetAround = use(SheetCloseContext);
   const plain = use(InsidePageContext) && !presentationEnvelope && !workspace;
+  // A turned phone has its camera at one side. A page keeps clear of it, and a stack in it needs not.
+  const insets = useSafeAreaInsets();
+  const inner = { ...insets, left: 0, right: 0 };
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
   const { preventedRoutes } = usePreventRemoveContext();
@@ -147,19 +151,26 @@ export function NativeStackView({
         ? () => pop(route.key)
         : null;
     const content = (
-      <View style={[{ flex: 1 }, options.contentStyle]}>
+      <View
+        style={[
+          { flex: 1, paddingLeft: insets.left, paddingRight: insets.right },
+          options.contentStyle,
+        ]}
+      >
         {/* The app draws its own bar. Without this, UIKit shows an empty one above each page. */}
         {target === "ios" ? <Header hidden /> : null}
-        <PageFrame
-          options={options}
-          canGoBack={!isFirst}
-          onBack={() => pop(route.key)}
-          onClose={closeSheet}
-        >
-          <SheetCloseContext value={closeSheet}>
-            <InsidePageContext value>{descriptor.render()}</InsidePageContext>
-          </SheetCloseContext>
-        </PageFrame>
+        <SafeAreaInsetsContext value={inner}>
+          <PageFrame
+            options={options}
+            canGoBack={!isFirst}
+            onBack={() => pop(route.key)}
+            onClose={closeSheet}
+          >
+            <SheetCloseContext value={closeSheet}>
+              <InsidePageContext value>{descriptor.render()}</InsidePageContext>
+            </SheetCloseContext>
+          </PageFrame>
+        </SafeAreaInsetsContext>
       </View>
     );
     // The base page of the workspace is no route of its own, so it has no navigation object.
