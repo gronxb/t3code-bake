@@ -65,7 +65,20 @@ interface CatalogStore {
   ) => Effect.Effect<void, ConnectionTransientError>;
 }
 
-export const make = Effect.fn("mobile.connectionStorage.makeCatalogStore")(function* () {
+/** Whether anything in the catalog is still of use. Only T3 Connect asks for the removed servers. */
+function isInUse(
+  { schemaVersion: _, removedEnvironmentIds = [], ...lists }: ConnectionCatalogDocumentType,
+  usesConnect: boolean,
+): boolean {
+  return (
+    Object.values(lists).some((list) => list.length > 0) ||
+    (usesConnect && removedEnvironmentIds.length > 0)
+  );
+}
+
+export const make = Effect.fn("mobile.connectionStorage.makeCatalogStore")(function* (options: {
+  readonly usesConnect: boolean;
+}) {
   const storage = yield* MobileSecureStorage.MobileSecureStorage;
   const getItem = (key: string) =>
     storage.getItem(key).pipe(Effect.mapError((cause) => catalogError("load", cause)));
@@ -126,8 +139,12 @@ export const make = Effect.fn("mobile.connectionStorage.makeCatalogStore")(funct
       yield* lock.withPermits(1)(
         Effect.gen(function* () {
           const next = transform(yield* loadUnlocked());
-          const encoded = yield* encodeCatalog(next);
-          yield* setItem(CONNECTION_CATALOG_KEY, encoded);
+          // A desktop keeps the entry after the app is gone, so it goes with the last server.
+          if (isInUse(next, options.usesConnect)) {
+            yield* setItem(CONNECTION_CATALOG_KEY, yield* encodeCatalog(next));
+          } else {
+            yield* deleteItem(CONNECTION_CATALOG_KEY);
+          }
           yield* Ref.set(state, Option.some(next));
         }),
       );

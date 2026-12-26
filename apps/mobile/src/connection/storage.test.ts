@@ -13,6 +13,17 @@ vi.mock("../platform/secure-store", () => ({
 }));
 
 import { CONNECTION_CATALOG_KEY, LEGACY_CONNECTIONS_KEY, make } from "./catalog-store";
+import {
+  BearerConnectionCredential,
+  BearerConnectionProfile,
+  BearerConnectionRegistration,
+  BearerConnectionTarget,
+} from "@t3tools/client-runtime/connection";
+import {
+  registerConnectionInCatalog,
+  removeConnectionFromCatalog,
+} from "@t3tools/client-runtime/platform";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as MobileSecureStorage from "../persistence/mobile-secure-storage";
 
 function makeStorage(initial: Readonly<Record<string, string>>) {
@@ -53,7 +64,7 @@ describe("mobile connection catalog storage", () => {
           ],
         }),
       });
-      const catalog = yield* make().pipe(
+      const catalog = yield* make({ usesConnect: false }).pipe(
         Effect.provideService(MobileSecureStorage.MobileSecureStorage, memory.storage),
       );
 
@@ -63,6 +74,50 @@ describe("mobile connection catalog storage", () => {
       yield* catalog.update((document) => document);
       expect(memory.values.has(CONNECTION_CATALOG_KEY)).toBe(true);
       expect(memory.values.has(LEGACY_CONNECTIONS_KEY)).toBe(false);
+    }),
+  );
+
+  it.effect.each([
+    { usesConnect: false, left: false },
+    { usesConnect: true, left: true },
+  ])("removes its entry with the last server ($usesConnect)", ({ usesConnect, left }) =>
+    Effect.gen(function* () {
+      const memory = makeStorage({});
+      const catalog = yield* make({ usesConnect }).pipe(
+        Effect.provideService(MobileSecureStorage.MobileSecureStorage, memory.storage),
+      );
+      const add = (id: string) => {
+        const server = {
+          environmentId: EnvironmentId.make(id),
+          connectionId: `bearer:${id}`,
+          label: id,
+        };
+        return catalog.update((document) =>
+          registerConnectionInCatalog(
+            document,
+            new BearerConnectionRegistration({
+              target: new BearerConnectionTarget(server),
+              profile: new BearerConnectionProfile({
+                ...server,
+                httpBaseUrl: "https://one.example.test/",
+                wsBaseUrl: "wss://one.example.test/",
+              }),
+              credential: new BearerConnectionCredential({ token: "made-up" }),
+            }),
+          ),
+        );
+      };
+      const remove = (id: string) =>
+        catalog.update((document) => removeConnectionFromCatalog(document, EnvironmentId.make(id)));
+
+      yield* add("one");
+      yield* add("two");
+      yield* remove("one");
+      expect(memory.values.get(CONNECTION_CATALOG_KEY)).toContain("bearer:two");
+      yield* remove("two");
+      expect(memory.values.has(CONNECTION_CATALOG_KEY)).toBe(left);
+      expect(memory.values.get(CONNECTION_CATALOG_KEY) ?? "").not.toContain("made-up");
+      expect((yield* catalog.read).targets).toHaveLength(0);
     }),
   );
 });
