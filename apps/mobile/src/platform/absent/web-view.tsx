@@ -76,6 +76,8 @@ export interface WebView {
   goForward(): void;
   requestFocus(): void;
 }
+/** For a place that has another way than a page: it takes that one while this is false. */
+export const hasWebView: boolean = false;
 /** Pages inside the app are not in this version. */
 export function WebView(_props: WebViewProps) {
   return <AbsentPart name="Web page" />;

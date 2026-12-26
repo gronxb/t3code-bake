@@ -272,6 +272,20 @@ it("asks at every swipe, and the page keeps its input", async () => {
   expect(form()?.textContent).toBe("");
 });
 
+it("goes on with the page below at the back after Discard", async () => {
+  await open(["Home", "Above", "Form"]);
+  act(() => type("typed"));
+  await host.backKey();
+  act(() => discard());
+  await settle();
+  expect(routes()).toEqual(["Home", "Above"]);
+  await host.backKey();
+  expect(refused).toHaveBeenCalledTimes(1);
+  expect(routes()).toEqual(["Home"]);
+  expect(container.querySelector("#home")).not.toBeNull();
+  expect(host.pages).toHaveLength(0);
+});
+
 it("tells a page that it has left only when it is gone", async () => {
   await open(["Home", "Form"]);
   act(() => type("typed"));

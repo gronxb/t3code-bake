@@ -10,7 +10,7 @@ import { Pressable, ScrollView, Text as NativeText, View } from "../../platform/
 import { useWindowDimensions } from "@bake-native/react";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import { WebView } from "../../platform/absent/web-view";
+import { hasWebView, WebView } from "../../platform/absent/web-view";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 import { AppText as Text } from "../../components/ui/AppText";
 import { LoadingStrip } from "../../components/ui/LoadingStrip";
@@ -289,7 +289,8 @@ function JavaScriptSourceFileSurface(props: SourceFileSurfaceProps) {
 
   const usesLineList = !props.selectable;
   // Android lays out a full selectable TextView on the UI thread, which can stall large files.
-  const usesWebSelection = props.selectable === true && Platform.OS === "android";
+  // Without web pages it is still the native text: slow in a large file, but it can be selected.
+  const usesWebSelection = hasWebView && props.selectable === true && Platform.OS === "android";
   const usesTextSelection = props.selectable === true && !usesWebSelection;
 
   // Layout effect so a pending jump is cancelled in the commit that swaps the file.
