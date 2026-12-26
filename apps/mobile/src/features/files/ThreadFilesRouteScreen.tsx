@@ -3,7 +3,12 @@ import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/proj
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
 import { environmentSession } from "../../state/session";
-import { StackActions, useNavigation, usePreventRemove, type StaticScreenProps } from "@react-navigation/core";
+import {
+  StackActions,
+  useNavigation,
+  usePreventRemove,
+  type StaticScreenProps,
+} from "@react-navigation/core";
 import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { Platform } from "../../platform/host-platform";

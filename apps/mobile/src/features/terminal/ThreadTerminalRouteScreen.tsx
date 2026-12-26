@@ -32,11 +32,7 @@ import { hasNativeTerminalSurface, supportsNativeTerminalOutput } from "./native
 import * as Clipboard from "../../platform/clipboard";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import {
-  KeyboardController,
-  KeyboardStickyView,
-  useKeyboardState,
-} from "../../platform/keyboard";
+import { KeyboardController, KeyboardStickyView, useKeyboardState } from "../../platform/keyboard";
 
 import {
   ComposerToolbarButton,

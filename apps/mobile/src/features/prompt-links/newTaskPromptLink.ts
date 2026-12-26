@@ -1,6 +1,11 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../../components/ui/Dialog";
-import { StackActions, type NavigationState, type PartialState, type StackActionType } from "@react-navigation/core";
+import {
+  StackActions,
+  type NavigationState,
+  type PartialState,
+  type StackActionType,
+} from "@react-navigation/core";
 import {
   availableScratchWorkspaceRoot,
   getCloneDirectoryName,

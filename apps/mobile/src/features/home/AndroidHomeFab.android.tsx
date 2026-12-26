@@ -1,7 +1,10 @@
 import { use, useCallback, useRef, useState, type ComponentProps } from "react";
 import { useWindowDimensions } from "@bake-native/react";
 import { View } from "../../platform/views";
-import { type NativeScrollEvent, type NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "../../platform/react-native-gaps";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "../../platform/safe-area";
 import { ScrollComposeButton } from "../../components/ScrollComposeButton.android";
 import {

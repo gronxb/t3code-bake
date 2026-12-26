@@ -1,9 +1,5 @@
 import { useAuth } from "../../platform/absent/clerk";
-import {
-  AuthView,
-  type UserProfileCustomPage,
-  UserProfileView,
-} from "../../platform/absent/clerk";
+import { AuthView, type UserProfileCustomPage, UserProfileView } from "../../platform/absent/clerk";
 import { useEffect, useState } from "react";
 import { View } from "../../platform/views";
 

@@ -7,7 +7,12 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { useAuth } from "../../platform/absent/clerk";
 import { CameraView, useCameraPermissions } from "../../platform/absent/camera";
 import * as Haptics from "../../platform/haptics";
-import { StackActions, useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/core";
+import {
+  StackActions,
+  useIsFocused,
+  useNavigation,
+  type StaticScreenProps,
+} from "@react-navigation/core";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";

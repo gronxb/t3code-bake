@@ -32,17 +32,7 @@ import {
   formatCacheSavings,
   usageSourceMessages,
 } from "@t3tools/shared/usageFormatCopy";
-import {
-  msg,
-  T,
-  useGT,
-  useLocale,
-  useMessages,
-  Var,
-  plural,
-  part,
-  type Msg,
-} from "gt-react";
+import { msg, T, useGT, useLocale, useMessages, Var, plural, part, type Msg } from "gt-react";
 import { use, useRef, useState, type ReactNode } from "react";
 import { View } from "../../platform/views";
 import { RefreshControl } from "../../components/ui/RefreshControl";

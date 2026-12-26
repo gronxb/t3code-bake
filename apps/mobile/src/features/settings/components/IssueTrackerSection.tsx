@@ -130,11 +130,7 @@ export function IssueTrackerMark(props: { readonly tracker: string }) {
   const mark = TRACKER_MARKS[props.tracker];
   const color = useResolveClassNames("accent-icon").accentColor;
   return mark ? (
-    <svg
-      width={ICON_SIZE}
-      height={ICON_SIZE}
-      viewBox={`0 0 ${mark.box} ${mark.box}`}
-    >
+    <svg width={ICON_SIZE} height={ICON_SIZE} viewBox={`0 0 ${mark.box} ${mark.box}`}>
       <path fill={color} d={mark.path} />
     </svg>
   ) : (

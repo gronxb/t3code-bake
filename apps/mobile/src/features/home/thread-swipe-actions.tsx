@@ -18,13 +18,17 @@ import {
   type RefObject,
 } from "react";
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from "@bake-native/react";
-import type { AccessibilityActionEvent, AccessibilityActionInfo, ColorValue, NativeScrollEvent, NativeSyntheticEvent } from "../../platform/react-native-gaps";
+import type {
+  AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  ColorValue,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+} from "../../platform/react-native-gaps";
 import { Platform } from "../../platform/host-platform";
 import { Pressable, View } from "../../platform/views";
 import { useWindowDimensions } from "@bake-native/react";
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from "../../platform/swipeable";
+import ReanimatedSwipeable, { type SwipeableMethods } from "../../platform/swipeable";
 import Animated, {
   cancelAnimation,
   Easing,
