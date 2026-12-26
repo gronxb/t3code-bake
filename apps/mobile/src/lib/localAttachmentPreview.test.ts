@@ -11,6 +11,7 @@ vi.mock("./composerAttachmentPreviewRetention", () => ({
 }));
 vi.mock("./attachmentDownload", () => ({ shareLocalAttachment: mocks.share }));
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     constructor(readonly uri: string) {}
     get exists(): boolean {

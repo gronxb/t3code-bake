@@ -1,3 +1,4 @@
+import { files } from "../../platform/files";
 import { useAtomValue } from "@effect/atom-react";
 import { getMessages, msg } from "gt-react";
 import { useEffect } from "react";
@@ -24,7 +25,7 @@ let loading: Promise<void> | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let savedDrafts: Record<string, ReviewDraft> | null = null;
 async function draftFile() {
-  const { Directory, File, Paths } = await import("../../platform/file-system");
+  const { Directory, File, Paths } = await files();
   const directory = new Directory(Paths.document, "pull-request-drafts");
   directory.create({ idempotent: true, intermediates: true });
   return new File(directory, "drafts.json");

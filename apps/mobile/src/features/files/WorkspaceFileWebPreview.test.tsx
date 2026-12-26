@@ -23,7 +23,10 @@ vi.mock("../../platform/views", () => {
 });
 vi.mock("../../platform/host-platform", () => ({ Platform: platform }));
 vi.mock("@bake-native/react", () => ({ Linking: { openURL } }));
-vi.mock("../../platform/file-system", () => ({ File: vi.fn() }));
+vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
+  File: vi.fn(),
+}));
 vi.mock("../../platform/absent/web-view", () => ({
   WebView: (props: LoadHandlers & { readonly onShouldStartLoadWithRequest: ShouldStartLoad }) => {
     webView.shouldStartLoad = props.onShouldStartLoadWithRequest;

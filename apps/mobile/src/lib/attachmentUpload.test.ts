@@ -89,6 +89,7 @@ vi.mock("./uuid", () => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     readonly uri: string;
     get exists() {

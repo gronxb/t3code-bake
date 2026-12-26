@@ -146,6 +146,7 @@ const incomingShareStorageMocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: composerDraftFileMocks.Directory,
   File: composerDraftFileMocks.File,
   FileMode: {},

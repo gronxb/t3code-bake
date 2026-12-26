@@ -1,3 +1,4 @@
+import { files } from "../../platform/files";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../../components/ui/Dialog";
 import Constants from "../../platform/constants";
@@ -91,12 +92,12 @@ async function incomingShareIdForPayloads(payloads: ReadonlyArray<SharePayload>)
 }
 
 async function readBase64(uri: string): Promise<string> {
-  const { File } = await import("../../platform/file-system");
+  const { File } = await files();
   return new File(uri).base64();
 }
 
 async function readFileSize(uri: string): Promise<number | null> {
-  const { File } = await import("../../platform/file-system");
+  const { File } = await files();
   return new File(uri).size ?? null;
 }
 
@@ -106,7 +107,7 @@ async function removeOwnedFile(uri: string, persisted = false): Promise<void> {
     return;
   }
   try {
-    const { File, Paths } = await import("../../platform/file-system");
+    const { File, Paths } = await files();
     // Delete only app-owned files; iOS open-in-place shares can reference the sender's original.
     const owned =
       persisted ||

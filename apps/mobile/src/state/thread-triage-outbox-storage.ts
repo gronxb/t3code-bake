@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import {
   makeThreadTriageOutboxStore,
   ThreadTriageOutboxStorageError,
@@ -7,7 +8,7 @@ import * as Effect from "effect/Effect";
 import { writeFileAtomically } from "../lib/atomic-file";
 
 async function outboxFile() {
-  const { File, Paths } = await import("../platform/file-system");
+  const { File, Paths } = await files();
   return new File(Paths.document, "thread-triage-outbox.json");
 }
 

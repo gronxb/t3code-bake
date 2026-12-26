@@ -117,6 +117,7 @@ const fileSystemMocks = vi.hoisted(() => {
 });
 
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: fileSystemMocks.Directory,
   File: fileSystemMocks.File,
   Paths: { document: "/documents" },

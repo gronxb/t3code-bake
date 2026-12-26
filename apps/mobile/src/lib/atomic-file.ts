@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import type { File } from "../platform/file-system";
 
 let tempFileSequence = 0;
@@ -7,7 +8,7 @@ export async function writeFileAtomically(
   file: File,
   contents: string | Uint8Array,
 ): Promise<void> {
-  const { File: FileConstructor } = await import("../platform/file-system");
+  const { File: FileConstructor } = await files();
   tempFileSequence += 1;
   const temp = new FileConstructor(file.parentDirectory, `${file.name}.${tempFileSequence}.tmp`);
   try {

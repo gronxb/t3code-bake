@@ -58,7 +58,12 @@ vi.mock("../platform/file-system", () => {
     }
   }
 
-  return { Directory, File, Paths: { cache: "file:///cache" } };
+  return {
+    loadFileIndex: async () => {},
+    Directory,
+    File,
+    Paths: { cache: "file:///cache" },
+  };
 });
 
 vi.mock("../platform/native-modules", () => ({

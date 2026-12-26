@@ -79,6 +79,7 @@ vi.mock("../../platform/list", () => ({
   ),
 }));
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: class {
     create() {}
   },

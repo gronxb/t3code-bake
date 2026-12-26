@@ -53,6 +53,7 @@ vi.mock("../../platform/absent/pdf", () => ({
   default: () => <p>Project manual</p>,
 }));
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     open() {
       return { readBytes: () => new TextEncoder().encode("%PDF-"), close: () => {} };

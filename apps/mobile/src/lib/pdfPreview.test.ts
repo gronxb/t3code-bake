@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("./attachmentDownload", () => ({ downloadAttachmentForPreview: mocks.download }));
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     open() {
       return { readBytes: mocks.read, close: mocks.close };

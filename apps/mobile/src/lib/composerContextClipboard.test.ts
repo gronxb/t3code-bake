@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../platform/native-modules", () => ({ requireNativeModule: vi.fn() }));
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     size = 42;
   },

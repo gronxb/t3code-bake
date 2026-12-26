@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import {
   clampFileAttachmentUploadBytes,
   fileAttachmentTooLargeMessage,
@@ -101,7 +102,7 @@ export async function createGeneratedComposerAttachment(input: {
     throw new Error(fileAttachmentTooLargeMessage(input.name, input.maxBytes, m));
   }
 
-  const { Directory, File, Paths } = await import("../platform/file-system");
+  const { Directory, File, Paths } = await files();
   const directory = new Directory(Paths.document, COMPOSER_ATTACHMENT_DIRECTORY);
   directory.create({ idempotent: true, intermediates: true });
   const file = new File(directory, `${uuidv4()}-${input.name}`);
@@ -184,7 +185,7 @@ export async function persistComposerAttachmentFile(
   maxBytes?: number,
 ): Promise<string> {
   const m = await getMessages();
-  const { Directory, File, Paths } = await import("../platform/file-system");
+  const { Directory, File, Paths } = await files();
   const directory = new Directory(Paths.document, COMPOSER_ATTACHMENT_DIRECTORY);
   directory.create({ idempotent: true, intermediates: true });
   const prefix = `${uuidv4()}-`;
@@ -240,7 +241,7 @@ async function ownedComposerImageAttachment(input: {
 }): Promise<DraftComposerImageAttachment> {
   const m = await getMessages();
   try {
-    const { File } = await import("../platform/file-system");
+    const { File } = await files();
     const sizeBytes = new File(input.fileUri).size;
     if (sizeBytes === null || sizeBytes <= 0) {
       throw new Error(m(msg`'${{ name: input.name }}' is empty or could not be read.`));
@@ -265,7 +266,7 @@ async function ownedComposerImageAttachment(input: {
 
 export async function removePersistedComposerAttachmentFile(uri: string): Promise<void> {
   try {
-    const { File, Paths } = await import("../platform/file-system");
+    const { File, Paths } = await files();
     const ownedUri = resolveOwnedComposerAttachmentFileUri(uri, Paths.document.uri);
     if (ownedUri === null || isComposerAttachmentFileRetained(ownedUri)) {
       return;
@@ -292,7 +293,7 @@ export async function createComposerFileAttachment(input: {
       message: fileAttachmentTooLargeMessage(input.name, input.maxBytes, m),
     });
   }
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const fileUri = await persistComposerAttachmentFile(input.uri, input.name, input.maxBytes);
   try {
     const sizeBytes = new File(fileUri).size ?? input.sizeBytes ?? 0;
@@ -325,7 +326,7 @@ export async function removeDocumentPickerCacheFiles(uris: ReadonlyArray<string>
   if (uris.length === 0) {
     return;
   }
-  const { File, Paths } = await import("../platform/file-system");
+  const { File, Paths } = await files();
   for (const uri of uris) {
     if (!isDocumentPickerCacheFile(uri, Paths.cache.uri)) {
       continue;
@@ -469,7 +470,7 @@ export type ComposerMediaSource =
 
 export async function removeTemporaryCapture(uri: string) {
   try {
-    const { File } = await import("../platform/file-system");
+    const { File } = await files();
     const file = new File(uri);
     if (file.exists) file.delete();
   } catch (error) {
@@ -584,7 +585,7 @@ async function prepareComposerMedia(
         continue;
       }
       try {
-        const { File } = await import("../platform/file-system");
+        const { File } = await files();
         const file = new File(asset.uri);
         attachments.push(
           await createComposerFileAttachment({
@@ -611,7 +612,7 @@ async function prepareComposerMedia(
     // Android content streams can exceed their reported size; measure the file before loading bytes into JS.
     let sourceBytes: number | null = null;
     try {
-      const { File } = await import("../platform/file-system");
+      const { File } = await files();
       sourceBytes = new File(asset.uri).size;
     } catch {
       sourceBytes = null;
@@ -736,7 +737,7 @@ export async function convertPastedFilesToAttachments(input: {
   readonly error: string | null;
 }> {
   const m = await getMessages();
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const attachments: DraftComposerFileAttachment[] = [];
   let error: string | null = null;
   for (const uri of input.uris) {
@@ -779,7 +780,7 @@ export async function convertPastedImagesToAttachments(input: {
   readonly error: string | null;
 }> {
   const m = await getMessages();
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const remainingSlots =
     input.existingCount === undefined
       ? Number.POSITIVE_INFINITY

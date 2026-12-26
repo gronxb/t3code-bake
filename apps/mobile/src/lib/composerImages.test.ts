@@ -37,6 +37,7 @@ vi.mock("../platform/absent/pickers", () => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     readonly uri: string;
     readonly name: string;

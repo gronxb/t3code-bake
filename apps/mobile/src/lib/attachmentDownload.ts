@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import type { ChatFileAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Schema from "effect/Schema";
 import type { Directory, File as ExpoFile } from "../platform/file-system";
@@ -96,7 +97,7 @@ async function availableSharing(signal: AbortSignal) {
 }
 
 async function createCachedAttachmentFile(attachment: AttachmentFileMetadata) {
-  const { Directory, File, Paths } = await import("../platform/file-system");
+  const { Directory, File, Paths } = await files();
   const cache = new Directory(Paths.cache, ATTACHMENT_DOWNLOAD_DIRECTORY);
   cache.create({ idempotent: true, intermediates: true });
   const now = Date.now();
@@ -229,7 +230,7 @@ async function downloadWebLink(uri: string, file: ExpoFile, signal: AbortSignal)
   if (signal.aborted) throw signal.reason;
   if (mimeType !== "text/html" && mimeType !== "application/xhtml+xml") return;
   // Servers also label real documents text/html, so the bytes have to look like markup too.
-  const { FileMode } = await import("../platform/file-system");
+  const { FileMode } = await files();
   const handle = file.open(FileMode.ReadOnly);
   try {
     const start = String.fromCharCode(...(await handle.readBytes(1024)));
@@ -247,7 +248,7 @@ export async function openAttachmentInViewer(input: {
   readonly signal: AbortSignal;
   readonly webLink?: boolean;
 }): Promise<void> {
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const { requireNativeModule } = await import("../platform/native-modules");
   if (input.signal.aborted) return;
   const cached = await createCachedAttachmentFile(input.attachment);
@@ -285,7 +286,7 @@ export async function downloadAttachmentForPreview(input: {
   readonly allowInlineImage?: boolean;
 }): Promise<AttachmentPreviewFile | null> {
   if (input.signal.aborted) return null;
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
     if (input.signal.aborted) {
@@ -355,7 +356,7 @@ export async function shareLocalAttachment(input: {
   readonly sourceIdentifier?: string;
 }): Promise<void> {
   if ((await availableSharing(input.signal)) === null) return;
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
     if (input.signal.aborted) return;

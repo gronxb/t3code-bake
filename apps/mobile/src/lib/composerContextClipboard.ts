@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { requireNativeModule } from "../platform/native-modules";
 import { getMessages, msg } from "gt-react";
 import { translatableError } from "@t3tools/client-runtime/errors";
@@ -282,7 +283,7 @@ async function persistImportedAttachment(
     await removePersistedComposerAttachmentFile(fileUri);
     checkAborted(signal);
   }
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   const common = {
     id: uuidv4(),
     fileUri,

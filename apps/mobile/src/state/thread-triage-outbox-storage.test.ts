@@ -11,6 +11,7 @@ const disk = vi.hoisted(() => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Paths: { document: "documents" },
   File: class {
     get exists() {

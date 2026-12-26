@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { ConnectionTransientError } from "@t3tools/client-runtime/connection";
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import {
@@ -194,7 +195,7 @@ async function composerImageAttachmentDataUrl(
   }
   const release = retainComposerAttachmentFileForPreview(attachment);
   try {
-    const { File, Paths } = await import("../platform/file-system");
+    const { File, Paths } = await files();
     const uri =
       resolveOwnedComposerAttachmentFileUri(attachment.fileUri, Paths.document.uri) ??
       attachment.fileUri;
@@ -216,7 +217,7 @@ async function uploadFileBytes(
   onProgress?: (progress: number) => void,
   onTransportFailure?: () => void,
 ): Promise<void> {
-  const { File, FileMode, Paths, UploadType } = await import("../platform/file-system");
+  const { File, FileMode, Paths, UploadType } = await files();
   if (signal.aborted) throw new Error("Upload cancelled.");
   if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) {
     throw translatableError(msg("This connection cannot upload attachments."));

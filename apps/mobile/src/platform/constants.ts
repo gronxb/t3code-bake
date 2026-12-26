@@ -1,9 +1,9 @@
 import { AppInfo } from "../../native/app-info/AppInfo.native";
+import { APP_ID } from "./app-id";
 import { randomUUID } from "./crypto";
 
 // Not upstream's schemes: this unofficial app must not open the links of an installed T3 Code.
 export const APP_SCHEME = "threaddesk";
-const APP_ID = "dev.bakenative.threaddesk";
 
 interface AppConfig {
   readonly version?: string;

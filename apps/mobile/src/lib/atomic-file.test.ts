@@ -7,6 +7,7 @@ const failMode = vi.hoisted(() => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     readonly uri: string;
     readonly name: string;

@@ -28,6 +28,18 @@ export const nameOfUri = (uri: string) => {
   }
 };
 
+/** Whether `uri` is below `folder`, also when `..` is written as `%2e%2e` or behind a backslash. */
+export function isInside(folder: string, uri: string): boolean {
+  if (!uri.startsWith(`${folder}/`)) return false;
+  let path: string;
+  try {
+    path = decodeURIComponent(uri);
+  } catch {
+    return false;
+  }
+  return !path.split(/[\\/]/).includes("..");
+}
+
 export const childrenOf = (index: FileIndex, directory: string) =>
   [...index].filter(([uri]) => parentUri(uri) === directory);
 

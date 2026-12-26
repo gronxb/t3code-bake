@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: class {
     create() {}
   },

@@ -33,6 +33,7 @@ vi.mock("./threads", () => ({
 }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: class {
     create() {}
   },

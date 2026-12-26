@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
 import {
   downscalableImageMimeType,
@@ -29,7 +30,7 @@ function decodeBase64HeaderBytes(base64: string): Uint8Array {
 async function readLocalImageHeaderBytes(uri: string): Promise<Uint8Array | null> {
   if (!uri.startsWith("file:")) return null;
   try {
-    const { File, FileMode } = await import("../platform/file-system");
+    const { File, FileMode } = await files();
     const reader = new File(uri).open(FileMode.ReadOnly);
     try {
       const bytes = new Uint8Array(IMAGE_DIMENSIONS_HEADER_READ_BYTES);
@@ -97,7 +98,7 @@ async function renderPhotoLoop(
       });
       let sizeBytes = estimateBase64ByteSize(saved.base64 ?? "");
       if (!includeBase64) {
-        const { File } = await import("../platform/file-system");
+        const { File } = await files();
         sizeBytes = new File(saved.uri).size ?? 0;
       }
       if (sizeBytes <= 0) {
@@ -109,7 +110,7 @@ async function renderPhotoLoop(
         return { base64: saved.base64, sizeBytes, uri: saved.uri };
       }
       try {
-        const { File } = await import("../platform/file-system");
+        const { File } = await files();
         const discarded = new File(saved.uri);
         if (discarded.exists) discarded.delete();
       } catch (error) {
@@ -169,7 +170,7 @@ async function readImageFileHeaderBytes(uri: string): Promise<Uint8Array | null>
   try {
     const bytes = await readLocalImageHeaderBytes(uri);
     if (bytes !== null) return bytes;
-    const { File } = await import("../platform/file-system");
+    const { File } = await files();
     return decodeBase64HeaderBytes(await new File(uri).base64());
   } catch {
     return null;

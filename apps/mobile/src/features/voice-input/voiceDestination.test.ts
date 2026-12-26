@@ -18,6 +18,7 @@ vi.mock("../../platform/native-modules", () => ({
 }));
 vi.mock("../../platform/fetch", () => ({ fetch: mocks.fetch }));
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Paths: { document: "file:///app/" },
   File: class {
     text = async () => mocks.markerRead();

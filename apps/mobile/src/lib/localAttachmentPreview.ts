@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { useAtomValue } from "@effect/atom-react";
 import { MarkedText, messageFromError, translatableMessage } from "@t3tools/client-runtime/errors";
 import { videoMimeType } from "@t3tools/shared/video";
@@ -22,7 +23,7 @@ export async function loadLocalAttachmentPreview(
   if (signal.aborted) return null;
   const release = retainComposerAttachmentFileForPreview(attachment);
   try {
-    const { File, Paths } = await import("../platform/file-system");
+    const { File, Paths } = await files();
     if (signal.aborted) {
       release();
       return null;

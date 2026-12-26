@@ -1,3 +1,5 @@
+import { files } from "../../platform/files";
+
 // Opt in at bundle time for bounded Release diagnostics; never log source or RPC payloads.
 const MAX_TRACE_EVENTS = 1_000;
 let eventCount = 0;
@@ -16,7 +18,7 @@ export function diffHighlightTraceHash(value: string): number {
 }
 
 function appendTraceLine(line: string) {
-  fileSink ??= import("../../platform/file-system")
+  fileSink ??= files()
     .then(({ File, Paths }) => {
       const file = new File(Paths.document, "t3-diff-highlight-trace.jsonl");
       file.create({ overwrite: true, intermediates: true });

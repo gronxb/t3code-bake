@@ -69,6 +69,7 @@ vi.mock("@bake-native/react", () => ({ Alert: { alert: vi.fn() } }));
 vi.mock("../components/ui/Dialog", () => ({ alert: vi.fn() }));
 
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Directory: harness.draftFile.Directory,
   File: harness.draftFile.File,
   Paths: { document: "/documents" },

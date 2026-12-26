@@ -1,7 +1,9 @@
 import { FileSystem } from "../../native/file-system/FileSystem.native";
+import { APP_ID } from "./app-id";
 import {
   addDirectory,
   childrenOf,
+  isInside,
   joinUri,
   moveInIndex,
   nameOfUri,
@@ -12,10 +14,13 @@ import {
 
 /**
  * Files as upstream uses them: many of its calls answer at once, while the host's answer later.
- * So the names and sizes of the app's own files are read before the first screen
- * (`loadFileIndex`), the calls that answer at once use those, and the work runs in order behind
- * them. Every call that returns a promise waits for the work before it. A call that answers at
- * once and then fails on the disk fails the next call that waits.
+ * So the names and sizes of the app's own files are read once (`loadFileIndex`, which `files()`
+ * waits for), the calls that answer at once use those, and the work runs in order behind them.
+ * Every call that returns a promise waits for the work before it. A call that answers at once and
+ * then fails on the disk fails the next call that waits.
+ *
+ * The app keeps its files in a folder it makes itself, below the host's two. On a desktop the host's
+ * folders can be the person's own (engine gap), so the app lists, writes and deletes nothing there.
  */
 const index: FileIndex = new Map();
 let work: Promise<void> = Promise.resolve();
@@ -38,22 +43,41 @@ async function settled(): Promise<void> {
   if (failed) throw failed.error;
 }
 
-async function readTree(directory: string): Promise<void> {
+/** The app keeps folders in folders, no deeper. The host does not tell a link from a folder. */
+const DEEPEST = 3;
+
+async function readTree(directory: string, depth = 1): Promise<void> {
   index.set(directory, "directory");
-  const names = await FileSystem.readDirectory(directory).catch(() => [] as Array<string>);
+  const names = await FileSystem.readDirectory(directory);
   await Promise.all(
     names.map(async (name) => {
       const uri = joinUri(directory, encodeURIComponent(name));
       const info = await FileSystem.getInfo(uri);
-      if (info.isDirectory) await readTree(uri);
-      else if (info.exists) index.set(uri, info.size ?? 0);
+      if (!info.isDirectory) {
+        if (info.exists) index.set(uri, info.size ?? 0);
+      } else if (depth < DEEPEST) await readTree(uri, depth + 1);
     }),
   );
 }
 
-/** Call once before anything else here, and wait for it. */
-export async function loadFileIndex(): Promise<void> {
-  await Promise.all([readTree(Paths.document.uri), readTree(Paths.cache.uri)]);
+async function readOwnFolders(): Promise<void> {
+  await Promise.all(
+    ownFolders().map(async (uri) => {
+      await FileSystem.makeDirectory(uri, { intermediates: true });
+      await readTree(uri);
+    }),
+  );
+}
+
+let listed: Promise<void> | undefined;
+/** Reads the app's own files once. What is written meanwhile waits behind it. */
+export function loadFileIndex(): Promise<void> {
+  if (listed) return listed;
+  const step = work.then(readOwnFolders);
+  work = step.catch(() => {
+    listed = undefined;
+  });
+  return (listed = step);
 }
 
 type Part = string | File | Directory;
@@ -65,6 +89,12 @@ const uriOf = ([base, ...parts]: ReadonlyArray<Part>) =>
       typeof part === "string" ? encodeURI(part).replace(/%25([\da-f]{2})/gi, "%$1") : part.uri,
     ),
   );
+
+/** For every call that changes something on the disk. */
+function own(uri: string): string {
+  if (ownFolders().some((folder) => isInside(folder, uri))) return uri;
+  throw new Error(`${nameOfUri(uri)} is not in the folder of the app.`);
+}
 
 export interface CreateOptions {
   readonly intermediates?: boolean;
@@ -88,11 +118,12 @@ abstract class Entry {
   }
   delete(): void {
     if (!this.exists) throw new Error(`${this.name} does not exist.`);
+    own(this.uri);
     removeFromIndex(index, this.uri);
     later(() => FileSystem.delete(this.uri, { idempotent: true }));
   }
   protected prepare(options: CreateOptions): void {
-    const parent = parentUri(this.uri);
+    const parent = parentUri(own(this.uri));
     if (index.get(parent) === "directory") return;
     if (!options.intermediates) throw new Error(`The directory of ${this.name} does not exist.`);
     addDirectory(index, parent);
@@ -161,6 +192,7 @@ export class File extends Entry {
     contents: string | Uint8Array,
     options: { readonly encoding?: "utf8" | "base64" } = {},
   ): Promise<void> {
+    own(this.uri);
     const binary = typeof contents !== "string";
     await enqueue(async () => {
       await FileSystem.writeAsString(this.uri, binary ? toBase64(contents) : contents, {
@@ -206,6 +238,7 @@ export class File extends Entry {
   /** Notes the copy at once; the promise tells when it is on the disk. */
   copySync(to: File | Directory, _options?: MoveOptions): Promise<void> {
     const target = to instanceof Directory ? new File(to, this.name) : to;
+    own(target.uri);
     index.set(target.uri, this.size ?? 0);
     return enqueue(async () => {
       await FileSystem.delete(target.uri, { idempotent: true });
@@ -219,6 +252,8 @@ export class File extends Entry {
   /** Notes the move at once; the promise tells when it is on the disk. */
   moveSync(to: File | Directory, options: MoveOptions = {}): Promise<void> {
     const target = to instanceof Directory ? new File(to, this.name) : to;
+    own(target.uri);
+    own(this.uri);
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
     removeFromIndex(index, target.uri);
     moveInIndex(index, this.uri, target.uri);
@@ -248,6 +283,7 @@ export class File extends Entry {
     options: { readonly signal?: AbortSignal; readonly idempotent?: boolean } = {},
   ): Promise<File> {
     const target = to instanceof Directory ? new File(to, nameOfUri(new URL(url).pathname)) : to;
+    own(target.uri);
     options.signal?.throwIfAborted();
     await enqueue(async () => {
       const { status } = await FileSystem.downloadFile(url, target.uri);
@@ -259,13 +295,14 @@ export class File extends Entry {
   }
 }
 
+// Read when asked, not when this module loads: the first frame is drawn without native modules.
 export const Paths = {
-  // Read when asked, not when this module loads: the first frame is drawn without native modules.
   get document(): Directory {
-    return new Directory(FileSystem.documentDirectory);
+    return new Directory(FileSystem.documentDirectory, APP_ID);
   },
   get cache(): Directory {
-    return new Directory(FileSystem.cacheDirectory);
+    return new Directory(FileSystem.cacheDirectory, APP_ID);
   },
   appleSharedContainers: undefined as Readonly<Record<string, Directory>> | undefined,
 };
+const ownFolders = () => [Paths.document.uri, Paths.cache.uri];

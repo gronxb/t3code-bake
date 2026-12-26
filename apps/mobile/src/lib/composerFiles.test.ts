@@ -75,6 +75,7 @@ vi.mock("../platform/file-system", () => {
   }
 
   return {
+    loadFileIndex: async () => {},
     Directory,
     File,
     FileMode: { ReadOnly: "r", WriteOnly: "w" },

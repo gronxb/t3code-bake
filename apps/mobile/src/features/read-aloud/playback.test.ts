@@ -43,6 +43,7 @@ vi.mock("../../platform/absent/audio", () => ({
   createAudioPlayer: vi.fn(),
 }));
 vi.mock("../../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   Paths: { cache: "file:///cache" },
   File: Object.assign(vi.fn(), {
     downloadFileAsync: vi.fn(async () => ({

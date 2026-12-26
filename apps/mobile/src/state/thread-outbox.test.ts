@@ -69,6 +69,7 @@ vi.mock("../platform/file-system", () => {
   }
 
   return {
+    loadFileIndex: async () => {},
     File,
     Directory,
     Paths: { document: "/documents" },

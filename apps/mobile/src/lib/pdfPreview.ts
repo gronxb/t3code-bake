@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { downloadAttachmentForPreview, FileResponseMismatchError } from "./attachmentDownload";
 import { getMessages, msg } from "gt-react";
 
@@ -36,7 +37,7 @@ export async function preparePdfPreview(uri: string, signal: AbortSignal) {
       });
   if (cached === null) return null;
   try {
-    const { File, FileMode } = await import("../platform/file-system");
+    const { File, FileMode } = await files();
     const handle = new File(cached.uri).open(FileMode.ReadOnly);
     try {
       const header = await handle.readBytes(5);

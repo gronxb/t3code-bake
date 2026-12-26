@@ -20,6 +20,7 @@ vi.mock("../platform/image", () => ({
   },
 }));
 vi.mock("../platform/file-system", () => ({
+  loadFileIndex: async () => {},
   File: class {
     size = 24_000;
     base64 = native.read;

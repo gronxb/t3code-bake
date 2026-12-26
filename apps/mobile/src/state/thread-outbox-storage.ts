@@ -1,3 +1,4 @@
+import { files } from "../platform/files";
 import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 
@@ -57,14 +58,14 @@ function messageFileName(messageId: MessageId): string {
 }
 
 async function getOutboxDirectory() {
-  const { Directory, Paths } = await import("../platform/file-system");
+  const { Directory, Paths } = await files();
   const directory = new Directory(Paths.document, THREAD_OUTBOX_DIRECTORY);
   directory.create({ idempotent: true, intermediates: true });
   return directory;
 }
 
 async function getMessageFile(messageId: MessageId) {
-  const { File } = await import("../platform/file-system");
+  const { File } = await files();
   return new File(await getOutboxDirectory(), messageFileName(messageId));
 }
 
@@ -73,7 +74,7 @@ export const expoThreadOutboxStorage: ThreadOutboxStorage = {
     const messages: QueuedThreadMessage[] = [];
     const errors: ThreadOutboxStorageError[] = [];
     try {
-      const { File } = await import("../platform/file-system");
+      const { File } = await files();
       const directory = await getOutboxDirectory();
 
       for (const entry of directory.list()) {
