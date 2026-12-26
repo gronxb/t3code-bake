@@ -37,8 +37,13 @@ yarn-error.*
 *.tsbuildinfo
 
 # generated native folders
-/ios
 .bake/
+
+# The iOS shell in ios/ is kept; its output is not.
+/ios/App/Bundle/
+/ios/App/BakeNativeBrand.xcassets/
+/ios/App/Info.plist
+/ios/*.xcodeproj/
 
 # The Android shell in android/ is kept; its output is not.
 /android/.gradle/
