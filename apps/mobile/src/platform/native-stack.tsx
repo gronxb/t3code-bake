@@ -11,6 +11,7 @@ import {
   createScreenFactory,
   useNavigationBuilder,
   usePreventRemoveContext,
+  useTheme,
   type NavigatorTypeBagBase,
   type ParamListBase,
   type RouteProp,
@@ -108,6 +109,7 @@ export function NativeStackView({
   // A turned phone has its camera at one side. A page keeps clear of it, and a stack in it needs not.
   const insets = useSafeAreaInsets();
   const inner = { ...insets, left: 0, right: 0 };
+  const { colors } = useTheme();
   const descriptorOf = (route: StackNavigationState<ParamListBase>["routes"][number]) =>
     descriptors[route.key] ?? describe(route, true);
   const { preventedRoutes } = usePreventRemoveContext();
@@ -153,7 +155,15 @@ export function NativeStackView({
     const content = (
       <View
         style={[
-          { flex: 1, paddingLeft: insets.left, paddingRight: insets.right },
+          {
+            flex: 1,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+            // As the original's stack does it; without a color a page stands on the host's canvas.
+            backgroundColor: options.presentation?.startsWith("transparent")
+              ? "transparent"
+              : colors.background,
+          },
           options.contentStyle,
         ]}
       >

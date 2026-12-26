@@ -1,6 +1,6 @@
 import { StyleSheet, type StyleProp, type TextStyle } from "@bake-native/react";
 import { msg, useGT, useMessages } from "gt-react";
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 
 import { EdgeFade } from "../../components/ui/EdgeFade";
 import { GestureDetector, type AnyGesture } from "../../platform/gestures";
@@ -12,7 +12,7 @@ import type {
   NativeReviewDiffStyle,
   NativeReviewDiffTheme,
   NativeReviewDiffToken as Token,
-} from "./nativeReviewDiffSurface";
+} from "./nativeReviewDiffViewTypes";
 import { codeLines, drawn, hunkText, pathText, type CodeFont } from "./review-diff-model";
 
 export interface DiffActions {
@@ -331,10 +331,7 @@ function LineRow({
 }: LineProps & { readonly tokens: ReadonlyArray<Token> | undefined }) {
   const { surface, row } = props;
   const { theme, style, font, actions } = surface;
-  const lines = useMemo(
-    () => codeLines(row, tokens, font, surface.room),
-    [row, tokens, font, surface.room],
-  );
+  const lines = codeLines(row, tokens, font, surface.room);
   const added = row.change === "add";
   const deleted = row.change === "delete";
   const height = style.rowHeight + (lines.length - 1) * font.lineHeight;

@@ -38,8 +38,8 @@ it("keeps a dialog as wide as Android does", () => {
 });
 
 it("lets a menu grow from its control", () => {
-  expect(menuOrigin({ x: 300, width: 40 }, 100, 240)).toBeCloseTo((220 / 240) * 100, 5);
-  expect(menuOrigin({ x: 10, width: 400 }, 100, 200)).toBe(50);
-  expect(menuOrigin({ x: 0, width: 40 }, 60, 200)).toBe(0);
-  expect(menuOrigin({ x: 400, width: 40 }, 60, 200)).toBe(100);
+  expect(menuOrigin({ x: 300, width: 40 }, 100, 240)).toBe("right");
+  expect(menuOrigin({ x: 10, width: 400 }, 100, 200)).toBe("center");
+  expect(menuOrigin({ x: 0, width: 40 }, 60, 200)).toBe("left");
+  expect(menuOrigin({ x: 400, width: 40 }, 60, 200)).toBe("right");
 });

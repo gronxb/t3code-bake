@@ -4,7 +4,7 @@ import type {
   NativeReviewDiffRow as Row,
   NativeReviewDiffStyle,
   NativeReviewDiffToken as Token,
-} from "./nativeReviewDiffSurface";
+} from "./nativeReviewDiffViewTypes";
 
 /** The widths of a code font: one letter, and one letter of a script that takes two columns. */
 export interface CodeFont {

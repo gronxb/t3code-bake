@@ -107,6 +107,18 @@ const refused = vi.fn<(action: NavigationAction) => void>();
 const Stack = createNativeStackNavigator<Record<string, undefined>>();
 let container: HTMLElement;
 let root: Root;
+const theme = {
+  dark: true,
+  colors: {
+    primary: "#ffffff",
+    background: "#0a0a0a",
+    card: "#111111",
+    text: "#ffffff",
+    border: "#222222",
+    notification: "#ff0000",
+  },
+  fonts: {} as never,
+};
 let navigation: ReturnType<typeof createNavigationContainerRef<Record<string, undefined>>>;
 
 function Form() {
@@ -134,6 +146,7 @@ async function open(names: string[], options: NativeStackNavigationOptions = {})
   act(() =>
     root.render(
       <BaseNavigationContainer
+        theme={theme}
         ref={navigation}
         initialState={{ routes: names.map((name) => ({ name })) }}
       >
@@ -329,7 +342,7 @@ it("gives the workspace's stack a place in the first page of the stack that cove
   );
   act(() =>
     root.render(
-      <BaseNavigationContainer>
+      <BaseNavigationContainer theme={theme}>
         <Stack.Navigator>
           <Stack.Screen name="Host">
             {() => <div id="nested">{stack("workspace", stack("home", "Home"), true)}</div>}
@@ -363,6 +376,7 @@ it("draws a stack inside a page without the host's pages, and goes back in it fi
   act(() =>
     root.render(
       <BaseNavigationContainer
+        theme={theme}
         ref={navigation}
         initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
       >
@@ -428,6 +442,7 @@ it("gives the first page of a sheet a close button, also from a stack inside it"
   act(() =>
     root.render(
       <BaseNavigationContainer
+        theme={theme}
         key="nested"
         ref={navigation}
         initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
@@ -466,7 +481,10 @@ it("keeps each page clear of the camera of a turned phone once, also in a stack 
   act(() =>
     root.render(
       <SafeAreaInsetsContext value={{ top: 0, right: 40, bottom: 21, left: 62 }}>
-        <BaseNavigationContainer initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}>
+        <BaseNavigationContainer
+          theme={theme}
+          initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
+        >
           <Stack.Navigator>
             <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
             <Stack.Screen name="Sheet" component={Sheet} />
@@ -487,4 +505,31 @@ it("keeps each page clear of the camera of a turned phone once, also in a stack 
   expect(sides("#home")).toEqual({ left: 62, right: 40 });
   expect(sides("#first")).toEqual({ left: 62, right: 40 });
   expect(seen.at(-1)).toEqual({ top: 0, right: 0, bottom: 21, left: 0 });
+});
+
+it("gives a page the theme's color, unless it is to let the page below through", async () => {
+  act(() =>
+    root.render(
+      <BaseNavigationContainer
+        theme={theme}
+        initialState={{ routes: [{ name: "Home" }, { name: "Sheet" }] }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home">{() => <p id="home" />}</Stack.Screen>
+          <Stack.Screen name="Sheet" options={{ contentStyle: { backgroundColor: "transparent" } }}>
+            {() => <p id="sheet" />}
+          </Stack.Screen>
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+  const colors = (id: string) => {
+    const found: string[] = [];
+    for (let at = container.querySelector<HTMLElement>(id); at; at = at.parentElement)
+      if (at.style.backgroundColor) found.push(at.style.backgroundColor);
+    return found;
+  };
+  expect(colors("#home")).toEqual(["rgb(10, 10, 10)"]);
+  expect(colors("#sheet")).toEqual(["transparent"]);
 });

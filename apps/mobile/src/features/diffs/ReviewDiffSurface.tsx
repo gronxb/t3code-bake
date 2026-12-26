@@ -5,6 +5,7 @@ import {
   type ListScrollEvent,
 } from "@bake-native/react";
 import {
+  useCallback,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
@@ -31,7 +32,7 @@ import type {
   NativeReviewDiffTheme,
   NativeReviewDiffToken as Token,
   NativeReviewDiffViewProps,
-} from "./nativeReviewDiffSurface";
+} from "./nativeReviewDiffViewTypes";
 import {
   contentWidth,
   fileIdOf,
@@ -92,12 +93,13 @@ const SMALL = 200;
 const eventOf = <T,>(nativeEvent: T): NativeSyntheticEvent<T> => ({ nativeEvent });
 
 function useParsed<T>(json: string | undefined, fallback: T): T {
-  // oxlint-disable-next-line react/exhaustive-deps -- the fallbacks are constants
-  return useMemo(() => (json ? (JSON.parse(json) as T) : fallback), [json]);
+  return useMemo(() => (json ? (JSON.parse(json) as T) : fallback), [json, fallback]);
 }
 const NONE: ReadonlyArray<string> = [];
 const NO_ROWS: ReadonlyArray<Row> = [];
 const NO_TOKENS: Tokens = {};
+const NO_THEME = {} as NativeReviewDiffTheme;
+const NO_STYLE: NativeReviewDiffStyle & { wordWrap?: boolean } = {};
 const useIds = (json: string | undefined): ReadonlySet<string> => {
   const ids = useParsed(json, NONE);
   return useMemo(() => new Set(ids), [ids]);
@@ -187,7 +189,8 @@ function useSideways(farthest: number) {
       side.set(farthest);
     }
   }, [farthest, limit, side]);
-  const [drag] = useState(() => ({ from: 0, moved: false }));
+  const from = useSharedValue(0);
+  const sideways = useSharedValue(false);
   const pan = useMemo(() => {
     const within = (to: number) => Math.min(Math.max(to, 0), limit.value);
     return Gesture.Pan()
@@ -195,12 +198,12 @@ function useSideways(farthest: number) {
       .failOffsetY([-10, 10])
       .onBegin(() => {
         side.stop();
-        drag.from = side.value;
-        drag.moved = false;
+        from.set(side.value);
+        sideways.set(false);
       })
       .onUpdate(({ translationX }) => {
-        drag.moved = true;
-        side.set(within(drag.from - translationX));
+        sideways.set(true);
+        side.set(within(from.value - translationX));
       })
       .onEnd(({ velocityX, canceled }) => {
         if (canceled || Math.abs(velocityX) < 50) return;
@@ -208,14 +211,15 @@ function useSideways(farthest: number) {
         const to = within(side.value - velocityX * 0.2);
         side.set(withTiming(to, { duration: 600, easing: Easing.out(Easing.cubic) }));
       });
-  }, [drag, limit, side]);
+  }, [from, limit, side, sideways]);
   const wheel = (event: { deltaX: number; deltaY: number; shiftKey: boolean }) => {
     const by = event.deltaX || (event.shiftKey ? event.deltaY : 0);
     if (Math.abs(by) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return;
     side.stop();
     side.set(Math.min(Math.max(side.value + by, 0), limit.value));
   };
-  return { side, pan, wheel, pressed: () => !drag.moved };
+  const pressed = useCallback(() => !sideways.value, [sideways]);
+  return { side, pan, wheel, pressed };
 }
 
 function SidewaysBar(props: {
@@ -254,8 +258,8 @@ function SidewaysBar(props: {
 export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
   const { contentInsetTop: insetTop = 0, contentInsetBottom: insetBottom = 0, onDebug } = props;
   const rows = useParsed(props.rowsJson, NO_ROWS);
-  const theme = useParsed(props.themeJson, {} as NativeReviewDiffTheme);
-  const given = useParsed<NativeReviewDiffStyle & { wordWrap?: boolean }>(props.styleJson, {});
+  const theme = useParsed(props.themeJson, NO_THEME);
+  const given = useParsed(props.styleJson, NO_STYLE);
   const foldedFiles = useIds(props.collapsedFileIdsJson);
   const viewedFiles = useIds(props.viewedFileIdsJson);
   const selectedRows = useIds(props.selectedRowIdsJson);
@@ -307,8 +311,7 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
           }),
         ),
     }),
-    // oxlint-disable-next-line react/exhaustive-deps -- `pressed` reads one object that never changes
-    [],
+    [pressed],
   );
   const codeRoom = Math.max(widest, viewWidth) - codeStart;
   const surface = useMemo<DiffSurface>(

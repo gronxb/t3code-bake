@@ -597,6 +597,12 @@ export const DropdownMenu = Object.assign(
 
 const MENU_SCALE = springTiming(1400, 0.9);
 const MENU_FADE = springTiming(3800, 1);
+// Engine gap (#1170): a style object refuses `transformOrigin`, a class takes it, so the menu grows
+// from the nearest of these places and not from the exact middle of its control.
+const MENU_ORIGIN = {
+  top: { left: "origin-top-left", center: "origin-top", right: "origin-top-right" },
+  bottom: { left: "origin-bottom-left", center: "origin-bottom", right: "origin-bottom-right" },
+} as const;
 
 function MenuSurface(props: {
   readonly anchor: Anchor;
@@ -622,6 +628,7 @@ function MenuSurface(props: {
     minHeight: 110,
   });
   // A menu grows out of the control that opened it.
+  const origin = menuOrigin(anchor, left, props.width);
   const scale = useSharedValue(0.8);
   const alpha = useSharedValue(0);
   useLayoutEffect(() => {
@@ -635,7 +642,7 @@ function MenuSurface(props: {
   return (
     <Animated.View
       accessibilityRole="menu"
-      className={SHADOW}
+      className={`${SHADOW} ${MENU_ORIGIN["top" in vertical ? "top" : "bottom"][origin]}`}
       style={[
         {
           position: "absolute",
@@ -645,7 +652,6 @@ function MenuSurface(props: {
           borderRadius: 4,
           overflow: "hidden",
           backgroundColor: props.color,
-          transformOrigin: `${menuOrigin(anchor, left, props.width)}% ${"top" in vertical ? 0 : 100}%`,
         },
         opening,
       ]}
@@ -952,7 +958,7 @@ export function LinearProgressIndicator(
         style={{
           ...part,
           position: "absolute",
-          [I18nManager.isRTL ? "left" : "right"]: 0,
+          ...(I18nManager.isRTL ? { left: 0 } : { right: 0 }),
           width: 4,
           backgroundColor: props.color,
         }}
@@ -1087,7 +1093,7 @@ export function Slider(
           pointerEvents="none"
           style={{
             position: "absolute",
-            [I18nManager.isRTL ? "right" : "left"]: tick.center - 2,
+            ...(I18nManager.isRTL ? { right: tick.center - 2 } : { left: tick.center - 2 }),
             top: 22,
             width: 4,
             height: 4,
