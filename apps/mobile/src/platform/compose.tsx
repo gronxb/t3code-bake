@@ -22,7 +22,9 @@ import { AbsentPart } from "./absent/AbsentPart";
 import { KeyboardAvoidingView } from "./keyboard";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
 import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-placement";
+import { MOBILE_FONT_FAMILIES } from "../lib/fontFamilies";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
+import { interactiveMargin, sliderTicks } from "./compose-metrics";
 
 type Color = string | undefined;
 interface Common {
@@ -31,6 +33,12 @@ interface Common {
 }
 
 const ContentColor = createContext<Color>(undefined);
+/** What a field's label stands on, over the field's edge. */
+const SurfaceColor = createContext<Color>(undefined);
+/** Compose writes in the system's face, not in the font the app is set to. */
+const FACE = { fontFamily: MOBILE_FONT_FAMILIES.system.regular };
+/** The part of Material's type scale that the texts here do not give themselves. */
+const TRACKING: Readonly<Record<string, number>> = { bodyLarge: 0.5, bodySmall: 0.4 };
 const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 const FAB_SHADOW = "shadow-[0px_4px_8px_3px_rgba(0,0,0,0.15),0px_1px_3px_0px_rgba(0,0,0,0.3)]";
 
@@ -111,11 +119,7 @@ export function Row(
 
 export function FlowRow(props: Common) {
   const { style } = applyModifiers(props.modifiers);
-  return (
-    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: 8 }, style]}>
-      {props.children}
-    </View>
-  );
+  return <View style={[{ flexDirection: "row", flexWrap: "wrap" }, style]}>{props.children}</View>;
 }
 
 export function Column(
@@ -163,14 +167,20 @@ export function Text(props: {
 }) {
   const inherited = use(ContentColor);
   const { style: layout, scroll, testID } = applyModifiers(props.modifiers);
-  const { typography: _typography, ...style } = props.style ?? {};
+  const { typography, ...style } = props.style ?? {};
+  const letterSpacing = typography === undefined ? undefined : TRACKING[typography];
   const color = props.color ?? inherited;
   const text = (
     <BaseText
-      className="font-sans"
       {...(testID && { testID })}
       {...(props.maxLines !== undefined && { numberOfLines: props.maxLines })}
-      style={[color ? { color } : undefined, style, layout]}
+      style={[
+        FACE,
+        letterSpacing === undefined ? undefined : { letterSpacing },
+        color ? { color } : undefined,
+        style,
+        layout,
+      ]}
     >
       {props.children}
     </BaseText>
@@ -255,7 +265,12 @@ function Touch(
       disabled={!enabled}
       onPress={() => props.onClick?.()}
       className={props.className ? `${PRESSED} ${props.className}` : PRESSED}
-      style={[props.base, background ? { backgroundColor: background } : undefined, style]}
+      style={[
+        props.base,
+        props.role === "menuitem" ? undefined : interactiveMargin({ ...props.base, ...style }),
+        background ? { backgroundColor: background } : undefined,
+        style,
+      ]}
     >
       <ContentColor value={content ?? inherited}>{props.children}</ContentColor>
     </Pressable>
@@ -354,7 +369,11 @@ export const SplitButtonLayout = Object.assign(
   { LeadingButton: Leading, TrailingButton: Trailing },
 );
 export const SplitButtonLeadingButton = (props: ButtonProps) => (
-  <Touch {...props} className="rounded-s-full rounded-e-[4px]" base={button(16)} />
+  <Touch
+    {...props}
+    className="rounded-s-full rounded-e-[4px] ps-[16px] pe-[12px]"
+    base={{ ...button(0), paddingHorizontal: undefined }}
+  />
 );
 export function SplitButtonTrailingButton({
   checked,
@@ -708,14 +727,16 @@ export const AlertDialog = Object.assign(
             {slot(props.children, DialogTitle)}
           </ContentColor>
           {text ? (
-            <ContentColor value={props.colors?.textContentColor}>
-              <View style={{ flexShrink: 1, minHeight: 0, marginTop: 16 }}>{text}</View>
-            </ContentColor>
+            <SurfaceColor value={props.colors?.containerColor}>
+              <ContentColor value={props.colors?.textContentColor}>
+                <View style={{ flexShrink: 1, minHeight: 0, marginTop: 16 }}>{text}</View>
+              </ContentColor>
+            </SurfaceColor>
           ) : null}
           <View
             style={{
               marginTop: 24,
-              gap: 8,
+              columnGap: 8,
               flexDirection: "row",
               flexWrap: "wrap",
               justifyContent: "flex-end",
@@ -781,11 +802,17 @@ export const OutlinedTextField = Object.assign(
   }) {
     const [focused, setFocused] = useState(props.autoFocus ?? false);
     const [value, setValue] = useState(props.value.get);
-    const label = plainText(slot(props.children, Label));
+    const labelText = slot(props.children, Label);
+    const label = plainText(labelText);
+    const surface = use(SurfaceColor);
+    const floats = focused || value !== "";
     return (
       <View
         style={{
           alignSelf: "stretch",
+          marginTop: 8,
+          minWidth: 280,
+          maxWidth: "100%",
           minHeight: 56,
           borderRadius: 4,
           borderStyle: "solid",
@@ -796,14 +823,35 @@ export const OutlinedTextField = Object.assign(
           justifyContent: "center",
         }}
       >
+        {labelText === null ? null : (
+          <View
+            aria-hidden
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: 12,
+              paddingHorizontal: 4,
+              zIndex: 1,
+              ...(floats ? { top: -10, backgroundColor: surface } : { top: 0, bottom: 0 }),
+              justifyContent: "center",
+            }}
+          >
+            <ContentColor
+              value={
+                focused ? props.colors?.focusedIndicatorColor : props.colors?.unfocusedTextColor
+              }
+            >
+              {labelText}
+            </ContentColor>
+          </View>
+        )}
         <TextInput
-          className="font-sans"
           accessibilityLabel={label}
           autoFocus={props.autoFocus}
           selectTextOnFocus
           multiline={!props.singleLine}
           value={value}
-          placeholder={plainText(slot(props.children, Placeholder)) || undefined}
+          placeholder={(focused && plainText(slot(props.children, Placeholder))) || undefined}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onChangeText={(next) => {
@@ -813,6 +861,7 @@ export const OutlinedTextField = Object.assign(
           onSubmitEditing={() => props.keyboardActions?.onDone?.()}
           returnKeyType={props.keyboardOptions?.imeAction ?? "done"}
           style={[
+            FACE,
             {
               padding: focused ? 14 : 15,
               borderWidth: 0,
@@ -875,6 +924,16 @@ export function LinearProgressIndicator(
       <View style={[part, { flexGrow: fraction, flexBasis: 0, backgroundColor: props.color }]} />
       <View
         style={[part, { flexGrow: 1 - fraction, flexBasis: 0, backgroundColor: props.trackColor }]}
+      />
+      {/* Material marks the end of the way with a dot. */}
+      <View
+        style={{
+          ...part,
+          position: "absolute",
+          [I18nManager.isRTL ? "left" : "right"]: 0,
+          width: 4,
+          backgroundColor: props.color,
+        }}
       />
     </View>
   );
@@ -953,6 +1012,7 @@ export function Slider(
   };
   const fraction = range > 0 ? ((dragged ?? props.value) - props.min) / range : 0;
   const { style } = applyModifiers(props.modifiers);
+  const thumbWidth = dragged === null ? 4 : 2;
   return (
     <View
       ref={track}
@@ -969,27 +1029,53 @@ export function Slider(
       onPointerCancel={finish}
       style={[{ height: 48, flexDirection: "row", alignItems: "center", gap: 6 }, style]}
     >
+      {fraction > 0 ? (
+        <View
+          className="rounded-s-[8px] rounded-e-[2px]"
+          style={{
+            height: 16,
+            flexGrow: fraction,
+            flexBasis: 0,
+            backgroundColor: props.colors?.activeTrackColor,
+          }}
+        />
+      ) : null}
       <View
-        className="rounded-s-[8px] rounded-e-[2px]"
         style={{
-          height: 16,
-          flexGrow: fraction,
-          flexBasis: 0,
-          backgroundColor: props.colors?.activeTrackColor,
+          width: thumbWidth,
+          height: 44,
+          borderRadius: 2,
+          backgroundColor: props.colors?.thumbColor,
         }}
       />
-      <View
-        style={{ width: 4, height: 44, borderRadius: 2, backgroundColor: props.colors?.thumbColor }}
-      />
-      <View
-        className="rounded-s-[2px] rounded-e-[8px]"
-        style={{
-          height: 16,
-          flexGrow: 1 - fraction,
-          flexBasis: 0,
-          backgroundColor: props.colors?.inactiveTrackColor,
-        }}
-      />
+      {fraction < 1 ? (
+        <View
+          className="rounded-s-[2px] rounded-e-[8px]"
+          style={{
+            height: 16,
+            flexGrow: 1 - fraction,
+            flexBasis: 0,
+            backgroundColor: props.colors?.inactiveTrackColor,
+          }}
+        />
+      ) : null}
+      {sliderTicks({ width, steps: props.steps, fraction }).map((tick) => (
+        <View
+          key={tick.center}
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            [I18nManager.isRTL ? "right" : "left"]: tick.center - 2,
+            top: 22,
+            width: 4,
+            height: 4,
+            borderRadius: 2,
+            backgroundColor: tick.active
+              ? props.colors?.inactiveTrackColor
+              : props.colors?.activeTrackColor,
+          }}
+        />
+      ))}
     </View>
   );
 }
