@@ -3,11 +3,13 @@
 // here they show as the text they stand for (an engine gap).
 import { useEffect, useImperativeHandle, useRef } from "react";
 
+import { StyleSheet, type StyleProp, type TextStyle } from "@bake-native/react";
+
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
 import { cn } from "../lib/cn";
 import { DEFAULT_COMPOSER_ENTER_BEHAVIOR } from "../lib/composerEnterBehavior";
-import { isDesktop } from "../platform/host-platform";
+import { isDesktop, Platform } from "../platform/host-platform";
 import { Text, TextInput, View, type TextInputRef } from "../platform/views";
 import type { ComposerEditorProps } from "./T3ComposerEditor.types";
 
@@ -58,7 +60,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only when the text changes
   }, [value]);
 
-  const shown = [placeholder, placeholderHint].filter(Boolean).join(" ");
+  const shown = [placeholder, placeholderHint].filter(Boolean).join(", ");
   return (
     <View style={[{ minHeight: 0 }, style]}>
       {/* Engine gap (#1170): an input does not tell the size of its text. The same text, unseen, does.
@@ -77,13 +79,19 @@ export function ComposerEditor(props: ComposerEditorProps) {
           onContentSizeChange?.({ width: layout.width, height: layout.height })
         }
       >
-        {value === "" ? (
+        {value === "" && placeholderHint ? (
+          <HintedPlaceholder
+            text={placeholder ?? ""}
+            hint={placeholderHint}
+            textStyle={[{ fontFamily, ...bodyText }, textStyle, { color: undefined }]}
+          />
+        ) : value === "" ? (
           <Text
             className="text-placeholder"
-            numberOfLines={placeholderHint ? undefined : 1}
+            numberOfLines={1}
             style={[{ fontFamily, ...bodyText }, textStyle, { color: undefined }]}
           >
-            {shown}
+            {placeholder}
           </Text>
         ) : (
           <Text style={[{ fontFamily, ...bodyText }, textStyle]}>
@@ -128,6 +136,64 @@ export function ComposerEditor(props: ComposerEditorProps) {
           textStyle,
         ]}
       />
+    </View>
+  );
+}
+
+/**
+ * A placeholder that can be taken, with the key that takes it in an outline after its last word.
+ * Engine gap (#1170): a text holds no box, so the words are the items of a row that wraps.
+ */
+function HintedPlaceholder(props: {
+  readonly text: string;
+  readonly hint: string;
+  readonly textStyle: StyleProp<TextStyle>;
+}) {
+  const { fontSize = 16, lineHeight = 22 } = (StyleSheet.flatten(props.textStyle) ??
+    {}) as TextStyle;
+  const size = Number(fontSize);
+  // Upstream's native editors: an outline 0.4 as strong as its text, which is 0.8 of the size.
+  // 1.3 of it is the height of a line of DM Sans.
+  const pill =
+    Platform.OS === "ios"
+      ? { fontSize: Math.round(size * 0.8), paddingHorizontal: 7, paddingVertical: 1, line: 1 }
+      : {
+          fontSize: size * 0.8,
+          paddingHorizontal: size * 0.4,
+          paddingVertical: size * 0.06,
+          line: size / 16,
+        };
+  return (
+    <View
+      className="flex-row flex-wrap items-center overflow-hidden"
+      style={{ maxHeight: Number(lineHeight) * 4 }}
+    >
+      {props.text.split(/(?<=\s)(?=\S)/).map((word, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- the words of one fixed text
+        <Text key={index} className="whitespace-pre text-placeholder" style={props.textStyle}>
+          {word}
+        </Text>
+      ))}
+      <View
+        className="justify-center"
+        style={{
+          marginLeft: size / 2,
+          paddingHorizontal: pill.paddingHorizontal,
+          paddingVertical: pill.paddingVertical,
+        }}
+      >
+        <View
+          className="absolute inset-0 rounded-full border-placeholder opacity-40"
+          style={{ borderWidth: pill.line }}
+        />
+        <Text
+          className="text-placeholder"
+          numberOfLines={1}
+          style={[props.textStyle, { fontSize: pill.fontSize, lineHeight: pill.fontSize * 1.3 }]}
+        >
+          {props.hint}
+        </Text>
+      </View>
     </View>
   );
 }

@@ -65,6 +65,11 @@ interface Shared extends Ignored {
 /** For a view that lets presses through to what is under it, while its children still take theirs. */
 export const BOX_NONE = "box-none";
 
+const withStyle = (style: any, added: object) =>
+  typeof style === "function"
+    ? (state: PressableStateCallbackType) => [style(state), added]
+    : [style, added];
+
 /** Splits upstream's props into the ones the host takes, and the style they add. */
 function toHost<Props extends Shared>(props: Props, base = "box") {
   const {
@@ -90,16 +95,13 @@ function toHost<Props extends Shared>(props: Props, base = "box") {
   if (onTouchMove) rest.onPointerMove ??= onTouchMove;
   if (onTouchEnd) rest.onPointerUp ??= onTouchEnd;
   if (onTouchCancel) rest.onPointerCancel ??= onTouchCancel;
+  // UIKit's smooth corners have no CSS property that the engine reads, only this style.
+  if (target === "ios" && rest.className?.includes("border-continuous"))
+    rest.style = withStyle(rest.style, { borderCurve: "continuous" });
   rest.className = rest.className ? `${base} ${rest.className}` : base;
   // No CSS value says "not me, but my children", so that one is a class.
   if (pointerEvents === "box-none") rest.className = cn(rest.className, BOX_NONE);
-  else if (pointerEvents !== undefined) {
-    const { style } = rest;
-    rest.style =
-      typeof style === "function"
-        ? (state: PressableStateCallbackType) => [style(state), { pointerEvents }]
-        : [style, { pointerEvents }];
-  }
+  else if (pointerEvents !== undefined) rest.style = withStyle(rest.style, { pointerEvents });
   return rest as any;
 }
 
