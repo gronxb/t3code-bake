@@ -19,6 +19,7 @@ import {
 } from "@bake-native/react";
 import { I18nManager } from "./react-native-gaps";
 import { AbsentPart } from "./absent/AbsentPart";
+import { KeyboardAvoidingView } from "./keyboard";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
 import { deriveDropdownLeft, deriveMenuVerticalPlacement } from "../lib/menu-placement";
 import { applyModifiers, type Modifier } from "./compose-modifiers";
@@ -642,7 +643,7 @@ export function BasicAlertDialog(props: DialogProps) {
         if (dismissOnBackPress) props.onDismissRequest();
       }}
     >
-      <View
+      <KeyboardAvoidingView
         style={{
           position: "absolute",
           inset: 0,
@@ -662,7 +663,7 @@ export function BasicAlertDialog(props: DialogProps) {
         <View style={[{ maxWidth: "100%", maxHeight: "100%", flexShrink: 1 }, style]}>
           {props.children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
