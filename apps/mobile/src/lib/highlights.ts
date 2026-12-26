@@ -3,9 +3,8 @@ import {
   withEmbeddedScripts,
   type SyntaxToken,
 } from "@t3tools/client-runtime/work-log/embedded-scripts";
-import type { T3Highlights } from "../platform/highlights-native";
-import { NitroModules } from "../platform/absent/nitro";
-
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { Highlights } from "../../native/highlights/Highlights.native";
 import { highlightLanguageId } from "./highlightLanguage";
 import { HIGHLIGHTS_THEME_STYLES } from "./highlights.generated";
 
@@ -24,12 +23,6 @@ const LINE_END = 0xffffffff;
 // thousands of native text runs.
 const MAX_HIGHLIGHTED_LINE_LENGTH = 1_000;
 
-// @pierre/highlights compiled to native code (modules/t3-highlights). Missing
-// from binaries built before it shipped, where code renders as plain text.
-const nativeHighlights = NitroModules.hasHybridObject("T3Highlights")
-  ? NitroModules.createHybridObject<T3Highlights>("T3Highlights")
-  : undefined;
-
 export interface TokenizedCode {
   /** Retained UTF-16 source, compact native records, and line indexes. */
   readonly byteLength: number;
@@ -43,8 +36,10 @@ export interface TokenizedCode {
 /** Keep native records compact; expand only lines a client will display. */
 export function tokenizeCode(code: string, language: string): TokenizedCode {
   const id = highlightLanguageId(language);
-  const buffer = id === 0 ? null : (nativeHighlights?.tokenize(code, id) ?? null);
-  const records = buffer ? new Uint32Array(buffer) : null;
+  // Engine gap (#1170): a packaged macOS app takes no module with a C library, so there code is plain text.
+  const highlights = id === 0 ? null : NativeModuleRegistry.get<Highlights>("Highlights");
+  const tokens = highlights?.tokenize(code, id);
+  const records = tokens ? Uint32Array.from(tokens) : null;
   const offsets = [0];
   if (records) {
     for (let record = 0; record < records.length; record += 2) {

@@ -1,0 +1,31 @@
+{
+  "apple": {
+    "binaryTargets": [
+      {
+        "name": "HighlightsC",
+        "path": "build/HighlightsC.xcframework",
+        "version": "0.5.0",
+        "license": "Apache-2.0 AND MIT",
+        "licenseFile": "LICENSES.txt"
+      }
+    ]
+  },
+  "android": {
+    "jniLibs": {
+      "name": "@pierre/highlights (C)",
+      "path": "build/jniLibs",
+      "version": "0.5.0",
+      "license": "Apache-2.0 AND MIT",
+      "licenseFile": "LICENSES.txt"
+    }
+  },
+  "windows": {
+    "crates": {
+      "highlights-c": {
+        "path": "windows",
+        "license": "Apache-2.0 AND MIT",
+        "licenseFile": "LICENSES.txt"
+      }
+    }
+  }
+}

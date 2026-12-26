@@ -1,0 +1,4 @@
+module HighlightsC {
+  header "t3_highlights.h"
+  export *
+}

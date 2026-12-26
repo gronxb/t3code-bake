@@ -1,13 +1,8 @@
+import "../../native/highlights/Highlights.web";
 import { codeToTokens } from "@pierre/highlights";
 import { pierreDark, pierreLight } from "@pierre/highlights/themes";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { highlightCode, tokenizeCode } from "./highlights";
-
-vi.mock("../platform/absent/nitro", async () => {
-  const { createWasmHighlightsModule } = await import("./highlights.testing");
-  const highlights = createWasmHighlightsModule();
-  return { NitroModules: { hasHybridObject: () => true, createHybridObject: () => highlights } };
-});
 
 describe("highlightCode", () => {
   it("produces @pierre/highlights' own tokens and colors", () => {

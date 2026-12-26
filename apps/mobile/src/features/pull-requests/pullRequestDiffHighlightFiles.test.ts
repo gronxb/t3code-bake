@@ -1,3 +1,4 @@
+import "../../../native/highlights/Highlights.web";
 import { highlightCode } from "../../lib/highlights";
 
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
@@ -13,12 +14,6 @@ import {
   createPullRequestDiffHighlightCache,
   createPullRequestDiffHighlightFiles,
 } from "./pullRequestDiffHighlightFiles";
-
-vi.mock("../../platform/absent/nitro", async () => {
-  const { createWasmHighlightsModule } = await import("../../lib/highlights.testing");
-  const highlights = createWasmHighlightsModule();
-  return { NitroModules: { hasHybridObject: () => true, createHybridObject: () => highlights } };
-});
 
 const target = {
   environmentId: EnvironmentId.make("remote-environment"),

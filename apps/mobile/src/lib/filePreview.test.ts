@@ -259,9 +259,6 @@ vi.mock("../platform/list", () => ({
 vi.mock("../platform/keyboard", () => ({
   KeyboardController: { dismiss: vi.fn() },
 }));
-vi.mock("../platform/absent/nitro", () => ({
-  NitroModules: { hasHybridObject: () => false },
-}));
 vi.mock("../platform/reanimated", () => {
   const transition = { delay: () => transition, duration: () => transition };
   return {
