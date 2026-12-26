@@ -144,6 +144,31 @@ describe("a list that goes along with its end", () => {
     expect(last().follows).toBe(true);
   });
 
+  it("is no longer at its end when an answer grows below without a scroll", async () => {
+    const state = list.current!.getState();
+    const told: boolean[] = [];
+    const stop = state.listen("isAtEnd", (value: boolean) => told.push(value));
+    await open();
+    await act(async () => list.current!.setItemSize("b1", { height: 300 }));
+    expect(state.isAtEnd).toBe(false);
+    expect(state.isFollowingEnd).toBe(false);
+    expect(told).toEqual([false]);
+    // The way back is a scroll, not a jump: the list goes along again on arrival.
+    await act(async () => void list.current!.scrollToEnd({ animated: true }));
+    expect(last().follows).toBe(false);
+    await at(1300, 1800);
+    expect(last().follows).toBe(true);
+    expect(state.isAtEnd).toBe(true);
+    stop();
+  });
+
+  it("stays at its end while it goes along with an answer", async () => {
+    const state = list.current!.getState();
+    await act(async () => list.current!.setItemSize("c", { height: 900 }));
+    expect(state.isAtEnd).toBe(true);
+    expect(state.distanceFromEnd).toBe(0);
+  });
+
   it("only gives a position when it shall not hold", async () => {
     await act(async () => {
       expect(list.current!.anchorVisibleContent({ key: "b", hold: false })?.key).toBe("b");

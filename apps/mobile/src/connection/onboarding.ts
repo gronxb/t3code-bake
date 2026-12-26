@@ -14,12 +14,17 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 
+import { target } from "../platform/host-platform";
 import { confirmClearText } from "./clearTextNotice";
+import { namesLocalNetworkQuestion } from "./localNetworkQuestion";
 import { connectionAtomRuntime } from "./runtime";
 
 /** The server a pairing link leads to, which for a hosted link is not the link's own. */
+const pairingServer = (pairingUrl: string) =>
+  Effect.option(Effect.try(() => resolveRemotePairingTarget({ pairingUrl }).httpBaseUrl));
+
 const confirmPairingUrl = (pairingUrl: string) =>
-  Effect.option(Effect.try(() => resolveRemotePairingTarget({ pairingUrl }).httpBaseUrl)).pipe(
+  pairingServer(pairingUrl).pipe(
     // A link that cannot be read is not sent either: pairing refuses it with its own words.
     Effect.flatMap(Option.match({ onNone: () => Effect.void, onSome: confirmClearText })),
   );
@@ -53,6 +58,17 @@ export const connectPairingUrl = createRuntimeCommand(connectionAtomRuntime, {
   }) =>
     ConnectionOnboarding.ConnectionOnboarding.pipe(
       Effect.flatMap((onboarding) => onboarding.registerPairing(input)),
+      Effect.catch((error) =>
+        Effect.flatMap(pairingServer(input.pairingUrl), (server) =>
+          Effect.fail(
+            namesLocalNetworkQuestion(
+              error,
+              Option.getOrElse(server, () => ""),
+              target,
+            ),
+          ),
+        ),
+      ),
       (pair) => Effect.andThen(confirmPairingUrl(input.pairingUrl), pair),
     ),
 });

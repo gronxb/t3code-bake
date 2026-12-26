@@ -241,7 +241,6 @@ export class File extends Entry {
     own(target.uri);
     index.set(target.uri, this.size ?? 0);
     return enqueue(async () => {
-      await FileSystem.delete(target.uri, { idempotent: true });
       await FileSystem.copy(this.uri, target.uri);
       await target.refresh();
     });
@@ -257,7 +256,6 @@ export class File extends Entry {
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
     removeFromIndex(index, target.uri);
     moveInIndex(index, this.uri, target.uri);
-    // Engine gap: the host removes the old file and then moves, so a crash between the two loses it.
     return enqueue(() => FileSystem.move(this.uri, target.uri));
   }
 

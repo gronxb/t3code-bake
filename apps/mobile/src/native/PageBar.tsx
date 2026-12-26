@@ -130,7 +130,7 @@ function BarTitle({ bar }: { readonly bar: Bar }) {
   const { titleMenu } = bar;
   const text = (
     <View className={bar.titleLeads ? "items-start" : "items-center"}>
-      <View className="flex-row items-center gap-1">
+      <View className="max-w-full flex-row items-center gap-1">
         <AppText
           accessibilityRole="header"
           numberOfLines={1}
@@ -145,7 +145,7 @@ function BarTitle({ bar }: { readonly bar: Bar }) {
       {bar.subtitle === undefined ? null : (
         <AppText
           numberOfLines={1}
-          className="text-xs text-foreground-muted"
+          className="max-w-full text-xs text-foreground-muted"
           style={bar.subtitleColor === undefined ? undefined : { color: bar.subtitleColor }}
         >
           {bar.subtitle}
