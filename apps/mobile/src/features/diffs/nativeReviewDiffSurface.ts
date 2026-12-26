@@ -17,6 +17,7 @@ import { msg, useMessages } from "gt-react";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ReviewDiffSurface } from "./ReviewDiffSurface";
 import { NativeViewResolutionError } from "../../native/nativeViewResolutionError";
 
 const NATIVE_REVIEW_DIFF_MODULE_NAME = "T3ReviewDiffSurface";
@@ -480,8 +481,9 @@ export function resolveNativeReviewDiffView(): ComponentType<NativeReviewDiffVie
     return null;
   }
 
+  // BakeNative has no Expo views: the same surface is drawn with its list and its text.
   if (getExpoViewConfig(NATIVE_REVIEW_DIFF_MODULE_NAME) == null) {
-    return null;
+    return ReviewDiffSurface;
   }
 
   try {

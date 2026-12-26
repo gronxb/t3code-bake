@@ -97,6 +97,7 @@ function RawView({
   );
 }
 
+vi.mock("./ReviewDiffSurface", () => ({ ReviewDiffSurface: () => null }));
 vi.mock("../../platform/native-modules", () => ({ requireNativeView: () => RawView }));
 vi.mock("@bake-native/react", () => ({ StyleSheet: { absoluteFill: {} } }));
 vi.mock("../../platform/views", () => ({

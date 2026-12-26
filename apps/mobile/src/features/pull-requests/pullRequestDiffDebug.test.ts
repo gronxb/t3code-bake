@@ -2,6 +2,7 @@ import { expect, it, vi } from "vite-plus/test";
 
 vi.mock("../../platform/views", () => ({ View: () => null }));
 vi.mock("../../platform/native-modules", () => ({ requireNativeView: vi.fn() }));
+vi.mock("../diffs/ReviewDiffSurface", () => ({ ReviewDiffSurface: () => null }));
 vi.mock("../../components/ui/EmptyState", () => ({ EmptyState: () => null }));
 vi.mock("../../components/ui/AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
 
