@@ -44,13 +44,40 @@ const IMAGE_HEIGHT = 200;
 const BULLET_SIZE = 6;
 /** How far a nested list lies behind the list around it. */
 const LIST_INDENT = 24;
+/** Widths in DM Sans, as a share of the font size: "99." and one more digit. */
+const TWO_DIGITS = 1.454;
+const DIGIT = 0.62;
 const TABLE_CELL_MIN_WIDTH = 60;
-const ALERTS: Record<AlertKind, { readonly title: string; readonly color: string }> = {
-  note: { title: "Note", color: "#0969DA" },
-  tip: { title: "Tip", color: "#1A7F37" },
-  important: { title: "Important", color: "#8250DF" },
-  warning: { title: "Warning", color: "#9A6700" },
-  caution: { title: "Caution", color: "#CF222E" },
+/** The icons are GitHub's Octicons (MIT), as in upstream's library. */
+const ALERTS: Record<
+  AlertKind,
+  { readonly title: string; readonly color: string; readonly icon: string }
+> = {
+  note: {
+    title: "Note",
+    color: "#0969DA",
+    icon: "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
+  },
+  tip: {
+    title: "Tip",
+    color: "#1A7F37",
+    icon: "M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z",
+  },
+  important: {
+    title: "Important",
+    color: "#8250DF",
+    icon: "M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
+  },
+  warning: {
+    title: "Warning",
+    color: "#9A6700",
+    icon: "M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
+  },
+  caution: {
+    title: "Caution",
+    color: "#CF222E",
+    icon: "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
+  },
 };
 
 /** The `renderers` that this block asks, so that the others may change without it. */
@@ -94,13 +121,16 @@ function renderChildren(
   text: MarkdownTextStyle | undefined,
   context: BlockContext,
   depth: number,
-  item?: { readonly tight: boolean; readonly nestedIndent: number },
+  item?: { readonly nestedIndent: number },
 ): ReactNode {
   let above = 0;
   return children.map((child, index) => {
-    const close = item?.tight && (child.kind === "paragraph" || child.kind === "list");
-    const margins = close ? NO_MARGINS : blockMargins(child, context.style);
-    const marginTop = index === 0 ? 0 : above + margins.top;
+    // A list owns its spacing: also with empty lines between them, its items stand close.
+    const close = item && (child.kind === "paragraph" || child.kind === "list");
+    // A quote inside a quote has no space of its own.
+    const inner = !item && child.kind === "blockquote";
+    const margins = close || inner ? NO_MARGINS : blockMargins(child, context.style);
+    const marginTop = index === 0 && item ? 0 : above + margins.top;
     above = margins.bottom;
     const indent = child.kind === "list" ? item?.nestedIndent : undefined;
     return (
@@ -134,7 +164,6 @@ function Checkbox(props: {
   const checked = pressed?.from === written ? pressed.to : written;
   const size = checkboxSize(context.style);
   const borderWidth = Math.max(1, size * 0.09);
-  const markSize = size - 2 * borderWidth;
   const box = (
     <View
       style={{
@@ -148,8 +177,15 @@ function Checkbox(props: {
       }}
     >
       {checked ? (
-        <svg viewBox="0 0 12 12" width={markSize} height={markSize}>
-          <path d="M2.5 6.2 5 8.7 9.5 3.6" stroke="#FFFFFF" strokeWidth={1.8} fill="none" />
+        <svg viewBox="0 0 100 100" width={size} height={size} style={{ margin: -borderWidth }}>
+          <path
+            d="M22 50 45 78 78 22"
+            stroke="#FFFFFF"
+            strokeWidth={Math.max(150 / size, 12)}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
         </svg>
       ) : null}
     </View>
@@ -180,19 +216,20 @@ function renderListItem(
   item: ListItemNode,
   key: number,
   number: number | null,
+  /** Of the longest number in the list, at least 2: all numbers end in one line. */
+  digits: number,
   depth: number,
   context: BlockContext,
 ): ReactNode {
   const list = context.style.list;
   const fontSize = list?.fontSize ?? 14;
-  // A number has room for two digits. A bullet begins at the edge, and its centre ends the column.
-  const column = number === null ? BULLET_SIZE / 2 : Math.round(fontSize * 1.5);
+  // A bullet begins at the edge, and its centre ends the column.
+  const column = number === null ? BULLET_SIZE / 2 : fontSize * TWO_DIGITS;
   const gap = Math.max(list?.gapWidth ?? 0, 4);
   let marker: ReactNode;
   let space = gap;
   let textStart = column + gap;
   if (item.checked !== null) {
-    space = 6;
     textStart = checkboxSize(context.style) + space;
     marker = <Checkbox item={item} index={context.nextTask()} context={context} />;
   } else if (number !== null)
@@ -200,7 +237,7 @@ function renderListItem(
       <StyledText
         style={{
           ...list,
-          minWidth: column,
+          minWidth: column + fontSize * DIGIT * (digits - 2),
           textAlign: "right",
           color: list?.markerColor,
           fontWeight: "500",
@@ -234,7 +271,7 @@ function renderListItem(
   }
   const { checkedTextColor, checkedStrikethrough } = context.style.taskList ?? {};
   const text = item.checked && checkedTextColor ? { ...list, color: checkedTextColor } : list;
-  const layout = { tight: item.tight, nestedIndent: LIST_INDENT - textStart };
+  const layout = { nestedIndent: LIST_INDENT - textStart };
   return (
     <View key={key} role="listitem" style={{ flexDirection: "row", columnGap: space }}>
       {marker}
@@ -366,17 +403,49 @@ function renderQuote(
   context: BlockContext,
   depth: number,
 ) {
-  const quote = context.style.blockquote ?? {};
+  const { backgroundColor, ...quote } = context.style.blockquote ?? {};
   const alert = node.alert && ALERTS[node.alert];
+  const fontSize = quote.fontSize ?? 14;
+  const iconSize = Math.ceil(fontSize);
   return (
-    <View style={{ flexDirection: "row", backgroundColor: quote.backgroundColor }}>
+    <View
+      style={{
+        flexDirection: "row",
+        backgroundColor: alert ? undefined : backgroundColor,
+      }}
+    >
       <View
         style={{ width: quote.borderWidth, backgroundColor: alert?.color ?? quote.borderColor }}
       />
-      <View style={{ flex: 1, minWidth: 0, paddingHorizontal: quote.gapWidth }}>
+      <View
+        style={{
+          flex: 1,
+          minWidth: 0,
+          paddingLeft: context.rtl ? undefined : quote.gapWidth,
+          paddingRight: context.rtl ? quote.gapWidth : undefined,
+        }}
+      >
         {alert ? (
-          <View style={{ marginBottom: Math.round((quote.fontSize ?? 14) * 0.4) }}>
-            <StyledText style={{ ...quote, color: alert.color, fontWeight: "bold" }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              columnGap: Math.round(iconSize * 0.4),
+              height: Math.ceil(Math.max(iconSize, fontSize * 1.35)),
+              marginBottom: Math.round(fontSize * 0.4),
+            }}
+          >
+            <svg viewBox="0 0 16 16" width={iconSize} height={iconSize} aria-hidden>
+              <path d={alert.icon} fill={alert.color} />
+            </svg>
+            <StyledText
+              style={{
+                fontFamily: quote.fontFamily,
+                fontSize,
+                color: alert.color,
+                fontWeight: "bold",
+              }}
+            >
               {alert.title}
             </StyledText>
           </View>
@@ -442,6 +511,7 @@ function renderBlock(
               item,
               index,
               node.start === null ? null : node.start + index,
+              Math.max(2, String((node.start ?? 0) + node.items.length - 1).length),
               depth,
               context,
             ),

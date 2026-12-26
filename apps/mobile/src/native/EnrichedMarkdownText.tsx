@@ -176,8 +176,9 @@ function enrichedStyle(
 }
 
 /**
- * Diagram fences as web draws them, and every other fence as code: the Markdown component has no
- * highlighter and no header of its own. Math shows its source until formulas can be drawn.
+ * Diagram fences as web draws them, and every other fence as code. The library's own block is drawn
+ * here too, because the Markdown component has no highlighter. Math shows its source until formulas
+ * can be drawn.
  */
 function codeBlockElement(
   block: MarkdownCodeBlock,
@@ -195,7 +196,8 @@ function codeBlockElement(
     <HighlightedCodeBlock
       code={block.code}
       fence={block.language}
-      language={renderer.kind === "highlight" ? renderer.language : "text"}
+      language={renderer.kind === "math" ? "text" : renderer.language}
+      asLibrary={renderer.kind !== "highlight"}
       complete={block.isComplete}
       scheme={scheme}
       textStyle={textStyle}

@@ -2,7 +2,11 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { HIGHLIGHTS_LANGUAGE_IDS, HIGHLIGHTS_THEME_STYLES } from "../src/lib/highlights.generated";
+import {
+  HIGHLIGHTS_LANGUAGE_IDS,
+  HIGHLIGHTS_THEME_STYLES,
+  HIGHLIGHTS_TOKEN_KINDS,
+} from "../src/lib/highlights.generated";
 import { computeHighlightsData } from "./generate-highlights.mts";
 
 describe("generate highlights", () => {
@@ -21,6 +25,7 @@ describe("generate highlights", () => {
     const stale = "Stale. Run WASM2C=<wabt 1.0.42>/bin/wasm2c vp run generate:highlights.";
     expect(HIGHLIGHTS_LANGUAGE_IDS, stale).toEqual(data.languageIds);
     expect(HIGHLIGHTS_THEME_STYLES, stale).toEqual(data.themeStyles);
+    expect(HIGHLIGHTS_TOKEN_KINDS, stale).toEqual(data.tokenKinds);
     expect(nativeSource.slice(0, nativeSource.indexOf("\n")), stale).toContain(
       data.source.wasmSha256,
     );

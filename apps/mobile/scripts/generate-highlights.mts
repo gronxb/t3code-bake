@@ -20,6 +20,46 @@ const mobileRoot = NodePath.resolve(import.meta.dirname, "..");
 const moduleRoot = NodePath.join(mobileRoot, "modules/t3-highlights");
 const generatedDataPath = NodePath.join(mobileRoot, "src/lib/highlights.generated.ts");
 
+/**
+ * The kind of token that enriched-markdown (1.2.0-t3.21) has for each of ours, by the longest prefix:
+ * the captures of its tree-sitter queries through its CodeBlockHighlighter.cpp. Null is plain code.
+ */
+const TOKEN_KINDS: Readonly<Record<string, string | null>> = {
+  attribute: "attribute",
+  // Its JavaScript queries know no JSX: an attribute is a property, a component a constructor.
+  "attribute.jsx": "property",
+  "tag.jsx": null,
+  "tag.component.jsx": "type",
+  boolean: "constant",
+  comment: "comment",
+  constant: "constant",
+  constructor: "type",
+  function: "function",
+  keyword: "keyword",
+  "keyword.jsdoc": "comment",
+  "type.jsdoc": "comment",
+  "variable.jsdoc": "comment",
+  namespace: "type",
+  number: "number",
+  preproc: "keyword",
+  property: "property",
+  "property.json_key": "string",
+  selector: "property",
+  "selector.pseudo": "attribute",
+  string: "string",
+  tag: "tag",
+  "tag.doctype": "constant",
+  type: "type",
+  enum: "type",
+  variant: "type",
+};
+
+function tokenKind(token: string): string | null {
+  for (let name = token; name; name = name.slice(0, Math.max(0, name.lastIndexOf("."))))
+    if (Object.hasOwn(TOKEN_KINDS, name)) return TOKEN_KINDS[name]!;
+  return null;
+}
+
 interface ThemeStyle {
   readonly color?: string;
   readonly italic?: boolean;
@@ -63,6 +103,11 @@ export async function computeHighlightsData() {
     "theme.js",
   );
 
+  const { default: tokenTypes } = await importDist<{ default: ReadonlyArray<string> }>(
+    source.root,
+    "token-types.js",
+  );
+
   const themeStyles: Record<string, Array<readonly [string, number]>> = {};
   for (const [scheme, name] of Object.entries(THEMES)) {
     const { default: theme } = await importDist<{ default: unknown }>(
@@ -81,7 +126,7 @@ export async function computeHighlightsData() {
     });
   }
 
-  return { source, languageIds, themeStyles };
+  return { source, languageIds, themeStyles, tokenKinds: tokenTypes.map(tokenKind) };
 }
 
 function renderHighlightsData(data: Awaited<ReturnType<typeof computeHighlightsData>>): string {
@@ -92,6 +137,9 @@ function renderHighlightsData(data: Awaited<ReturnType<typeof computeHighlightsD
     "",
     "/** `[color, fontStyle]` by token ID. fontStyle bits: italic 1, bold 2. */",
     `export const HIGHLIGHTS_THEME_STYLES: Readonly<Record<"light" | "dark", ReadonlyArray<readonly [string, number]>>> = ${JSON.stringify(data.themeStyles)};`,
+    "",
+    "/** The kind of token that enriched-markdown has for each token ID, or null for plain code. */",
+    `export const HIGHLIGHTS_TOKEN_KINDS: ReadonlyArray<string | null> = ${JSON.stringify(data.tokenKinds)};`,
     "",
   ].join("\n");
 }

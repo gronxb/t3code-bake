@@ -43,3 +43,11 @@ it("normalizes only requested lines from full-source records, including CRLF and
   expect(source.highlightLine(2, "dark")?.[0]?.color).toBe("#737373");
   expect(source.highlightLine(100, "dark")).toBeUndefined();
 });
+
+it("colours by the kinds of token that enriched-markdown knows, and leaves the rest to the code", () => {
+  const colors = { keyword: "#1", string: "#2", number: "#3", function: "#4" };
+  const line = highlightCode('const a = f("x", 1);', "typescript", "dark", colors)[0]!;
+  const colorOf = (content: string) =>
+    line.find((token) => token.content.trim() === content)?.color;
+  expect(["const", "a", "f", '"x"', "1"].map(colorOf)).toEqual(["#1", null, "#4", "#2", "#3"]);
+});

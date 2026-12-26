@@ -152,4 +152,34 @@ describe("EnrichedMarkdownText", () => {
     });
     expect(onImagePress.mock.calls).toEqual([[{ url: "a.png" }]]);
   });
+
+  it("keeps the paragraphs of a list close, also with empty lines between its items", () => {
+    const list = { fontSize: 16, lineHeight: 24 };
+    draw("- one\n\n  more\n\n- two", {
+      markdownStyle: { paragraph: { marginTop: 3, marginBottom: 8 }, list },
+    });
+    const items = [...host.querySelectorAll<HTMLElement>('[role="listitem"]')];
+    expect(items.map((item) => item.textContent)).toEqual(["onemore", "two"]);
+    for (const view of items[0]!.querySelectorAll<HTMLElement>("*"))
+      expect(Number.parseFloat(view.style.marginTop || "0")).toBe(0);
+  });
+
+  it("ends all numbers of a list in one line", () => {
+    draw("99. a\n100. b", { markdownStyle: { list: { fontSize: 10 } } });
+    const widths = [...host.querySelectorAll<HTMLElement>('[role="listitem"]')].map((item) =>
+      Number.parseFloat((item.firstElementChild as HTMLElement).style.minWidth),
+    );
+    expect(widths[0]).toBeGreaterThan(15);
+    expect(widths[1]).toBe(widths[0]);
+  });
+
+  it("draws an alert with its icon and without the background of a quote", () => {
+    const style = { blockquote: { fontSize: 16, backgroundColor: "rgb(1, 2, 3)" } };
+    draw("> [!TIP]\n> Text", { markdownStyle: style });
+    expect(host.textContent).toBe("TipText");
+    expect(host.querySelectorAll("svg path")).toHaveLength(1);
+    expect(host.innerHTML).not.toContain("rgb(1, 2, 3)");
+    draw("> Text", { markdownStyle: style });
+    expect(host.innerHTML).toContain("rgb(1, 2, 3)");
+  });
 });

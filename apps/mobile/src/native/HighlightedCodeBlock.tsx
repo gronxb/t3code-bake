@@ -10,6 +10,7 @@ import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { type HighlightScheme, withTokenStarts } from "../lib/highlights";
 import { themeColorWithAlpha } from "../lib/mobileTheme";
 import { CodeBlockFrame, CodeBlockHeaderButton } from "./CodeBlockFrame";
+import { LibraryCodeFrame, libraryCodePadding } from "./LibraryCodeFrame";
 import { fencedCodeMarkdown } from "./codeBlockMarkdown";
 import type { NativeMarkdownTextStyle } from "./SelectableMarkdownText.types";
 
@@ -41,11 +42,12 @@ const CODE_MENU_ACTIONS = [
   { id: "copy-markdown", title: msg("Copy as Markdown"), image: "doc.text" },
 ];
 
-/** A fence in a language enriched-markdown cannot colour, drawn like its native block. */
+/** A fence. `asLibrary` is one that enriched-markdown draws itself in upstream's app. */
 export function HighlightedCodeBlock(props: {
   readonly code: string;
   readonly fence: string;
   readonly language: string;
+  readonly asLibrary: boolean;
   /** False only while the library withholds an unclosed fence (`streamingAnimation`, which T3 never enables, so always true today); highlighting waits for it. */
   readonly complete: boolean;
   readonly scheme: HighlightScheme;
@@ -61,8 +63,10 @@ export function HighlightedCodeBlock(props: {
     language: props.language,
     theme: props.scheme,
     enabled: props.complete,
+    colors: props.asLibrary ? codeStyle.syntaxColors : undefined,
   });
   const fence = props.fence.toLowerCase();
+  const label = FENCE_DISPLAY_NAMES[fence] ?? fence.charAt(0).toUpperCase() + fence.slice(1);
   const text = (
     // Not selectable: as in the native block, a long-press opens the copy menu instead.
     <Text
@@ -100,21 +104,48 @@ export function HighlightedCodeBlock(props: {
         );
       }}
     >
-      <Pressable style={{ padding: codeStyle.padding }}>{text}</Pressable>
+      <Pressable
+        style={props.asLibrary ? libraryCodePadding(codeStyle) : { padding: codeStyle.padding }}
+      >
+        {text}
+      </Pressable>
     </Menu>
   );
+  const pane = wrapped ? (
+    content
+  ) : (
+    <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+      {content}
+    </ScrollView>
+  );
+  const wrapLabel = wrapped ? gt`Disable line wrap` : gt`Wrap lines`;
+  const toggleWrap = () => setWrapped((value) => !value);
+  if (props.asLibrary)
+    return (
+      <LibraryCodeFrame
+        label={label}
+        codeStyle={codeStyle}
+        wrapped={wrapped}
+        wrapLabel={wrapLabel}
+        copyLabel={gt({ context: "verb" })`Copy`}
+        onWrap={toggleWrap}
+        onCopy={() => copyTextWithHaptic(code)}
+      >
+        {pane}
+      </LibraryCodeFrame>
+    );
   return (
     <CodeBlockFrame
-      label={FENCE_DISPLAY_NAMES[fence] ?? fence.charAt(0).toUpperCase() + fence.slice(1)}
+      label={label}
       textStyle={textStyle}
       actions={
         <>
           <CodeBlockHeaderButton
             icon="text.alignleft"
-            label={wrapped ? gt`Disable line wrap` : gt`Wrap lines`}
+            label={wrapLabel}
             textStyle={textStyle}
             active={wrapped}
-            onPress={() => setWrapped((value) => !value)}
+            onPress={toggleWrap}
           />
           <CopyTextButton
             accessibilityLabel={gt`Copy code`}
@@ -127,13 +158,7 @@ export function HighlightedCodeBlock(props: {
         </>
       }
     >
-      {wrapped ? (
-        content
-      ) : (
-        <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
-          {content}
-        </ScrollView>
-      )}
+      {pane}
     </CodeBlockFrame>
   );
 }

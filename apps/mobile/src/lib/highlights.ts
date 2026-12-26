@@ -6,9 +6,11 @@ import {
 import { NativeModuleRegistry } from "@bake-native/core";
 import type { Highlights } from "../../native/highlights/Highlights.native";
 import { highlightLanguageId } from "./highlightLanguage";
-import { HIGHLIGHTS_THEME_STYLES } from "./highlights.generated";
+import { HIGHLIGHTS_THEME_STYLES, HIGHLIGHTS_TOKEN_KINDS } from "./highlights.generated";
 
 export type HighlightScheme = "light" | "dark";
+/** Colours by the kinds of token that enriched-markdown knows. A missing one is the code's own. */
+export type SyntaxColors = Readonly<Record<string, string>>;
 
 export interface HighlightedToken {
   readonly content: string;
@@ -30,6 +32,7 @@ export interface TokenizedCode {
   readonly highlightLine: (
     index: number,
     scheme: HighlightScheme,
+    colors?: SyntaxColors,
   ) => ReadonlyArray<HighlightedToken> | undefined;
 }
 
@@ -53,7 +56,7 @@ export function tokenizeCode(code: string, language: string): TokenizedCode {
   return {
     byteLength: code.length * 2 + (records?.byteLength ?? 0) + lineStarts.byteLength,
     lineCount: lineStarts.length,
-    highlightLine(index, scheme) {
+    highlightLine(index, scheme, colors) {
       if (index < 0 || index >= lineStarts.length) return undefined;
       const first = lineStarts[index]!;
       const next = lineStarts[index + 1];
@@ -73,8 +76,15 @@ export function tokenizeCode(code: string, language: string): TokenizedCode {
       for (let at = first; at < last; at += 2) {
         const tokenEnd = records[at]!;
         if (tokenEnd <= start) continue;
-        const [color, fontStyle] = styles[records[at + 1]!] ?? styles[0]!;
-        line.push({ content: code.slice(start, tokenEnd), color, fontStyle });
+        const id = records[at + 1]!;
+        const [color, fontStyle] = styles[id] ?? styles[0]!;
+        const content = code.slice(start, tokenEnd);
+        const kind = HIGHLIGHTS_TOKEN_KINDS[id];
+        line.push(
+          colors
+            ? { content, color: (kind && colors[kind]) ?? null, fontStyle: 0 }
+            : { content, color, fontStyle },
+        );
         start = tokenEnd;
       }
       return line;
@@ -142,9 +152,10 @@ export function highlightCode(
   code: string,
   language: string,
   scheme: HighlightScheme,
+  colors?: SyntaxColors,
 ): HighlightedLines {
   const source = tokenizeCode(code, language);
   return Array.from({ length: source.lineCount }, (_, index) =>
-    source.highlightLine(index, scheme)!,
+    source.highlightLine(index, scheme, colors)!,
   );
 }

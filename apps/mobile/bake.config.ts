@@ -82,6 +82,18 @@ export default defineConfig({
       file: "./assets/licenses/androidx-material3.txt",
       url: "https://android.googlesource.com/platform/frameworks/support",
     },
+    {
+      name: "react-native-enriched-markdown (glyphs of the code block)",
+      license: "MIT",
+      file: "./assets/licenses/react-native-enriched-markdown.txt",
+      url: "https://github.com/software-mansion/react-native-enriched-markdown",
+    },
+    {
+      name: "Octicons (icons of the alerts in Markdown)",
+      license: "MIT",
+      file: "./assets/licenses/octicons.txt",
+      url: "https://github.com/primer/octicons",
+    },
   ],
   vite: {
     plugins: [

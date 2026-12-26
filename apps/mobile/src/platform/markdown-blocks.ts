@@ -41,7 +41,6 @@ export interface ListItemNode {
   /** What the app looks the checkbox up by. */
   readonly taskText: string;
   /** Without a blank line inside, so that a nested list follows its text closely. */
-  readonly tight: boolean;
   readonly children: readonly BlockNode[];
 }
 
@@ -186,12 +185,10 @@ function converter(root: Root, options: MarkdownParseOptions) {
     const first = children[0];
     const lead = first?.kind === "paragraph" ? plainText(first.tokens) : "";
     // remark needs text after the box, but the app counts an empty task as one too.
-    const tight = !node.spread;
     const empty = node.checked == null ? /^\[([ xX])\]$/.exec(lead) : null;
-    if (empty)
-      return { checked: empty[1] !== " ", taskText: "", tight, children: children.slice(1) };
+    if (empty) return { checked: empty[1] !== " ", taskText: "", children: children.slice(1) };
     const checked = node.checked ?? null;
-    return { checked, taskText: checked === null ? "" : lead, tight, children };
+    return { checked, taskText: checked === null ? "" : lead, children };
   };
 
   const block = (node: Nodes): BlockNode[] => {
