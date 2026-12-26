@@ -65,6 +65,14 @@ A result without a version holds for both. Besides the list, "Sharing & access" 
 Note 1: lines 7, 9 to 13 and 15 to 17 were run once more on both emulators, with the app at `ee6b13831e`
 and bake-native at `5ad671b216`. That is the same engine with the repair of `List` from `795a70daf8`.
 
+A third Android run of that day had the app at `25546f46a4` and bake-native at `dc0f1036aa`, on the Android 9
+emulator only, without a crash. Seen again: 1, 4, 7, 10, 11, 13, 15 to 17, 21, 22 and 31. In part: 3 (the
+notice, then Settings with the server and its threads; the word "Connected" was not seen) and 8 (nothing
+overlaps; a long line of code goes past the right edge, and scrolling it was not tried). Back on a provider
+with a changed name asks, and "Keep editing" keeps the text. New faults: a start on a dark phone shows one
+white frame before the content (#1170), and "Select text" in a file showed "Web page: not in this version".
+The second is repaired at `97c016c603`, not run on a device yet. Not proved: Back once more after "Discard".
+
 ## Pairing and the list
 
 |     | Do                                                 | Must be seen                                                            | Windows | Android                                                      | iPhone                                                       |
