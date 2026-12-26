@@ -23,7 +23,6 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "../../platform/reanimated";
-import { rowsInView } from "../../platform/list-rows";
 import { RowGeometry } from "../../platform/row-geometry";
 import { ScrollView, Text, View } from "../../platform/views";
 import type {
@@ -453,8 +452,6 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
           ref={list}
           data={listRows}
           estimatedItemHeight={22}
-          // A native list never draws more rows than this: a view full of single lines, and one cut at each end.
-          initialCount={rowsInView(view.height || window.height, style.rowHeight)}
           keyExtractor={(item) => (typeof item === "string" ? item : `row:${item.row.id}`)}
           recycleItems={false}
           renderItem={({ item }) =>

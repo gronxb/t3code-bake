@@ -81,8 +81,8 @@ puts the cursor into a field nobody tapped.
 A second round on that phone had the app at `79986ab3ee` and bake-native at `289b76823a`. Passed besides: 2, 15, 19, 20, 22
 and 27; 24 without "Always allow"; and Back with a closed keyboard, which opens none. "Review changes", light and dark:
 the header of a file stays, files fold, the code of all lines moves sideways beside fixed numbers, a changed word is
-marked, a file of 600 lines scrolls. Two faults of ours: places stayed empty where more than 24 rows were in view
-(changed in `b70ab3ea52`, not seen on a device yet), and code has no syntax colours, here and in answers, because the
+marked, a file of 600 lines scrolls. Two faults: places stayed empty where more than 24 rows were in view
+(engine, #1170: a native `List` never draws more than `initialCount`), and code has no syntax colours, here and in answers, because the
 highlighter of the original is compiled C that the port has no module for yet. Still not run on the phone: 6, 9, 12, 14,
 23, 30, 31 and 33.
 

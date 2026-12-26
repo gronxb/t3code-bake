@@ -1,7 +1,6 @@
 import {
   List,
   useKeyboardState,
-  useWindowDimensions,
   type LayoutChangeEvent,
   type ListHandle,
   type ListScrollEvent,
@@ -27,7 +26,7 @@ import {
 } from "react";
 
 import { useEndFollow } from "./list-follow";
-import { listRows, nearEnd, rowsInView, type ListRow } from "./list-rows";
+import { listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 import { useSharedValue, type SharedValue } from "./reanimated";
@@ -273,7 +272,6 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   // Engine gap (#1170): `List` takes only a number written in the source, so the caller's
   // `estimatedItemSize` cannot reach it, and both sides count with the same one.
   const estimate = 100;
-  const window = useWindowDimensions();
   const { data, extraData, keyExtractor, renderItem } = props;
   const wanted = Boolean(props.maintainScrollAtEnd);
   const [state] = useState(
@@ -468,8 +466,6 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         className={props.contentContainerClassName}
         data={rows}
         estimatedItemHeight={estimate}
-        // A native list never draws more rows than this. Few of the app's rows are lower than 40.
-        initialCount={rowsInView(window.height, 40)}
         keyExtractor={(row) =>
           row.kind === "item" ? `item:${keyOf(row.item, row.index)}` : row.kind
         }
