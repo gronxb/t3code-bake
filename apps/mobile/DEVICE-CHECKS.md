@@ -75,15 +75,22 @@ The second is repaired at `97c016c603`, not run on a device yet. Not proved: Bac
 
 A run on an Android phone of that day had the app at `eae5fcb874` and bake-native at `ce312bf0d`, driven by
 touches over adb, without a crash. Passed: 1, 3 to 5, 7, 8, 10, 11, 13, 16 to 18, 21, 25, 26, 28, 29, 32, 34 and 35. Also: unsaved text asks at Back, "Select text" and the preview of a file work, and "Discard" leaves the page
-for good. Not run there: the other fifteen. "Review changes" showed the raw patch; it has colours since
-`329e814d50`, not seen on a device yet. New faults are in #1170: closing a question opens the keyboard again, and
+for good. Not run there: the other fifteen. "Review changes" showed the raw patch. New faults are in #1170: closing a question opens the keyboard again, and
 puts the cursor into a field nobody tapped.
 
-Hosted runners walked the packaged app at `eae5fcb874` through the accessibility interface and with a mouse
-wheel (runs 51936595491 on Windows, 51937920667 on macOS, 26 and 25 of 30 checks). Red on both: 9 and 11, because
-the button to the end stays after the list arrived (engine, #1170); 16, because the sent message was not found
-above its long answer, cause open; 34, because the script did not open the card with the button. On macOS also 25,
-in a window 640 points high. These runs say nothing about how it looks or about Korean typing.
+A second round on that phone had the app at `79986ab3ee` and bake-native at `289b76823a`. Passed besides: 2, 15, 19, 20, 22
+and 27; 24 without "Always allow"; and Back with a closed keyboard, which opens none. "Review changes", light and dark:
+the header of a file stays, files fold, the code of all lines moves sideways beside fixed numbers, a changed word is
+marked, a file of 600 lines scrolls. Two faults of ours: places stayed empty where more than 24 rows were in view
+(changed in `b70ab3ea52`, not seen on a device yet), and code has no syntax colours, here and in answers, because the
+highlighter of the original is compiled C that the port has no module for yet. Still not run on the phone: 6, 9, 12, 14,
+23, 30, 31 and 33.
+
+Hosted runners walked the packaged app at `ac2e1a235a` through the accessibility interface and with a mouse
+wheel (runs 51942498855 on Windows, 51944694347 on macOS, 27 of 31 checks each). Red on both: 9 and 11, because the
+button to the end stays after the list arrived (engine, #1170); 16, because the thread jumps over a whole answer while
+it is scrolled up, cause open (#1170); and "Review changes", because the script did not read the left part of that page.
+These runs say nothing about how it looks or about Korean typing.
 
 ## Pairing and the list
 
