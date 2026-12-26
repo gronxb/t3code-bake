@@ -497,6 +497,7 @@ patchedDependencies:
   nitro-ui-renderer@0.6.1: 027d9ecb6e7f112e527121fa77953fc64b79ad16e640c32d80b0904bb039c3f3
   nitro-ui-runtime@0.6.1: 8f0ab04c397f5a8b094bef519276c1231e21aacb16057b3cde9d571aa1a34718
   node-pty@1.2.0-beta.15: baeeeb71bb6889010408bed607ca71f8699497fc26ca4cc7e0eefd006a806eff
+  pele@1.8.0: 145f2194c8cd47a60610b47180dc0e95dc0f59e28589e686a0a1249b51bb83b5
   react-native-gesture-handler@3.5.0: 171379dd378f8f11e9187876dec2116e5cbf5f21cef6576cdde6956518324f98
   react-native-image-viewing@0.2.2: b70ddce65547daead76b04b418af905d20e0e6da79696052db8063feb43a114c
   react-native-keyboard-controller@1.23.0: 2ed70ef8fcad54320fc4028dc81b1a4f9df88d5c5add79631462bdd4d24ab13b
@@ -736,7 +737,7 @@ importers:
         version: 12.0.0(@types/react@19.3.0)(react@19.3.0)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
       pele:
         specifier: 'catalog:'
-        version: 1.8.0
+        version: 1.8.0(patch_hash=145f2194c8cd47a60610b47180dc0e95dc0f59e28589e686a0a1249b51bb83b5)
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -1375,7 +1376,7 @@ importers:
         version: 6.4.299
       pele:
         specifier: 'catalog:'
-        version: 1.8.0
+        version: 1.8.0(patch_hash=145f2194c8cd47a60610b47180dc0e95dc0f59e28589e686a0a1249b51bb83b5)
       property-information:
         specifier: ^7.2.0
         version: 7.2.0
@@ -24104,7 +24105,7 @@ snapshots:
 
   pe-library@0.4.1: {}
 
-  pele@1.8.0: {}
+  pele@1.8.0(patch_hash=145f2194c8cd47a60610b47180dc0e95dc0f59e28589e686a0a1249b51bb83b5): {}
 
   pend@1.2.0: {}
 
