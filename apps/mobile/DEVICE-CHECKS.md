@@ -56,6 +56,16 @@ buttons are whole, and nothing stands under the clock in the list, a thread, Set
 changes". The menu of a row and "System" are right. Not looked at: the welcome page, following the end again
 after a held row while an answer streams, and turning the phone.
 
+On a real iPhone, touched by a script for half an hour, the app at `60705661d2` with bake-native at
+`289b76823a` (a debug build) did not crash. Right were: the notice before anything unencrypted is sent,
+sending, Korean, long and streamed answers, unsaved text and Back, "Settled", the folds of a diff and two
+minutes in the background. Three faults of the app came up and are repaired since, but not run on a phone
+yet: a long title ran under the buttons of the bar, "Scroll to end" did not come after a row was opened at
+the end of a growing answer, and the first try in the local network said "offline" while iOS asked for it.
+Faults of the engine are lines in #1170: a light page after the launch screen when only the app is dark, a
+field in a row of Settings that VoiceOver does not find, no swipe back on a page wider than the screen, and
+empty rows in "Review changes". Not run: a tap while a list rolls, turning, a start on a dark phone.
+
 "Android" is the second run of 26 December 2026: a debug build of the app at `c587ff4437` on two
 emulators, Android 14 (API 34) and Android 9 (API 28), driven by touches, one run each. The engine was
 bake-native at `2b1bdc90a1`, which is newer than 0.13.0 and not released, built for `arm64-v8a` only.
