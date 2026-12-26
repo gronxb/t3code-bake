@@ -11,6 +11,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
 import { useMessages, msg, T, useGT } from "gt-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Leaving } from "../../platform/leaving";
 import * as Haptics from "../../platform/haptics";
 import { Accelerometer } from "../../platform/absent/sensors";
 import { Pressable, View } from "../../platform/views";
@@ -318,37 +319,40 @@ export function DevicePreviewScreen({
           ) : null}
         </View>
       )}
-      {embedded ? null : controlsVisible ? (
-        <Animated.View
-          entering={OVERLAY_ENTERING}
-          exiting={OVERLAY_EXITING}
-          pointerEvents="box-none"
-          className="absolute inset-0"
-        >
-          {inputConnected ? (
-            <Pressable
-              accessibilityLabel={gt`Hide device controls`}
-              className="absolute inset-0 bg-black/30"
-              onPress={() => setControlsVisible(false)}
-            />
-          ) : null}
-          <View className="px-3" style={{ paddingTop: Math.max(insets.top, 12) }}>
-            <GlassSurface className="flex-row items-center gap-1 p-1">
-              <SheetCloseButton accessibilityLabel={gt`Close device preview`} onClose={onClose} />
-              <AppText numberOfLines={1} className="flex-1 text-center font-t3-medium text-base">
-                {preview?.name ?? gt({ context: "screen title" })`Devices`}
-              </AppText>
-              <ControlPill
-                accessibilityLabel={gt({ context: "device home button" })`Home`}
-                icon="house"
-                disabled={!inputConnected}
-                onPress={pressHome}
+      <Leaving>
+        {embedded || !controlsVisible ? null : (
+          <Animated.View
+            entering={OVERLAY_ENTERING}
+            exiting={OVERLAY_EXITING}
+            pointerEvents="box-none"
+            className="absolute inset-0"
+          >
+            {inputConnected ? (
+              <Pressable
+                accessibilityLabel={gt`Hide device controls`}
+                className="absolute inset-0 bg-black/30"
+                onPress={() => setControlsVisible(false)}
               />
-              <DeviceOptionsMenu items={menuItems} />
-            </GlassSurface>
-          </View>
-        </Animated.View>
-      ) : (
+            ) : null}
+            <View className="px-3" style={{ paddingTop: Math.max(insets.top, 12) }}>
+              <GlassSurface className="flex-row items-center gap-1 p-1">
+                <SheetCloseButton accessibilityLabel={gt`Close device preview`} onClose={onClose} />
+                <AppText numberOfLines={1} className="flex-1 text-center font-t3-medium text-base">
+                  {preview?.name ?? gt({ context: "screen title" })`Devices`}
+                </AppText>
+                <ControlPill
+                  accessibilityLabel={gt({ context: "device home button" })`Home`}
+                  icon="house"
+                  disabled={!inputConnected}
+                  onPress={pressHome}
+                />
+                <DeviceOptionsMenu items={menuItems} />
+              </GlassSurface>
+            </View>
+          </Animated.View>
+        )}
+      </Leaving>
+      {embedded || controlsVisible ? null : (
         <View
           pointerEvents="box-none"
           className="absolute self-center"

@@ -7,7 +7,9 @@ import {
   StyleSheet,
 } from "@bake-native/react";
 import {
+  createContext,
   createElement,
+  use,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -305,12 +307,16 @@ const sameLayout = (left: Style, right: Style) => {
   return [...keys].every((key) => Object.is(left[key], right[key]));
 };
 
+/** Set by `Leaving` around its element. `over` is there once the element is on its way out. */
+export const LeavingContext = createContext<{ readonly over: (() => void) | null } | null>(null);
+
 interface MotionProps {
   readonly style?: unknown;
   readonly entering?: LayoutAnimation | EntryAnimationFunction;
-  // Not drawn yet: a leaving view goes at once, and a moved row jumps to its place. Both need the
-  // place of a view before and after a commit, which this module cannot see.
+  /** Drawn inside a `Leaving` only. */
+  // Engine gap (#1170): elsewhere a view that goes, such as a row, is gone at once.
   readonly exiting?: LayoutAnimation;
+  // Engine gap (#1170): a moved row jumps, nothing tells its new place before the frame is drawn.
   readonly layout?: LayoutAnimation | LayoutAnimationFunction;
   readonly ref?: Ref<any>;
 }
@@ -321,7 +327,7 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
   return function AnimatedComponent({
     style,
     entering,
-    exiting: _exiting,
+    exiting,
     layout: _layout,
     ref,
     onLayout,
@@ -344,9 +350,15 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
     // How far a function's entrance still has to go, once the view's place is known.
     const [travel] = useState(() => makeMutable(0));
     const entered = useRef(false);
+    // The outermost animated view of a `Leaving` leaves for all that is in it.
+    const leaving = use(LeavingContext);
+    const over = leaving?.over;
+    const isLeaving = Boolean(over);
+    const [presence] = useState(() => makeMutable(1));
     const animated = new Set<AnimatedStyle>();
     const resolve = (): Style => {
       const next = flatten(style, {}, animated);
+      if (presence.value !== 1) next.opacity = (next.opacity ?? 1) * presence.value;
       const progress = entry?.progress.value ?? 1;
       if (entry?.start && progress === 1 && travel.value !== 0)
         return { ...next, transform: [...(next.transform ?? []), { translateY: travel.value }] };
@@ -363,7 +375,7 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
     const drawn = resolve();
 
     // Opacity and transform go straight to the view, without a render. Everything else renders.
-    const latest = useRef({ drawn, resolve });
+    const latest = useRef({ drawn, resolve, over });
     const paint = (next: Style): boolean => {
       const target = view.current;
       const move = directTransform(next.transform ?? []);
@@ -374,8 +386,8 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
     };
     // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a render does not see what was painted directly since the last one
     useLayoutEffect(() => {
-      latest.current = { drawn, resolve };
-      if (animated.size > 0 || entry) paint(drawn);
+      latest.current = { drawn, resolve, over };
+      if (animated.size > 0 || entry || isLeaving) paint(drawn);
     });
 
     // One key, because the number of sources may change and an effect needs a fixed list.
@@ -389,15 +401,29 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
       };
       const stops = sources.map((source) => source.subscribe(change));
       if (entry) stops.push(entry.progress.subscribe(change), travel.subscribe(change));
+      if (isLeaving) stops.push(presence.subscribe(change));
       return () => {
         for (const stop of stops) stop();
       };
-    }, [entry, sourceKey]);
+    }, [entry, isLeaving, sourceKey]);
+
+    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the way out once, when `Leaving` says so
+    useEffect(() => {
+      if (!isLeaving) return;
+      const end = () => latest.current.over?.();
+      if (!exiting) return end();
+      presence.set(
+        withTiming(0, exiting.timing, (finished) => {
+          if (finished) end();
+        }),
+      );
+      return () => presence.stop();
+    }, [isLeaving]);
 
     // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the entrance once, when the view is there
     useEffect(() => {
       if (!entry || entry.start) return;
-      entry.progress.set(withTiming(1, { easing: Easing.out(Easing.quad), ...entry.timing }));
+      entry.progress.set(withTiming(1, entry.timing));
       return () => entry.progress.stop();
     }, [entry]);
 
@@ -427,14 +453,16 @@ export function createAnimatedComponent<Component extends ComponentType<any>>(
       onLayout?.(event);
     };
     const placed = onLayout || entry?.start || (ref && typeof ref === "object" && "layout" in ref);
-    return createElement(component, {
+    const element = createElement(component, {
       ...props,
+      ...(isLeaving ? { pointerEvents: "none" } : null),
       ...(placed ? { onLayout: place } : null),
       ref: attach,
       style: Array.isArray(drawn.transform)
         ? { ...drawn, transform: cssTransform(drawn.transform) }
         : drawn,
     } as any);
+    return leaving ? createElement(LeavingContext, { value: null }, element) : element;
   };
 }
 

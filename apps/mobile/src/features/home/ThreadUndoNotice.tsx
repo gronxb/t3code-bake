@@ -1,5 +1,6 @@
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
 import { type ReactNode, use, useRef, useState } from "react";
+import { Leaving } from "../../platform/leaving";
 import { useKeyboardState } from "../../platform/keyboard";
 import { Platform } from "../../platform/host-platform";
 import { View } from "../../platform/views";
@@ -138,7 +139,7 @@ export function ThreadUndoNotice(props: {
           : notice.action === "Snoozed"
             ? gt`Snoozed thread`
             : gt`Unpinned thread`;
-  return (
+  const slot = (
     <View
       key={hasSelectionBar ? "selection-bar" : instance.key}
       collapsable={false}
@@ -180,5 +181,12 @@ export function ThreadUndoNotice(props: {
         />
       )}
     </View>
+  );
+  const leaves = !hasSelectionBar && notice !== null;
+  return (
+    <>
+      <Leaving>{leaves ? slot : null}</Leaving>
+      {leaves ? null : slot}
+    </>
   );
 }

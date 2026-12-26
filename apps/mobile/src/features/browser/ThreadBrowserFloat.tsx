@@ -5,6 +5,7 @@ import { previewPdfAssetUrl } from "@t3tools/shared/preview";
 import * as Option from "effect/Option";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
+import { Leaving } from "../../platform/leaving";
 import { Pressable, View } from "../../platform/views";
 import Animated, { FadeIn, FadeOut, ReduceMotion } from "../../platform/reanimated";
 
@@ -65,17 +66,20 @@ export function ThreadBrowserFloat(props: {
     onOpen(tabId);
   };
   const close = () => setTabId(null);
-  if (!tab || !focused) return null;
   return (
-    <FloatingBrowserPlayer
-      environmentId={props.environmentId}
-      threadId={props.threadId}
-      tab={tab}
-      live={foreground}
-      top={props.top}
-      onOpen={open}
-      onClose={close}
-    />
+    <Leaving>
+      {!tab || !focused ? null : (
+        <FloatingBrowserPlayer
+          environmentId={props.environmentId}
+          threadId={props.threadId}
+          tab={tab}
+          live={foreground}
+          top={props.top}
+          onOpen={open}
+          onClose={close}
+        />
+      )}
+    </Leaving>
   );
 }
 
