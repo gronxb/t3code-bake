@@ -36,6 +36,14 @@ const ICON_SIZE = 24;
 const RAIL_MOTION = springTiming(700, 0.9);
 const INDICATOR_MOTION = springTiming(1400, 0.9);
 const FADE_MOTION = springTiming(1600, 1);
+/** The same spring as a curve of CSS, at most 1.5 % beside it. */
+const LABEL_FADE = "transition-[color] duration-[180ms] ease-[cubic-bezier(0.25,0.25,0.15,1)]";
+const CENTRED = {
+  position: "absolute",
+  inset: 0,
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
 const LABEL_MEDIUM = { ...FACE, fontWeight: "500", letterSpacing: 0.5 } as const;
 const LABEL_LARGE = { ...FACE, fontWeight: "500", letterSpacing: 0.1 } as const;
 const SHADOW = "shadow-[0px_3px_5px_-1px_rgba(0,0,0,0.2),0px_6px_10px_0px_rgba(0,0,0,0.14)]";
@@ -91,12 +99,16 @@ function BottomBar(props: WorkspaceNavigationBarProps) {
             onPress={() => props.onTabSelected(tab)}
             style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", gap: 4 }}
           >
-            <View style={{ width: 56, height: 32, alignItems: "center", justifyContent: "center" }}>
-              <Indicator selected={selected} color={props.indicatorColor} />
-              <Icon source={ICONS[tab]} size={ICON_SIZE} tint={tint} />
-            </View>
+            <TabIcon
+              icon={ICONS[tab]}
+              selected={selected}
+              color={props.unselectedColor}
+              selectedColor={props.selectedColor}
+              indicatorColor={props.indicatorColor}
+            />
             {/* Engine gap (#1170): the original makes the label smaller, down to 9, until it fits. */}
             <Text
+              className={LABEL_FADE}
               numberOfLines={1}
               style={{
                 ...LABEL_MEDIUM,
@@ -114,8 +126,14 @@ function BottomBar(props: WorkspaceNavigationBarProps) {
   );
 }
 
-/** The pill behind the icon of the selected tab, which opens from its middle. */
-function Indicator(props: { readonly selected: boolean; readonly color: string }) {
+/** The icon of a tab on its pill, which opens from its middle while the icon changes its colour. */
+function TabIcon(props: {
+  readonly icon: VectorDrawable;
+  readonly selected: boolean;
+  readonly color: string;
+  readonly selectedColor: string;
+  readonly indicatorColor: string;
+}) {
   const { selected } = props;
   const size = useSharedValue(selected ? 1 : 0);
   const alpha = useSharedValue(selected ? 1 : 0);
@@ -128,11 +146,22 @@ function Indicator(props: { readonly selected: boolean; readonly color: string }
     width: 56 * Math.max(0, size.value),
     opacity: alpha.value,
   }));
+  // One icon over the other mixes the two colours. At its end the lower one goes, or its edges show.
+  const lower = useAnimatedStyle(() => ({ opacity: alpha.value < 1 ? 1 : 0 }));
+  const upper = useAnimatedStyle(() => ({ opacity: alpha.value }));
   return (
-    <View style={{ position: "absolute", inset: 0, alignItems: "center" }}>
-      <Animated.View
-        style={[{ height: 32, borderRadius: 16, backgroundColor: props.color }, pill]}
-      />
+    <View style={{ width: 56, height: 32 }}>
+      <View style={CENTRED}>
+        <Animated.View
+          style={[{ height: 32, borderRadius: 16, backgroundColor: props.indicatorColor }, pill]}
+        />
+      </View>
+      <Animated.View style={[CENTRED, lower]}>
+        <Icon source={props.icon} size={ICON_SIZE} tint={props.color} />
+      </Animated.View>
+      <Animated.View style={[CENTRED, upper]}>
+        <Icon source={props.icon} size={ICON_SIZE} tint={props.selectedColor} />
+      </Animated.View>
     </View>
   );
 }
