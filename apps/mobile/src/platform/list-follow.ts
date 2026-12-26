@@ -1,5 +1,5 @@
 import type { ListScrollEvent } from "@bake-native/react";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import type { ListState } from "./list-state";
@@ -18,7 +18,8 @@ const AT_END = 1;
 export function useEndFollow(state: ListState, wanted: boolean) {
   const [on, setOn] = useState(wanted);
   const seen = useRef(wanted);
-  const heldAt = useRef<number | null>(null);
+  /** Where a list let go that stood at its end, and how long its rows were then. */
+  const held = useRef<{ scroll: number; rows: number; opened: boolean } | null>(null);
   const goingToEnd = useRef(false);
 
   // Turning it on moves the list to its end at once, so a list that stands elsewhere waits.
@@ -27,6 +28,23 @@ export function useEndFollow(state: ListState, wanted: boolean) {
     seen.current = wanted;
     setOn(wanted && state.distanceFromEnd <= AT_END);
   }, [state, wanted]);
+
+  // A row that is opened and closed again at the end leaves the list there without a scroll, so the
+  // host reports nothing. The rows are as long as before then.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sizes of the rows live outside of React
+  useEffect(
+    () =>
+      state.listen("totalSize", (rows: number) => {
+        const at = held.current;
+        if (at === null) return;
+        if (rows > at.rows + AT_END) at.opened = true;
+        else if (at.opened) {
+          held.current = null;
+          setOn(true);
+        }
+      }),
+    [state],
+  );
 
   return useMemo(
     () => ({
@@ -38,14 +56,17 @@ export function useEndFollow(state: ListState, wanted: boolean) {
       letGo() {
         goingToEnd.current = false;
         if (!wanted || !on) return;
-        heldAt.current = state.scroll;
+        held.current =
+          state.distanceFromEnd <= AT_END
+            ? { scroll: state.scroll, rows: state.totalSize, opened: false }
+            : null;
         flushSync(() => setOn(false));
       },
       scrolled(event: ListScrollEvent) {
-        if (heldAt.current !== null) {
-          // The host also reports without a scroll, for example when the content grows.
-          if (Math.abs(event.scrollOffset - heldAt.current) <= AT_END) return;
-          heldAt.current = null;
+        if (held.current !== null) {
+          // The host also reports without a scroll, for example before the new rows have come.
+          if (Math.abs(event.scrollOffset - held.current.scroll) <= AT_END) return;
+          held.current = null;
         }
         const left = event.contentHeight - event.viewportHeight - event.scrollOffset;
         // An answer that grows on the way there leaves an animated scroll a little short.
@@ -55,7 +76,7 @@ export function useEndFollow(state: ListState, wanted: boolean) {
       },
       /** The app goes to the end. An animated way there ends in `scrolled`, or it would be a jump. */
       toEnd(animated: boolean) {
-        heldAt.current = null;
+        held.current = null;
         goingToEnd.current = animated && state.distanceFromEnd > AT_END;
         if (!goingToEnd.current) setOn(true);
       },

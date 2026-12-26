@@ -100,11 +100,22 @@ describe("a list that goes along with its end", () => {
     expect(host.scrollToEnd).not.toHaveBeenCalled();
   });
 
-  it("stays let go while the held row's list grows, shrinks and does not scroll", async () => {
+  it("comes back when the row that was opened at the end is closed, without a scroll", async () => {
     await open();
-    await at(1000, 1700);
-    await at(1000, 1500);
+    // The host may report the old place before the new row has come.
+    await at(1000);
     expect(last().follows).toBe(false);
+    await act(async () => list.current!.setItemSize("b1", { height: 28 }));
+    expect(last().follows).toBe(false);
+    await act(async () => setRows(["a", "b", "c"]));
+    expect(last()).toEqual({ rows: 3, follows: true });
+  });
+
+  it("stays let go when a row is opened and closed away from the end", async () => {
+    await at(300);
+    await open();
+    await act(async () => setRows(["a", "b", "c"]));
+    expect(last()).toEqual({ rows: 3, follows: false });
   });
 
   it("comes back at the end itself, not near it", async () => {
