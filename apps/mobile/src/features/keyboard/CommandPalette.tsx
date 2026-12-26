@@ -26,6 +26,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, useWindowDimensions } from "@bake-native/react";
+import { Platform } from "../../platform/host-platform";
 import { Modal } from "../../platform/modal";
 import {
   Pressable,
@@ -802,7 +803,6 @@ export function CommandPalette(props: {
                     placeholderTextColorClassName="accent-placeholder"
                     autoCorrect={false}
                     autoCapitalize="none"
-                    clearButtonMode="while-editing"
                     className="min-h-[34px] flex-1 px-0 py-0 font-sans text-base text-foreground"
                     value={query}
                     onChangeText={(value) => {
@@ -819,6 +819,24 @@ export function CommandPalette(props: {
                       if (item) close(() => runResult(item));
                     }}
                   />
+                  {Platform.OS === "ios" && query !== "" ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={gt`Clear search`}
+                      className="-my-2 size-9 items-center justify-center"
+                      onPress={() => {
+                        setQuery("");
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      <SymbolView
+                        name="xmark.circle.fill"
+                        size={16}
+                        tintColorClassName="accent-foreground-muted"
+                        type="monochrome"
+                      />
+                    </Pressable>
+                  ) : null}
                 </View>
               </View>
               {/* oxlint-disable-next-line t3code/require-registered-list-scroll -- The palette is a modal with no navigation header to register with. */}
