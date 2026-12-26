@@ -1,10 +1,12 @@
-import { View as HostView, type ViewProps } from "@bake-native/react";
+import { View, type ViewProps } from "@bake-native/react";
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from "react";
 import { panDecision, velocityOf, type PanConfig, type PointerSample } from "./pan-recognizer";
 import { PinchTracker } from "./pinch-recognizer";
-import { boxed } from "./views";
+import { box } from "./box";
 
-export const GestureHandlerRootView = boxed(HostView);
+export const GestureHandlerRootView = (props: ViewProps) => (
+  <View {...props} className={box(props.className)} />
+);
 
 export const PointerType = { TOUCH: 0, STYLUS: 1, MOUSE: 2, KEY: 3, OTHER: 4 } as const;
 const POINTER_TYPES: Readonly<Record<string, number>> = {

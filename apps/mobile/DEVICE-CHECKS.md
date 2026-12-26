@@ -24,8 +24,8 @@ declared no scheme. The app declares it since then, not run yet.
 
 A second iPhone run of that day had the app at `3197580fd4` and bake-native at `be38c0bc24`, without a
 crash. Passed: 5, 7 to 9, 12 with the output of a command, 19 to 25 and 32 in light. New faults: the
-Settings page scrolls with its header and tab bar (cause open); the first tap after a menu was closed
-beside it is lost, and texts on glass are blurred (both repaired since, not run again); the glass has
+Settings page scrolls with its header and tab bar; the first tap after a menu was closed beside it is
+lost; texts on glass are blurred (all three were the app, repaired since, not run again); the glass has
 no shadow above and below the header; "System" follows the phone every second time only (engine,
 #1170). Opening "Worked for" away from the end moves the tapped row up by the height of the new ones.
 Not run there: 13, 14, 26, 28 to 30, and the content of Git and Files.

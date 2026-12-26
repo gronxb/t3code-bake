@@ -5,14 +5,16 @@ import {
   KeyboardStickyView as HostKeyboardStickyView,
   useKeyboardState as useHostKeyboardState,
   type KeyboardAvoidingViewProps,
+  type KeyboardStickyViewProps,
 } from "@bake-native/react";
 import { useLayoutEffect, type ReactNode } from "react";
 
 import { useSharedValue, type SharedValue } from "./reanimated";
-import { boxed } from "./views";
+import { box } from "./box";
 
-export const KeyboardStickyView = boxed(HostKeyboardStickyView);
-const AvoidingView = boxed(HostKeyboardAvoidingView);
+export const KeyboardStickyView = (props: KeyboardStickyViewProps) => (
+  <HostKeyboardStickyView {...props} className={box(props.className)} />
+);
 
 export const KeyboardEvents = Keyboard;
 
@@ -45,7 +47,7 @@ export function KeyboardAvoidingView({
   readonly automaticOffset?: boolean;
   readonly collapsable?: boolean;
 }) {
-  return <AvoidingView {...props} />;
+  return <HostKeyboardAvoidingView {...props} className={box(props.className)} />;
 }
 
 export function KeyboardProvider(props: {

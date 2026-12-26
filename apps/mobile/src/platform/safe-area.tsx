@@ -1,9 +1,11 @@
 import { createContext, use, useState, type ReactNode } from "react";
-import { SafeAreaView as HostSafeAreaView, View } from "@bake-native/react";
+import { SafeAreaView as HostSafeAreaView, type SafeAreaViewProps, View } from "@bake-native/react";
 
-import { boxed } from "./views";
+import { box } from "./box";
 
-export const SafeAreaView = boxed(HostSafeAreaView);
+export const SafeAreaView = (props: SafeAreaViewProps) => (
+  <HostSafeAreaView {...props} className={box(props.className)} />
+);
 
 export interface EdgeInsets {
   readonly top: number;

@@ -11,12 +11,13 @@ import {
 } from "@bake-native/react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
+import { box } from "./box";
 import { GestureDetector, usePanGesture } from "./gestures";
 import { Platform } from "./host-platform";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "./reanimated";
 import { useSafeAreaInsets } from "./safe-area";
 import { sheetHeightAfterDrag, sheetHeights } from "./sheet-detents";
-import { boxed, Modal } from "./views";
+import { Modal } from "./views";
 
 export interface FormSheetProps {
   readonly isOpen: boolean;
@@ -169,14 +170,12 @@ export function FullWindowOverlay(props: {
   );
 }
 
-const Marker = boxed(View);
-
 /** Tells UIKit which scroll view a bar belongs to. Here a bar is a plain view above the content. */
 export function ScrollViewMarker({
   scrollEdgeEffects: _scrollEdgeEffects,
   ...props
 }: ViewProps & { readonly scrollEdgeEffects?: unknown }) {
-  return <Marker {...props} />;
+  return <View {...props} className={box(props.className)} />;
 }
 
 export interface SearchBarCommands {

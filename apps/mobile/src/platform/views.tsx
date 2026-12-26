@@ -23,15 +23,7 @@ import {
   type ViewStyle,
   useKeyboardState,
 } from "@bake-native/react";
-import {
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { target } from "./host-platform";
 import type {
@@ -72,13 +64,6 @@ interface Shared extends Ignored {
 
 /** For a view that lets presses through to what is under it, while its children still take theirs. */
 export const BOX_NONE = "box-none";
-
-/** Gives a host view the start values that the screens are written for; see `.box` in global.css. */
-export function boxed<Props extends { readonly className?: string }>(Host: ComponentType<Props>) {
-  return function Boxed(props: Props) {
-    return <Host {...props} className={props.className ? `box ${props.className}` : "box"} />;
-  };
-}
 
 /** Splits upstream's props into the ones the host takes, and the style they add. */
 function toHost<Props extends Shared>(props: Props, base = "box") {
