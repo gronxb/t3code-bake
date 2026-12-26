@@ -1,4 +1,4 @@
-import { type StyleProp, type TextStyle } from "@bake-native/react";
+import { StyleSheet, type StyleProp, type TextStyle } from "@bake-native/react";
 import { msg, useGT, useMessages } from "gt-react";
 import { memo, useMemo, useState, type ReactNode } from "react";
 
@@ -51,6 +51,8 @@ const uiFont = (style: DiffSurface["style"], size: number, name: string): TextSt
     fontSize: size,
   };
 };
+/** UIKit's drawing has the thinnest line below a row, Android's has a whole point. */
+const EDGE = Platform.OS === "android" ? 1 : StyleSheet.hairlineWidth;
 const alpha = (color: string, part: number) =>
   `${color}${Math.round(part * 255)
     .toString(16)
@@ -132,7 +134,7 @@ function FilePath(props: {
         top: 0,
         bottom: 0,
         [side]: 0,
-        width: 18,
+        width: Math.min(28, view.width / 3),
       }}
     >
       <EdgeFade to={side} color={props.behind} />
@@ -200,7 +202,7 @@ export const FileHeader = memo(function FileHeader(props: {
         flexDirection: "row",
         alignItems: "center",
         backgroundColor: theme.headerBackground,
-        borderBottomWidth: 1,
+        borderBottomWidth: EDGE,
         borderBottomColor: theme.border,
         paddingLeft: style.fileHeaderHorizontalPadding,
       }}
@@ -446,8 +448,8 @@ function NoticeRow(props: {
         paddingLeft: style.fileHeaderHorizontalPadding + 2,
         paddingRight: style.fileHeaderHorizontalPadding,
         backgroundColor: warning ? theme.warningBackground : theme.background,
-        borderBottomWidth: 1,
-        borderBottomColor: alpha(theme.border, 0.65),
+        borderBottomWidth: EDGE,
+        borderBottomColor: Platform.OS === "android" ? theme.border : alpha(theme.border, 0.65),
       }}
     >
       <svg {...strokes(16, color, 1.7)}>
