@@ -22,8 +22,8 @@ export const getItem = (key: string, options?: SecureStoreOptions) =>
 let lastWrite: Promise<unknown> = Promise.resolve();
 
 /**
- * Engine gap (#1170): two first writes at the same time can each make a key on Android, and one of
- * the values can never be read again. So a write starts after the one before it has ended.
+ * A write starts after the one before it has ended: on Android the calls of a module run on several
+ * threads, so two writes of one key could end in the other order.
  */
 export function setItemAsync(
   key: string,

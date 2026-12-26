@@ -4,6 +4,9 @@ import type { RowGeometry } from "./row-geometry";
 
 type Channel = "isAtEnd" | "isFollowingEnd" | "totalSize" | "headerSize" | "footerSize" | "scroll";
 
+/** How near its end the host calls a list "at its end". */
+const NEAR_END = 24;
+
 /** What a list knows about itself between two scroll events of the host. */
 export class ListState {
   dataKey: unknown = undefined;
@@ -16,6 +19,8 @@ export class ListState {
   private seen = false;
   private hostLength = 0;
   private hostAtEnd = false;
+  /** The own `contentLength` when the host last spoke, or when the list let go of its end. */
+  private lengthThen = 0;
   private readonly listeners = new Map<string, Set<(value: any) => void>>();
   private last: Partial<Record<Channel, unknown>> = {};
 
@@ -35,11 +40,19 @@ export class ListState {
   get distanceFromEnd(): number {
     // A list that follows its end is there until the host reports otherwise.
     if (!this.seen && this.following) return 0;
-    const length = this.seen ? this.hostLength : this.contentLength;
+    const length = this.seen ? this.hostLength + this.grown : this.contentLength;
     return Math.max(0, length - this.scrollLength - this.scroll);
   }
   get isAtEnd(): boolean {
-    return this.seen ? this.hostAtEnd : this.following || this.distanceFromEnd <= 1;
+    if (!this.seen) return this.following || this.distanceFromEnd <= 1;
+    return this.hostAtEnd && (this.grown === 0 || this.distanceFromEnd <= NEAR_END);
+  }
+  /**
+   * What came below without a scroll. The host speaks only when the list scrolls, and a list that
+   * let go of its end stands still while an answer grows out of sight.
+   */
+  private get grown(): number {
+    return this.following ? 0 : Math.max(0, this.contentLength - this.lengthThen);
   }
   get isAtStart(): boolean {
     return this.scroll <= 0 && (this.seen || !this.following);
@@ -100,6 +113,7 @@ export class ListState {
   }): void {
     this.dataKey = content.dataKey;
     this.data = content.data;
+    if (this.following && !content.following) this.lengthThen = this.contentLength;
     this.following = content.following;
     this.rows.setRows(content.keys, content.estimate);
   }
@@ -122,6 +136,7 @@ export class ListState {
     this.hostLength = event.contentHeight;
     this.scrollLength = event.viewportHeight;
     this.hostAtEnd = event.isAtEnd;
+    this.lengthThen = this.contentLength;
   }
 
   /** Tells each listener whose value is not what it was last told. */
