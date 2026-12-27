@@ -40,6 +40,9 @@ const actions: MenuAction[] = [
   },
 ];
 
+// A press view that readers skip (`accessible={false}`) is no button for the web, and has the role none.
+const PRESS_VIEW = ":is(button, bakenative-button)";
+
 function render(node: ReactNode) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
@@ -76,9 +79,9 @@ function render(node: ReactNode) {
     button: (name: string) => named("button", name)[0],
     item: (name: string) => named("menuitem", name)[0],
     menus: () => root.querySelectorAll('[role="menu"]').length,
-    /** What covers the page and closes a menu: a button without name and content. */
+    /** What covers the page and closes a menu: a press view without name and content. */
     covers: () =>
-      [...root.querySelectorAll(":is(button, [role=button]):not([aria-label])")].filter(
+      [...root.querySelectorAll(`${PRESS_VIEW}:not([aria-label])`)].filter(
         (node) => node.childElementCount === 0 && node.textContent === "",
       ),
   };
@@ -140,8 +143,8 @@ it("is one stop for the keyboard, also around a button", async () => {
       </Pressable>
     </AndroidAnchoredMenu>,
   );
-  const buttons = [...document.querySelectorAll<HTMLElement>("button, [role=button]")].filter(
-    (node) => node.querySelector("[data-around]"),
+  const buttons = [...document.querySelectorAll<HTMLElement>(PRESS_VIEW)].filter((node) =>
+    node.querySelector("[data-around]"),
   );
   expect(buttons.map((node) => node.tabIndex)).toEqual([0, -1]);
 });
