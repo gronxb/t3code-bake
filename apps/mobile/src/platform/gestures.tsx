@@ -1,7 +1,15 @@
 import { View, type ViewProps } from "@bake-native/react";
-import { useEffect, useRef, useState, type ComponentType, type ReactElement } from "react";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactElement,
+} from "react";
 import { panDecision, velocityOf, type PanConfig, type PointerSample } from "./pan-recognizer";
 import { PinchTracker } from "./pinch-recognizer";
+import { PressClaim, PressClaimContext } from "./press-claim";
 import { box } from "./box";
 
 export const GestureHandlerRootView = (props: ViewProps) => (
@@ -163,6 +171,8 @@ export function GestureDetector(props: {
   readonly children: ReactElement<ViewProps, ComponentType<ViewProps>>;
 }) {
   const press = useRef<Press | null>(null);
+  const outer = useContext(PressClaimContext);
+  const [claim] = useState(() => new PressClaim(outer));
   const [fingers] = useState(() => new PinchTracker());
   const origin = useRef({ left: 0, top: 0 });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a view that is gone must not start a drag
@@ -179,6 +189,7 @@ export function GestureDetector(props: {
 
   const begin = (current: Press) => {
     current.state = "dragging";
+    claim.take();
     // A drag counts from where it was recognized, so nothing jumps by the way that took.
     current.start = current.samples.at(-1)!;
     current.target.setPointerCapture?.(current.id);
@@ -209,6 +220,7 @@ export function GestureDetector(props: {
       if (press.current.state !== "failed") touchDown(press.current);
       return;
     }
+    claim.drop();
     const start = { x: event.clientX, y: event.clientY, time: performance.now() };
     const current: Press = {
       id: event.pointerId,
@@ -237,6 +249,7 @@ export function GestureDetector(props: {
       origin.current = event.currentTarget.getBoundingClientRect();
       for (const id of fingers.ids) event.currentTarget.setPointerCapture?.(id);
       if (press.current) press.current.tap = undefined;
+      claim.take();
       pinch?.onStart?.(describePinch(), true);
     } else if (step === "update") pinch?.onUpdate?.(describePinch(), true);
   };
@@ -292,6 +305,7 @@ export function GestureDetector(props: {
       return;
     }
     press.current = null;
+    claim.release();
     clearTimeout(current.timer);
     const result = describePress(current, canceled);
     const dragged = current.state === "dragging";
@@ -314,37 +328,39 @@ export function GestureDetector(props: {
   // An element and not `cloneElement`: React Compiler takes a call for one that runs the handlers.
   const { type: Child, key, props: own } = props.children;
   return (
-    <Child
-      key={key ?? undefined}
-      {...own}
-      {...((pan || tap || pinch) && {
-        onPointerDown: (event: PointerEvent) => {
-          own.onPointerDown?.(event);
-          down(event);
-        },
-        onPointerMove: (event: PointerEvent) => {
-          own.onPointerMove?.(event);
-          move(event);
-        },
-        onPointerUp: (event: PointerEvent) => {
-          own.onPointerUp?.(event);
-          finish(event, false);
-        },
-        onPointerCancel: (event: PointerEvent) => {
-          own.onPointerCancel?.(event);
-          finish(event, true);
-        },
-      })}
-      {...(hover && {
-        onPointerEnter: (event: PointerEvent) => {
-          own.onPointerEnter?.(event);
-          hover.onBegin?.(at(event), true);
-        },
-        onPointerLeave: (event: PointerEvent) => {
-          own.onPointerLeave?.(event);
-          hover.onFinalize?.(at(event), true);
-        },
-      })}
-    />
+    <PressClaimContext value={claim}>
+      <Child
+        key={key ?? undefined}
+        {...own}
+        {...((pan || tap || pinch) && {
+          onPointerDown: (event: PointerEvent) => {
+            own.onPointerDown?.(event);
+            down(event);
+          },
+          onPointerMove: (event: PointerEvent) => {
+            own.onPointerMove?.(event);
+            move(event);
+          },
+          onPointerUp: (event: PointerEvent) => {
+            own.onPointerUp?.(event);
+            finish(event, false);
+          },
+          onPointerCancel: (event: PointerEvent) => {
+            own.onPointerCancel?.(event);
+            finish(event, true);
+          },
+        })}
+        {...(hover && {
+          onPointerEnter: (event: PointerEvent) => {
+            own.onPointerEnter?.(event);
+            hover.onBegin?.(at(event), true);
+          },
+          onPointerLeave: (event: PointerEvent) => {
+            own.onPointerLeave?.(event);
+            hover.onFinalize?.(at(event), true);
+          },
+        })}
+      />
+    </PressClaimContext>
   );
 }

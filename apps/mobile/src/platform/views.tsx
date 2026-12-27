@@ -23,7 +23,15 @@ import {
   type ViewStyle,
   useKeyboardState,
 } from "@bake-native/react";
-import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import {
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 
 import { target } from "./host-platform";
 import type {
@@ -34,6 +42,7 @@ import type {
   NativeSyntheticEvent,
   TextLayoutEvent,
 } from "./react-native-gaps";
+import { PressClaimContext } from "./press-claim";
 import { scrollEventOf } from "./scroll-event";
 import { useResolveClassNames } from "./uniwind";
 import { cn } from "../lib/cn";
@@ -122,7 +131,7 @@ const keepPress = (event: { stopPropagation(): void }) => event.stopPropagation(
 
 /**
  * Of two press views, one inside the other, only the inner one hears a press, as the screens were
- * written for. A click alone would go up to the outer one as well.
+ * written for. A click alone would go up to the outer one as well. A press that became a drag is none.
  */
 export function Pressable(props: PressableProps) {
   const {
@@ -131,6 +140,10 @@ export function Pressable(props: PressableProps) {
     unstable_pressDelay: _3,
     ...rest
   } = toHost(props as any) as any;
+  const claim = useContext(PressClaimContext);
+  const { onPress, onLongPress } = props;
+  if (onPress) rest.onPress = (event: any) => void (claim?.taken || onPress(event));
+  if (onLongPress) rest.onLongPress = (event: any) => void (claim?.taken || onLongPress(event));
   return <HostPressable onClick={keepPress} {...rest} />;
 }
 

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Gesture, GestureDetector } from "./gestures";
+import { Pressable } from "./views";
 import Swipeable, { type SwipeableMethods } from "./swipeable";
 
 interface ViewProps {
@@ -268,5 +269,40 @@ describe("Swipeable", () => {
     tap(cover()!);
     expect(calls).toEqual(["action", "close"]);
     expect(cover()).toBeNull();
+  });
+  it("cancels the press under a swipe, also below a gesture of the row's own", () => {
+    vi.useFakeTimers();
+    draw(
+      <Swipeable>
+        <GestureDetector gesture={Gesture.Hover()}>
+          <View>
+            <Pressable testID="target" onPress={log("press")} onLongPress={log("hold")} />
+          </View>
+        </GestureDetector>
+      </Swipeable>,
+    );
+    const press = (move: number, time: number) => {
+      point("pointerdown");
+      if (move) point("pointermove", move);
+      act(() => void vi.advanceTimersByTime(time));
+      point("pointerup", move);
+      // A pointer's click counts as one, a screen reader's as none.
+      const click = new MouseEvent("click", { bubbles: true, detail: 1 });
+      act(() => void target().dispatchEvent(click));
+    };
+    press(0, 50);
+    expect(calls).toEqual(["press"]);
+    press(-30, 50);
+    press(-30, 600);
+    expect(calls).toEqual(["press"]);
+    // The next press counts, one without a pointer too.
+    act(() => void vi.advanceTimersByTime(200));
+    point("click");
+    expect(calls).toEqual(["press", "press"]);
+    press(-30, 50);
+    press(0, 50);
+    press(0, 600);
+    expect(calls).toEqual(["press", "press", "press", "hold"]);
+    vi.useRealTimers();
   });
 });
