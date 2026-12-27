@@ -16,13 +16,15 @@ import type {
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
+import type { LayoutChangeEvent } from "@bake-native/react";
 import { Pressable, View } from "../../platform/views";
-import { type TextLayoutEvent } from "../../platform/react-native-gaps";
+import { textLineCount } from "../../platform/text-lines";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { cn } from "../../lib/cn";
+import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import type { MarkedText } from "@t3tools/client-runtime/errors";
 import type { ConnectedEnvironmentSummary } from "../../state/remote-runtime-types";
@@ -340,11 +342,12 @@ function CloudEnvironmentRowShell(props: {
   const isErrorExpanded = errorCanExpand && props.errorExpanded;
   const StatusContainer = errorCanExpand ? Pressable : View;
   const ContentContainer = props.onOpen || props.onRemove ? Pressable : View;
-  const onMeasuredErrorTextLayout = (event: TextLayoutEvent) => {
+  const { lineHeight } = useScaledTextRole("label");
+  const onMeasuredErrorLayout = (event: LayoutChangeEvent) => {
     if (!props.connectionError) {
       return;
     }
-    const nextLineCount = event.nativeEvent.lines.length;
+    const nextLineCount = textLineCount(event, lineHeight);
     setErrorMeasurement((currentMeasurement) =>
       currentMeasurement?.text === measuredErrorText &&
       currentMeasurement.lineCount === nextLineCount
@@ -382,14 +385,14 @@ function CloudEnvironmentRowShell(props: {
           </Text>
         </View>
         {props.connectionError ? (
-          <Text
+          <View
             aria-hidden
             pointerEvents="none"
-            onTextLayout={onMeasuredErrorTextLayout}
-            className={cn("absolute inset-x-0 z-[-1] text-xs opacity-0", statusClassName)}
+            onLayout={onMeasuredErrorLayout}
+            className="absolute inset-x-0 z-[-1] opacity-0"
           >
-            {measuredErrorText}
-          </Text>
+            <Text className={cn("text-xs", statusClassName)}>{measuredErrorText}</Text>
+          </View>
         ) : null}
         <StatusContainer
           {...(errorCanExpand

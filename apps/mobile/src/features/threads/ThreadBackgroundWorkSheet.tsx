@@ -20,6 +20,7 @@ import { T, Var, useGT, useMessages, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
+import { textLineCount } from "../../platform/text-lines";
 
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -39,6 +40,7 @@ import {
   pullRequestStatus,
 } from "../pull-requests/pullRequestStatus";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
 import { useSubagentElapsed } from "./ThreadAgentsSheet";
 import { resolveSubagentRowPresentation } from "./threadAgentsPresentation";
 import { ThreadCommandOutput, useCommandOutputStreaming } from "./thread-command-output";
@@ -316,6 +318,8 @@ function BackgroundCommand({
   const gt = useGT();
   const [expanded, setExpanded] = useState(false);
   const [clipped, setClipped] = useState(false);
+  // `leading-normal` of the code below.
+  const lineHeight = useScaledTextRole("caption").fontSize * 1.5;
   const toggleLabel = expanded ? gt`Show less` : gt`Show more`;
   return (
     <View className="flex-row items-start gap-2 bg-row-hover px-3 py-2">
@@ -329,16 +333,19 @@ function BackgroundCommand({
       >
         <Text className="font-mono text-2xs leading-normal text-foreground-muted">$</Text>
         <View className="min-w-0 flex-1">
-          <CommandCodeText
-            command={command}
-            theme={theme}
-            numberOfLines={clipped && !expanded ? 4 : undefined}
-            onTextLayout={
+          <View
+            onLayout={
               clipped && !expanded
                 ? undefined
-                : (event) => setClipped(event.nativeEvent.lines.length > 4)
+                : (event) => setClipped(textLineCount(event, lineHeight) > 4)
             }
-          />
+          >
+            <CommandCodeText
+              command={command}
+              theme={theme}
+              numberOfLines={clipped && !expanded ? 4 : undefined}
+            />
+          </View>
           {clipped ? (
             <Text className="pt-1 text-xs text-foreground-muted">{toggleLabel}</Text>
           ) : null}
