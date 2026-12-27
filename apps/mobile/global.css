@@ -76,6 +76,17 @@
   align-content: flex-start;
 }
 
+/* The size of a text that names none, where a page has 16 and a button 13.3. A text inside a text
+   takes the size of the outer one. */
+:where(.box) {
+  font-size: 14px;
+}
+
+/* React Native draws every border that has a width; in CSS a border also needs a style. */
+:where(.box, .run) {
+  border: 0 solid;
+}
+
 /* Texts are painted in their place among positioned boxes, not below all of them. */
 :where(.box > .run) {
   position: relative;

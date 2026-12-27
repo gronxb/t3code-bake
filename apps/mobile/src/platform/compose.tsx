@@ -43,6 +43,8 @@ const ContentColor = createContext<Color>(undefined);
 const SurfaceColor = createContext<Color>(undefined);
 /** Compose writes in the system's face, not in the font the app is set to. */
 export const FACE = { fontFamily: MOBILE_FONT_FAMILIES.system.regular };
+/** The height of a line of Roboto, by its ascent and descent. */
+const ROBOTO_LINE = 1.172;
 /** The part of Material's type scale that the texts here do not give themselves. */
 const TRACKING: Readonly<Record<string, number>> = { bodyLarge: 0.5, bodySmall: 0.4 };
 const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
@@ -163,6 +165,15 @@ export function Box(props: Common & { readonly contentAlignment?: "center" | "ce
 
 // ─── Text and icons ────────────────────────────────────────────────────
 
+/**
+ * Compose cuts what a line height adds above the first line and below the last one, unless the style
+ * comes from Material's type scale. The lines themselves keep their distance.
+ */
+function trimmed({ fontSize, lineHeight }: TextStyle): ViewStyle | undefined {
+  if (typeof fontSize !== "number" || typeof lineHeight !== "number") return undefined;
+  return { marginVertical: Math.min(0, (fontSize * ROBOTO_LINE - lineHeight) / 2) };
+}
+
 export function Text(props: {
   readonly children?: ReactNode;
   readonly color?: Color;
@@ -184,6 +195,7 @@ export function Text(props: {
         FACE,
         letterSpacing === undefined ? undefined : { letterSpacing },
         color ? { color } : undefined,
+        typography === undefined ? trimmed(style) : undefined,
         style,
         layout,
       ]}
@@ -433,7 +445,11 @@ export const TopAppBar = Object.assign(
       >
         {navigation}
         <ContentColor value={props.colors?.titleContentColor}>
-          <View className={navigation ? undefined : "ms-[12px]"} style={{ flex: 1, minWidth: 0 }}>
+          {/* Material's title: 4 beyond the buttons, 16 from an edge without one. */}
+          <View
+            className={navigation ? undefined : "ms-[8px]"}
+            style={{ flex: 1, minWidth: 0, paddingHorizontal: 4 }}
+          >
             {slot(props.children, Title)}
           </View>
         </ContentColor>

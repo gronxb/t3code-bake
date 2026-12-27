@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "@bake-native/react";
 
 import { SymbolView } from "../components/ui/AppSymbol";
+import { MOBILE_FONT_FAMILIES } from "../lib/fontFamilies";
 import { themeColorWithAlpha } from "../lib/mobileTheme";
 import { target } from "../platform/host-platform";
 import type { MarkdownCodeBlockStyle } from "../platform/markdown";
@@ -79,6 +80,7 @@ export function LibraryCodeFrame(props: {
             flex: 1,
             minWidth: 0,
             color: muted,
+            fontFamily: MOBILE_FONT_FAMILIES.system.regular,
             fontSize: frame.labelSize,
             fontWeight: "500",
           }}

@@ -3,6 +3,7 @@ import { msg, useGT, useMessages } from "gt-react";
 import { memo, useState, type ReactNode } from "react";
 
 import { EdgeFade } from "../../components/ui/EdgeFade";
+import { MOBILE_FONT_FAMILIES, MOBILE_MONO_FONT_FAMILIES } from "../../lib/fontFamilies";
 import { GestureDetector, type AnyGesture } from "../../platform/gestures";
 import { Platform } from "../../platform/host-platform";
 import Animated, { useAnimatedStyle, type SharedValue } from "../../platform/reanimated";
@@ -254,6 +255,20 @@ function MovedCode(props: { readonly surface: DiffSurface; readonly children: Re
   );
 }
 
+/**
+ * Android's drawing asks for `monospace-medium`, a family no Android has, and so gets the system's
+ * own letters. A bundled code font has one face for every weight.
+ */
+const hunkFont = (style: DiffSurface["style"]): TextStyle => {
+  if (Platform.OS !== "android")
+    return { fontFamily: style.codeFontFamily, fontWeight: weight(style.hunkFontWeight) };
+  const system = style.codeFontFamily === MOBILE_MONO_FONT_FAMILIES.system;
+  return {
+    fontFamily: system ? MOBILE_FONT_FAMILIES.system.regular : style.codeFontFamily,
+    fontWeight: "400",
+  };
+};
+
 function HunkRow({ surface, row }: { readonly surface: DiffSurface; readonly row: Row }) {
   const { theme, style } = surface;
   return (
@@ -268,10 +283,9 @@ function HunkRow({ surface, row }: { readonly surface: DiffSurface; readonly row
         <MovedCode surface={surface}>
           <Text
             style={{
+              ...hunkFont(style),
               color: theme.hunkText,
-              fontFamily: style.codeFontFamily,
               fontSize: style.hunkFontSize,
-              fontWeight: weight(style.hunkFontWeight),
               lineHeight: style.rowHeight,
               whiteSpace: "pre",
             }}

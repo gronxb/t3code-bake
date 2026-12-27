@@ -97,7 +97,15 @@ function BottomBar(props: WorkspaceNavigationBarProps) {
             accessibilityLabel={props.tabTitles[tab]}
             accessibilityState={{ selected }}
             onPress={() => props.onTabSelected(tab)}
-            style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", gap: 4 }}
+            // Material centres the icon and the label, and leaves the pill's upper edge out of it.
+            style={{
+              flex: 1,
+              minWidth: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 4,
+              paddingBottom: 4,
+            }}
           >
             <TabIcon
               icon={ICONS[tab]}
