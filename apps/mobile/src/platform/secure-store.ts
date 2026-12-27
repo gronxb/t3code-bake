@@ -22,18 +22,17 @@ export const getItem = (key: string, options?: SecureStoreOptions) =>
 let lastWrite: Promise<unknown> = Promise.resolve();
 
 /**
- * A write starts after the one before it has ended: on Android the calls of a module run on several
- * threads, so two writes of one key could end in the other order.
+ * A change starts after the one before it has ended: on Android the calls of a module run on several
+ * threads, so two changes of one key could end in the other order and leave a removed value there.
  */
-export function setItemAsync(
-  key: string,
-  value: string,
-  options?: SecureStoreOptions,
-): Promise<void> {
-  const write = lastWrite.then(() => SecureStorage.setItem(key, value, hostOptions(options)));
+function inOrder(change: () => Promise<void>): Promise<void> {
+  const write = lastWrite.then(change);
   lastWrite = write.catch(() => undefined);
   return write;
 }
 
+export const setItemAsync = (key: string, value: string, options?: SecureStoreOptions) =>
+  inOrder(() => SecureStorage.setItem(key, value, hostOptions(options)));
+
 export const deleteItemAsync = (key: string, options?: SecureStoreOptions) =>
-  SecureStorage.deleteItem(key, hostOptions(options));
+  inOrder(() => SecureStorage.deleteItem(key, hostOptions(options)));
