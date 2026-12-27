@@ -225,6 +225,7 @@ function OptionMenu(props: {
 }) {
   return (
     <Menu
+      fill
       accessible
       accessibilityRole="button"
       accessibilityLabel={[props.label, props.value].filter(Boolean).join(", ")}

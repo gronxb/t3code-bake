@@ -62,6 +62,7 @@ function FontMenuRow<Id extends string>(props: {
   const selected = props.choices.find((choice) => choice.id === props.selected);
   return (
     <Menu
+      fill
       title={props.label}
       actions={props.choices.map((choice) => ({
         id: choice.id,

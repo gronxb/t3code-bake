@@ -792,7 +792,8 @@ function SwipeActionButton(props: {
       onPress={props.menu === undefined ? props.onPress : undefined}
       style={({ pressed }) => ({
         alignItems: "center",
-        height: "100%",
+        // The label of a system menu has no height of its parent to fill.
+        height: props.menu === undefined ? "100%" : props.rowHeight,
         justifyContent: "center",
         opacity: pressed ? 0.72 : 1,
         width: "100%",
@@ -886,6 +887,7 @@ function SwipeActionButton(props: {
         button
       ) : (
         <Menu
+          fill
           actions={props.menu.actions}
           onPressAction={props.menu.onPressAction}
           title={props.menu.title}

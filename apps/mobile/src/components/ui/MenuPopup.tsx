@@ -18,8 +18,8 @@ import type { MenuPopupProps } from "./MenuPopup.types";
 import { menuGroups } from "./menuGroups";
 import { useControlTheme } from "./useControlTheme";
 
-// Engine gap (#1170): the system's menu opens only from a label that SwiftUI draws, not from a view
-// of the app. So the app draws the menu here: on glass as in iOS 26, on a card as before it.
+// Engine gap (#1170): the system's menu opens on a tap only and cannot show every line (see
+// systemMenu.ts). For the rest the app draws the menu here: on glass as in iOS 26, on a card as before it.
 const ROW_HEIGHT = 44;
 const MARGIN = 12;
 const RADIUS = GLASS ? 30 : 13;

@@ -28,6 +28,7 @@ export function PullRequestAgentRow(props: {
   if (!agent.chooseThread || action.attributes.disabled) return row;
   return (
     <Menu
+      fill
       title={props.title ?? action.title}
       actions={agent.threadActions(props.task)}
       onPressAction={({ nativeEvent }) => agent.select(nativeEvent.event)}

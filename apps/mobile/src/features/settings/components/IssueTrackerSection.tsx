@@ -305,6 +305,7 @@ export function IssueTrackerProjectRows(props: {
     const locked = props.disabled || busy;
     return (
       <Menu
+        fill
         key={project.id}
         title={gt`${{ tracker: tracker.displayName }} ${{ scope: tracker.scopeNoun }} for ${{ project: project.title }}`}
         actions={[

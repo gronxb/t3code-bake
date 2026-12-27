@@ -90,6 +90,7 @@ export function ScopedSettingChoice<
     row
   ) : (
     <Menu
+      fill
       actions={props.options.map((option) => ({
         id: String(option),
         title: props.text(option),

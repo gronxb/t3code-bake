@@ -550,7 +550,7 @@ function CellRow(props: {
   return actions.length === 0 ? (
     content
   ) : (
-    <Menu actions={actions} onPressAction={onPressAction}>
+    <Menu fill actions={actions} onPressAction={onPressAction}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[title, stateText, detail === null ? null : m(detail)]

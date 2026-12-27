@@ -641,6 +641,7 @@ function ThreadListSelectionBar(props: {
             </Pressable>
           ) : snoozeEnabled ? (
             <Menu
+              fill
               accessibilityLabel={secondaryLabel}
               title={gt`Snooze until`}
               actions={snoozePresetActions}

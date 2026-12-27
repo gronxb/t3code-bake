@@ -215,6 +215,7 @@ function NewPairingLink(props: { readonly environments: ReadonlyArray<AccessEnvi
   }
   return (
     <Menu
+      fill
       title={gt`Environment`}
       actions={props.environments.map((environment) => ({
         id: environment.environmentId,

@@ -13,4 +13,6 @@ export type MenuProps = Omit<ComponentProps<typeof MenuView>, "children" | "them
   > & {
     readonly children: ReactNode;
     readonly className?: string;
+    /** The trigger takes the width that its parent gives, as a row does. Without it, its own width. */
+    readonly fill?: boolean;
   };

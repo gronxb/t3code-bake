@@ -268,6 +268,7 @@ export function PullRequestBranchRow(props: RowProps) {
   if (!methods.length && !canResolve) return row;
   return (
     <Menu
+      fill
       title={gt({ context: "git branch" })`Branch`}
       actions={[
         ...(canResolve ? [agent.menuAction("conflicts")] : []),

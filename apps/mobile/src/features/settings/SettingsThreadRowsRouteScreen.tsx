@@ -515,6 +515,7 @@ export function SettingsThreadRowsRouteScreen() {
         >
           {swipeRows.map(({ slot, title, choices }) => (
             <Menu
+              fill
               key={slot}
               title={title}
               actions={choices.map((id) => ({

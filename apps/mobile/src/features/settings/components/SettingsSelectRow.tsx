@@ -47,6 +47,7 @@ export function SettingsSelectRow(props: {
   }
   return (
     <Menu
+      fill
       actions={props.actions}
       onPressAction={({ nativeEvent }) => props.onSelect(nativeEvent.event)}
     >
