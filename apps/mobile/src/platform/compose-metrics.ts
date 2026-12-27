@@ -16,6 +16,25 @@ export function interactiveMargin(style: ViewStyle): ViewStyle | undefined {
   return marginVertical || marginHorizontal ? { marginVertical, marginHorizontal } : undefined;
 }
 
+/**
+ * The shadow Android draws under a surface with an elevation, as `box-shadow`. Its light hangs over the
+ * middle of the screen's upper edge (ThreadedRenderer.setLightCenter, Skia's SkDrawShadowInfo.h), so a
+ * shadow falls further down the lower its surface stands. `middle`: the middle of the surface on the screen.
+ */
+export function elevationShadow(
+  elevation: number,
+  middle: number,
+  screen: { readonly width: number; readonly height: number },
+): string {
+  const light = (500 * (Math.min(screen.width, screen.height) / 450 + 2)) / 3;
+  const ratio = elevation / (light - elevation);
+  const px = (value: number) => `${Math.round(value * 10) / 10}px`;
+  return (
+    `0px ${px(middle * ratio)} ${px(800 * ratio)} 0px rgba(0, 0, 0, 0.19), ` +
+    `0px 0px ${px(elevation / 2)} 0px rgba(0, 0, 0, 0.039)`
+  );
+}
+
 /** How wide a dialog may get: Android's own limit on a phone, Material's on a larger screen. */
 export const dialogWidth = (window: { readonly width: number; readonly height: number }): number =>
   Math.min(window.width, Math.min(window.width, window.height) >= 600 ? 560 : 320);

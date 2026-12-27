@@ -30,7 +30,13 @@ import { applyModifiers, type Modifier } from "./compose-modifiers";
 import { LOADING_SIZE, loadingFrame, loadingPath } from "./loading-shape";
 import { Modal as MovingModal } from "./modal";
 import { hostClock } from "./motion-values";
-import { dialogWidth, interactiveMargin, menuOrigin, sliderTicks } from "./compose-metrics";
+import {
+  dialogWidth,
+  elevationShadow,
+  interactiveMargin,
+  menuOrigin,
+  sliderTicks,
+} from "./compose-metrics";
 
 type Color = string | undefined;
 interface Common {
@@ -47,8 +53,8 @@ export const FACE = { fontFamily: MOBILE_FONT_FAMILIES.system.regular };
 const ROBOTO_LINE = 1.172;
 /** The part of Material's type scale that the texts here do not give themselves. */
 const TRACKING: Readonly<Record<string, number>> = { bodyLarge: 0.5, bodySmall: 0.4 };
-const SHADOW = "shadow-[0px_2px_6px_2px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
-const FAB_SHADOW = "shadow-[0px_4px_8px_3px_rgba(0,0,0,0.15),0px_1px_3px_0px_rgba(0,0,0,0.3)]";
+/** How far above the lower edge of the window the middle of a floating button stands, about. */
+const FAB_ABOVE = 100;
 
 /** The slots of a control are marker elements: `<TopAppBar.Title>`. */
 function slot(children: ReactNode, type: unknown): ReactNode {
@@ -347,17 +353,19 @@ function fab(radius: number) {
   return Object.assign(
     function Fab({ containerColor, onClick, expanded, modifiers, children }: FabProps) {
       const text = expanded === false ? null : slot(children, FabText);
+      const window = useWindowDimensions();
       return (
         <Touch
           {...(modifiers && { modifiers })}
           onClick={onClick}
           colors={{ containerColor }}
-          className={text ? `${FAB_SHADOW} ps-[16px] pe-[20px] gap-[12px]` : FAB_SHADOW}
+          className={text ? "ps-[16px] pe-[20px] gap-[12px]" : ""}
           base={{
             borderRadius: radius,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
+            boxShadow: elevationShadow(6, window.height - FAB_ABOVE, window),
           }}
         >
           {slot(children, FabIcon)}
@@ -472,7 +480,6 @@ export function HorizontalFloatingToolbar(
   return (
     <ContentColor value={props.colors?.toolbarContentColor}>
       <View
-        className={SHADOW}
         style={{
           minHeight: 64,
           borderRadius: 999,
@@ -656,7 +663,6 @@ function MenuSurface(props: {
   return (
     <Animated.View
       accessibilityRole="menu"
-      className={SHADOW}
       style={[
         {
           position: "absolute",
@@ -667,6 +673,7 @@ function MenuSurface(props: {
           borderRadius: 4,
           overflow: "hidden",
           backgroundColor: props.color,
+          boxShadow: elevationShadow(3, anchor.y + anchor.height, window),
         },
         opening,
       ]}

@@ -1,6 +1,12 @@
 import { expect, it } from "vite-plus/test";
 
-import { dialogWidth, interactiveMargin, menuOrigin, sliderTicks } from "./compose-metrics";
+import {
+  dialogWidth,
+  elevationShadow,
+  interactiveMargin,
+  menuOrigin,
+  sliderTicks,
+} from "./compose-metrics";
 
 it("keeps 48 points for a control that is smaller, but not when the screen gives its size", () => {
   expect(interactiveMargin({ minHeight: 40, minWidth: 58 })).toEqual({
@@ -13,6 +19,17 @@ it("keeps 48 points for a control that is smaller, but not when the screen gives
   });
   expect(interactiveMargin({ width: 48, height: 48 })).toBeUndefined();
   expect(interactiveMargin({ minHeight: 48, width: "100%" })).toBeUndefined();
+});
+
+it("lets a shadow fall further the lower its surface stands, as Android's light does", () => {
+  const phone = { width: 450, height: 900 };
+  // The light is 500 above the page: 5 / (500 - 5) of the way down, and of the light's radius of 800.
+  expect(elevationShadow(5, 792, phone)).toBe(
+    "0px 8px 8.1px 0px rgba(0, 0, 0, 0.19), 0px 0px 2.5px 0px rgba(0, 0, 0, 0.039)",
+  );
+  expect(elevationShadow(5, 0, phone)).toContain("0px 0px 8.1px 0px");
+  // A larger screen has its light higher, whichever way it is held.
+  expect(elevationShadow(5, 0, { width: 1350, height: 900 })).toContain("0px 0px 6px 0px");
 });
 
 it("puts a dot at each step and at the end, and none at the thumb", () => {

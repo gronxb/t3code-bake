@@ -1,9 +1,11 @@
 // Upstream draws these three bars in Kotlin (T3WorkspaceNavigationModule); the sizes and the
 // motion are the ones of that file.
 import { Pressable, Text, View } from "../../../platform/views";
+import { useWindowDimensions } from "@bake-native/react";
 import { useEffect, useLayoutEffect, useState } from "react";
 
 import { useHardwareBack } from "../../../lib/backHandler";
+import { elevationShadow } from "../../../platform/compose-metrics";
 import { FACE, Icon, type VectorDrawable } from "../../../platform/compose";
 import Animated, {
   clamp,
@@ -29,6 +31,7 @@ const NEW_THREAD: VectorDrawable = require("../../../../assets/icons/navigation/
 const RAIL_WIDTH = 72;
 const EXPANDED_RAIL_WIDTH = 240;
 const RAIL_INSET = 12;
+const RAIL_ELEVATION = 6;
 const ITEM_HEIGHT = 48;
 const ICON_SIZE = 24;
 // Material's standard motion: the default spring for places, the fast one for the indicator's width,
@@ -46,8 +49,6 @@ const CENTRED = {
 } as const;
 const LABEL_MEDIUM = { ...FACE, fontWeight: "500", letterSpacing: 0.5 } as const;
 const LABEL_LARGE = { ...FACE, fontWeight: "500", letterSpacing: 0.1 } as const;
-const SHADOW = "shadow-[0px_3px_5px_-1px_rgba(0,0,0,0.2),0px_6px_10px_0px_rgba(0,0,0,0.14)]";
-const LOW_SHADOW = "shadow-[0px_1px_3px_1px_rgba(0,0,0,0.15),0px_1px_2px_0px_rgba(0,0,0,0.3)]";
 
 export interface WorkspaceNavigationBarProps {
   readonly rail: boolean;
@@ -175,13 +176,15 @@ function TabIcon(props: {
 }
 
 function FloatingTabs(props: WorkspaceNavigationBarProps) {
+  const window = useWindowDimensions();
   return (
     <View style={{ flex: 1, padding: 8 }}>
       <View
         accessibilityRole="tablist"
-        className={SHADOW}
         style={{
           flex: 1,
+          // The bar stands at the lower edge of the window.
+          boxShadow: elevationShadow(6, window.height - props.safeAreaBottom - 40, window),
           flexDirection: "row",
           borderRadius: 999,
           backgroundColor: props.containerColor,
@@ -225,6 +228,7 @@ const fraction = (progress: number) => clamp(progress, 0, 1);
 
 /** One surface that widens in place over the list, from its icons to icons with labels. */
 function Rail(props: WorkspaceNavigationBarProps) {
+  const window = useWindowDimensions();
   const [expanded, setExpanded] = useState(false);
   const [overlay, setOverlay] = useState(false);
   const progress = useSharedValue(0);
@@ -303,9 +307,11 @@ function Rail(props: WorkspaceNavigationBarProps) {
         </Animated.View>
       ) : null}
       <Animated.View
-        className={overlay ? SHADOW : undefined}
         style={[
           {
+            ...(overlay && {
+              boxShadow: elevationShadow(RAIL_ELEVATION, window.height / 2, window),
+            }),
             height: "100%",
             paddingTop: props.safeAreaTop,
             paddingBottom: props.safeAreaBottom + 12,
@@ -334,8 +340,8 @@ function Rail(props: WorkspaceNavigationBarProps) {
               toggle(false);
               props.onNewThread();
             }}
-            className={LOW_SHADOW}
             style={{
+              boxShadow: elevationShadow(3, props.safeAreaTop + props.headerHeight + 36, window),
               borderRadius: 16,
               backgroundColor: props.actionColor,
               opacity: props.newEnabled ? 1 : 0.4,
