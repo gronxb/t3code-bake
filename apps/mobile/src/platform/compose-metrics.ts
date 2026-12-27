@@ -20,18 +20,17 @@ export function interactiveMargin(style: ViewStyle): ViewStyle | undefined {
 export const dialogWidth = (window: { readonly width: number; readonly height: number }): number =>
   Math.min(window.width, Math.min(window.width, window.height) >= 600 ? 560 : 320);
 
-/** The place on a menu's width that it grows from: near the middle of what it shares with its control. */
+/** The part of a menu's width that it grows from: the middle of what it shares with its control. */
 export function menuOrigin(
   anchor: { readonly x: number; readonly width: number },
   left: number,
   width: number,
-): "left" | "center" | "right" {
+): number {
   const right = left + width;
-  if (left >= anchor.x + anchor.width) return "left";
-  if (right <= anchor.x) return "right";
+  if (left >= anchor.x + anchor.width) return 0;
+  if (right <= anchor.x) return 1;
   const middle = (Math.max(anchor.x, left) + Math.min(anchor.x + anchor.width, right)) / 2;
-  const part = (middle - left) / width;
-  return part < 0.25 ? "left" : part > 0.75 ? "right" : "center";
+  return (middle - left) / width;
 }
 
 const TRACK_CORNER = 8;

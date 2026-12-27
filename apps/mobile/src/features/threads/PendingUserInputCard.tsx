@@ -78,7 +78,6 @@ export interface PendingUserInputCardProps {
   readonly onDismiss: () => Promise<unknown>;
 }
 
-// Engine gap (#1170): a style object refuses `direction`, a class takes it.
 function proseDirectionClass(text: string, setDirection: TextDirection | undefined) {
   const direction = textDirection(text);
   return cn(

@@ -601,12 +601,6 @@ export const DropdownMenu = Object.assign(
 
 const MENU_SCALE = springTiming(1400, 0.9);
 const MENU_FADE = springTiming(3800, 1);
-// Engine gap (#1170): a style object refuses `transformOrigin`, a class takes it, so the menu grows
-// from the nearest of these places and not from the exact middle of its control.
-const MENU_ORIGIN = {
-  top: { left: "origin-top-left", center: "origin-top", right: "origin-top-right" },
-  bottom: { left: "origin-bottom-left", center: "origin-bottom", right: "origin-bottom-right" },
-} as const;
 
 function MenuSurface(props: {
   readonly anchor: Anchor;
@@ -646,12 +640,13 @@ function MenuSurface(props: {
   return (
     <Animated.View
       accessibilityRole="menu"
-      className={`${SHADOW} ${MENU_ORIGIN["top" in vertical ? "top" : "bottom"][origin]}`}
+      className={SHADOW}
       style={[
         {
           position: "absolute",
           left,
           ...vertical,
+          transformOrigin: `${origin * 100}% ${"top" in vertical ? 0 : 100}%`,
           minWidth: 112,
           borderRadius: 4,
           overflow: "hidden",
