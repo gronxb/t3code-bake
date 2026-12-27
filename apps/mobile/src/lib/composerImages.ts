@@ -15,8 +15,7 @@ import {
 } from "@t3tools/contracts/chatAttachment";
 import type { AttachmentUploadStatus } from "@t3tools/client-runtime/state/attachment-uploads";
 import * as Schema from "effect/Schema";
-import type { ImagePickerResult } from "../platform/absent/pickers";
-import type { DocumentPickerResult } from "../platform/absent/pickers";
+import type { DocumentPickerResult, ImagePickerResult } from "../platform/pickers";
 import { getMessages, msg } from "gt-react";
 import { estimateBase64ByteSize } from "./base64";
 import {
@@ -362,7 +361,7 @@ export async function pickComposerFiles(input: {
     };
   }
 
-  const { getDocumentAsync } = await import("../platform/absent/pickers");
+  const { getDocumentAsync } = await import("../platform/pickers");
   const endHandoff = beginForegroundHandoff();
   let result: DocumentPickerResult;
   try {
@@ -456,7 +455,7 @@ export async function pickComposerFiles(input: {
 
 async function loadImagePicker() {
   try {
-    return await import("../platform/absent/pickers");
+    return await import("../platform/pickers");
   } catch (error) {
     throw new Error((await getMessages())(msg("The photo library is unavailable right now.")), {
       cause: error,

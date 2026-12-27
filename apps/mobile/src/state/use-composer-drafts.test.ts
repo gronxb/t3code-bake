@@ -137,7 +137,7 @@ const composerAttachmentCleanupMocks = vi.hoisted(() => ({
 }));
 
 const pickMedia = vi.hoisted(() => vi.fn());
-vi.mock("../platform/absent/pickers", () => ({ launchImageLibraryAsync: pickMedia }));
+vi.mock("../platform/pickers", () => ({ launchImageLibraryAsync: pickMedia }));
 
 const incomingShareStorageMocks = vi.hoisted(() => ({
   load: vi.fn<typeof import("../features/sharing/incoming-share-storage").loadIncomingShareDrafts>(

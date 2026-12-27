@@ -242,7 +242,11 @@ export class File extends Entry {
     own(target.uri);
     index.set(target.uri, this.size ?? 0);
     return enqueue(async () => {
-      await FileSystem.copy(this.uri, target.uri);
+      // Another app's file, or one that a person chose in a browser, has no place to copy from.
+      if (/^(content|blob):/i.test(this.uri)) {
+        const staged = await FileSystem.toTempFile(this.uri);
+        await FileSystem.move(staged.uri, target.uri);
+      } else await FileSystem.copy(this.uri, target.uri);
       await target.refresh();
     });
   }

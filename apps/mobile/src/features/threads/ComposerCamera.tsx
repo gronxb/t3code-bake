@@ -2,7 +2,7 @@ import { useIsFocused, useRoute } from "@react-navigation/core";
 import { fitImageAttachmentSize } from "@t3tools/client-runtime/image-attachment-size";
 import { Camera, CameraView, type CameraType } from "../../platform/absent/camera";
 import type { ImageManipulatorContext, ImageRef } from "../../platform/absent/pickers";
-import type { ImagePickerResult } from "../../platform/absent/pickers";
+import type { ImagePickerResult } from "../../platform/pickers";
 import { useGT } from "gt-react";
 import { use, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { AppState, Dimensions, Linking, StyleSheet } from "@bake-native/react";

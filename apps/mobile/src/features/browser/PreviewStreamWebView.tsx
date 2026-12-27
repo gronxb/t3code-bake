@@ -77,7 +77,7 @@ async function sendFilesToPage(chooser: PreviewStreamFileChooser, pick: boolean)
   const body = new FormData();
   const stagedUris: string[] = [];
   if (pick) {
-    const { getDocumentAsync } = await import("../../platform/absent/pickers");
+    const { getDocumentAsync } = await import("../../platform/pickers");
     const endHandoff = beginForegroundHandoff();
     let result: Awaited<ReturnType<typeof getDocumentAsync>>;
     try {

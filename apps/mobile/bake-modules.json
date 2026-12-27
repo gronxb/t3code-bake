@@ -2,6 +2,22 @@
   "$comment": "Written by bake add / bake module upgrade: the registry version and file hashes each module in native/ came from. Commit it.",
   "format": 1,
   "modules": {
+    "activity-result": {
+      "registry": "bakenative",
+      "module": "ActivityResult",
+      "version": "1.1.3",
+      "sha256": "5dd9758d7360ba8280e5de056a7e85c4a675364175337b3e9203309bb500aa39",
+      "files": {
+        "ActivityResult.ios.swift": "3351d85343ff82b5c4d1f7dedb81a985cab8417e9e6163db88d1e1e015efd9d7",
+        "ActivityResult.kt": "1354a6ee3cddebe4bd93b1ed15904139937ab44538aa31154709bb67e2df257f",
+        "ActivityResult.mac.swift": "6715c4f91b0a90d685d338dd9a735dd5572e123bf8800cf44ed332f9484319f7",
+        "ActivityResult.native.ts": "d9212a904a76efa26022363eef4148a5d24ca8ab357804d5c8433ffa35bef223",
+        "ActivityResult.web.ts": "cf8030b2376dc7894648e80e6f7be09c2781de7614404757a83e793d7fcc68ab",
+        "ActivityResultTest.kt": "6c539a32e8c3950f2d9c773c114b90e92958a323e50f01954dae9a3c98ee9445",
+        "ActivityResultTests.swift": "805fa177db522268a4c19dfa4ac41eb03858db2195a7e02d40fdcaaca8250419",
+        "activity_result.rs": "f06ee7f107475fedc3546b865f04569db9f5542ae1c83f79e3a955082f7786e8"
+      }
+    },
     "app-info": {
       "registry": "bakenative",
       "module": "AppInfo",

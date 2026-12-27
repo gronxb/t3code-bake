@@ -13,6 +13,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 /// The whole app: a UIViewController hosting BakeNative's direct `BakeNativeRootView` for React (src/App.tsx).
 final class RootViewController: UIViewController {
   private let rootView = BakeNativeRootView()
+  private lazy var pickers = SystemPickers(root: self)
 
   override func loadView() {
     rootView.isAppRoot = true
@@ -23,9 +24,10 @@ final class RootViewController: UIViewController {
     super.viewDidLoad()
     rootView.installScreenStack(in: self)
     registerBakeViews()
-    for module in bakeRegistryModules() {
+    for module in bakeRegistryModules() where !(module is ActivityResultModule) {
       rootView.registerModule(module)
     }
+    rootView.registerModule(ActivityResultModule(handlers: pickers.handlers))
     #if DEBUG
     if let path = ProcessInfo.processInfo.environment["BAKE_BUNDLE"], !path.isEmpty {
       #if targetEnvironment(simulator)

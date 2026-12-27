@@ -1,33 +1,7 @@
-// Choosing photos and files, and changing a picture, are not in this version.
-import { absent, DENIED, NotInThisVersionError } from "./errors";
+// Changing a picture (turn, crop, make smaller, another format) is not in this version.
+import type { ImagePickerResult } from "../pickers";
+import { DENIED, NotInThisVersionError } from "./errors";
 
-interface PickedImage {
-  readonly uri: string;
-  readonly width: number;
-  readonly height: number;
-  readonly type?: string;
-  readonly fileName?: string | null;
-  readonly fileSize?: number;
-  readonly mimeType?: string;
-  readonly duration?: number | null;
-  readonly base64?: string | null;
-  readonly assetId?: string | null;
-}
-export type ImagePickerResult =
-  | { readonly canceled: true; readonly assets: null }
-  | { readonly canceled: false; readonly assets: Array<PickedImage> };
-export type DocumentPickerResult =
-  | { readonly canceled: true; readonly assets: null }
-  | {
-      readonly canceled: false;
-      readonly assets: Array<{ uri: string; name: string; size?: number; mimeType?: string }>;
-    };
-export const launchImageLibraryAsync: (options?: object) => Promise<ImagePickerResult> =
-  absent("Choosing a photo");
-export const launchCameraAsync: (options?: object) => Promise<ImagePickerResult> =
-  absent("The camera");
-export const getDocumentAsync: (options?: object) => Promise<DocumentPickerResult> =
-  absent("Choosing a file");
 export const getPendingResultAsync = async (): Promise<ImagePickerResult | null> => null;
 export const requestMediaLibraryPermissionsAsync = async (_write?: boolean) => DENIED;
 export const UIImagePickerPreferredAssetRepresentationMode = { Current: "current" } as const;

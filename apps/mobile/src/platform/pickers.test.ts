@@ -1,0 +1,123 @@
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+
+import { APP_ID } from "./app-id";
+
+// The host: files by their address, and what the person chooses next.
+const host = vi.hoisted(() => ({
+  files: new Map<string, string>(),
+  folders: new Set<string>(),
+  chosen: { canceled: false, assets: [] as Array<Record<string, unknown>> },
+  asked: [] as Array<unknown>,
+}));
+const CACHE = `file:///cache/${APP_ID}`;
+
+// Not used by the pickers, but loading it asks the host for the module.
+vi.mock("../../native/crypto/Crypto.native", () => ({ Crypto: {} }));
+vi.mock("../../native/activity-result/ActivityResult.native", () => {
+  const pick = async (options: unknown) => {
+    host.asked.push(options);
+    return host.chosen;
+  };
+  return { ActivityResult: { pickMedia: pick, pickDocument: pick } };
+});
+vi.mock("../../native/file-system/FileSystem.native", () => {
+  const move = async (from: string, to: string) => {
+    if (!from.startsWith("file:")) throw new Error(`no place on the disk: ${from}`);
+    if (!host.files.has(from)) throw new Error(`not there: ${from}`);
+    host.files.set(to, host.files.get(from)!);
+  };
+  return {
+    FileSystem: {
+      documentDirectory: "file:///documents/",
+      cacheDirectory: "file:///cache/",
+      readDirectory: async () => [],
+      makeDirectory: async (uri: string) => void host.folders.add(uri),
+      getInfo: async (uri: string) => ({
+        exists: host.files.has(uri),
+        isDirectory: false,
+        size: host.files.get(uri)?.length,
+      }),
+      copy: move,
+      move: async (from: string, to: string) => {
+        await move(from, to);
+        host.files.delete(from);
+      },
+      toTempFile: async (uri: string) => {
+        host.files.set("file:///tmp/handoff", host.files.get(uri)!);
+        return { uri: "file:///tmp/handoff" };
+      },
+      delete: async (uri: string) => {
+        for (const file of [...host.files.keys()])
+          if (file === uri || file.startsWith(`${uri}/`)) host.files.delete(file);
+      },
+    },
+  };
+});
+
+import { isDocumentPickerCacheFile } from "../lib/composerAttachmentFiles";
+import { getDocumentAsync, launchImageLibraryAsync } from "./pickers";
+
+beforeEach(() => {
+  host.files.clear();
+  host.asked.length = 0;
+  host.chosen = { canceled: false, assets: [] };
+});
+const inCache = () => [...host.files.keys()].filter((uri) => uri.startsWith(CACHE));
+
+it("gives photos of another app as files of its own, with the size on the disk", async () => {
+  host.files.set("content://media/picker/0/1?a=b", "12345");
+  host.chosen.assets = [
+    { uri: "content://media/picker/0/1?a=b", name: "1000 (1).png", mimeType: "image/png", size: 1 },
+  ];
+  const result = await launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsMultipleSelection: true,
+    selectionLimit: 3,
+  });
+  expect(host.asked).toEqual([{ kind: "images", multiple: true, selectionLimit: 3 }]);
+  const [asset] = result.assets!;
+  expect(asset).toMatchObject({
+    type: "image",
+    mimeType: "image/png",
+    fileName: "1000 (1).png",
+    fileSize: 5,
+  });
+  expect(asset!.uri).toMatch(/\/ImagePicker\/[\da-f-]{36}\.png$/);
+  expect(inCache()).toEqual([asset!.uri]);
+  expect(host.files.has("file:///tmp/handoff")).toBe(false);
+
+  // The next choice removes the copies of this one, also when nothing is chosen.
+  host.chosen = { canceled: true, assets: [] };
+  expect(await launchImageLibraryAsync({ mediaTypes: ["images", "videos"] })).toEqual({
+    canceled: true,
+    assets: null,
+  });
+  expect(host.asked[1]).toMatchObject({ kind: "all" });
+  expect(inCache()).toEqual([]);
+});
+
+it("copies a chosen file, leaves the person's own, and names the copy so that the app removes it", async () => {
+  const own = "file:///C:/Users/me/Report%20%233.tar.gz";
+  host.files.set(own, "abc");
+  host.files.set("file:///C:/Users/me/LICENSE", "x");
+  host.chosen.assets = [
+    { uri: own, name: "Report #3.tar.gz" },
+    { uri: "file:///C:/Users/me/LICENSE", name: "LICENSE" },
+  ];
+  const { assets } = await getDocumentAsync({ multiple: true, copyToCacheDirectory: true });
+  expect(assets!.map(({ name, size }) => [name, size])).toEqual([
+    ["Report #3.tar.gz", 3],
+    ["LICENSE", 1],
+  ]);
+  for (const { uri } of assets!) expect(isDocumentPickerCacheFile(uri, CACHE)).toBe(true);
+  expect(host.files.has(own)).toBe(true);
+});
+
+it("says no more than that nothing was chosen", async () => {
+  host.chosen.canceled = true;
+  expect(await getDocumentAsync({ copyToCacheDirectory: true })).toEqual({
+    canceled: true,
+    assets: null,
+  });
+  expect(host.files.size).toBe(0);
+});

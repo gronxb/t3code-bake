@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
+import bakenative.app.activityresult.ActivityResultModule
 import com.bakenative.BakeNativeScreen
 import com.bakenative.BakeNativeRootView
 import com.bakenative.generated.bakeRegistryModules
@@ -71,6 +72,14 @@ class MainActivity : FragmentActivity() {
             intent.removeExtra("bake_dev_server")
         }
         return dir
+    }
+
+    // The photo and file pickers answer here.
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        ActivityResultModule.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {
