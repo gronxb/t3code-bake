@@ -92,6 +92,13 @@ export function HighlightedCodeBlock(props: {
       }) ?? code}
     </Text>
   );
+  const insets = props.asLibrary
+    ? libraryCodePadding(codeStyle)
+    : {
+        paddingHorizontal: codeStyle.padding,
+        paddingTop: codeStyle.padding,
+        paddingBottom: codeStyle.padding,
+      };
   // Inside the scroller: on iOS an ancestor JS responder disables a ScrollView's panning.
   const content = (
     <Menu
@@ -105,7 +112,11 @@ export function HighlightedCodeBlock(props: {
       }}
     >
       <Pressable
-        style={props.asLibrary ? libraryCodePadding(codeStyle) : { padding: codeStyle.padding }}
+        style={{
+          paddingHorizontal: insets.paddingHorizontal,
+          paddingTop: insets.paddingTop,
+          paddingBottom: insets.paddingBottom,
+        }}
       >
         {text}
       </Pressable>
