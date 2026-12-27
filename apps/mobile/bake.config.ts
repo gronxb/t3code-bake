@@ -18,7 +18,7 @@ export default defineConfig({
   renderer: "react",
   prefetch: false,
   app: {
-    name: "T3 Code by Bake Native",
+    name: "B3Code",
     appId: "dev.bakenative.threaddesk",
     icon: "./assets/brand/icon.png",
     splash: {

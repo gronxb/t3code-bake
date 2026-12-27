@@ -43,7 +43,7 @@ android {
 
     defaultConfig {
         applicationId = appBranding.getProperty("appId", "dev.bakenative.threaddesk")
-        manifestPlaceholders["bakeNativeName"] = appBranding.getProperty("name", "T3 Code by Bake Native")
+        manifestPlaceholders["bakeNativeName"] = appBranding.getProperty("name", "B3Code")
         manifestPlaceholders["bakeNativeIcon"] = appBranding.getProperty("icon", "@android:mipmap/sym_def_app_icon")
         manifestPlaceholders["bakeNativeTheme"] = appBranding.getProperty("theme", "@style/Theme.App")
         minSdk = bakeMinSdk

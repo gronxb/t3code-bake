@@ -4,5 +4,5 @@ import { defineConfig } from "bake-native";
 export default defineConfig({
   renderer: "react",
   targets: ["android"],
-  app: { name: "T3 Code by Bake Native", appId: "dev.bakenative.threaddesk" },
+  app: { name: "B3Code", appId: "dev.bakenative.threaddesk" },
 });

@@ -1,4 +1,3 @@
-import { APP_NAME } from "../lib/mobileBranding";
 import type { ColorValue } from "../platform/react-native-gaps";
 import { useResolveClassNames } from "../platform/uniwind";
 
@@ -11,7 +10,7 @@ export function T3Wordmark(props: {
   const aspectRatio = 94.3941 / 56.96;
   return (
     <svg
-      aria-label={APP_NAME}
+      aria-label="T3"
       height={props.height}
       width={props.height * aspectRatio}
       viewBox="15.5309 37 94.3941 56.96"

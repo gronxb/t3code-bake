@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **T3 Code by Bake Native is an unofficial app made from the source code of T3 Code.** It is not affiliated with or endorsed by T3 Tools, Inc. This repository moves the mobile app of T3 Code to [BakeNative](https://github.com/gronxb/bake-native). Everything below is the original README of T3 Code, and its links lead to the original product.
+> **B3Code is an unofficial app made from the source code of T3 Code.** It is not affiliated with or endorsed by T3 Tools, Inc. This repository moves the mobile app of T3 Code to [BakeNative](https://github.com/gronxb/bake-native). Everything below is the original README of T3 Code, and its links lead to the original product.
 
 <p align="center">
   <a href="https://t3.codes">

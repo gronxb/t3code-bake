@@ -6,9 +6,9 @@ import { Platform } from "../platform/host-platform";
 import { View } from "../platform/views";
 
 import { AppText as Text } from "./ui/AppText";
-import { T3Wordmark } from "./T3Wordmark";
+import { B3Wordmark } from "./B3Wordmark";
 import { IPAD_HOME_TITLE_OFFSET } from "../lib/layoutMetrics";
-import { APP_MAKER, APP_NAME, resolveMobileStageLabel } from "../lib/mobileBranding";
+import { APP_NAME, resolveMobileStageLabel } from "../lib/mobileBranding";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 
 const BRAND_MAX_FONT_SCALE = 1.4;
@@ -54,7 +54,7 @@ export function CompactBrandTitle(
         props.fit && { flexShrink: 0 },
       ]}
     >
-      <T3Wordmark colorClassName="accent-icon" height={Math.round(15 * scale)} />
+      <B3Wordmark colorClassName="accent-icon" height={Math.round(15 * scale)} />
       {/* A logo beside a fixed-size wordmark: it may grow with Dynamic Type, not crowd the bar. */}
       <Text
         allowFontScaling={props.allowFontScaling}
@@ -63,15 +63,6 @@ export function CompactBrandTitle(
         style={{ fontSize: 21 * scale, letterSpacing: -0.5 * scale }}
       >
         {WORDMARK_SUFFIX}
-      </Text>
-      <Text
-        allowFontScaling={props.allowFontScaling}
-        maxFontSizeMultiplier={BRAND_MAX_FONT_SCALE}
-        numberOfLines={1}
-        className="font-t3-medium text-foreground-muted"
-        style={{ fontSize: 10 * scale, marginTop: 6 * scale }}
-      >
-        {APP_MAKER}
       </Text>
       {showStage ? (
         <View
