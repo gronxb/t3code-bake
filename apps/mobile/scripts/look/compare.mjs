@@ -53,13 +53,16 @@ async function step(name, run) {
     if (part === 'first' || (steps === 5 && failed.length === 5)) { console.log(`${which}: ended after ${steps} step(s)`); process.exit(7); }
   }
 }
-const cut = (s) => new RegExp('^' + s);
+// The row "Chat" of the settings, not the tab "Chats".
+const cut = (s) => new RegExp(`^${s}(?!s)`);
 async function screens(all) {
   await step('threads', async () => { await list(); await shot('threads'); });
   await step('row-menu', async () => { await list(); await hold(/Cache the product/); await shot('row-menu'); });
   await step('search', async () => { await list(); await tap(/^Search/); await shot('search'); });
   await step('thread', async () => { await list(); await tap(/Cache the product/); await until(/Ask anything|Message|Follow up/); await shot('thread'); });
-  await step('composer', async () => { await tap(/Ask anything|Message|Follow up/); await shot('composer'); sh("input text 'one%stwo'"); sh('input keyevent 66'); sh("input text 'three'"); await shot('composer-two-lines'); });
+  await step('composer', async () => { await tap(/Ask anything|Message|Follow up/); await shot('composer'); sh("input text 'one%stwo'"); sh('input keyevent 66'); sh("input text 'three'"); await shot('composer-two-lines');
+    // Both apps keep what is written, and the next look finds the field by its empty text.
+    sh(`input keyevent ${'67 '.repeat(16)}`); await until(/Ask anything|Message|Follow up/, 5000); await sleep(1500); });
   await step('thread-menu', async () => { await list(); await tap(/Cache the product/); await tap(/^(Git controls|More)/); await shot('thread-menu'); });
   await step('usage', async () => { await list(); await tap(/^Usage/); await sleep(1500); await shot('usage'); });
   await step('review', async () => { if (!find(/^Review changes/)) { await list(); await tap(/Cache the product/); await tap(/^(Git controls|More)/); } await tap(/^Review changes/); await sleep(2500); await shot('review'); });
