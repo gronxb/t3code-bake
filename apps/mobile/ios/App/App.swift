@@ -15,6 +15,8 @@ final class RootViewController: UIViewController {
   private let rootView = BakeNativeRootView()
   private lazy var pickers = SystemPickers(root: self)
 
+  override var preferredStatusBarStyle: UIStatusBarStyle { rootView.preferredStatusBarStyle }
+
   override func loadView() {
     rootView.isAppRoot = true
     view = rootView
@@ -23,6 +25,7 @@ final class RootViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     rootView.installScreenStack(in: self)
+    rootView.onPreferredChromeStyleChanged = { [weak self] in self?.setNeedsStatusBarAppearanceUpdate() }
     registerBakeViews()
     for module in bakeRegistryModules() where !(module is ActivityResultModule) {
       rootView.registerModule(module)
@@ -51,6 +54,11 @@ final class RootViewController: UIViewController {
   }
 }
 
+/// The text of the status bar follows the page on top.
+final class NavigationController: UINavigationController {
+  override var childForStatusBarStyle: UIViewController? { topViewController }
+}
+
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
 
@@ -73,7 +81,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     #else
     let window = UIWindow(windowScene: scene)
     #endif
-    let nav = UINavigationController(rootViewController: RootViewController())
+    let nav = NavigationController(rootViewController: RootViewController())
     // Hide the empty navigation bar by default so headerless screens do not get a 44pt phantom top
     // inset; screens that mount `<Header>` reveal the bar via `BakeNativeRootView` / `BakeScreenStack`.
     nav.isNavigationBarHidden = true

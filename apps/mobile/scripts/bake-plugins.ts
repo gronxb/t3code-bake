@@ -57,27 +57,17 @@ export const materialFiles = {
 };
 
 /**
- * Two packages have a file for browsers, which a native bundle resolves too and which needs the DOM.
- * This gives native targets the file that upstream's bundler takes. Engine gap (#1170).
- * - The Markdown parser reads `&amp;` with a package that asks the DOM for it; its other file has
- *   the characters as a table.
- * - gt-react writes the language to `<html lang>`.
+ * gt-react's file for browsers writes the language to `<html lang>` and to cookies. A native bundle
+ * takes the package's plain file, whose provider does not load translations: `src/platform/gt-react.ts`
+ * adds one that does.
  */
-export const filesWithoutDom = {
-  name: "app-files-without-dom",
+export const nativeGtReact = {
+  name: "app-native-gt-react",
   enforce: "pre" as const,
-  load(this: unknown, id: string) {
-    const file = id.split("?")[0]!;
-    if (/[\\/]decode-named-character-reference[\\/]index\.dom\.js$/.test(file)) {
-      return `export * from ${JSON.stringify(file.replace("index.dom.js", "index.js"))};`;
-    }
-    if (!/[\\/]gt-react[\\/]dist[\\/]index\.client\.mjs$/.test(file) || targetOf(this) === "web") {
-      return undefined;
-    }
-    return [
-      `export * from ${JSON.stringify(file.replace("index.client.mjs", "index.server.mjs"))};`,
-      `export { GTProvider, getLocale, initializeGT, onLocaleChange, setLocale } from ${JSON.stringify(`${app}/src/platform/gt-react.ts`)};`,
-    ].join("\n");
+  resolveId(this: unknown, source: string, importer?: string) {
+    const own = `${app}/src/platform/gt-react.ts`;
+    if (source !== "gt-react" || targetOf(this) === "web") return undefined;
+    return importer?.replaceAll("\\", "/").endsWith("/src/platform/gt-react.ts") ? undefined : own;
   },
 };
 
