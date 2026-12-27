@@ -3,8 +3,8 @@ import { APP_ID } from "./app-id";
 import {
   addDirectory,
   childrenOf,
+  fileUri,
   isInside,
-  joinUri,
   moveInIndex,
   nameOfUri,
   parentUri,
@@ -51,7 +51,7 @@ async function readTree(directory: string, depth = 1): Promise<void> {
   const names = await FileSystem.readDirectory(directory);
   await Promise.all(
     names.map(async (name) => {
-      const uri = joinUri(directory, encodeURIComponent(name));
+      const uri = fileUri(directory, encodeURIComponent(name));
       const info = await FileSystem.getInfo(uri);
       if (!info.isDirectory) {
         if (info.exists) index.set(uri, info.size ?? 0);
@@ -82,13 +82,14 @@ export function loadFileIndex(): Promise<void> {
 
 type Part = string | File | Directory;
 const uriOf = ([base, ...parts]: ReadonlyArray<Part>) =>
-  joinUri(
+  fileUri(
     typeof base === "string" ? base : base!.uri,
-    ...parts.map((part) =>
-      // A name is written as an address, as Expo does; one that already is, stays.
-      typeof part === "string" ? encodeURI(part).replace(/%25([\da-f]{2})/gi, "%$1") : part.uri,
-    ),
+    ...parts.map((part) => (typeof part === "string" ? part : part.uri)),
   );
+
+/** A file, or the place in a directory where one with this name goes. The name is no address: `a%20b` stays. */
+const placeIn = (to: File | Directory, name: string) =>
+  to instanceof Directory ? new File(to, encodeURIComponent(name)) : to;
 
 /** For every call that changes something on the disk. */
 function own(uri: string): string {
@@ -237,7 +238,7 @@ export class File extends Entry {
   }
   /** Notes the copy at once; the promise tells when it is on the disk. */
   copySync(to: File | Directory, _options?: MoveOptions): Promise<void> {
-    const target = to instanceof Directory ? new File(to, this.name) : to;
+    const target = placeIn(to, this.name);
     own(target.uri);
     index.set(target.uri, this.size ?? 0);
     return enqueue(async () => {
@@ -250,7 +251,7 @@ export class File extends Entry {
   }
   /** Notes the move at once; the promise tells when it is on the disk. */
   moveSync(to: File | Directory, options: MoveOptions = {}): Promise<void> {
-    const target = to instanceof Directory ? new File(to, this.name) : to;
+    const target = placeIn(to, this.name);
     own(target.uri);
     own(this.uri);
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
@@ -280,7 +281,7 @@ export class File extends Entry {
     to: File | Directory,
     options: { readonly signal?: AbortSignal; readonly idempotent?: boolean } = {},
   ): Promise<File> {
-    const target = to instanceof Directory ? new File(to, nameOfUri(new URL(url).pathname)) : to;
+    const target = placeIn(to, nameOfUri(new URL(url).pathname));
     own(target.uri);
     options.signal?.throwIfAborted();
     await enqueue(async () => {

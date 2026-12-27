@@ -172,3 +172,48 @@ it("asks the host for nothing until the first call needs a file, and only once",
   await files();
   expect(host.touched.length).toBe(asked);
 });
+
+// Names that a person gives a file. `?` cannot stand in a name on Windows, where this test also runs.
+const NAMES = [
+  "icon@2x.png",
+  "Report #3, v2+final.pdf",
+  "50% off & more.txt",
+  "a=b;c$.md",
+  "한글 [1].png",
+];
+
+it.each(NAMES)("knows %s again after a new start, under one address", async (name) => {
+  const first = await (await import("./files")).files();
+  const file = new first.File(first.Paths.document, name);
+  await file.write("text");
+  expect(file.uri).not.toMatch(/[#?]/);
+  expect(NodeFs.readdirSync(NodePath.join(root, "Documents", APP_ID))).toEqual([name]);
+
+  vi.resetModules();
+  const { Directory, File, Paths } = await (await import("./files")).files();
+  // By its name, by the address that was saved, and by an address as an earlier version of the app saved it.
+  for (const again of [
+    new File(Paths.document, name),
+    new File(file.uri),
+    new File(`${Paths.document.uri}/${encodeURI(name)}`),
+  ]) {
+    expect(again.uri).toBe(file.uri);
+    expect(again.size).toBe(4);
+    expect(await again.text()).toBe("text");
+  }
+  expect(new Directory(Paths.document).list().map((entry) => entry.uri)).toEqual([file.uri]);
+});
+
+it("keeps a name that looks like a part of an address when a file is copied", async () => {
+  write("text", "Documents", APP_ID, "a%20b.txt");
+  const { Directory, File, Paths } = await (await import("./files")).files();
+  const [found] = new Directory(Paths.document).list();
+  await (found as InstanceType<typeof File>).copy(Paths.cache);
+  expect(NodeFs.readdirSync(NodePath.join(root, "Caches", APP_ID))).toEqual(["a%20b.txt"]);
+});
+
+it("leaves the address of another app's content as it is", async () => {
+  const { File } = await (await import("./files")).files();
+  const address = "content://media/external/file/12?name=a%2Bb&x=1#p";
+  expect(new File(address).uri).toBe(address);
+});

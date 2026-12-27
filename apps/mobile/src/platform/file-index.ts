@@ -17,6 +17,28 @@ export function joinUri(folder: string, ...parts: ReadonlyArray<string>): string
   return `${scheme}/${kept.join("/")}`;
 }
 
+/**
+ * The one spelling of a part of an address, so a file has one address however it was written: `a@b`, `a%40b`
+ * and the host's own are the same file. `#` and `?` would end the path, so they are always encoded.
+ */
+function spell(part: string): string {
+  // The drive of a Windows path.
+  if (/^[a-z]:$/i.test(part)) return part;
+  try {
+    return encodeURIComponent(decodeURIComponent(part));
+  } catch {
+    // A plain name with a `%` in it.
+    return encodeURIComponent(part);
+  }
+}
+
+/** The address of a file from an address, or a folder's, and names below it. Another app's (`content:`) stays. */
+export function fileUri(base: string, ...names: ReadonlyArray<string>): string {
+  if (!/^file:/i.test(base)) return names.length === 0 ? base : joinUri(base, ...names);
+  const [root, path] = ["file://", joinUri(base, ...names).slice("file://".length)];
+  return root + path.split("/").map(spell).join("/");
+}
+
 export const parentUri = (uri: string) => uri.slice(0, uri.lastIndexOf("/"));
 
 export const nameOfUri = (uri: string) => {
