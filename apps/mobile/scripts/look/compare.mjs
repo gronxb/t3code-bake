@@ -44,7 +44,10 @@ async function list() { await open(); for (let i = 0; i < 5; i++) { if (find(/Ca
 // A row of a long page: look, scroll on, look again. Never at the lowest edge, where the bar covers it.
 async function row(re) { for (let i = 0; i < 6 && !find(re); i++) { const [, w, h] = /(\d+)x(\d+)/.exec(sh('wm size').trim().split('\n').at(-1)).map(Number); sh(`input swipe ${w >> 1} ${Math.round(h * 0.65)} ${w >> 1} ${Math.round(h * 0.35)} 500`); await sleep(1000); } await tap(re, 4000); }
 const failed = []; let steps = 0;
+// ONLY=threads,review looks at these steps alone, in every mode. The first part always runs whole.
+const only = part === 'first' ? undefined : process.env.ONLY?.split(',');
 async function step(name, run) {
+  if (only && !only.includes(name)) return;
   steps++;
   try { console.log(`${which} ${mode} ${name}`); await run(); }
   catch (e) {
