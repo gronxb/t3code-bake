@@ -92,6 +92,7 @@ for (const d of fs.readdirSync(packs)) {
 JS
 node "$ROOT/swap.mjs" node_modules/.pnpm "$ROOT/packs/x"
 cd apps/mobile
+quiet highlights env ANDROID_NDK_HOME="$ANDROID_NDK_ROOT" node scripts/build-highlights.mts android
 quiet bundle node node_modules/bake-native/dist/bake.js build --target android
 cd android
 quiet gradle-app ./gradlew --no-daemon --console=plain -Pandroid.builder.sdkDownload=false "-Pbakenative.maven=$ROOT/maven" -Pbakenative.abis=arm64-v8a :app:assembleDebug
