@@ -185,12 +185,14 @@ export function Text(props: {
   readonly color?: Color;
   readonly maxLines?: number;
   readonly overflow?: "ellipsis";
-  readonly style?: TextStyle & { readonly typography?: string };
+  readonly style?: TextStyle;
+  /** A role of Material 3, whose letter spacing the text takes. */
+  readonly typography?: string;
   readonly modifiers?: readonly Modifier[];
 }) {
   const inherited = use(ContentColor);
   const { style: layout, scroll, testID } = applyModifiers(props.modifiers);
-  const { typography, ...style } = props.style ?? {};
+  const { typography, style = {} } = props;
   const letterSpacing = typography === undefined ? undefined : TRACKING[typography];
   const color = props.color ?? inherited;
   const text = (

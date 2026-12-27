@@ -62,7 +62,7 @@ export function MenuPopupItems(
             <MenuIcon name="arrow.left" />
           </DropdownMenuItem.LeadingIcon>
           <DropdownMenuItem.Text>
-            <Text color={foreground} style={{ typography: "bodyLarge", ...body }}>
+            <Text color={foreground} typography="bodyLarge" style={body}>
               {props.parent.title}
             </Text>
           </DropdownMenuItem.Text>
@@ -70,7 +70,8 @@ export function MenuPopupItems(
       ) : props.title ? (
         <Text
           color={muted}
-          style={{ typography: "bodySmall", ...caption }}
+          typography="bodySmall"
+          style={caption}
           modifiers={[padding(16 * scale, 8 * scale, 16 * scale, 8 * scale)]}
         >
           {props.title}
@@ -96,7 +97,8 @@ export function MenuPopupItems(
           <DropdownMenuItem.Text>
             <Column>
               <Text
-                style={{ typography: "bodyLarge", ...body }}
+                typography="bodyLarge"
+                style={body}
                 maxLines={action.title.includes("…") ? 1 : undefined}
                 overflow={action.title.includes("…") ? "ellipsis" : undefined}
                 color={
@@ -110,7 +112,7 @@ export function MenuPopupItems(
                 {action.title}
               </Text>
               {action.subtitle ? (
-                <Text color={muted} style={{ typography: "bodySmall", ...caption }}>
+                <Text color={muted} typography="bodySmall" style={caption}>
                   {action.subtitle}
                 </Text>
               ) : null}
