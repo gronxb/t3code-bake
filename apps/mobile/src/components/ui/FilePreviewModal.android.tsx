@@ -5,7 +5,7 @@ import * as Dialog from "./Dialog";
 import { createContext, useContext, useEffect, useEffectEvent } from "react";
 import { Modal } from "../../platform/modal";
 import { View } from "../../platform/views";
-import ImageViewing from "../../platform/absent/image-viewing";
+import ImageViewing from "../../platform/image-viewing";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
 import { openAttachmentInViewer } from "../../lib/attachmentDownload";

@@ -98,7 +98,7 @@ vi.mock("../../platform/views", () => ({
 }));
 vi.mock("../../platform/host-platform", () => ({ Platform: { OS: "android", Version: 35 } }));
 vi.mock("../../platform/safe-area", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
-vi.mock("../../platform/absent/image-viewing", () => ({
+vi.mock("../../platform/image-viewing", () => ({
   default: function ImageViewing(props: {
     images: readonly { uri?: string }[];
     imageIndex: number;
