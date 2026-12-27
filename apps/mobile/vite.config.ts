@@ -12,6 +12,7 @@ const reactTests = [
   "src/platform/native-stack.test.tsx",
   "src/platform/navigation.test.tsx",
   "src/platform/image-viewing.web.test.tsx",
+  "src/platform/image.web.test.tsx",
   "src/platform/leaving.web.test.tsx",
   "src/platform/modal.web.test.tsx",
   "src/platform/page-leave.web.test.tsx",

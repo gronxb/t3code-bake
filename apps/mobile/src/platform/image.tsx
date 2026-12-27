@@ -5,6 +5,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "@bake-native/react";
+import { useState } from "react";
 
 import { absent, NotInThisVersionError } from "./absent/errors";
 
@@ -67,11 +68,58 @@ const RESIZE_MODE = {
 const uriOf = (source: Source | undefined): string | undefined =>
   typeof source === "string" ? source : typeof source === "object" ? source?.uri : undefined;
 
-function ImageView({
+/** The placeholder stays under the picture until that one is loaded, as upstream's library does it. */
+function ImageView({ placeholder, className, style, pointerEvents, ...props }: ImageProps) {
+  const uri = uriOf(props.source);
+  const first = uriOf(placeholder);
+  const [loaded, setLoaded] = useState<string>();
+  if (!first)
+    return (
+      <Picture
+        {...props}
+        {...(className !== undefined && { className })}
+        {...(pointerEvents && { pointerEvents })}
+        style={style}
+      />
+    );
+  const waiting = !uri || uri === first;
+  return (
+    <HostView
+      {...(className !== undefined && { className })}
+      style={[style, pointerEvents ? { pointerEvents } : undefined]}
+    >
+      {waiting || loaded !== uri ? (
+        <Picture
+          key="first"
+          {...(waiting ? props : FIT(props))}
+          source={{ uri: first }}
+          style={FILL}
+        />
+      ) : null}
+      {waiting ? null : (
+        <Picture
+          key="own"
+          {...props}
+          style={FILL}
+          onLoad={(event) => {
+            setLoaded(uri);
+            props.onLoad?.(event);
+          }}
+        />
+      )}
+    </HostView>
+  );
+}
+const FILL = { position: "absolute", inset: 0 } as const;
+const FIT = ({ contentFit, resizeMode }: ImageProps) => ({
+  ...(contentFit && { contentFit }),
+  ...(resizeMode && { resizeMode }),
+});
+
+function Picture({
   source,
   contentFit = "cover",
   resizeMode,
-  placeholder,
   pointerEvents,
   style,
   onLoad,
@@ -90,8 +138,8 @@ function ImageView({
   blurRadius: _11,
   tintColor: _12,
   ...props
-}: ImageProps) {
-  const uri = uriOf(source) ?? uriOf(placeholder);
+}: Omit<ImageProps, "placeholder">) {
+  const uri = uriOf(source);
   const shape = [style, pointerEvents ? { pointerEvents } : undefined];
   // Without a source upstream draws an empty view of the same size.
   if (!uri) return <HostView className={props.className} style={shape} />;
