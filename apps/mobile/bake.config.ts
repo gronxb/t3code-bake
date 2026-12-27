@@ -48,6 +48,12 @@ export default defineConfig({
     "mac",
     "windows",
   ],
+  // Upstream declares it too. This version only chooses photos and files, which needs none. Engine gap
+  // (#1170): the build asks for it as soon as an app has the module of the system's pickers.
+  permissions: {
+    camera:
+      "Allow B3Code to use your camera to scan pairing QR codes and capture photos and videos to attach.",
+  },
   fonts: [
     { family: "DMSans-Regular", src: "./assets/fonts/DMSans-Regular.ttf", weight: 400 },
     { family: "DMSans-Medium", src: "./assets/fonts/DMSans-Medium.ttf", weight: 500 },
