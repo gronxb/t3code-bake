@@ -489,7 +489,7 @@ function UsageUpdating({
         className={cn(
           "gap-6",
           dimmed ? "opacity-50 delay-150" : "opacity-100",
-          !reduceMotion && "transition-opacity duration-150",
+          !reduceMotion && "transition-opacity duration-150 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
         )}
         accessibilityState={{ busy: dimmed }}
       >
