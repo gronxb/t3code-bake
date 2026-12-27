@@ -219,7 +219,11 @@ function Side(props: {
         justifyContent: props.end ? "flex-end" : "flex-start",
       }}
     >
-      <View onLayout={(event) => props.onWidth(event.nativeEvent.layout.width)}>
+      {/* As in the library an action stands in a row, so it is as high as the row that uncovers it. */}
+      <View
+        style={{ flexDirection: props.end ? "row-reverse" : "row" }}
+        onLayout={(event) => props.onWidth(event.nativeEvent.layout.width)}
+      >
         {props.children}
       </View>
     </View>
