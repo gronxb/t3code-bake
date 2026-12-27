@@ -123,7 +123,11 @@ vi.mock("./uuid", () => ({
   uuidv4: () => "attachment-id",
 }));
 
-import { convertPastedImagesToAttachments } from "./composerImages";
+const picker = vi.hoisted(() => ({ launchImageLibraryAsync: vi.fn() }));
+vi.mock("../platform/pickers", () => picker);
+
+import { NotInThisVersionError } from "../platform/absent/errors";
+import { convertPastedImagesToAttachments, pickComposerMedia } from "./composerImages";
 
 const STORED = "file:///documents/t3-composer-attachments/attachment-id";
 
@@ -246,6 +250,22 @@ describe("native pasted image cleanup", () => {
       resize: ReturnType<typeof vi.fn>;
     };
     expect(context.resize).not.toHaveBeenCalled();
+  });
+});
+
+it("says which part is missing when a photo needs another format", async () => {
+  const uri = "file:///cache/IMG_1.heic";
+  files.set(uri, { base64: "b3JpZ2luYWw=", deleted: false, mimeType: "image/heic" });
+  picker.launchImageLibraryAsync.mockResolvedValue({
+    canceled: false,
+    assets: [{ uri, width: 1, height: 1, fileName: "IMG_1.heic", mimeType: "image/heic" }],
+  });
+  manipulator.manipulate.mockImplementationOnce(() => {
+    throw new NotInThisVersionError("Changing the size or format of a picture");
+  });
+  expect(await pickComposerMedia({ existingCount: 0 })).toEqual({
+    attachments: [],
+    error: "IMG_1.heic: Changing the size or format of a picture is not in this version.",
   });
 });
 

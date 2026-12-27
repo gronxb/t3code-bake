@@ -33,6 +33,6 @@ export const ImageManipulator = {
     _source: string | ImageRef,
     _bounds?: { readonly maxWidth?: number; readonly maxHeight?: number },
   ): ImageManipulatorContext {
-    throw new NotInThisVersionError("Changing a picture");
+    throw new NotInThisVersionError("Changing the size or format of a picture");
   },
 };

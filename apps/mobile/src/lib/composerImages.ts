@@ -15,6 +15,7 @@ import {
 } from "@t3tools/contracts/chatAttachment";
 import type { AttachmentUploadStatus } from "@t3tools/client-runtime/state/attachment-uploads";
 import * as Schema from "effect/Schema";
+import { NotInThisVersionError } from "../platform/absent/errors";
 import type { DocumentPickerResult, ImagePickerResult } from "../platform/pickers";
 import { getMessages, msg } from "gt-react";
 import { estimateBase64ByteSize } from "./base64";
@@ -651,8 +652,12 @@ async function prepareComposerMedia(
           uri: rendered.uri,
         };
       }
-    } catch {
-      error = m(msg`Failed to read '${{ name }}'.`);
+    } catch (cause) {
+      // Engine gap (#1170): no module makes a picture smaller or writes it in another format.
+      error =
+        cause instanceof NotInThisVersionError
+          ? `${name}: ${cause.message}`
+          : m(msg`Failed to read '${{ name }}'.`);
       continue;
     }
 
