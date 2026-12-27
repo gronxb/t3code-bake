@@ -69,7 +69,8 @@ export function AndroidScreenHeader(props: {
       style={{
         paddingTop,
         paddingBottom,
-        borderBottomWidth: props.hideBottomBorder ? 0 : undefined,
+        // Upstream's `undefined` here takes the class's border away, so no bar has a line.
+        borderBottomWidth: 0,
       }}
     >
       {inFormSheet ? (

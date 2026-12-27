@@ -308,7 +308,8 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
           style={{
             paddingTop,
             paddingBottom,
-            borderBottomWidth: props.hideBottomBorder ? 0 : undefined,
+            // Upstream's `undefined` here takes the class's border away, so no bar has a line.
+            borderBottomWidth: 0,
           }}
         >
           <View className="flex-row items-center gap-1" style={{ height }}>
