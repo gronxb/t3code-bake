@@ -108,7 +108,8 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
       </>,
     );
     await page.press(page.button("Options"));
-    expect(page.menus()).toBe(1);
+    // On a busy machine the menu can open after the pause in `press`.
+    await act(() => vi.waitFor(() => expect(page.menus()).toBe(1)));
     return { ...page, picked };
   };
 
