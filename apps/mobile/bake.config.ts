@@ -30,7 +30,7 @@ export default defineConfig({
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/brand/icon-foreground.png",
-        backgroundColor: "#000000",
+        backgroundColor: "#f7a531",
       },
     },
     // The desktop takes no PNG: each system has its own icon file.
