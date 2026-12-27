@@ -48,7 +48,7 @@ android {
         manifestPlaceholders["bakeNativeTheme"] = appBranding.getProperty("theme", "@style/Theme.App")
         minSdk = bakeMinSdk
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "0.1.0"
         // The ABIs of the APK: `bakenative.abis` in gradle.properties. The runtime also has armeabi-v7a and x86_64.
         ndk {

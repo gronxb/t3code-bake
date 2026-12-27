@@ -1,5 +1,5 @@
 #!/bin/bash
-# A. Builds the PORT (B3Code, gronxb/t3code-bake) for the look comparison and the memory count #547, as ONE job on a Mac.
+# A. Builds the PORT (B3Code, gronxb/t3code-bake) for the look comparison, as ONE job on a Mac.
 # arm64-v8a, debug variant (it may use http:// on the local network), the JavaScript inside as for a release.
 #   build-port.sh <own new folder> <ANDROID_HOME> <JAVA_HOME 17+> <finished Hermes artifacts folder, only read> <app commit> [GiB to keep, default 130]
 # Everything it writes is under <own new folder>: HOME, Cargo's downloads, Gradle and temp files too. It reads the Rust
@@ -8,7 +8,7 @@
 # Exit: 0 = <folder>/port.apk and <folder>/server are ready, 3 = too little space, 4 = something is missing (one line).
 set -euo pipefail
 ROOT=$1; SDK=$2; JAVA=$3; HERMES=$4; APP=$5; KEEP=${6:-130}
-ENGINE=79cfafbf1bb1219fb3cfd0343d98954bf5f63a85 SERVER=71a0e1a2726bf29ce1bb49c0200071ecc3ed70bf NDK=28.2.13676358 NODE=26.15.1 USERHOME=$HOME
+ENGINE=baa5692215c1b50a026570f6797be3898f93d95a SERVER=71a0e1a2726bf29ce1bb49c0200071ecc3ed70bf NDK=28.2.13676358 NODE=26.15.1 USERHOME=$HOME
 miss() { echo "MISSING: $1"; exit 4; }
 free() { df -g "$(dirname "$ROOT")" | awk 'NR==2 {print $4}'; }
 [ ! -e "$ROOT" ] || miss "the folder exists already; it must be new"
