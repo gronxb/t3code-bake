@@ -33,6 +33,7 @@ import {
   type Ref,
 } from "react";
 
+import { useDragDismiss } from "./drag-dismiss";
 import { target } from "./host-platform";
 import type {
   AccessibilityActionEvent,
@@ -243,6 +244,7 @@ export function ScrollView(props: ScrollViewProps) {
     contentOffset,
     showsVerticalScrollIndicator,
     showsHorizontalScrollIndicator,
+    keyboardDismissMode,
     accessibilityLabel,
     accessibilityRole,
     accessibilityLiveRegion,
@@ -258,11 +260,13 @@ export function ScrollView(props: ScrollViewProps) {
       scroll.current?.scrollTo({ ...contentOffset, animated: false });
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only the first place
   }, []);
+  const drag = useDragDismiss(keyboardDismissMode);
   // The host tells neither the start nor the end of a drag, so the first move of one stands for it.
   const lastScroll = useRef(0);
   const report =
-    onScroll || onScrollBeginDrag
+    onScroll || onScrollBeginDrag || drag
       ? (event: unknown) => {
+          drag?.scrolled();
           const translated = scrollEventOf(event);
           const now = performance.now();
           if (now - lastScroll.current > 200) onScrollBeginDrag?.(translated);
@@ -295,6 +299,7 @@ export function ScrollView(props: ScrollViewProps) {
       testID={testID}
     >
       <Content
+        {...drag?.pointer}
         className={contentContainerClassName}
         horizontal={horizontal}
         style={contentContainerStyle}

@@ -25,6 +25,7 @@ import {
   type RefObject,
 } from "react";
 
+import { useDragDismiss } from "./drag-dismiss";
 import { useEndFollow } from "./list-follow";
 import { listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
@@ -76,8 +77,8 @@ const draw = (part: Part): ReactNode => {
 /**
  * Upstream's options that have no effect here. The host's list bounces, keeps the visible rows in
  * place and draws its own scroll bar by the platform's rules; nothing in the app depends on them.
- * Real gaps of the engine among them: `refreshControl` (pull to refresh), `itemLayoutAnimation`
- * (rows that glide to a new place), `keyboardDismissMode` (dragging the keyboard away).
+ * Real gaps of the engine among them: `refreshControl` (pull to refresh) and `itemLayoutAnimation`
+ * (rows that glide to a new place).
  */
 export interface UnusedListOptions {
   readonly alwaysBounceVertical?: boolean;
@@ -94,7 +95,6 @@ export interface UnusedListOptions {
   readonly getItemType?: (item: any, index: number) => string;
   readonly itemLayoutAnimation?: unknown;
   readonly itemsAreEqual?: (left: any, right: any) => boolean;
-  readonly keyboardDismissMode?: string;
   readonly keyboardLiftBehavior?: string;
   readonly keyboardOffset?: unknown;
   readonly keyboardShouldPersistTaps?: string | boolean;
@@ -151,6 +151,7 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly ItemSeparatorComponent?: Part;
   readonly contentContainerStyle?: StyleProp<ViewStyle>;
   readonly contentContainerClassName?: string;
+  readonly keyboardDismissMode?: string;
   readonly onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onViewableItemsChanged?: (change: {
     readonly viewableItems: Array<{ item: Item; isViewable: boolean }>;
@@ -410,7 +411,9 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     });
   };
 
+  const drag = useDragDismiss(props.keyboardDismissMode);
   const onScroll = (event: ListScrollEvent) => {
+    drag?.scrolled();
     state.hostScrolled(event);
     end.scrolled(event);
     tellViewable();
@@ -460,6 +463,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       className={cn("min-h-0", props.className)}
       style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, props.style]}
       onLayout={onLayout}
+      {...drag?.pointer}
     >
       <List
         ref={list}
