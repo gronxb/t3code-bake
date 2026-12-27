@@ -18,6 +18,7 @@ free() { df -g "$(dirname "$ROOT")" | awk 'NR==2 {print $4}'; }
 [ -d "$SDK/platforms/android-37" ] || [ -d "$SDK/platforms/android-37.0" ] || miss "SDK platform 37"
 [ -d "$SDK/ndk/$NDK" ] || miss "NDK $NDK"
 for l in libbakehermes libhermesvm libc++_shared; do [ -f "$HERMES/android/arm64-v8a/$l.so" ] || miss "$l.so in the Hermes folder"; done
+[ -f "$HERMES/include/hermes/hermes.h" ] || miss "include/hermes/hermes.h in the Hermes folder"
 [ -x "$USERHOME/.cargo/bin/cargo-ndk" ] || miss "cargo-ndk"
 "$USERHOME/.cargo/bin/rustup" target list --installed | grep -q aarch64-linux-android || miss "Rust target aarch64-linux-android"
 inner() { df -g / | awk 'NR==2 {print $4}'; }
@@ -58,7 +59,7 @@ for p in core react screens cli compiler codegen bundler-vite debugger-frontend;
 for f in "$ROOT"/packs/*.tgz; do n=$(basename "$f" .tgz); mkdir "$ROOT/packs/x/$n"; tar xzf "$f" -C "$ROOT/packs/x/$n" --strip-components=1; done
 
 step "engine for Android: Rust, arm64-v8a only"
-mkdir -p "$ROOT/hermes/android"; cp -R "$HERMES/android/arm64-v8a" "$ROOT/hermes/android/"; [ ! -d "$HERMES/android/include" ] || cp -R "$HERMES/android/include" "$ROOT/hermes/android/"; chmod -R u+w "$ROOT/hermes"
+mkdir -p "$ROOT/hermes/android"; cp -R "$HERMES/android/arm64-v8a" "$ROOT/hermes/android/"; [ ! -d "$HERMES/android/include" ] || cp -R "$HERMES/android/include" "$ROOT/hermes/android/"; cp -R "$HERMES/include" "$ROOT/hermes/"; chmod -R u+w "$ROOT/hermes"
 export BAKE_HERMES_ARTIFACTS=$ROOT/hermes
 BAKE_ANDROID_ABIS=arm64-v8a quiet rust sh native/android/bakenative/build-rust.sh
 step "engine for Android: package"
