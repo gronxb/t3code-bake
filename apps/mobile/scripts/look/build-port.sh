@@ -8,7 +8,7 @@
 # Exit: 0 = <folder>/port.apk and <folder>/server are ready, 3 = too little space, 4 = something is missing (one line).
 set -euo pipefail
 ROOT=$1; SDK=$2; JAVA=$3; HERMES=$4; APP=$5; KEEP=${6:-130}
-ENGINE=baa5692215c1b50a026570f6797be3898f93d95a SERVER=71a0e1a2726bf29ce1bb49c0200071ecc3ed70bf NDK=28.2.13676358 NODE=26.15.1 USERHOME=$HOME
+ENGINE=abf710233de08063ca194b70272e6faa29bc5ebf SERVER=71a0e1a2726bf29ce1bb49c0200071ecc3ed70bf NDK=28.2.13676358 NODE=26.15.1 USERHOME=$HOME
 miss() { echo "MISSING: $1"; exit 4; }
 free() { df -g "$(dirname "$ROOT")" | awk 'NR==2 {print $4}'; }
 [ ! -e "$ROOT" ] || miss "the folder exists already; it must be new"
