@@ -92,6 +92,7 @@ vi.mock("../../platform/clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("../../platform/haptics", () => ({ notificationAsync: vi.fn() }));
 vi.mock("../../platform/modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => children,
+  UntilClosed: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("../../platform/views", () => ({
   View: ({ children }: { children: ReactNode }) => children,

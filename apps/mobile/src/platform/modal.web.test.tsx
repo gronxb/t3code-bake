@@ -2,7 +2,7 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
-import { Modal } from "./modal";
+import { Modal, UntilClosed } from "./modal";
 import { View } from "./views";
 
 const later = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -37,4 +37,50 @@ it("keeps a closing modal until its motion is over, and tells of it once it is g
   await later(300);
   expect(content()).toBeNull();
   expect(onShow).toHaveBeenCalledTimes(1);
+});
+
+it("moves a modal away whose component is gone, and waits for nothing else", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  let show = (_what: "modal" | "atOnce" | "plain" | null) => {};
+  function Page() {
+    const [what, setWhat] = useState<"modal" | "atOnce" | "plain" | null>("modal");
+    show = setWhat;
+    return (
+      <UntilClosed>
+        {what === null ? null : what === "plain" ? (
+          <View testID="content" />
+        ) : (
+          <Modal transparent animationType="slide" closesAtOnce={what === "atOnce"}>
+            <View testID="content" />
+          </Modal>
+        )}
+      </UntilClosed>
+    );
+  }
+  const root = document.body.appendChild(document.createElement("div"));
+  await act(async () => createRoot(root).render(<Page />));
+  await later(300);
+  await act(async () => show(null));
+  await later(60);
+  expect(content()).not.toBeNull();
+  await later(300);
+  expect(content()).toBeNull();
+
+  // Opened again on its way out, it comes back.
+  await act(async () => show("modal"));
+  await later(300);
+  await act(async () => show(null));
+  await later(60);
+  await act(async () => show("modal"));
+  await later(400);
+  expect(content()).not.toBeNull();
+  await act(async () => show(null));
+  await later(400);
+
+  for (const other of ["atOnce", "plain"] as const) {
+    await act(async () => show(other));
+    expect(content()).not.toBeNull();
+    await act(async () => show(null));
+    expect(content()).toBeNull();
+  }
 });

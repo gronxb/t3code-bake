@@ -25,6 +25,7 @@ import {
   filePreviewName,
   filePreviewSourceIdentifier,
 } from "../../lib/filePreviewGallery";
+import { UntilClosed } from "../../platform/modal";
 import { FilePreviewGallery } from "./FilePreviewGallery";
 import type { MediaActionsSource } from "../../lib/mediaActionsSource";
 import type {
@@ -291,8 +292,7 @@ export function FilePreviewSession(props: FilePreviewModalProps & FilePreviewSes
         : current,
     );
 
-  if (!source) return null;
-  return (
+  const preview = source && (
     <ResolvedFilePreview
       key={`${opening.count}:${filePreviewKey(source)}`}
       source={source}
@@ -304,4 +304,5 @@ export function FilePreviewSession(props: FilePreviewModalProps & FilePreviewSes
       {...(props.onOpenError ? { onOpenError: props.onOpenError } : {})}
     />
   );
+  return <UntilClosed>{preview}</UntilClosed>;
 }

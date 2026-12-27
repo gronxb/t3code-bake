@@ -17,7 +17,7 @@ import {
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, useWindowDimensions } from "@bake-native/react";
-import { Modal } from "../../platform/modal";
+import { Modal, UntilClosed } from "../../platform/modal";
 import { Pressable, View } from "../../platform/views";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "../../platform/gestures";
 import Reanimated, { ReduceMotion, useAnimatedStyle, withTiming } from "../../platform/reanimated";
@@ -668,7 +668,13 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
 
 export function ThreadArrangementHost() {
   const open = useAtomValue(threadArrangementOpenAtom);
-  return open ? (
-    <ThreadArrangementSheet onClose={() => appAtomRegistry.set(threadArrangementOpenAtom, false)} />
-  ) : null;
+  return (
+    <UntilClosed>
+      {open ? (
+        <ThreadArrangementSheet
+          onClose={() => appAtomRegistry.set(threadArrangementOpenAtom, false)}
+        />
+      ) : null}
+    </UntilClosed>
+  );
 }

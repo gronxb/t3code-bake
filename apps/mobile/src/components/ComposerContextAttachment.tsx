@@ -130,25 +130,27 @@ export function ComposerContextAttachment(props: {
           loading={sharing}
         />
       </PresentationSource>
-      {previewOpen && record.kind === "image" && uri ? (
-        <FilePreviewModal
-          source={{
-            kind: "image",
-            name: record.name,
-            uri,
-            actionsSource: {
-              name: record.name,
-              mimeType: record.mimeType,
-              ...(attachment && isFileBackedComposerAttachment(attachment)
-                ? { attachment }
-                : inlineUri === undefined && props.environmentId
-                  ? { environmentId: props.environmentId, resource }
-                  : { uri }),
-            },
-          }}
-          onRequestClose={() => setPreviewOpen(false)}
-        />
-      ) : null}
+      <FilePreviewModal
+        source={
+          previewOpen && record.kind === "image" && uri
+            ? {
+                kind: "image",
+                name: record.name,
+                uri,
+                actionsSource: {
+                  name: record.name,
+                  mimeType: record.mimeType,
+                  ...(attachment && isFileBackedComposerAttachment(attachment)
+                    ? { attachment }
+                    : inlineUri === undefined && props.environmentId
+                      ? { environmentId: props.environmentId, resource }
+                      : { uri }),
+                },
+              }
+            : null
+        }
+        onRequestClose={() => setPreviewOpen(false)}
+      />
     </View>
   );
 }
