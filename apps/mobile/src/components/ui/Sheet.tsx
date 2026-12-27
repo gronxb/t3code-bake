@@ -10,6 +10,7 @@ import { View } from "../../platform/views";
 import type { AppBarConfirm } from "./AppBar.types";
 import { AppActivityIndicator } from "./AppActivityIndicator";
 import { SheetOpenContext } from "./SheetOpenContext";
+import { SheetPages } from "./SheetPages";
 import type { SheetProps } from "./Sheet.types";
 import { useControlTheme } from "./useControlTheme";
 
@@ -110,13 +111,7 @@ export function Sheet(props: SheetProps) {
       <View className="absolute inset-0 bg-sheet">
         <PageWithBars bar={bar} topInset={12} onBack={() => page?.onBack()}>
           <SheetOpenContext value={isOpen}>
-            {/* Stays mounted under a page, so the form keeps its scroll position. */}
-            <View className={page ? "hidden" : "flex-1"}>{props.children}</View>
-            {pages.map((entry) => (
-              <View key={entry.key} className={entry === page ? "flex-1" : "hidden"}>
-                {entry.children}
-              </View>
-            ))}
+            <SheetPages pages={pages}>{props.children}</SheetPages>
           </SheetOpenContext>
         </PageWithBars>
       </View>
