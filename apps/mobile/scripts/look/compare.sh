@@ -7,7 +7,8 @@
 # Screens, light and dark: start, pairing, thread list, menu of a row, search, thread, composer (empty, two lines), menu
 # of a thread, Usage, review changes, failed thread, approval, new thread, Settings and six of its pages. Then the first
 # twelve once more at tablet size in landscape.
-# Exit: 0 = done (missed steps are named), 2 = no lease, 4 = something is missing, 6 = SETUP (server or network).
+# Exit: 0 = done (missed steps are named), 2 = no lease, 4 = something is missing, 6 = SETUP (server or network),
+# 7 = the first three steps do not all work on both apps, or the first five of the others all fail on one.
 set -euo pipefail
 B=$1; ORIG=$2; OUT=$3; SDK=$4; PORT=4983; MAX=2700
 export ADB=$SDK/platform-tools/adb
@@ -19,9 +20,10 @@ NODE=$(ls "$B"/tools/node-v*/bin/node); HERE=$(cd "$(dirname "$0")" && pwd); [ -
 lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1 && miss "port $PORT is taken"
 mkdir -p "$OUT/tmp"; export TMPDIR=$OUT/tmp
 unset SIMLOCK_URL SIMLOCK_TOKEN ANDROID_SERIAL ADB_SERVER_SOCKET ANDROID_ADB_SERVER_PORT || true
-ID= SERVER= WATCH=
+ID= SERVER= WATCH= STEPS=
 finish() {
   code=$?; trap - EXIT INT TERM; set +e
+  [ -n "$STEPS" ] && kill "$STEPS" 2>/dev/null
   [ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null
   if [ -n "$ID" ]; then
     "$ADB" -s "$ANDROID_SERIAL" shell 'wm size reset; wm density reset; cmd uimode night no; settings put system user_rotation 0' >/dev/null 2>&1
@@ -55,7 +57,13 @@ if ! a shell "printf 'GET / HTTP/1.0\r\n\r\n' | nc -w 4 10.0.2.2 $PORT" 2>/dev/n
 fi
 echo "server reached at $AT"
 a install -r -g "$ORIG" | tail -1; a install -r -g "$B/port.apk" | tail -1
-for w in orig port; do "$NODE" "$HERE/compare.mjs" "$OUT/pictures" $w $AT || echo "$w ended early"; done
+# In the background, so that a stop signal is heard at once.
+steps() { "$NODE" "$HERE/compare.mjs" "$OUT/pictures" $1 $AT $2 & STEPS=$!; code=0; wait $STEPS || code=$?; STEPS=; return $code; }
+for part in first rest; do for w in orig port; do
+  code=0; steps $w $part || code=$?
+  [ $code != 7 ] || { echo "STOP: $w, $part"; exit 7; }
+  [ $code = 0 ] || { echo "$w, $part ended early: $code"; [ $part = rest ] || exit 7; }
+done; done
 DP=$(a shell wm density | sed -n 's/.*: \([0-9]*\).*/\1/p' | tail -1 | awk '{print $1/160}') "$NODE" "$HERE/compare.mjs" "$OUT/pictures" table | tee "$OUT/table.txt"
 F=$(command -v ffmpeg || ls /opt/homebrew/bin/ffmpeg 2>/dev/null || true)
 if [ -n "$F" ]; then for o in "$OUT"/pictures/*-orig.png; do p=${o%-orig.png}-port.png; [ -f "$p" ] && "$F" -y -loglevel error -i "$o" -i "$p" -filter_complex '[0]pad=iw+24:ih:0:0:0xff00ff[a];[a][1]hstack=inputs=2,scale=iw/2:-1' "${o%-orig.png}-PAIR.jpg" </dev/null; done; fi

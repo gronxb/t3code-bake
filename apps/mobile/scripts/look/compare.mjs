@@ -1,13 +1,14 @@
 // B. Looks and behaviour only, no speed: the ORIGINAL (release) and the PORT (debug) on ONE emulator, the same way through both.
-//   node compare.mjs <out folder> <orig|port|table> <server address as the emulator sees it>
+//   node compare.mjs <out folder> <orig|port|table> <server address as the emulator sees it> <first|rest>
+// "first" is start, pairing and the thread list: exit 7 at the first one that fails. "rest" is all the others: exit 7 if its first five fail.
 // Plain adb: the system's own keyboard stays, no test keyboard, no test program is installed. Made-up data only.
 // Each step starts at the thread list by itself, so one that fails costs one picture and not the rest.
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
-const [, , out, which, server] = process.argv;
+const [, , out, which, server, part] = process.argv;
 const ORDER = ['light', 'dark', 'wide'];
 if (which === 'table') { table(); process.exit(0); }
 const APP = { orig: 'com.t3tools.t3code.preview', port: 'dev.bakenative.threaddesk' }[which];
-if (!APP || !server || !process.env.ANDROID_SERIAL) throw new Error('see the head of this file');
+if (!APP || !server || !['first', 'rest'].includes(part) || !process.env.ANDROID_SERIAL) throw new Error('see the head of this file');
 const adb = (...a) => execFileSync(process.env.ADB, ['-s', process.env.ANDROID_SERIAL, ...a], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 });
 const sh = (c) => adb('shell', c).toString().replace(/\r/g, '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,16 +39,18 @@ async function shot(name) {
   const nodes = tree(); fs.writeFileSync(base + '.json', JSON.stringify(nodes.filter((n) => n.name)));
   console.log(`  picture ${mode}-${name}, ${nodes.filter((n) => n.name).length} named`);
 }
-async function open() { sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await sleep(4500); }
+async function open() { sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER --pct-syskeys 0 1`); await sleep(4500); }
 async function list() { await open(); for (let i = 0; i < 5; i++) { if (find(/Cache the product/)) return; const n = find(/^(Chats|Threads|Home)\b/); if (n) { sh(`input tap ${at(n)}`); await sleep(1500); } else await back(); } await until(/Cache the product/); }
 // A row of a long page: look, scroll on, look again. Never at the lowest edge, where the bar covers it.
 async function row(re) { for (let i = 0; i < 6 && !find(re); i++) { const [, w, h] = /(\d+)x(\d+)/.exec(sh('wm size').trim().split('\n').at(-1)).map(Number); sh(`input swipe ${w >> 1} ${Math.round(h * 0.65)} ${w >> 1} ${Math.round(h * 0.35)} 500`); await sleep(1000); } await tap(re, 4000); }
-const failed = [];
+const failed = []; let steps = 0;
 async function step(name, run) {
+  steps++;
   try { console.log(`${which} ${mode} ${name}`); await run(); }
   catch (e) {
     failed.push(`${mode}/${name}`); console.log(`  MISSED ${name}: ${String(e.message).split('\n')[0].slice(0, 160)}`);
     try { console.log('  on the screen: ' + [...new Set(tree().map((n) => n.name).filter(Boolean))].join(' | ').slice(0, 700)); fs.writeFileSync(path.join(out, `${mode}-${name}-${which}-MISSED.png`), adb('exec-out', 'screencap', '-p')); } catch {}
+    if (part === 'first' || (steps === 5 && failed.length === 5)) { console.log(`${which}: ended after ${steps} step(s)`); process.exit(7); }
   }
 }
 const cut = (s) => new RegExp('^' + s);
@@ -69,13 +72,17 @@ async function screens(all) {
 }
 fs.mkdirSync(out, { recursive: true });
 sh('cmd uimode night no'); sh('wm size reset; wm density reset');
-await step('start', async () => { sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await sleep(300); fs.writeFileSync(path.join(out, `light-launch-${which}.png`), adb('exec-out', 'screencap', '-p')); await sleep(8000); await shot('start'); });
+if (part === 'first') {
+await step('start', async () => { sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER --pct-syskeys 0 1`); await sleep(300); fs.writeFileSync(path.join(out, `light-launch-${which}.png`), adb('exec-out', 'screencap', '-p')); await sleep(8000); await shot('start'); });
 await step('pair', async () => {
   for (let i = 0; i < 4 && !find(/^Address$/); i++) await tap(/^(Connect locally instead|Add environment)$/);
   await shot('pair'); await type(/^Address$/, server); await type(/^(Code|Pairing code)$/, 'TESTCODE'); sh('input keyevent 111'); await sleep(500); await shot('pair-filled');
   await tap(/^Add environment$/); await sleep(1500); if (find(/Connect anyway/)) { await shot('clear-text-notice'); await tap(/Connect anyway/); }
   await sleep(4000); await shot('paired');
 });
+await step('threads', async () => { await list(); await shot('threads'); });
+console.log(`${which}: start, pairing and thread list work`); process.exit(0);
+}
 await screens(true);
 mode = 'dark'; sh('cmd uimode night yes'); await screens(true);
 mode = 'wide'; sh('cmd uimode night no; wm size 1600x2560; wm density 320; settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(2500); await screens(false);
