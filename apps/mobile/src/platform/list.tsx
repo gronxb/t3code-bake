@@ -355,6 +355,21 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (previousFirst !== undefined) {
       const added = state.positionByKey(previousFirst);
       if (added !== undefined && added > 0) {
+        // Only the host knows the heights of rows recycled while a page is loading.
+        // Keep its index goal through measurement, then restore the visible header gap.
+        if (target === "web" && state.scrollLength > 0 && added > state.scrollLength) {
+          const index = state.indexByKey(previousFirst)! + (header ? 1 : 0);
+          programmaticScroll(() => list.current?.scrollToIndex({ index, animated: false }));
+          const frame = requestAnimationFrame(() => {
+            if (gesture?.isActive || state.scroll <= offset || headerHeight <= offset) return;
+            const adjusted = state.scroll - (headerHeight - offset);
+            programmaticScroll(() =>
+              list.current?.scrollToOffset({ offset: adjusted, animated: false }),
+            );
+          });
+          state.tell();
+          return () => cancelAnimationFrame(frame);
+        }
         const destination = offset + added;
         programmaticScroll(() =>
           list.current?.scrollToOffset({ offset: destination, animated: false }),

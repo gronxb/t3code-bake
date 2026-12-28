@@ -755,6 +755,20 @@ it("keeps a message below a partially visible header through estimated and measu
       for (const frame of pending) frame(16);
     });
     expect(box.scrollTop).toBe(330);
+    // A full page may contain unmounted rows. The host knows their positions.
+    scroll(50);
+    state.viewportMeasured(420);
+    rows.unshift(...Array.from({ length: 20 }, (_, i) => "page-" + i));
+    show();
+    // jsdom reports zero layout height to the virtual host until a measurement arrives.
+    expect(box.scrollTop).toBe(2000);
+    scroll(2620);
+    act(() => {
+      const pending = Array.from(frames.values());
+      frames.clear();
+      for (const frame of pending) frame(32);
+    });
+    expect(box.scrollTop).toBe(2570);
   } finally {
     act(() => root.unmount());
     if (animations) Object.defineProperty(document, "getAnimations", animations);
