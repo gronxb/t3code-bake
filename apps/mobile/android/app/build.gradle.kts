@@ -140,5 +140,6 @@ dependencies {
         }
     val version = providers.gradleProperty("bakenative.version")
         .orElse(providers.environmentVariable("BAKE_ANDROID_VERSION")).getOrElse("0.13.0")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.bakenative:bakenative:$version")
 }

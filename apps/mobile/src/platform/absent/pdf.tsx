@@ -1,17 +1,11 @@
-import type { ViewProps } from "@bake-native/react";
+import { defineCustomView } from "@bake-native/react";
 
+import { target } from "../host-platform";
 import { AbsentPart } from "./AbsentPart";
 
-export interface PdfProps extends ViewProps {
-  readonly source: { readonly uri: string };
-  readonly password?: string;
-  readonly initialPage?: number;
-  readonly enableAnnotationRendering?: boolean;
-  readonly enableDoubleTapZoom?: boolean;
-  readonly onPasswordRequired?: (event: { readonly incorrect: boolean }) => void;
-  readonly onLinkPress?: (event: { readonly url: string }) => void;
-  readonly onError?: () => void;
-}
-export default function Pdf(_props: PdfProps) {
-  return <AbsentPart name="PDF" />;
+import { pdfReader, type PdfProps } from "../pdf-reader";
+export type { PdfProps } from "../pdf-reader";
+const Reader = defineCustomView<PdfProps>(pdfReader);
+export default function Pdf(props: PdfProps) {
+  return target === "android" ? <Reader {...props} /> : <AbsentPart name="PDF" />;
 }
