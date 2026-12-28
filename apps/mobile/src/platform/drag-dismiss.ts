@@ -38,20 +38,31 @@ type Pointer = Pick<React.PointerEvent, "pointerId" | "pointerType" | "clientX" 
  * observe: vertical pointer movement and a matching scroll before release or cancellation.
  */
 export class ListDrag {
-  private contact?: { id: number; x: number; y: number; dy: number };
+  private contact?: { id: number; x: number; y: number; dy: number; verticalLead: number };
   private active = false;
   private last?: Scroll;
   private end?: ScrollHandler;
 
   down(event: Pointer) {
     if (this.contact || event.pointerType === "mouse") return;
-    this.contact = { id: event.pointerId, x: event.clientX, y: event.clientY, dy: 0 };
+    this.contact = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      dy: 0,
+      verticalLead: 0,
+    };
   }
   move(event: Pointer) {
     const contact = this.contact;
     if (!contact || contact.id !== event.pointerId) return;
     const dy = event.clientY - contact.y;
-    contact.dy = Math.abs(dy) > Math.abs(event.clientX - contact.x) ? dy : 0;
+    // At a clamped edge the finger can reverse before the list moves at all.
+    contact.verticalLead += Math.abs(dy) - Math.abs(event.clientX - contact.x);
+    contact.x = event.clientX;
+    contact.y = event.clientY;
+    if (contact.verticalLead <= 0) contact.dy = 0;
+    else if (dy !== 0) contact.dy = dy;
   }
   finish = (event?: Pick<Pointer, "pointerId">) => {
     if (event && event.pointerId !== this.contact?.id) return;

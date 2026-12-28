@@ -362,6 +362,32 @@ it.each(["pointerup", "pointercancel", "switch"])(
   },
 );
 
+it("recognizes a reversal at the top before the finger crosses its starting point", async () => {
+  const begin = vi.fn();
+  const end = vi.fn();
+  await act(async () =>
+    root.render(
+      <LegendList
+        data={["a", "b"]}
+        renderItem={() => null}
+        onScrollBeginDrag={begin}
+        onScrollEndDrag={end}
+      />,
+    ),
+  );
+  await at(0);
+  point("pointerdown", 40);
+  point("pointermove", 80);
+  await at(0);
+  point("pointermove", 60);
+  await at(20);
+  point("pointerup", 60);
+  expect(begin).toHaveBeenCalledTimes(1);
+  expect(begin.mock.calls[0]![0].nativeEvent.contentOffset.y).toBe(0);
+  expect(end).toHaveBeenCalledTimes(1);
+  expect(end.mock.calls[0]![0].nativeEvent.contentOffset.y).toBe(20);
+});
+
 it("ignores scrolls without a live vertical drag", async () => {
   const begin = vi.fn();
   const end = vi.fn();
@@ -380,10 +406,12 @@ it("ignores scrolls without a live vertical drag", async () => {
   await at(80);
   point("pointermove", 1, 70);
   await at(60);
+  point("pointermove", 2, 0);
+  await at(50);
   point("pointerup", 1);
   point("pointerdown", 20);
   point("pointermove", 40);
-  await at(60);
+  await at(50);
   point("pointercancel", 40);
   await at(0);
   expect(begin).not.toHaveBeenCalled();
