@@ -23,7 +23,6 @@ import * as Haptics from "../../platform/haptics";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import { Image } from "../../platform/image";
 import { type AppSymbolName, SymbolView } from "../../components/ui/AppSymbol";
-import { MaskedView } from "../../platform/masked-view";
 import type { LegendListRef } from "../../platform/list";
 import { AnimatedLegendList } from "../../platform/list";
 import { useIsFocused } from "@react-navigation/core";
@@ -34,7 +33,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentProps,
   type ReactNode,
 } from "react";
 import { Animated as NativeAnimated, StyleSheet } from "@bake-native/react";
@@ -131,8 +129,6 @@ import { useLinkedEnvironments } from "../../state/peerLinks";
 import { startShimmerSteps } from "./work-shimmer-steps";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
-const SHIMMER_WIDTH = 72;
-const SHIMMER_ICON_AND_GAP_WIDTH = 30;
 export const THREAD_DISCLOSURE_TRANSITION_MS = 180;
 const WORK_LOG_LAYOUT_TRANSITION = LinearTransition.duration(THREAD_DISCLOSURE_TRANSITION_MS);
 const WORK_LOG_DETAIL_ENTER_TRANSITION = FadeIn.duration(140);
@@ -149,9 +145,8 @@ function WorkLogIcon(props: {
   readonly icon: WorkContentIcon;
   readonly color: ColorValue;
   readonly colorClassName?: string;
-  readonly highlighted?: boolean;
 }) {
-  const colorClassName = props.highlighted ? "accent-foreground" : props.colorClassName;
+  const colorClassName = props.colorClassName;
   if (props.icon === "t3-code") {
     return (
       <T3Wordmark height={10} {...(colorClassName ? { colorClassName } : { color: props.color })} />
@@ -225,59 +220,6 @@ export function ThreadDisclosureChevron(props: {
   );
 }
 
-function ShimmerWorkContent(props: {
-  readonly textClassName?: string;
-  readonly compact?: boolean;
-  readonly environmentId?: EnvironmentId;
-  readonly highlighted: boolean;
-  readonly icon: WorkContentIcon;
-  readonly iconNode?: ReactNode;
-  readonly iconSubtleColor: ColorValue;
-  readonly label: string;
-  readonly onTextLayout?: ComponentProps<typeof Text>["onTextLayout"];
-  readonly showIcon: boolean;
-  readonly themeAppearance?: "light" | "dark";
-  readonly toolIcon?: ToolActivityIcon;
-}) {
-  return (
-    <View className="flex-row items-center gap-1.5">
-      {props.showIcon ? (
-        <View className="h-6 w-6 shrink-0 items-center justify-center">
-          {props.iconNode !== undefined ? (
-            props.iconNode
-          ) : props.toolIcon && props.environmentId ? (
-            <ToolActivityIconView
-              environmentId={props.environmentId}
-              icon={props.toolIcon}
-              fallback={props.icon}
-              fallbackColor={props.iconSubtleColor}
-              themeAppearance={props.themeAppearance ?? "light"}
-            />
-          ) : (
-            <WorkLogIcon
-              icon={props.icon}
-              color={props.iconSubtleColor}
-              highlighted={props.highlighted}
-            />
-          )}
-        </View>
-      ) : null}
-      <Text
-        className={cn(
-          "min-w-0 shrink",
-          props.compact ? "text-xs" : "text-sm",
-          props.highlighted ? "text-foreground" : "text-foreground-muted",
-          props.textClassName,
-        )}
-        numberOfLines={1}
-        onTextLayout={props.onTextLayout}
-      >
-        {props.label}
-      </Text>
-    </View>
-  );
-}
-
 export function ShimmeringWorkContent(props: {
   readonly className?: string;
   readonly textClassName?: string;
@@ -291,114 +233,53 @@ export function ShimmeringWorkContent(props: {
   readonly themeAppearance?: "light" | "dark";
   readonly toolIcon?: ToolActivityIcon;
 }) {
-  const [availableWidth, setAvailableWidth] = useState(0);
-  const [textWidth, setTextWidth] = useState(0);
   const appIsActive = useAppActive();
   const reducedMotion = useReduceMotionEnabled();
   const screenIsFocused = useIsFocused();
-  // Native from creation, so each setValue updates the view without a React render.
-  const progress = useAnimatedValue(0, { useNativeDriver: true });
-  const gradientId = `work-shimmer-${useId().replaceAll(":", "")}`;
-  const contentWidth = Math.min(
-    availableWidth,
-    (props.showIcon ? SHIMMER_ICON_AND_GAP_WIDTH : 0) + Math.ceil(textWidth),
-  );
+  const opacity = useAnimatedValue(1, { useNativeDriver: true });
 
-  // Uses a native Animated value instead of Reanimated, whose per-frame commits
-  // starve React's while commit pausing is disabled (package.json). See
-  // docs/internals/16_performance-regressions.md.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- steps the native shimmer value on timers while visible and active, and stops them on cleanup
+  // BakeNative has no gradient mask. Pulse the visible row without measuring it
+  // or updating React state while the list delivers layout notifications.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drives native opacity while visible and cancels its timer on cleanup
   useEffect(() => {
-    progress.setValue(0);
-    if (contentWidth <= 0 || reducedMotion || !appIsActive || !screenIsFocused) return;
-    return startShimmerSteps(progress);
-  }, [appIsActive, contentWidth, progress, reducedMotion, screenIsFocused]);
-
-  // The React Compiler memoizes these, so re-renders don't rebuild the native
-  // animation nodes.
-  const sweepTranslateX = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-SHIMMER_WIDTH, contentWidth],
-  });
-  const counterSweepTranslateX = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [SHIMMER_WIDTH, -contentWidth],
-  });
+    if (reducedMotion || !appIsActive || !screenIsFocused) return;
+    return startShimmerSteps(opacity);
+  }, [appIsActive, opacity, reducedMotion, screenIsFocused]);
 
   return (
-    <View
-      className={cn("min-w-0 flex-1 overflow-hidden", props.className)}
-      onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}
-    >
-      <ShimmerWorkContent
-        textClassName={props.textClassName}
-        compact={props.compact}
-        environmentId={props.environmentId}
-        highlighted={false}
-        icon={props.icon}
-        iconNode={props.iconNode}
-        iconSubtleColor={props.iconSubtleColor}
-        label={props.label}
-        showIcon={props.showIcon}
-        themeAppearance={props.themeAppearance}
-        toolIcon={props.toolIcon}
-        onTextLayout={(event) => setTextWidth(event.nativeEvent.lines[0]?.width ?? 0)}
-      />
-      {!reducedMotion && appIsActive && screenIsFocused && contentWidth > 0 ? (
-        <NativeAnimated.View
-          className="pointer-events-none"
-          accessible={false}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: 0,
-            overflow: "hidden",
-            width: SHIMMER_WIDTH,
-            transform: [{ translateX: sweepTranslateX }],
-          }}
-        >
-          <MaskedView
-            style={StyleSheet.absoluteFill}
-            maskElement={
-              <svg width="100%" height="100%">
-                <defs>
-                  <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
-                    <stop offset="0" stopColor="white" stopOpacity={0} />
-                    <stop offset="0.15" stopColor="white" stopOpacity={0.12} />
-                    <stop offset="0.35" stopColor="white" stopOpacity={0.55} />
-                    <stop offset="0.5" stopColor="white" stopOpacity={1} />
-                    <stop offset="0.65" stopColor="white" stopOpacity={0.55} />
-                    <stop offset="0.85" stopColor="white" stopOpacity={0.12} />
-                    <stop offset="1" stopColor="white" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-              </svg>
-            }
+    <View className={cn("min-w-0 flex-1 overflow-hidden", props.className)}>
+      <NativeAnimated.View style={{ opacity }}>
+        <View className="flex-row items-center gap-1.5">
+          {props.showIcon ? (
+            <View className="h-6 w-6 shrink-0 items-center justify-center">
+              {props.iconNode !== undefined ? (
+                props.iconNode
+              ) : props.toolIcon && props.environmentId ? (
+                <ToolActivityIconView
+                  environmentId={props.environmentId}
+                  icon={props.toolIcon}
+                  fallback={props.icon}
+                  fallbackColor={props.iconSubtleColor}
+                  themeAppearance={props.themeAppearance ?? "light"}
+                />
+              ) : (
+                <WorkLogIcon icon={props.icon} color={props.iconSubtleColor} />
+              )}
+            </View>
+          ) : null}
+          <Text
+            className={cn(
+              "min-w-0 shrink",
+              props.compact ? "text-xs" : "text-sm",
+              "text-foreground-muted",
+              props.textClassName,
+            )}
+            numberOfLines={1}
           >
-            <NativeAnimated.View
-              style={{ width: availableWidth, transform: [{ translateX: counterSweepTranslateX }] }}
-            >
-              <ShimmerWorkContent
-                textClassName={props.textClassName}
-                compact={props.compact}
-                environmentId={props.environmentId}
-                highlighted
-                icon={props.icon}
-                iconNode={props.iconNode}
-                iconSubtleColor={props.iconSubtleColor}
-                label={props.label}
-                showIcon={props.showIcon}
-                themeAppearance={props.themeAppearance}
-                toolIcon={props.toolIcon}
-              />
-            </NativeAnimated.View>
-          </MaskedView>
-        </NativeAnimated.View>
-      ) : null}
+            {props.label}
+          </Text>
+        </View>
+      </NativeAnimated.View>
     </View>
   );
 }
@@ -1980,7 +1861,7 @@ function ToolActivityImage(props: {
     <View className="h-4 w-4 items-center justify-center overflow-hidden rounded-[3px] bg-screen">
       {!loaded || failed ? <WorkLogIcon icon={props.fallback} color={props.color} /> : null}
       {!failed ? (
-        // Engine gap (#1170): `filter: brightness(0.7)` darkens the picture on a light theme.
+        // BakeNative does not support this filter yet. `filter: brightness(0.7)` darkens the picture on a light theme.
         <View style={StyleSheet.absoluteFill}>
           <Image
             source={props.source}
