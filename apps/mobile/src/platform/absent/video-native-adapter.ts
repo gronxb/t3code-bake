@@ -33,6 +33,18 @@ export interface VideoSubscription {
   remove(): void;
 }
 
+export interface VideoProgressSnapshot {
+  readonly currentTime: number;
+  readonly duration: number;
+}
+
+export interface VideoTransportSnapshot {
+  readonly status: VideoPlayerStatus;
+  readonly playing: boolean;
+  readonly playbackRequested: boolean;
+  readonly ended: boolean;
+}
+
 const ALLOWED_VIDEO_SCHEMES = new Set(["http", "https", "file", "content"]);
 const DEFAULT_THUMBNAIL_MAX_EDGE = 480;
 
@@ -81,14 +93,24 @@ export class NativeVideoPlayer {
     sourceChange: new Set(),
     playToEnd: new Set(),
   };
+  private readonly progressListeners = new Set<() => void>();
+  private readonly transportListeners = new Set<() => void>();
 
   private activeUri: string | null = null;
   private activeSource: VideoSource = null;
   private _status: VideoPlayerStatus = "idle";
   private _playing = false;
   private _playbackRequested = false;
+  private _ended = false;
   private _duration = 0;
   private _currentTime = 0;
+  private _progressSnapshot: VideoProgressSnapshot | null = null;
+  private _transportSnapshot: VideoTransportSnapshot = {
+    status: "idle",
+    playing: false,
+    playbackRequested: false,
+    ended: false,
+  };
   private _muted = false;
   private _loop = false;
   private _volume = 1;
@@ -163,15 +185,82 @@ export class NativeVideoPlayer {
     return this._currentTime;
   }
 
+  get ended(): boolean {
+    return this._ended;
+  }
+
   set currentTime(seconds: number) {
     this.seek(seconds);
+  }
+
+  getProgressSnapshot(): VideoProgressSnapshot {
+    return (this._progressSnapshot ??= {
+      currentTime: this._currentTime,
+      duration: this._duration,
+    });
+  }
+
+  subscribeProgress(listener: () => void): () => void {
+    if (this.disposed) return () => {};
+    this.progressListeners.add(listener);
+    return () => {
+      this.progressListeners.delete(listener);
+    };
+  }
+
+  getTransportSnapshot(): VideoTransportSnapshot {
+    return this._transportSnapshot;
+  }
+
+  subscribeTransport(listener: () => void): () => void {
+    if (this.disposed) return () => {};
+    this.transportListeners.add(listener);
+    return () => {
+      this.transportListeners.delete(listener);
+    };
+  }
+
+  private publishProgress(currentTime: number, duration: number): void {
+    if (this._currentTime === currentTime && this._duration === duration) return;
+    this._currentTime = currentTime;
+    this._duration = duration;
+    // Native controls never read JS progress, so allocate a snapshot only on demand.
+    this._progressSnapshot = null;
+    if (this.disposed || this.progressListeners.size === 0) return;
+    for (const listener of this.progressListeners) {
+      listener();
+    }
+  }
+
+  private publishTransport(): void {
+    const prev = this._transportSnapshot;
+    if (
+      prev.status === this._status &&
+      prev.playing === this._playing &&
+      prev.playbackRequested === this._playbackRequested &&
+      prev.ended === this._ended
+    ) {
+      return;
+    }
+    this._transportSnapshot = {
+      status: this._status,
+      playing: this._playing,
+      playbackRequested: this._playbackRequested,
+      ended: this._ended,
+    };
+    if (this.disposed || this.transportListeners.size === 0) return;
+    for (const listener of this.transportListeners) {
+      listener();
+    }
   }
 
   seek(seconds: number) {
     if (!Number.isFinite(seconds)) return;
     const clamped =
       this._duration > 0 ? Math.max(0, Math.min(seconds, this._duration)) : Math.max(0, seconds);
-    this._currentTime = clamped;
+    this._ended = false;
+    this.publishTransport();
+    this.publishProgress(clamped, this._duration);
     if (!this.disposed && this.id > 0) {
       this.getNative()?.seek(this.id, clamped);
     }
@@ -243,44 +332,59 @@ export class NativeVideoPlayer {
   private setStatus(next: VideoPlayerStatus): void {
     if (this._status === next) return;
     this._status = next;
+    this.publishTransport();
     this.emit("statusChange", { status: next });
   }
 
   private setPlaying(next: boolean): void {
+    if (next && this._ended) {
+      this._ended = false;
+      this.publishTransport();
+    }
     if (this._playing === next) return;
     this._playing = next;
+    this.publishTransport();
     this.emit("playingChange", { isPlaying: next });
   }
 
   private setPlaybackRequested(next: boolean): void {
+    if (next && this._ended) {
+      this._ended = false;
+      this.publishTransport();
+    }
     if (this._playbackRequested === next) return;
     this._playbackRequested = next;
+    this.publishTransport();
     this.emit("playbackRequestedChange", { isPlaybackRequested: next });
   }
 
   /** Internal: route a multiplexed native event to this player instance. */
   handleNativeEvent(event: VideoPlayerEvent): void {
     if (this.disposed) return;
+    let nextDuration = this._duration;
+    let nextTime = this._currentTime;
     if (
       typeof event.duration === "number" &&
       Number.isFinite(event.duration) &&
       event.duration >= 0
     ) {
-      this._duration = event.duration;
+      nextDuration = event.duration;
     }
     if (
       typeof event.currentTime === "number" &&
       Number.isFinite(event.currentTime) &&
       event.currentTime >= 0
     ) {
-      this._currentTime = event.currentTime;
+      nextTime = event.currentTime;
     }
+    this.publishProgress(nextTime, nextDuration);
 
     switch (event.kind) {
       case "status": {
         const parsed = normalizeStatus(event.status);
         if (parsed) {
           if (parsed === "error") {
+            this._ended = false;
             this.setPlaying(false);
             this.setPlaybackRequested(false);
           }
@@ -309,6 +413,8 @@ export class NativeVideoPlayer {
         }
         break;
       case "ended":
+        this._ended = true;
+        this.publishTransport();
         this.setPlaying(false);
         this.setPlaybackRequested(false);
         this.emit("playToEnd", undefined);
@@ -324,6 +430,8 @@ export class NativeVideoPlayer {
       return;
     const host = this.getNative();
     if (!host) return;
+    this._ended = false;
+    this.publishTransport();
     this.setPlaybackRequested(true);
     host.play(this.id);
   }
@@ -343,15 +451,17 @@ export class NativeVideoPlayer {
     const id = this.ensureHandle();
     const host = this.getNative();
     if (!host || id <= 0) {
+      this._ended = false;
       this.setStatus("error");
       throw new NotInThisVersionError("Video");
     }
 
     const generation = ++this.sourceGeneration;
+    this._ended = false;
+    this.publishTransport();
     this.setPlaying(false);
     this.setPlaybackRequested(false);
-    this._duration = 0;
-    this._currentTime = 0;
+    this.publishProgress(0, 0);
 
     if (source === null) {
       this.activeUri = null;
@@ -471,11 +581,14 @@ export class NativeVideoPlayer {
     this.activeSource = null;
     this._playing = false;
     this._playbackRequested = false;
+    this._ended = false;
     this.listeners.playingChange.clear();
     this.listeners.playbackRequestedChange.clear();
     this.listeners.statusChange.clear();
     this.listeners.sourceChange.clear();
     this.listeners.playToEnd.clear();
+    this.progressListeners.clear();
+    this.transportListeners.clear();
     if (this.id > 0) {
       try {
         this.getNative()?.release(this.id);
