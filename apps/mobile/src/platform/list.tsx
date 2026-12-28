@@ -401,6 +401,14 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     state.tell();
   });
 
+  const requestedBeforeLayout = useRef(false);
+  const pendingAlignment = useRef<(() => void) | null>(null);
+  const alignWhenSized = () => {
+    if (state.scrollLength <= 0 || !pendingAlignment.current) return;
+    const align = pendingAlignment.current;
+    pendingAlignment.current = null;
+    align();
+  };
   const toOffset = (offset: number, animated?: boolean) =>
     list.current?.scrollToOffset({ offset: Math.max(0, offset), animated: animated ?? false });
 
@@ -409,9 +417,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
+        if (!started.current) requestedBeforeLayout.current = true;
+        pendingAlignment.current = null;
         programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
+        if (!started.current) requestedBeforeLayout.current = true;
+        pendingAlignment.current = null;
         if (viewOffset === 0 && viewPosition === 0) {
           const hostIndex = index + (header ? 1 : 0);
           programmaticScroll(
@@ -424,13 +436,23 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         }
         // The host may not report a scroll by the next frame. Align the row before
         // the host clamps the destination, including rows near the end.
-        const rowTop = state.rows.positionAt(index);
-        if (rowTop === undefined) return;
-        const room = Math.max(0, state.scrollLength - state.sizeAtIndex(index));
-        const offset = Math.max(0, state.headerSize + rowTop - viewOffset - room * viewPosition);
-        programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
+        const key = state.rows.keyAt(index);
+        if (key === undefined) return;
+        const dataKey = state.dataKey;
+        const align = () => {
+          if (state.dataKey !== dataKey || state.rows.keyAt(index) !== key) return;
+          const rowTop = state.rows.positionAt(index);
+          if (rowTop === undefined) return;
+          const room = Math.max(0, state.scrollLength - state.sizeAtIndex(index));
+          const offset = Math.max(0, state.headerSize + rowTop - viewOffset - room * viewPosition);
+          programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
+        };
+        if (state.scrollLength <= 0 && viewPosition !== 0) pendingAlignment.current = align;
+        else align();
       },
       async scrollToEnd(options) {
+        if (!started.current) requestedBeforeLayout.current = true;
+        pendingAlignment.current = null;
         const animated = options?.animated ?? false;
         end.toEnd(animated);
         programmaticScroll(
@@ -438,7 +460,9 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
           animated ? Infinity : undefined,
         );
       },
-      cancelScroll() {},
+      cancelScroll() {
+        pendingAlignment.current = null;
+      },
       anchorVisibleContent(options) {
         if (options?.hold !== false) end.letGo();
         const index = options?.key === undefined ? state.start : state.indexByKey(options.key);
@@ -526,6 +550,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     drag?.scrolled();
     const moved = state.hostScrolled(event);
     end.scrolled(event, moved);
+    alignWhenSized();
     tellViewable();
     const translated = {
       nativeEvent: {
@@ -565,15 +590,17 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (started.current || state.scrollLength === 0) return;
     started.current = true;
     const { initialScrollIndex, initialScrollOffset } = props;
-    if (initialScrollIndex !== undefined) {
-      const index =
-        typeof initialScrollIndex === "number" ? initialScrollIndex : initialScrollIndex.index;
-      programmaticScroll(() =>
-        list.current?.scrollToIndex({ index: index + (header ? 1 : 0), animated: false }),
-      );
-    } else if (initialScrollOffset) programmaticScroll(() => toOffset(initialScrollOffset));
-    else if (props.initialScrollAtEnd && data.length > 0)
-      programmaticScroll(() => list.current?.scrollToEnd({ animated: false }));
+    if (!requestedBeforeLayout.current) {
+      if (initialScrollIndex !== undefined) {
+        const index =
+          typeof initialScrollIndex === "number" ? initialScrollIndex : initialScrollIndex.index;
+        programmaticScroll(() =>
+          list.current?.scrollToIndex({ index: index + (header ? 1 : 0), animated: false }),
+        );
+      } else if (initialScrollOffset) programmaticScroll(() => toOffset(initialScrollOffset));
+      else if (props.initialScrollAtEnd && data.length > 0)
+        programmaticScroll(() => list.current?.scrollToEnd({ animated: false }));
+    }
     const startedAt = performance.now();
     readyFrame.current = requestAnimationFrame(() => {
       readyFrame.current = null;
@@ -586,6 +613,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     props.onLayout?.(event);
     state.tell();
     start();
+    alignWhenSized();
   };
 
   return (
