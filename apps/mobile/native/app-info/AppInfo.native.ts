@@ -1,16 +1,5 @@
-// AppInfo: the app's version, build number and id, and the device's model, name and OS.
-//
-//   import { AppInfo } from '../native/app-info/AppInfo.native';
-//   useEffect(() => { setAbout(`${AppInfo.appVersion} (${AppInfo.buildNumber})`); }, []);
-//
-// The spec for AppInfo.ios.swift, AppInfo.mac.swift, AppInfo.kt (Android), app_info.rs (Windows)
-// and AppInfo.web.ts. Every member is a constant, read once when the module is installed, on the JS
-// thread (no UI framework calls).
-//
-// Read them in an effect or an event handler, never during the first render: the build-time bake
-// has no native modules, and a value drawn into the first frame would be cached with the old
-// value (the on-device frame cache key does not include them).
-import { NativeModuleRegistry, type NativeModule } from '@bake-native/core';
+// Constants are captured at module installation. Read them after mount to avoid stale cached frames.
+import { NativeModuleRegistry, type NativeModule } from "@bake-native/core";
 
 /** The running app and the device it runs on. Constants; null where the platform has no value. */
 export interface AppInfo extends NativeModule {
@@ -46,9 +35,9 @@ export interface AppInfo extends NativeModule {
   readonly osVersion: string;
 }
 
-export const AppInfo = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<AppInfo>('AppInfo');
+export const AppInfo = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<AppInfo>("AppInfo");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     AppInfo: AppInfo;
   }

@@ -19,5 +19,11 @@
     "noImplicitOverride": true
   },
   "include": ["src", "native", "assets.d.ts", "bake.config.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.ios.ts", "src/**/*.ios.tsx", "native/**/*.kt"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.ios.ts",
+    "src/**/*.ios.tsx",
+    "native/**/*.kt"
+  ]
 }

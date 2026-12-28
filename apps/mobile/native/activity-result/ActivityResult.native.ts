@@ -1,26 +1,17 @@
-// ActivityResult: typed presentation primitives for system media/document pickers, camera capture,
-// in-app browsers and OAuth authentication sessions.
-//
-//   import { ActivityResult } from '../native/activity-result/ActivityResult.native';
-//   const picked = await ActivityResult.pickMedia({ kind: 'images', multiple: true });
-//   const doc = await ActivityResult.pickDocument({ mimeTypes: ['application/pdf'] });
-//   await ActivityResult.openBrowser('https://bake-native.com');
-//
-// The spec for ActivityResult.ios.swift, ActivityResult.mac.swift, ActivityResult.kt (Android),
-// activity_result.rs (Windows) and ActivityResult.web.ts.
-import { NativeModuleRegistry, type Int, type NativeModule } from '@bake-native/core';
+// The native host presents pickers, camera, browser and authentication sessions.
+import { NativeModuleRegistry, type Int, type NativeModule } from "@bake-native/core";
 
 /** Media asset categories accepted by the system media picker. */
-export type MediaKind = 'images' | 'videos' | 'all';
+export type MediaKind = "images" | "videos" | "all";
 
 /** Capture mode for the system camera sheet. */
-export type CaptureKind = 'photo' | 'video';
+export type CaptureKind = "photo" | "video";
 
 /** Preferred camera lens for capture. */
-export type CameraPosition = 'front' | 'back';
+export type CameraPosition = "front" | "back";
 
 /** Modal presentation style for an in-app browser sheet. */
-export type BrowserPresentationStyle = 'fullScreen' | 'pageSheet' | 'formSheet';
+export type BrowserPresentationStyle = "fullScreen" | "pageSheet" | "formSheet";
 
 /** Options for picking photos or videos from the system media library. */
 export interface MediaPickerOptions {
@@ -86,13 +77,13 @@ export interface BrowserOptions {
 }
 
 /** Result of opening a URL in the system or in-app browser. */
-export type BrowserResult = { type: 'dismissed' } | { type: 'opened' } | { type: 'cancel' };
+export type BrowserResult = { type: "dismissed" } | { type: "opened" } | { type: "cancel" };
 
 /** Result of an OAuth/web authentication session. */
 export type AuthSessionResult =
-  | { type: 'success'; url: string }
-  | { type: 'cancel' }
-  | { type: 'dismissed' };
+  | { type: "success"; url: string }
+  | { type: "cancel" }
+  | { type: "dismissed" };
 
 /**
  * System presentation primitives for pickers, camera capture, browsers and auth sessions.
@@ -116,9 +107,10 @@ export interface ActivityResult extends NativeModule {
   openAuthSession(url: string, redirectUrl: string): Promise<AuthSessionResult>;
 }
 
-export const ActivityResult = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<ActivityResult>('ActivityResult');
+export const ActivityResult =
+  /* @__PURE__ */ NativeModuleRegistry.getEnforcing<ActivityResult>("ActivityResult");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     ActivityResult: ActivityResult;
   }

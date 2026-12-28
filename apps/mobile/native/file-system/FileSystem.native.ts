@@ -1,21 +1,8 @@
-// FileSystem: File I/O in the app's folders and at any path that the app may open,
-// temporary file handoff, directory operations and HTTP downloads.
-//
-//   import { FileSystem } from '../native/file-system/FileSystem.native';
-//   const path = `${FileSystem.documentDirectory}notes.txt`;
-//   await FileSystem.writeAsString(path, 'hello');
-//   const text = await FileSystem.readAsString(path);
-//
-// The spec for FileSystem.swift (iOS & macOS), FileSystem.kt (Android), file_system.rs (Windows)
-// and FileSystem.web.ts.
-//
-// Read documentDirectory, cacheDirectory and tempDirectory in an effect or an event handler, never
-// during initial render: the build-time bake has no native modules, and paths drawn into the first
-// frame would be baked with empty/stale values.
-import { NativeModuleRegistry, type Int, type NativeModule } from '@bake-native/core';
+// Read directory paths in an effect or event handler. The build-time render has no native paths.
+import { NativeModuleRegistry, type Int, type NativeModule } from "@bake-native/core";
 
 /** Text or binary string encoding for file reads and writes. */
-export type FileEncoding = 'utf8' | 'base64';
+export type FileEncoding = "utf8" | "base64";
 
 /** Metadata for a file or directory URI. */
 export interface FileInfo {
@@ -39,7 +26,6 @@ export interface WriteOptions {
   encoding?: FileEncoding;
 }
 
-/** Options for delete. */
 export interface DeleteOptions {
   idempotent?: boolean;
 }
@@ -61,15 +47,9 @@ export interface DownloadResult {
   headers: Record<string, string>;
 }
 
-/**
- * File I/O in the app's folders and at any path that the app may open, and file handoff.
- * iOS and Android limit which paths these are. On a desktop, reads, writes and deletes reach what the user can reach.
- * @throws E_ARGUMENT invalid URI, unsupported scheme, invalid base64 content, non-directory passed to readDirectory,
- *   a call that would delete, move or replace one of the three directories below,
- *   or a directory copied or moved into itself or replaced by something in it
- * @throws E_NOT_FOUND the referenced file or directory does not exist
- * @throws E_FAILED I/O, directory creation, HTTP download, or network operation failed
- */
+/** Mobile hosts restrict paths to accessible folders. Desktop hosts use the user?s permissions.
+ * E_ARGUMENT covers invalid input, protected roots and overlapping directory operations.
+ * Missing paths report E_NOT_FOUND. Other I/O and download failures report E_FAILED. */
 export interface FileSystem extends NativeModule {
   /**
    * Writable persistent documents directory URI (trailing slash). A folder of this app: on a desktop
@@ -126,9 +106,10 @@ export interface FileSystem extends NativeModule {
   downloadFile(url: string, to: string, options?: DownloadOptions): Promise<DownloadResult>;
 }
 
-export const FileSystem = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<FileSystem>('FileSystem');
+export const FileSystem =
+  /* @__PURE__ */ NativeModuleRegistry.getEnforcing<FileSystem>("FileSystem");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     FileSystem: FileSystem;
   }

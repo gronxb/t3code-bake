@@ -1,31 +1,22 @@
-// ScreenUtils: keep-awake lock, display brightness, orientation locking, screen capture
-// prevention, and orientation change events.
-//
-//   import { ScreenUtils } from '../native/screen-utils/ScreenUtils.native';
-//   await ScreenUtils.setKeepAwake(true);
-//   const orientation = await ScreenUtils.getOrientation();
-//   const stop = ScreenUtils.onOrientationChange((next) => console.log(next));
-//
-// The spec for ScreenUtils.ios.swift, ScreenUtils.mac.swift, ScreenUtils.kt (Android),
-// screen_utils.rs (Windows) and ScreenUtils.web.ts.
-import { NativeModuleRegistry, type NativeModule, type Unsubscribe } from '@bake-native/core';
+// Release orientation listeners with the unsubscribe function returned by onOrientationChange.
+import { NativeModuleRegistry, type NativeModule, type Unsubscribe } from "@bake-native/core";
 
 /** Current interface orientation of the screen. */
 export type ScreenOrientation =
-  | 'portrait'
-  | 'portraitUpsideDown'
-  | 'landscapeLeft'
-  | 'landscapeRight'
-  | 'unknown';
+  | "portrait"
+  | "portraitUpsideDown"
+  | "landscapeLeft"
+  | "landscapeRight"
+  | "unknown";
 
 /** Requested screen orientation lock policy. */
 export type OrientationLock =
-  | 'default'
-  | 'all'
-  | 'portrait'
-  | 'landscape'
-  | 'landscapeLeft'
-  | 'landscapeRight';
+  | "default"
+  | "all"
+  | "portrait"
+  | "landscape"
+  | "landscapeLeft"
+  | "landscapeRight";
 
 /**
  * Display and screen utilities: keep-awake, brightness, orientation lock, and capture prevention.
@@ -55,9 +46,10 @@ export interface ScreenUtils extends NativeModule {
   onOrientationChange(listener: (orientation: ScreenOrientation) => void): Unsubscribe;
 }
 
-export const ScreenUtils = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<ScreenUtils>('ScreenUtils');
+export const ScreenUtils =
+  /* @__PURE__ */ NativeModuleRegistry.getEnforcing<ScreenUtils>("ScreenUtils");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     ScreenUtils: ScreenUtils;
   }

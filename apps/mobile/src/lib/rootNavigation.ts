@@ -1,4 +1,8 @@
-import { createNavigationContainerRef, type NavigationAction, type NavigationContainerRef } from "@react-navigation/core";
+import {
+  createNavigationContainerRef,
+  type NavigationAction,
+  type NavigationContainerRef,
+} from "@react-navigation/core";
 
 /**
  * The app's single navigation container. Work that outlives a screen (a draft

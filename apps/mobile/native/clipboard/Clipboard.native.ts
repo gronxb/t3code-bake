@@ -1,13 +1,5 @@
-// Clipboard: the system clipboard as plain text, named after the web's `navigator.clipboard`.
-//
-//   import { Clipboard } from '../native/clipboard/Clipboard.native';
-//   await Clipboard.writeText('hello');
-//   const text = await Clipboard.readText();
-//
-// The spec: the one source of truth for every implementation next to it (Clipboard.ios.swift,
-// Clipboard.mac.swift, Clipboard.kt, clipboard.rs, Clipboard.web.ts). The build generates the glue
-// from it. Errors: E_PERMISSION (the user or the OS did not allow it), E_FAILED.
-import { NativeModuleRegistry, type NativeModule } from '@bake-native/core';
+// A denied clipboard request reports E_PERMISSION. Other failures report E_FAILED.
+import { NativeModuleRegistry, type NativeModule } from "@bake-native/core";
 
 /** The system clipboard as plain text. */
 export interface Clipboard extends NativeModule {
@@ -20,9 +12,9 @@ export interface Clipboard extends NativeModule {
   readText(): Promise<string | null>;
 }
 
-export const Clipboard = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Clipboard>('Clipboard');
+export const Clipboard = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Clipboard>("Clipboard");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     Clipboard: Clipboard;
   }

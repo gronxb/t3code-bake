@@ -3,6 +3,7 @@
 // The library that Compose itself uses does the work, so nothing here is drawn by eye.
 //   java -cp graphics-shapes-desktop-1.0.1.jar;collection-jvm-1.4.5.jar;kotlin-stdlib-2.1.0.jar \
 //     scripts/LoadingShapes.java > src/platform/loading-shapes.json
+//   pnpm exec vp fmt --write src/platform/loading-shapes.json
 import androidx.graphics.shapes.*;
 import java.lang.reflect.*;
 import java.util.*;

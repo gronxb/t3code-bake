@@ -1,16 +1,5 @@
-// Linking: open URLs in other apps (or the browser), and the URL the app was opened with.
-//
-//   import { host } from '@bake-native/core';
-//   import { Linking } from '../native/linking/Linking.native';
-//   await Linking.openURL('https://bake-native.com');
-//   const first = await Linking.getInitialURL();
-//   const off = host.on('url', (url) => route(url));   // URLs received while running
-//   await Linking.openSettings();                       // after the user denied a permission
-//
-// The spec for Linking.ios.swift, Linking.mac.swift, Linking.kt (Android: ACTION_VIEW intents),
-// linking.rs (Windows) and Linking.web.ts. `javascript:`, `data:`, `blob:`, `about:` and `file:`
-// URLs are refused (E_ARGUMENT). URLs received while the app runs are the host event `url` on every host.
-import { NativeModuleRegistry, type NativeModule } from '@bake-native/core';
+// Incoming URLs use the host url event. javascript:, data:, blob:, about: and file: are refused.
+import { NativeModuleRegistry, type NativeModule } from "@bake-native/core";
 
 /**
  * Opens URLs in other apps and tells the URL the app was opened with. URLs received while the app
@@ -44,9 +33,9 @@ export interface Linking extends NativeModule {
   openNotificationSettings(): Promise<void>;
 }
 
-export const Linking = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Linking>('Linking');
+export const Linking = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Linking>("Linking");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     Linking: Linking;
   }

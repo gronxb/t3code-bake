@@ -1,12 +1,12 @@
 // Writes src/platform/tabler-icons.generated.ts: the shapes of the Tabler icons the app names.
 //   node scripts/generate-tabler-icons.mjs <folder of an unpacked @tabler/icons package>
-import * as fs from "node:fs";
-import * as path from "node:path";
+import * as NodeFS from "node:fs";
+import * as NodePath from "node:path";
 
-const app = path.resolve(import.meta.dirname, "..");
-const from = path.resolve(process.argv[2]);
+const app = NodePath.resolve(import.meta.dirname, "..");
+const from = NodePath.resolve(process.argv[2]);
 const read = (kind) =>
-  JSON.parse(fs.readFileSync(path.join(from, `tabler-nodes-${kind}.json`), "utf8"));
+  JSON.parse(NodeFS.readFileSync(NodePath.join(from, `tabler-nodes-${kind}.json`), "utf8"));
 const outline = read("outline");
 const filled = read("filled");
 const kebab = (name) =>
@@ -17,9 +17,12 @@ const kebab = (name) =>
     .toLowerCase();
 
 const names = new Set();
-for (const entry of fs.readdirSync(path.join(app, "src"), { recursive: true, withFileTypes: true })) {
+for (const entry of NodeFS.readdirSync(NodePath.join(app, "src"), {
+  recursive: true,
+  withFileTypes: true,
+})) {
   if (!entry.isFile() || !/\.tsx?$/.test(entry.name)) continue;
-  const text = fs.readFileSync(path.join(entry.parentPath, entry.name), "utf8");
+  const text = NodeFS.readFileSync(NodePath.join(entry.parentPath, entry.name), "utf8");
   for (const [, names_] of text.matchAll(/import \{([^}]*)\} from "[^"]*tabler-icons\.generated"/g))
     for (const name of names_.split(",")) if (/^\s*Icon\w/.test(name)) names.add(name.trim());
 }
@@ -34,8 +37,8 @@ const lines = [...names].sort().map((name) => {
   });
   return `export const ${name} = /* @__PURE__ */ createIcon("${isFilled ? "filled" : "outline"}", [${paths.join(", ")}]);`;
 });
-fs.writeFileSync(
-  path.join(app, "src/platform/tabler-icons.generated.ts"),
+NodeFS.writeFileSync(
+  NodePath.join(app, "src/platform/tabler-icons.generated.ts"),
   `// Written by scripts/generate-tabler-icons.mjs from @tabler/icons 3.44.0.
 // Tabler Icons: MIT License, Copyright (c) 2020-2026 Paweł Kuna.
 import { createIcon } from "./icon";

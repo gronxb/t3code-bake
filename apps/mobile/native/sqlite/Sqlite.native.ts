@@ -1,15 +1,4 @@
-// Sqlite: local SQLite databases with parameterized queries, write executions, and batches.
-//
-//   import { Sqlite } from '../native/sqlite/Sqlite.native';
-//   const db = await Sqlite.open('app.db');
-//   await Sqlite.execute(db, 'CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT)');
-//   await Sqlite.execute(db, 'INSERT INTO notes (body) VALUES (?)', ['hello']);
-//   const { columns, rows } = await Sqlite.query(db, 'SELECT id, body FROM notes');
-//   await Sqlite.close(db);
-//
-// The spec for Sqlite.swift (iOS and macOS: SQLite3 C API), Sqlite.kt (Android: SQLiteDatabase),
-// sqlite.rs (Windows: winsqlite3.dll) and Sqlite.web.ts.
-import { NativeModuleRegistry, type Int, type NativeModule } from '@bake-native/core';
+import { NativeModuleRegistry, type Int, type NativeModule } from "@bake-native/core";
 
 /** Result of a write/DDL statement executed via `execute`. */
 export interface SqliteExecuteResult {
@@ -52,9 +41,9 @@ export interface Sqlite extends NativeModule {
   executeBatch(handle: string, statements: string[]): Promise<void>;
 }
 
-export const Sqlite = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Sqlite>('Sqlite');
+export const Sqlite = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Sqlite>("Sqlite");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     Sqlite: Sqlite;
   }

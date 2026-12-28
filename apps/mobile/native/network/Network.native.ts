@@ -1,16 +1,8 @@
-// Network: current network connectivity, internet reachability, and live change events.
-//
-//   import { Network } from '../native/network/Network.native';
-//   const state = await Network.getState();
-//   const stop = Network.onChange((next) => console.log(next.isConnected, next.connectionType));
-//
-// The spec for Network.swift (iOS and macOS: Network.framework NWPathMonitor), Network.kt
-// (Android: ConnectivityManager + NetworkCallback), network.rs (Windows: wininet) and
-// Network.web.ts.
-import { NativeModuleRegistry, type NativeModule, type Unsubscribe } from '@bake-native/core';
+// Stop listening with the unsubscribe function returned by onChange.
+import { NativeModuleRegistry, type NativeModule, type Unsubscribe } from "@bake-native/core";
 
 /** Active transport reported by the OS. */
-export type NetworkType = 'none' | 'wifi' | 'cellular' | 'ethernet' | 'other' | 'unknown';
+export type NetworkType = "none" | "wifi" | "cellular" | "ethernet" | "other" | "unknown";
 
 /** Snapshot of the device's network connectivity. */
 export interface NetworkState {
@@ -37,9 +29,9 @@ export interface Network extends NativeModule {
   onChange(listener: (state: NetworkState) => void): Unsubscribe;
 }
 
-export const Network = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Network>('Network');
+export const Network = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<Network>("Network");
 
-declare module '@bake-native/core' {
+declare module "@bake-native/core" {
   interface NativeModules {
     Network: Network;
   }
