@@ -13,13 +13,16 @@ use std::mem::ManuallyDrop;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::thread::{self, JoinHandle, ThreadId};
 use std::time::{Duration, Instant};
 use windows::{
     Foundation::{PropertyType, PropertyValue, TimeSpan, TypedEventHandler, Uri},
-    Graphics::Imaging::{
-        BitmapAlphaMode, BitmapEncoder, BitmapPixelFormat, BitmapPropertySet, BitmapTypedValue,
+    Graphics::{
+        DirectX::Direct3D11::IDirect3DSurface,
+        Imaging::{
+            BitmapAlphaMode, BitmapEncoder, BitmapPixelFormat, BitmapPropertySet, BitmapTypedValue,
+        },
     },
     Media::{
         Core::MediaSource,
@@ -29,6 +32,24 @@ use windows::{
     },
     Storage::Streams::{DataReader, InMemoryRandomAccessStream},
     Win32::{
+        Foundation::HMODULE,
+        Graphics::{
+            Direct3D::{
+                D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP, D3D_FEATURE_LEVEL_10_0,
+                D3D_FEATURE_LEVEL_11_0,
+            },
+            Direct3D11::{
+                D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_CPU_ACCESS_READ,
+                D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE,
+                D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING,
+                D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Multithread,
+                ID3D11Texture2D,
+            },
+            Dxgi::{
+                Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC},
+                IDXGIAdapter, IDXGISurface,
+            },
+        },
         Media::MediaFoundation::{
             IMF2DBuffer, IMFAttributes, IMFMediaBuffer, IMFSample, IMFSourceReader,
             MF_MT_DEFAULT_STRIDE, MF_MT_FRAME_SIZE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE,
@@ -44,7 +65,10 @@ use windows::{
                 PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0,
             },
             Variant::VT_I8,
-            WinRT::{RO_INIT_MULTITHREADED, RoInitialize},
+            WinRT::{
+                Direct3D11::CreateDirect3D11SurfaceFromDXGISurface, RO_INIT_MULTITHREADED,
+                RoInitialize,
+            },
         },
     },
     core::{GUID, HSTRING, Interface, PCWSTR, Result as WinResult},
@@ -60,9 +84,13 @@ const MAX_THUMBNAIL_READ_ATTEMPTS: usize = 64;
 const MAX_THUMBNAIL_FRAME_PIXELS: u64 = 32_000_000;
 const THUMBNAIL_JPEG_QUALITY: f32 = 0.84;
 const MAX_SEEK_SECONDS: f64 = 1_000_000_000.0;
+const MAX_FRAME_EDGE: u32 = 4096;
+/// 4K UHD pixel cap (3840 * 2160 = 8,294,400 px; ~33.2 MiB BGRA8 max per retained frame).
+const MAX_FRAME_PIXELS: u64 = 8_294_400;
 
 static NEXT_PLAYER_ID: AtomicI64 = AtomicI64::new(1);
 static NEXT_LISTENER_ID: AtomicU64 = AtomicU64::new(1);
+static NEXT_CONSUMER_ID: AtomicU64 = AtomicU64::new(1);
 static NEXT_TEMP_NONCE: AtomicU64 = AtomicU64::new(1);
 
 type EventListener = Arc<dyn Fn(VideoPlayerEvent) + Send + Sync>;
@@ -773,6 +801,287 @@ fn size_event(player_id: i64, width: u32, height: u32) -> VideoPlayerEvent {
     ev
 }
 
+// --- Frame delivery storage, bounds, and process-local weak active-player lookup ---
+
+/// One tightly packed BGRA8 video frame retained for a host surface consumer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct VideoFrameBuffer {
+    pub width: u32,
+    pub height: u32,
+    /// Top-down row-major BGRA8 pixels (`width * height * 4` bytes).
+    pub bgra: Vec<u8>,
+    /// Strictly monotonic per-player sequence counter (starts at 1; never 0).
+    pub sequence: u64,
+}
+
+pub(crate) type FrameReadyCallback = Arc<dyn Fn(i64, u64) + Send + Sync>;
+
+/// Clamps natural video dimensions into the strict frame delivery budget while preserving aspect
+/// ratio. Returns `None` when either dimension is zero.
+fn bounded_frame_size(width: u32, height: u32) -> Option<(u32, u32)> {
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let pixels = u64::from(width) * u64::from(height);
+    if width <= MAX_FRAME_EDGE && height <= MAX_FRAME_EDGE && pixels <= MAX_FRAME_PIXELS {
+        return Some((width, height));
+    }
+    let edge_scale = (MAX_FRAME_EDGE as f64 / width.max(height) as f64).min(1.0);
+    let area_scale = (MAX_FRAME_PIXELS as f64 / pixels as f64).sqrt().min(1.0);
+    let scale = edge_scale.min(area_scale);
+    let out_w = ((width as f64 * scale).floor() as u32).clamp(1, MAX_FRAME_EDGE);
+    let out_h = ((height as f64 * scale).floor() as u32).clamp(1, MAX_FRAME_EDGE);
+    if u64::from(out_w) * u64::from(out_h) > MAX_FRAME_PIXELS {
+        let adjusted_h =
+            (MAX_FRAME_PIXELS / u64::from(out_w)).clamp(1, u64::from(MAX_FRAME_EDGE)) as u32;
+        return Some((out_w, adjusted_h));
+    }
+    Some((out_w, out_h))
+}
+
+/// Copies a mapped D3D11 staging BGRA8 texture (`RowPitch` bytes per row) into a tightly packed
+/// `width * height * 4` BGRA8 buffer while enforcing strict size bounds.
+unsafe fn copy_mapped_bgra(
+    src: *const u8,
+    width: u32,
+    height: u32,
+    row_pitch: u32,
+) -> Result<Vec<u8>, String> {
+    if src.is_null() {
+        return Err("Mapped video frame pointer is null.".to_owned());
+    }
+    if width == 0 || height == 0 || width > MAX_FRAME_EDGE || height > MAX_FRAME_EDGE {
+        return Err(format!(
+            "Video frame dimensions out of bounds: {width}x{height}."
+        ));
+    }
+    if u64::from(width) * u64::from(height) > MAX_FRAME_PIXELS {
+        return Err(format!(
+            "Video frame pixel count exceeds limit: {width}x{height}."
+        ));
+    }
+    let row_bytes = (width as usize)
+        .checked_mul(4)
+        .ok_or_else(|| "Video frame row byte count overflow.".to_owned())?;
+    let pitch = row_pitch as usize;
+    if pitch < row_bytes {
+        return Err(format!(
+            "Video frame row pitch ({pitch}) smaller than row width ({row_bytes})."
+        ));
+    }
+    let total = row_bytes
+        .checked_mul(height as usize)
+        .ok_or_else(|| "Video frame byte count overflow.".to_owned())?;
+    let mut bgra = vec![0u8; total];
+    for y in 0..height as usize {
+        let src_row = unsafe { std::slice::from_raw_parts(src.add(y * pitch), row_bytes) };
+        let dst_row = &mut bgra[y * row_bytes..(y + 1) * row_bytes];
+        dst_row.copy_from_slice(src_row);
+    }
+    Ok(bgra)
+}
+
+struct FrameSlotState {
+    retired: bool,
+    latest: Option<Arc<VideoFrameBuffer>>,
+    next_seq: u64,
+    consumers: HashMap<u64, Option<FrameReadyCallback>>,
+}
+
+struct PlayerFrameSlot {
+    player_id: i64,
+    worker_tx: Sender<WorkerMsg>,
+    state: Mutex<FrameSlotState>,
+}
+
+impl PlayerFrameSlot {
+    fn new(player_id: i64, worker_tx: Sender<WorkerMsg>) -> Self {
+        Self {
+            player_id,
+            worker_tx,
+            state: Mutex::new(FrameSlotState {
+                retired: false,
+                latest: None,
+                next_seq: 1,
+                consumers: HashMap::new(),
+            }),
+        }
+    }
+
+    fn has_consumers(&self) -> bool {
+        let guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        !guard.retired && !guard.consumers.is_empty()
+    }
+
+    fn publish(&self, width: u32, height: u32, bgra: Vec<u8>) -> Option<u64> {
+        if width == 0
+            || height == 0
+            || width > MAX_FRAME_EDGE
+            || height > MAX_FRAME_EDGE
+            || u64::from(width) * u64::from(height) > MAX_FRAME_PIXELS
+        {
+            return None;
+        }
+        let expected = (width as usize)
+            .checked_mul(height as usize)?
+            .checked_mul(4)?;
+        if bgra.len() != expected {
+            return None;
+        }
+        let (seq, callbacks) = {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.retired || guard.consumers.is_empty() {
+                return None;
+            }
+            let seq = guard.next_seq;
+            guard.next_seq = guard.next_seq.saturating_add(1).max(1);
+            guard.latest = Some(Arc::new(VideoFrameBuffer {
+                width,
+                height,
+                bgra,
+                sequence: seq,
+            }));
+            let callbacks: Vec<FrameReadyCallback> = guard
+                .consumers
+                .values()
+                .filter_map(|cb| cb.clone())
+                .collect();
+            (seq, callbacks)
+        };
+        for cb in callbacks {
+            cb(self.player_id, seq);
+        }
+        Some(seq)
+    }
+
+    fn clear_frame(&self) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        guard.latest = None;
+    }
+
+    fn retire(&self) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        guard.retired = true;
+        guard.latest = None;
+        guard.consumers.clear();
+    }
+
+    fn latest_frame(&self, after_seq: u64) -> Option<Arc<VideoFrameBuffer>> {
+        let guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired {
+            return None;
+        }
+        guard
+            .latest
+            .as_ref()
+            .filter(|frame| frame.sequence > after_seq)
+            .cloned()
+    }
+
+    fn attach_consumer(
+        self: &Arc<Self>,
+        on_frame: Option<FrameReadyCallback>,
+    ) -> Result<Subscription, ModuleError> {
+        let token = NEXT_CONSUMER_ID.fetch_add(1, Ordering::Relaxed);
+        let enable_server = {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.retired {
+                return Err(ModuleError::new(
+                    "E_NOT_FOUND",
+                    "Video player handle is no longer active.",
+                ));
+            }
+            let was_empty = guard.consumers.is_empty();
+            guard.consumers.insert(token, on_frame);
+            was_empty
+        };
+        if enable_server {
+            let _ = self.worker_tx.send(WorkerMsg::SetFrameServer {
+                player_id: self.player_id,
+                enabled: true,
+            });
+        }
+        let weak = Arc::downgrade(self);
+        let detached = Arc::new(AtomicBool::new(false));
+        Ok(Box::new(move || {
+            if detached.swap(true, Ordering::AcqRel) {
+                return;
+            }
+            let Some(slot) = weak.upgrade() else {
+                return;
+            };
+            let disable_server = {
+                let mut guard = slot.state.lock().unwrap_or_else(|e| e.into_inner());
+                let removed = guard.consumers.remove(&token).is_some();
+                if removed && guard.consumers.is_empty() {
+                    guard.latest = None;
+                    !guard.retired
+                } else {
+                    false
+                }
+            };
+            if disable_server {
+                let _ = slot.worker_tx.send(WorkerMsg::SetFrameServer {
+                    player_id: slot.player_id,
+                    enabled: false,
+                });
+            }
+        }))
+    }
+}
+
+fn active_players_table() -> &'static Mutex<HashMap<i64, Weak<PlayerFrameSlot>>> {
+    static ACTIVE_PLAYERS: OnceLock<Mutex<HashMap<i64, Weak<PlayerFrameSlot>>>> = OnceLock::new();
+    ACTIVE_PLAYERS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn register_active_slot(player_id: i64, slot: &Arc<PlayerFrameSlot>) {
+    let mut table = active_players_table()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    table.retain(|_, weak| weak.strong_count() > 0);
+    table.insert(player_id, Arc::downgrade(slot));
+}
+
+fn unregister_active_slot(player_id: i64) {
+    active_players_table()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&player_id);
+}
+
+fn lookup_active_slot(player_id: i64) -> Option<Arc<PlayerFrameSlot>> {
+    let mut table = active_players_table()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    match table.get(&player_id).and_then(Weak::upgrade) {
+        Some(slot) => Some(slot),
+        None => {
+            table.remove(&player_id);
+            None
+        }
+    }
+}
+
+/// Process-local weak lookup entry point for a future same-plugin host C ABI:
+/// attaches a frame consumer for globally unique `player_id` and enables WinRT frame server mode.
+#[allow(dead_code)]
+pub(crate) fn attach_player_frame_consumer(
+    player_id: i64,
+    on_frame: Option<FrameReadyCallback>,
+) -> Result<Subscription, ModuleError> {
+    let slot = lookup_active_slot(player_id)
+        .ok_or_else(|| ModuleError::new("E_NOT_FOUND", "Unknown video player handle."))?;
+    slot.attach_consumer(on_frame)
+}
+
+/// Process-local lock-safe read of the latest BGRA frame for globally unique `player_id` when
+/// `frame.sequence > after_seq`. Returns `None` when unattached, cleared, released, or unchanged.
+#[allow(dead_code)]
+pub(crate) fn latest_player_frame(player_id: i64, after_seq: u64) -> Option<Arc<VideoFrameBuffer>> {
+    lookup_active_slot(player_id)?.latest_frame(after_seq)
+}
+
 // --- Backend abstractions (WinRT MediaPlayer & MF SourceReader in prod; injected fakes in tests) ---
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -795,6 +1104,8 @@ trait MediaInstance: Send {
     fn duration_secs(&self) -> Result<f64, String>;
     fn playback_state(&self) -> Result<NativePlaybackState, String>;
     fn natural_video_size(&self) -> Result<(u32, u32), String>;
+    fn set_frame_server_enabled(&mut self, enabled: bool) -> Result<(), String>;
+    fn capture_bgra_frame(&mut self) -> Result<Option<(u32, u32, Vec<u8>)>, String>;
     fn close(&mut self);
 }
 
@@ -805,6 +1116,8 @@ trait MediaBackend: Send + Sync + 'static {
         player_id: i64,
         generation: u64,
         tx: Sender<WorkerMsg>,
+        frame_pending: Arc<AtomicBool>,
+        initial_frame_server: bool,
     ) -> Result<Box<dyn MediaInstance>, ModuleError>;
 }
 
@@ -817,9 +1130,171 @@ trait ThumbnailBackend: Send + Sync + 'static {
     fn encode_jpeg(&self, frame: &RgbaFrame, quality: f32) -> Result<Vec<u8>, ModuleError>;
 }
 
-// --- Real WinRT MediaPlayer backend ---
+// --- Real WinRT MediaPlayer backend + lazy D3D11 frame-server BGRA readback ---
+
+struct D3dCachedSurfaces {
+    width: u32,
+    height: u32,
+    rt: ID3D11Texture2D,
+    staging: ID3D11Texture2D,
+    surface: IDirect3DSurface,
+}
+
+struct D3dFrameCapture {
+    device: ID3D11Device,
+    context: ID3D11DeviceContext,
+    cached: Option<D3dCachedSurfaces>,
+}
+
+// Created, used, and dropped exclusively on the MTA worker thread.
+unsafe impl Send for D3dFrameCapture {}
+
+impl D3dFrameCapture {
+    fn new() -> WinResult<Self> {
+        let levels = [D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_0];
+        let mut device: Option<ID3D11Device> = None;
+        let mut context: Option<ID3D11DeviceContext> = None;
+        let hw = unsafe {
+            D3D11CreateDevice(
+                None::<&IDXGIAdapter>,
+                D3D_DRIVER_TYPE_HARDWARE,
+                HMODULE::default(),
+                D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                Some(&levels),
+                D3D11_SDK_VERSION,
+                Some(&mut device),
+                None,
+                Some(&mut context),
+            )
+        };
+        if hw.is_err() {
+            device = None;
+            context = None;
+            unsafe {
+                D3D11CreateDevice(
+                    None::<&IDXGIAdapter>,
+                    D3D_DRIVER_TYPE_WARP,
+                    HMODULE::default(),
+                    D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                    Some(&levels),
+                    D3D11_SDK_VERSION,
+                    Some(&mut device),
+                    None,
+                    Some(&mut context),
+                )?;
+            }
+        }
+        let device = device.ok_or_else(|| {
+            windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32))
+        })?;
+        let context = context.ok_or_else(|| {
+            windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32))
+        })?;
+        if let Ok(mt) = device.cast::<ID3D11Multithread>() {
+            let _ = unsafe { mt.SetMultithreadProtected(true) };
+        }
+        Ok(Self {
+            device,
+            context,
+            cached: None,
+        })
+    }
+
+    fn ensure_surfaces(&mut self, width: u32, height: u32) -> WinResult<()> {
+        let reuse = self
+            .cached
+            .as_ref()
+            .is_some_and(|c| c.width == width && c.height == height);
+        if !reuse {
+            let rt_desc = D3D11_TEXTURE2D_DESC {
+                Width: width,
+                Height: height,
+                MipLevels: 1,
+                ArraySize: 1,
+                Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                SampleDesc: DXGI_SAMPLE_DESC {
+                    Count: 1,
+                    Quality: 0,
+                },
+                Usage: D3D11_USAGE_DEFAULT,
+                BindFlags: (D3D11_BIND_RENDER_TARGET.0 | D3D11_BIND_SHADER_RESOURCE.0) as u32,
+                CPUAccessFlags: 0,
+                MiscFlags: 0,
+            };
+            let mut rt: Option<ID3D11Texture2D> = None;
+            unsafe { self.device.CreateTexture2D(&rt_desc, None, Some(&mut rt))? };
+            let rt = rt.ok_or_else(|| {
+                windows::core::Error::from(windows::core::HRESULT(0x8007000Eu32 as i32))
+            })?;
+            let dxgi: IDXGISurface = rt.cast()?;
+            let surface: IDirect3DSurface =
+                unsafe { CreateDirect3D11SurfaceFromDXGISurface(&dxgi)? }.cast()?;
+
+            let staging_desc = D3D11_TEXTURE2D_DESC {
+                Width: width,
+                Height: height,
+                MipLevels: 1,
+                ArraySize: 1,
+                Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                SampleDesc: DXGI_SAMPLE_DESC {
+                    Count: 1,
+                    Quality: 0,
+                },
+                Usage: D3D11_USAGE_STAGING,
+                BindFlags: 0,
+                CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+                MiscFlags: 0,
+            };
+            let mut staging: Option<ID3D11Texture2D> = None;
+            unsafe {
+                self.device
+                    .CreateTexture2D(&staging_desc, None, Some(&mut staging))?
+            };
+            let staging = staging.ok_or_else(|| {
+                windows::core::Error::from(windows::core::HRESULT(0x8007000Eu32 as i32))
+            })?;
+            self.cached = Some(D3dCachedSurfaces {
+                width,
+                height,
+                rt,
+                staging,
+                surface,
+            });
+        }
+        Ok(())
+    }
+
+    fn capture(
+        &mut self,
+        player: &MediaPlayer,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<u8>, String> {
+        self.ensure_surfaces(width, height)
+            .map_err(|e| e.to_string())?;
+        let surfaces = self.cached.as_ref().expect("cached D3D11 surfaces");
+        player
+            .CopyFrameToVideoSurface(&surfaces.surface)
+            .map_err(|e| e.to_string())?;
+        unsafe { self.context.CopyResource(&surfaces.staging, &surfaces.rt) };
+        let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+        unsafe {
+            self.context
+                .Map(&surfaces.staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped))
+                .map_err(|e| e.to_string())?;
+        }
+        let copied =
+            unsafe { copy_mapped_bgra(mapped.pData.cast::<u8>(), width, height, mapped.RowPitch) };
+        unsafe { self.context.Unmap(&surfaces.staging, 0) };
+        copied
+    }
+}
 
 struct WinRtMediaInstance {
+    player_id: i64,
+    generation: u64,
+    tx: Sender<WorkerMsg>,
+    frame_pending: Arc<AtomicBool>,
     player: MediaPlayer,
     session: MediaPlaybackSession,
     source: MediaSource,
@@ -830,6 +1305,9 @@ struct WinRtMediaInstance {
     t_seek: Option<i64>,
     t_size: Option<i64>,
     t_duration: Option<i64>,
+    t_frame: Option<i64>,
+    frame_server_enabled: bool,
+    frame_capture: Option<D3dFrameCapture>,
     closed: bool,
 }
 
@@ -911,11 +1389,85 @@ impl MediaInstance for WinRtMediaInstance {
         Ok((w, h))
     }
 
+    fn set_frame_server_enabled(&mut self, enabled: bool) -> Result<(), String> {
+        if self.closed {
+            return Ok(());
+        }
+        if enabled == self.frame_server_enabled {
+            return Ok(());
+        }
+        if enabled {
+            let tx = self.tx.clone();
+            let pending = self.frame_pending.clone();
+            let player_id = self.player_id;
+            let generation = self.generation;
+            let token = self
+                .player
+                .VideoFrameAvailable(&TypedEventHandler::new(move |_, _| {
+                    if !pending.swap(true, Ordering::AcqRel) {
+                        let _ = tx.send(WorkerMsg::FrameAvailable {
+                            player_id,
+                            generation,
+                        });
+                    }
+                    Ok(())
+                }))
+                .map_err(|e| e.to_string())?;
+            if let Err(err) = self.player.IsVideoFrameServerEnabled().and_then(|active| {
+                if active {
+                    Ok(())
+                } else {
+                    self.player.SetIsVideoFrameServerEnabled(true)
+                }
+            }) {
+                let _ = self.player.RemoveVideoFrameAvailable(token);
+                return Err(err.to_string());
+            }
+            self.t_frame = Some(token);
+            self.frame_server_enabled = true;
+        } else {
+            if let Some(t) = self.t_frame.take() {
+                let _ = self.player.RemoveVideoFrameAvailable(t);
+            }
+            self.frame_server_enabled = false;
+            self.frame_capture = None;
+            self.frame_pending.store(false, Ordering::Release);
+            // Switching a loaded WinRT player back to compositor mode can stall the
+            // next seek. Release capture resources now and keep its mode until close.
+        }
+        Ok(())
+    }
+
+    fn capture_bgra_frame(&mut self) -> Result<Option<(u32, u32, Vec<u8>)>, String> {
+        if self.closed || !self.frame_server_enabled {
+            return Ok(None);
+        }
+        let (nat_w, nat_h) = self.natural_video_size()?;
+        let Some((width, height)) = bounded_frame_size(nat_w, nat_h) else {
+            return Ok(None);
+        };
+        if self.frame_capture.is_none() {
+            self.frame_capture = Some(D3dFrameCapture::new().map_err(|e| e.to_string())?);
+        }
+        let capture = self.frame_capture.as_mut().expect("D3D11 frame capture");
+        let bgra = capture.capture(&self.player, width, height)?;
+        Ok(Some((width, height, bgra)))
+    }
+
     fn close(&mut self) {
         if self.closed {
             return;
         }
         self.closed = true;
+        if let Some(t) = self.t_frame.take() {
+            let _ = self.player.RemoveVideoFrameAvailable(t);
+        }
+        if self.frame_server_enabled {
+            self.frame_server_enabled = false;
+            let _ = self.player.SetIsVideoFrameServerEnabled(false);
+        }
+        self.frame_capture = None;
+        self.frame_pending.store(false, Ordering::Release);
         if let Some(t) = self.t_opened.take() {
             let _ = self.player.RemoveMediaOpened(t);
         }
@@ -951,6 +1503,8 @@ impl WinRtMediaBackend {
         player_id: i64,
         generation: u64,
         tx: Sender<WorkerMsg>,
+        frame_pending: Arc<AtomicBool>,
+        initial_frame_server: bool,
     ) -> WinResult<WinRtMediaInstance> {
         ensure_winrt_mta();
         let uri = Uri::CreateUri(&HSTRING::from(source.winrt_uri()))?;
@@ -964,6 +1518,10 @@ impl WinRtMediaBackend {
         }
 
         let mut instance = WinRtMediaInstance {
+            player_id,
+            generation,
+            tx: tx.clone(),
+            frame_pending,
             player,
             session,
             source: media_source,
@@ -974,6 +1532,9 @@ impl WinRtMediaBackend {
             t_seek: None,
             t_size: None,
             t_duration: None,
+            t_frame: None,
+            frame_server_enabled: false,
+            frame_capture: None,
             closed: false,
         };
 
@@ -1065,6 +1626,11 @@ impl WinRtMediaBackend {
             }),
         )?);
 
+        // Only enable WinRT frame server when a consumer is already attached.
+        if initial_frame_server {
+            let _ = instance.set_frame_server_enabled(true);
+        }
+
         instance.player.SetSource(&instance.source)?;
         Ok(instance)
     }
@@ -1077,10 +1643,19 @@ impl MediaBackend for WinRtMediaBackend {
         player_id: i64,
         generation: u64,
         tx: Sender<WorkerMsg>,
+        frame_pending: Arc<AtomicBool>,
+        initial_frame_server: bool,
     ) -> Result<Box<dyn MediaInstance>, ModuleError> {
-        Self::open_winrt(source, player_id, generation, tx)
-            .map(|inst| Box::new(inst) as Box<dyn MediaInstance>)
-            .map_err(|e| ModuleError::new("E_FAILED", format!("VideoPlayer.load: {e}")))
+        Self::open_winrt(
+            source,
+            player_id,
+            generation,
+            tx,
+            frame_pending,
+            initial_frame_server,
+        )
+        .map(|inst| Box::new(inst) as Box<dyn MediaInstance>)
+        .map_err(|e| ModuleError::new("E_FAILED", format!("VideoPlayer.load: {e}")))
     }
 }
 
@@ -1470,6 +2045,7 @@ impl ThumbnailBackend for MfThumbnailBackend {
 enum WorkerMsg {
     Create {
         player_id: i64,
+        slot: Arc<PlayerFrameSlot>,
     },
     Load {
         player_id: i64,
@@ -1499,6 +2075,14 @@ enum WorkerMsg {
     },
     Release {
         player_id: i64,
+    },
+    SetFrameServer {
+        player_id: i64,
+        enabled: bool,
+    },
+    FrameAvailable {
+        player_id: i64,
+        generation: u64,
     },
     MediaOpened {
         player_id: i64,
@@ -1535,6 +2119,9 @@ enum WorkerMsg {
 struct TrackState {
     id: i64,
     generation: u64,
+    slot: Arc<PlayerFrameSlot>,
+    frame_server_wanted: bool,
+    frame_pending: Arc<AtomicBool>,
     settings: PlaybackSettings,
     media: Option<Box<dyn MediaInstance>>,
     prepared: bool,
@@ -1551,10 +2138,13 @@ struct TrackState {
 }
 
 impl TrackState {
-    fn new(id: i64) -> Self {
+    fn new(id: i64, slot: Arc<PlayerFrameSlot>) -> Self {
         Self {
             id,
             generation: 0,
+            frame_server_wanted: slot.has_consumers(),
+            slot,
+            frame_pending: Arc::new(AtomicBool::new(false)),
             settings: PlaybackSettings::default(),
             media: None,
             prepared: false,
@@ -1603,6 +2193,8 @@ impl TrackState {
 
     fn teardown_media(&mut self, cancel_reason: &str, emit: &dyn Fn(VideoPlayerEvent)) {
         self.generation = self.generation.wrapping_add(1);
+        self.frame_pending.store(false, Ordering::Release);
+        self.slot.clear_frame();
         self.settle_pending_load(Err(ModuleError::new("E_CANCELLED", cancel_reason)));
         if let Some(mut media) = self.media.take() {
             media.close();
@@ -1616,6 +2208,40 @@ impl TrackState {
         self.next_tick = None;
         self.set_playing(false, emit);
         self.set_requested(false, emit);
+    }
+
+    fn capture_and_publish_frame(&mut self) {
+        if !self.frame_server_wanted || !self.slot.has_consumers() {
+            return;
+        }
+        let Some(media) = self.media.as_mut() else {
+            return;
+        };
+        if let Ok(Some((width, height, bgra))) = media.capture_bgra_frame() {
+            let _ = self.slot.publish(width, height, bgra);
+        }
+    }
+
+    fn set_frame_server(&mut self, enabled: bool) {
+        self.frame_server_wanted = enabled;
+        if !enabled {
+            self.frame_pending.store(false, Ordering::Release);
+            self.slot.clear_frame();
+        }
+        if let Some(media) = self.media.as_mut() {
+            let _ = media.set_frame_server_enabled(enabled);
+        }
+        if enabled && self.prepared {
+            self.capture_and_publish_frame();
+        }
+    }
+
+    fn on_frame_available(&mut self, generation: u64) {
+        self.frame_pending.store(false, Ordering::Release);
+        if self.generation != generation {
+            return;
+        }
+        self.capture_and_publish_frame();
     }
 
     fn apply_settings_to_media(&mut self) {
@@ -1667,7 +2293,15 @@ impl TrackState {
         let resume_after_open = self.requested && self.media.is_none();
         self.teardown_media("Superseded by a newer video load.", emit);
         let generation = self.generation;
-        match backend.open(source, self.id, generation, tx.clone()) {
+        let frame_server = self.frame_server_wanted && self.slot.has_consumers();
+        match backend.open(
+            source,
+            self.id,
+            generation,
+            tx.clone(),
+            self.frame_pending.clone(),
+            frame_server,
+        ) {
             Ok(media) => {
                 self.media = Some(media);
                 self.apply_settings_to_media();
@@ -1717,6 +2351,8 @@ impl TrackState {
             return;
         }
         self.settle_pending_load(Err(ModuleError::new("E_FAILED", reason)));
+        self.frame_pending.store(false, Ordering::Release);
+        self.slot.clear_frame();
         if let Some(mut media) = self.media.take() {
             media.close();
         }
@@ -1911,10 +2547,10 @@ fn run_worker(
         if let Some(msg) = message {
             match msg {
                 WorkerMsg::Quit => break,
-                WorkerMsg::Create { player_id } => {
+                WorkerMsg::Create { player_id, slot } => {
                     tracks
                         .entry(player_id)
-                        .or_insert_with(|| TrackState::new(player_id));
+                        .or_insert_with(|| TrackState::new(player_id, slot));
                 }
                 WorkerMsg::Load {
                     player_id,
@@ -1963,7 +2599,21 @@ fn run_worker(
                 }
                 WorkerMsg::Release { player_id } => {
                     if let Some(mut track) = tracks.remove(&player_id) {
+                        track.slot.retire();
                         track.teardown_media("Video player released.", &emit);
+                    }
+                }
+                WorkerMsg::SetFrameServer { player_id, enabled } => {
+                    if let Some(track) = tracks.get_mut(&player_id) {
+                        track.set_frame_server(enabled);
+                    }
+                }
+                WorkerMsg::FrameAvailable {
+                    player_id,
+                    generation,
+                } => {
+                    if let Some(track) = tracks.get_mut(&player_id) {
+                        track.on_frame_available(generation);
                     }
                 }
                 WorkerMsg::MediaOpened {
@@ -2055,6 +2705,7 @@ fn run_worker(
 
     let noop = |_: VideoPlayerEvent| {};
     for (_, mut track) in tracks.drain() {
+        track.slot.retire();
         track.teardown_media("VideoPlayer module disposed.", &noop);
     }
 }
@@ -2073,6 +2724,7 @@ pub struct VideoPlayerModule {
     media_backend: Arc<dyn MediaBackend>,
     thumbnail_backend: Arc<dyn ThumbnailBackend>,
     listeners: Arc<ListenerRegistry>,
+    slots: Mutex<HashMap<i64, Arc<PlayerFrameSlot>>>,
     retired: AtomicBool,
     worker: Mutex<Option<WorkerHandle>>,
 }
@@ -2098,9 +2750,40 @@ impl VideoPlayerModule {
             media_backend,
             thumbnail_backend,
             listeners: Arc::new(ListenerRegistry::new()),
+            slots: Mutex::new(HashMap::new()),
             retired: AtomicBool::new(false),
             worker: Mutex::new(None),
         }
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn attach_frame_consumer(
+        &self,
+        player_id: i64,
+        on_frame: Option<FrameReadyCallback>,
+    ) -> Result<Subscription, ModuleError> {
+        let slot = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()
+            .ok_or_else(|| ModuleError::new("E_NOT_FOUND", "Unknown video player handle."))?;
+        slot.attach_consumer(on_frame)
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn latest_frame(
+        &self,
+        player_id: i64,
+        after_seq: u64,
+    ) -> Option<Arc<VideoFrameBuffer>> {
+        self.slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()?
+            .latest_frame(after_seq)
     }
 
     fn ensure_worker(&self) -> Result<Sender<WorkerMsg>, ModuleError> {
@@ -2158,6 +2841,16 @@ impl VideoPlayerModule {
     pub fn release_resources(&self) {
         self.retired.store(true, Ordering::Release);
         self.listeners.clear();
+        let retired_slots: Vec<(i64, Arc<PlayerFrameSlot>)> = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .drain()
+            .collect();
+        for (id, slot) in retired_slots {
+            slot.retire();
+            unregister_active_slot(id);
+        }
         let handle = self.worker.lock().unwrap_or_else(|e| e.into_inner()).take();
         if let Some(mut handle) = handle {
             handle.live.store(false, Ordering::Release);
@@ -2181,8 +2874,27 @@ impl VideoPlayerSpec for VideoPlayerModule {
     fn create(&self) -> Result<i64, ModuleError> {
         let tx = self.ensure_worker()?;
         let id = NEXT_PLAYER_ID.fetch_add(1, Ordering::Relaxed);
-        tx.send(WorkerMsg::Create { player_id: id })
-            .map_err(|_| ModuleError::new("E_FAILED", "VideoPlayer worker stopped."))?;
+        let slot = Arc::new(PlayerFrameSlot::new(id, tx.clone()));
+        self.slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id, slot.clone());
+        register_active_slot(id, &slot);
+        if tx
+            .send(WorkerMsg::Create {
+                player_id: id,
+                slot: slot.clone(),
+            })
+            .is_err()
+        {
+            self.slots
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .remove(&id);
+            slot.retire();
+            unregister_active_slot(id);
+            return Err(ModuleError::new("E_FAILED", "VideoPlayer worker stopped."));
+        }
         Ok(id)
     }
 
@@ -2240,6 +2952,15 @@ impl VideoPlayerSpec for VideoPlayerModule {
     }
 
     fn release(&self, player_id: i64) -> Result<(), ModuleError> {
+        if let Some(slot) = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&player_id)
+        {
+            slot.retire();
+        }
+        unregister_active_slot(player_id);
         self.post_if_running(WorkerMsg::Release { player_id });
         Ok(())
     }
@@ -2362,6 +3083,10 @@ mod tests {
         position: Arc<Mutex<f64>>,
         size: Arc<Mutex<(u32, u32)>>,
         state: Arc<Mutex<NativePlaybackState>>,
+        initial_frame_servers: Arc<Mutex<Vec<bool>>>,
+        frame_server_toggles: Arc<Mutex<Vec<bool>>>,
+        frame_captures: Arc<AtomicUsize>,
+        next_frame: Arc<Mutex<Option<(u32, u32, Vec<u8>)>>>,
     }
 
     impl FakeMediaLog {
@@ -2381,12 +3106,17 @@ mod tests {
                 position: Arc::new(Mutex::new(0.0)),
                 size: Arc::new(Mutex::new((1920, 1080))),
                 state: Arc::new(Mutex::new(NativePlaybackState::Paused)),
+                initial_frame_servers: Arc::new(Mutex::new(Vec::new())),
+                frame_server_toggles: Arc::new(Mutex::new(Vec::new())),
+                frame_captures: Arc::new(AtomicUsize::new(0)),
+                next_frame: Arc::new(Mutex::new(None)),
             }
         }
     }
 
     struct FakeMediaInstance {
         log: FakeMediaLog,
+        frame_server_enabled: bool,
         closed: bool,
     }
 
@@ -2430,6 +3160,18 @@ mod tests {
         fn natural_video_size(&self) -> Result<(u32, u32), String> {
             Ok(*self.log.size.lock().unwrap())
         }
+        fn set_frame_server_enabled(&mut self, enabled: bool) -> Result<(), String> {
+            self.frame_server_enabled = enabled;
+            self.log.frame_server_toggles.lock().unwrap().push(enabled);
+            Ok(())
+        }
+        fn capture_bgra_frame(&mut self) -> Result<Option<(u32, u32, Vec<u8>)>, String> {
+            if !self.frame_server_enabled {
+                return Ok(None);
+            }
+            self.log.frame_captures.fetch_add(1, Ordering::SeqCst);
+            Ok(self.log.next_frame.lock().unwrap().clone())
+        }
         fn close(&mut self) {
             if !self.closed {
                 self.closed = true;
@@ -2445,8 +3187,14 @@ mod tests {
             player_id: i64,
             generation: u64,
             tx: Sender<WorkerMsg>,
+            _frame_pending: Arc<AtomicBool>,
+            initial_frame_server: bool,
         ) -> Result<Box<dyn MediaInstance>, ModuleError> {
             self.opens.fetch_add(1, Ordering::SeqCst);
+            self.initial_frame_servers
+                .lock()
+                .unwrap()
+                .push(initial_frame_server);
             *self.last_tx.lock().unwrap() = Some((player_id, generation, tx.clone()));
             if self.auto_open.load(Ordering::SeqCst) {
                 let _ = tx.send(WorkerMsg::MediaOpened {
@@ -2456,6 +3204,7 @@ mod tests {
             }
             Ok(Box::new(FakeMediaInstance {
                 log: self.clone(),
+                frame_server_enabled: initial_frame_server,
                 closed: false,
             }))
         }
@@ -2824,6 +3573,173 @@ mod tests {
                 && e.status.as_deref() == Some("idle")
         });
         sub2();
+        module.release_resources();
+    }
+
+    #[test]
+    fn frame_size_bounds_and_mapped_bgra_stride_copy() {
+        assert_eq!(bounded_frame_size(0, 720), None);
+        assert_eq!(bounded_frame_size(1280, 0), None);
+        assert_eq!(bounded_frame_size(128, 72), Some((128, 72)));
+        assert_eq!(bounded_frame_size(3840, 2160), Some((3840, 2160)));
+
+        let (w8k, h8k) = bounded_frame_size(7680, 4320).unwrap();
+        assert!(w8k <= MAX_FRAME_EDGE && h8k <= MAX_FRAME_EDGE);
+        assert!(u64::from(w8k) * u64::from(h8k) <= MAX_FRAME_PIXELS);
+        assert_eq!((w8k, h8k), (3840, 2160));
+
+        let (wwide, hwide) = bounded_frame_size(8192, 100).unwrap();
+        assert_eq!((wwide, hwide), (4096, 50));
+
+        // 3x2 BGRA frame with padded RowPitch = 16 (row width = 12 bytes, 4 bytes padding/row).
+        let mut padded = vec![0xAAu8; 32];
+        padded[0..12].copy_from_slice(&[1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255]);
+        padded[16..28].copy_from_slice(&[10, 11, 12, 255, 13, 14, 15, 255, 16, 17, 18, 255]);
+        let tight = unsafe { copy_mapped_bgra(padded.as_ptr(), 3, 2, 16) }.unwrap();
+        assert_eq!(tight.len(), 24);
+        assert_eq!(&tight[0..12], &padded[0..12]);
+        assert_eq!(&tight[12..24], &padded[16..28]);
+
+        // Rejects invalid pointers, strides, and out-of-bounds dimensions.
+        assert!(unsafe { copy_mapped_bgra(std::ptr::null(), 2, 2, 8) }.is_err());
+        assert!(unsafe { copy_mapped_bgra(padded.as_ptr(), 3, 2, 8) }.is_err());
+        assert!(unsafe { copy_mapped_bgra(padded.as_ptr(), 0, 2, 8) }.is_err());
+        assert!(
+            unsafe { copy_mapped_bgra(padded.as_ptr(), MAX_FRAME_EDGE + 1, 1, 20_000) }.is_err()
+        );
+    }
+
+    #[test]
+    fn frame_delivery_lazy_enable_latest_frame_clear_and_weak_detach() {
+        let temp = TempAppRoots::new("frames");
+        let media_log = FakeMediaLog::new(true);
+        let module = VideoPlayerModule::with_backends(
+            temp.roots.clone(),
+            Arc::new(media_log.clone()),
+            Arc::new(FakeThumbnailer {
+                frame: DecodedFrame {
+                    frame: RgbaFrame {
+                        width: 4,
+                        height: 2,
+                        pixels: vec![255; 32],
+                    },
+                    rotation: VideoRotation::Deg0,
+                },
+                calls: Arc::new(AtomicUsize::new(0)),
+            }),
+        );
+
+        let id = module.create().unwrap();
+        // No consumer attached: loading and playing must never touch frame server mode.
+        module
+            .load(id, "https://example.com/silent.mp4".into())
+            .unwrap();
+        module.play(id).unwrap();
+        assert_eq!(
+            *media_log.initial_frame_servers.lock().unwrap(),
+            vec![false]
+        );
+        assert!(media_log.frame_server_toggles.lock().unwrap().is_empty());
+        assert_eq!(media_log.frame_captures.load(Ordering::SeqCst), 0);
+        assert!(latest_player_frame(id, 0).is_none());
+
+        // Prepare synthetic 2x2 BGRA frame 1 and attach via process-local weak lookup.
+        let frame1_bytes = vec![
+            10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255, 100, 110, 120, 255,
+        ];
+        *media_log.next_frame.lock().unwrap() = Some((2, 2, frame1_bytes.clone()));
+
+        let (wake_tx, wake_rx) = mpsc::channel();
+        let wake_cb: FrameReadyCallback = Arc::new(move |pid, seq| {
+            // Re-entrant read inside callback verifies notification runs outside the slot lock.
+            let seen = latest_player_frame(pid, 0).map(|f| f.sequence);
+            let _ = wake_tx.send((pid, seq, seen));
+        });
+        let detach1 = attach_player_frame_consumer(id, Some(wake_cb)).unwrap();
+
+        let (pid, seq1, seen1) = wake_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!((pid, seq1, seen1), (id, 1, Some(1)));
+        assert_eq!(*media_log.frame_server_toggles.lock().unwrap(), vec![true]);
+        let snap1 = latest_player_frame(id, 0).unwrap();
+        assert_eq!((snap1.width, snap1.height, snap1.sequence), (2, 2, 1));
+        assert_eq!(snap1.bgra, frame1_bytes);
+        assert!(latest_player_frame(id, 1).is_none());
+
+        // Deliver a second frame on current generation; stale generation must be ignored.
+        let frame2_bytes = vec![200u8; 16];
+        *media_log.next_frame.lock().unwrap() = Some((2, 2, frame2_bytes.clone()));
+        let (_, cur_gen, worker_tx) = media_log.last_tx.lock().unwrap().clone().unwrap();
+        worker_tx
+            .send(WorkerMsg::FrameAvailable {
+                player_id: id,
+                generation: cur_gen.wrapping_sub(1),
+            })
+            .unwrap();
+        worker_tx
+            .send(WorkerMsg::FrameAvailable {
+                player_id: id,
+                generation: cur_gen,
+            })
+            .unwrap();
+        let (_, seq2, _) = wake_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(seq2, 2);
+        let snap2 = latest_player_frame(id, 1).unwrap();
+        assert_eq!(snap2.bgra, frame2_bytes);
+
+        // Source replacement clears the old frame immediately and keeps frame server enabled on reopen.
+        *media_log.next_frame.lock().unwrap() = None;
+        module
+            .load(id, "https://example.com/second.mp4".into())
+            .unwrap();
+        assert!(latest_player_frame(id, 0).is_none());
+        assert_eq!(
+            *media_log.initial_frame_servers.lock().unwrap(),
+            vec![false, true]
+        );
+
+        // New frame after source replacement advances sequence strictly past seq2.
+        let frame3_bytes = vec![55u8; 16];
+        *media_log.next_frame.lock().unwrap() = Some((2, 2, frame3_bytes.clone()));
+        let (_, next_gen, worker_tx2) = media_log.last_tx.lock().unwrap().clone().unwrap();
+        worker_tx2
+            .send(WorkerMsg::FrameAvailable {
+                player_id: id,
+                generation: next_gen,
+            })
+            .unwrap();
+        let (_, seq3, _) = wake_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(seq3 > seq2);
+        assert_eq!(latest_player_frame(id, seq2).unwrap().bgra, frame3_bytes);
+
+        // Second consumer keeps frame server alive when first detaches; detaching last disables it.
+        let detach2 = attach_player_frame_consumer(id, None).unwrap();
+        detach1();
+        assert!(latest_player_frame(id, 0).is_some());
+        detach2();
+        assert!(latest_player_frame(id, 0).is_none());
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while media_log.frame_server_toggles.lock().unwrap().last() != Some(&false)
+            && Instant::now() < deadline
+        {
+            thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(
+            media_log.frame_server_toggles.lock().unwrap().last(),
+            Some(&false)
+        );
+
+        // Releasing the player retires the weak slot; late attach fails and stale detach is a no-op.
+        let stale_detach = attach_player_frame_consumer(id, None).unwrap();
+        module.release(id).unwrap();
+        assert!(latest_player_frame(id, 0).is_none());
+        assert_eq!(
+            attach_player_frame_consumer(id, None)
+                .err()
+                .expect("released player")
+                .code,
+            "E_NOT_FOUND"
+        );
+        stale_detach();
         module.release_resources();
     }
 }
