@@ -111,6 +111,9 @@ struct VideoPlayerTest {
     let movie = home.appendingPathComponent("red-then-blue.mov")
     let colors: [UInt32] = (0..<16).map { $0 < 8 ? 0xffe01010 : 0xff1010e0 }
     try await writeMovie(movie, colors: colors, fps: 8)
+    #if os(macOS)
+    try await verifyFrames(movie, module: VideoPlayerModule())
+    #endif
     // 1.25 is on a frame boundary. 1.27 is between samples in the blue half.
     for seconds in [0.0, 1.25, 1.27] {
       let poster = try await module.thumbnail(uri: movie.absoluteString, timeSec: seconds, maxEdge: 48)
@@ -131,6 +134,73 @@ struct VideoPlayerTest {
       print(sample)
     }
   }
+
+  #if os(macOS)
+  @MainActor
+  static func verifyFrames(_ movie: URL, module: VideoPlayerModule) async throws {
+    let id = try module.create()
+    await withCheckedContinuation { ready in
+      DispatchQueue.main.async { ready.resume() }
+    }
+    let track = VideoTrack.find(id)!
+    try await module.load(playerId: id, uri: movie.absoluteString)
+    let first = track.player.currentItem!
+    precondition(first.outputs.isEmpty)
+    var updates = 0
+    var clears = 0
+    weak var observed: VideoFrames?
+    let frames = VideoTrack.attachFrames(playerId: id) {
+      updates += 1
+      if observed?.latest == nil { clears += 1 }
+    }!
+    observed = frames
+    func expect(red: Bool) async throws {
+      for _ in 0..<250 {
+        if let buffer = frames.latest {
+          precondition(CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA)
+          precondition(CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess)
+          defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+          let bytes = CVPixelBufferGetBaseAddress(buffer)!.assumingMemoryBound(to: UInt8.self)
+          if bytes[red ? 2 : 0] > 170 && bytes[red ? 0 : 2] < 50 && bytes[1] < 50 {
+            print("Native BGRA", bytes[0], bytes[1], bytes[2], bytes[3])
+            return
+          }
+        }
+        try await Task.sleep(for: .milliseconds(20))
+      }
+      fatalError("Missing native frame, expected red = \(red), updates = \(updates)")
+    }
+    try await expect(red: true)
+    precondition(updates > 0)
+    track.play()
+    try await expect(red: false)
+    track.pause()
+    let paused = updates
+    try await Task.sleep(for: .milliseconds(150))
+    precondition(updates == paused)
+    try await module.load(playerId: id, uri: movie.absoluteString)
+    precondition(first.outputs.isEmpty && clears == 1)
+    try await expect(red: true)
+    // Pin the destination so the default keyframe seek cannot land back at zero.
+    let reached = await track.player.seek(to: CMTime(value: 10, timescale: 8),
+                                          toleranceBefore: .zero, toleranceAfter: .zero)
+    precondition(reached)
+    try await expect(red: false)
+    track.clear()
+    precondition(frames.latest == nil)
+    try await module.load(playerId: id, uri: movie.absoluteString)
+    try await expect(red: true)
+    frames.detach()
+    precondition(frames.latest == nil && track.player.currentItem!.outputs.isEmpty)
+    let detached = updates
+    try await module.load(playerId: id, uri: movie.absoluteString)
+    precondition(track.player.currentItem!.outputs.isEmpty && updates == detached)
+    let next = VideoTrack.attachFrames(playerId: id) {}!
+    precondition(track.player.currentItem!.outputs.count == 1)
+    module.releaseResources()
+    precondition(VideoTrack.find(id) == nil && next.latest == nil)
+  }
+  #endif
 
   static func verifyPoster(in home: URL, cache: URL) async throws {
     let movie = home.appendingPathComponent("portrait.mov")

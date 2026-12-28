@@ -107,6 +107,19 @@ final class VideoTrack {
   private static let registry = NSMapTable<NSNumber, VideoTrack>.strongToWeakObjects()
   static func find(_ id: Int) -> VideoTrack? { registry.object(forKey: NSNumber(value: id)) }
 
+  #if os(macOS)
+  private var frames: VideoFrames?
+
+  static func attachFrames(playerId: Int, invalidate: @escaping @MainActor () -> Void) -> VideoFrames? {
+    guard let track = find(playerId) else { return nil }
+    track.frames?.detach()
+    let frames = VideoFrames(player: track.player, invalidate: invalidate)
+    track.frames = frames
+    frames.bind(track.player.currentItem)
+    return frames
+  }
+  #endif
+
   let player = AVPlayer()
   private let id: Int
   private let emit: (VideoPlayerEvent) -> Void
@@ -140,12 +153,19 @@ final class VideoTrack {
   }
 
   func close() {
+    #if os(macOS)
+    frames?.detach()
+    frames = nil
+    #endif
     reset()
     Self.registry.removeObject(forKey: NSNumber(value: id))
     NotificationCenter.default.post(name: Self.changed, object: id)
   }
 
   private func reset() {
+    #if os(macOS)
+    frames?.bind(nil)
+    #endif
     observations.removeAll()
     for token in notifications { NotificationCenter.default.removeObserver(token) }
     notifications.removeAll()
@@ -188,6 +208,9 @@ final class VideoTrack {
       try await withCheckedThrowingContinuation { continuation in
         pending = continuation
         player.replaceCurrentItem(with: item)
+        #if os(macOS)
+        frames?.bind(item)
+        #endif
         observe(item)
         if start { play() }
       }
@@ -233,6 +256,9 @@ final class VideoTrack {
       player.observe(\.timeControlStatus, options: [.new]) { _, _ in
         update { track, _ in
           track.playing = track.player.timeControlStatus == .playing
+          #if os(macOS)
+          track.frames?.updateClock()
+          #endif
           if track.playing { track.pausedByCommand = false }
           track.requested = track.player.timeControlStatus != .paused
         }

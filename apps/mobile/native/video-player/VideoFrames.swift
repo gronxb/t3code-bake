@@ -1,0 +1,97 @@
+#if os(macOS)
+import AVFoundation
+
+// One native consumer per player. Painting borrows the latest buffer on the main actor.
+@MainActor
+final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
+  private weak var player: AVPlayer?
+  private weak var item: AVPlayerItem?
+  private var output: AVPlayerItemVideoOutput?
+  private var clock: Any?
+  private var jump: NSObjectProtocol?
+  private var invalidate: (@MainActor () -> Void)?
+  private(set) var latest: CVPixelBuffer?
+
+  init(player: AVPlayer, invalidate: @escaping @MainActor () -> Void) {
+    self.player = player
+    self.invalidate = invalidate
+  }
+
+  func detach() {
+    bind(nil)
+    player = nil
+    invalidate = nil
+  }
+
+  func bind(_ next: AVPlayerItem?) {
+    if let jump { NotificationCenter.default.removeObserver(jump) }
+    jump = nil
+    if let output {
+      output.setDelegate(nil, queue: nil)
+      item?.remove(output)
+    }
+    output = nil
+    item = nil
+    updateClock()
+    if latest != nil {
+      latest = nil
+      invalidate?()
+    }
+    guard player != nil, let next else { return }
+    let source = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+      kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+    ])
+    item = next
+    output = source
+    source.setDelegate(self, queue: .main)
+    next.add(source)
+    jump = NotificationCenter.default.addObserver(
+      forName: .AVPlayerItemTimeJumped, object: next, queue: .main
+    ) { [weak self, weak source] _ in
+      DispatchQueue.main.async {
+        guard let self, let source, self.output === source else { return }
+        self.refresh(source)
+      }
+    }
+    refresh(source)
+    updateClock()
+  }
+
+  func updateClock() {
+    guard let player, let output, player.timeControlStatus == .playing else {
+      if let clock { player?.removeTimeObserver(clock) }
+      clock = nil
+      return
+    }
+    guard clock == nil else { return }
+    clock = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 60), queue: .main) {
+      [weak self, weak output] _ in
+      MainActor.assumeIsolated {
+        guard let self, let output, self.output === output,
+              self.player?.timeControlStatus == .playing else { return }
+        self.pull(output)
+      }
+    }
+  }
+
+  nonisolated func outputMediaDataWillChange(_ sender: AVPlayerItemOutput) {
+    MainActor.assumeIsolated {
+      guard let output, sender === output else { return }
+      pull(output)
+    }
+  }
+
+  private func refresh(_ source: AVPlayerItemVideoOutput) {
+    source.requestNotificationOfMediaDataChange(withAdvanceInterval: 0)
+    pull(source)
+  }
+
+  private func pull(_ source: AVPlayerItemVideoOutput) {
+    guard let time = item?.currentTime(), time.isNumeric,
+          source.hasNewPixelBuffer(forItemTime: time),
+          let buffer = source.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return }
+    latest = buffer
+    invalidate?()
+  }
+}
+#endif
