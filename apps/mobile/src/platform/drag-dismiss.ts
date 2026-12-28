@@ -41,7 +41,7 @@ export class ListDrag {
   private contact?: { id: number; cross: number; along: number; delta: number; axisLead: number };
   private active = false;
   private releaseContact?: (() => void) | undefined;
-  private touching = false;
+  private touchPhase?: "pending" | "panning";
   private last?: Scroll;
   private end: ScrollHandler | undefined;
 
@@ -79,7 +79,7 @@ export class ListDrag {
     let identifier: number | undefined;
     const start = (event: Event) => {
       identifier = (event as TouchEvent).changedTouches[0]?.identifier;
-      this.touching = identifier !== undefined;
+      if (identifier !== undefined) this.touchPhase = "pending";
     };
     const track = (event: Event) => {
       const { changedTouches } = event as TouchEvent;
@@ -117,7 +117,10 @@ export class ListDrag {
     else if (delta !== 0) contact.delta = delta;
   }
   cancel = (event: Pick<Pointer, "pointerId">) => {
-    if (!this.touching) this.finish(event);
+    if (event.pointerId !== this.contact?.id) return;
+    // Until the browser takes over, even a matching scroll may be a list anchor correction.
+    if (this.touchPhase) this.touchPhase = "panning";
+    else this.finish(event);
   };
   beforeScrollTo() {
     // A page correction can move the content while the reader is still dragging.
@@ -127,7 +130,7 @@ export class ListDrag {
     if (event && event.pointerId !== this.contact?.id) return;
     this.releaseContact?.();
     this.releaseContact = undefined;
-    this.touching = false;
+    this.touchPhase = undefined;
     this.contact = undefined;
     if (this.active && this.last) {
       this.active = false;
@@ -137,7 +140,7 @@ export class ListDrag {
   scrolled(event: Scroll, begin?: ScrollHandler) {
     const previous = this.last;
     this.last = event;
-    if (this.active || !this.contact || !previous) return;
+    if (this.active || this.touchPhase === "pending" || !this.contact || !previous) return;
     const axis = this.horizontal ? "x" : "y";
     const delta = event.nativeEvent.contentOffset[axis] - previous.nativeEvent.contentOffset[axis];
     if (this.contact.delta * delta < 0) {

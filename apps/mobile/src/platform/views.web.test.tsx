@@ -62,6 +62,29 @@ it.each([0, 64])("starts the first list drag at the existing scroll offset %i", 
     act(() => void list.dispatchEvent(new Event("scroll")));
     point("pointerup", 90);
     expect(events).toEqual(["begin " + initial, "scroll " + (initial + 7), "end " + (initial + 7)]);
+    events.length = 0;
+    const touch = (type: string, clientY: number) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { changedTouches: [{ identifier: 4, clientX: 0, clientY }] });
+      act(() => void list.dispatchEvent(event));
+    };
+    // A prepend or sticky follow can scroll under a resting finger.
+    point("pointerdown", 100);
+    touch("touchstart", 100);
+    point("pointermove", 97);
+    list.scrollTop = initial + 107;
+    act(() => void list.dispatchEvent(new Event("scroll")));
+    expect(events).toEqual(["scroll " + (initial + 107)]);
+    point("pointercancel", 97);
+    touch("touchmove", 110);
+    list.scrollTop = initial + 106;
+    act(() => void list.dispatchEvent(new Event("scroll")));
+    touch("touchend", 110);
+    expect(events.slice(1)).toEqual([
+      "begin " + (initial + 107),
+      "scroll " + (initial + 106),
+      "end " + (initial + 106),
+    ]);
   } finally {
     act(() => root.unmount());
     parent.remove();

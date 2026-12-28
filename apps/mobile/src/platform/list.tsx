@@ -341,11 +341,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
-        gesture?.finish();
+        gesture?.beforeScrollTo();
         toOffset(offset, animated);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
-        gesture?.finish();
+        gesture?.beforeScrollTo();
         const hostIndex = index + (header ? 1 : 0);
         list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false });
         if (viewOffset === 0 && viewPosition === 0) return;
@@ -356,7 +356,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       },
       async scrollToEnd(options) {
         const animated = options?.animated ?? false;
-        gesture?.finish();
+        gesture?.beforeScrollTo();
         end.toEnd(animated);
         list.current?.scrollToEnd({ animated });
       },
