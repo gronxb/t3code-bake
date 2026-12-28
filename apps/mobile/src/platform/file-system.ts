@@ -19,7 +19,7 @@ import {
  * Async calls wait for earlier writes and surface any failure from a synchronous call.
  */
 const index: FileIndex = new Map();
-const pendingMoves = new Map<string, Set<symbol>>();
+const pendingTransfers = new Map<string, Set<symbol>>();
 let work: Promise<void> = Promise.resolve();
 let failure: { readonly error: unknown } | null = null;
 
@@ -94,10 +94,11 @@ function own(uri: string): string {
   throw new Error(`${nameOfUri(uri)} is not in the folder of the app.`);
 }
 
-function trackMove(uri: string) {
-  const watch = watchMovePath(pendingMoves, uri);
+function trackTransfer(uri: string) {
+  const watch = watchMovePath(pendingTransfers, uri);
   const previous = index.get(uri);
   return {
+    current: watch.current,
     release: watch.release,
     async reconcile() {
       if (!watch.current()) return;
@@ -106,7 +107,7 @@ function trackMove(uri: string) {
         const info = await FileSystem.getInfo(uri);
         entry = !info.exists ? undefined : info.isDirectory ? "directory" : fileEntry(info);
       } catch {
-        // If metadata is unavailable, keep the last known entry and report the move error.
+        // If metadata is unavailable, keep the last known entry and report the transfer error.
       }
       if (!watch.current()) return;
       if (entry === undefined) index.delete(uri);
@@ -138,7 +139,7 @@ abstract class Entry {
   delete(): void {
     if (!this.exists) throw new Error(`${this.name} does not exist.`);
     own(this.uri);
-    pendingMoves.delete(this.uri);
+    pendingTransfers.delete(this.uri);
     removeFromIndex(index, this.uri);
     later(() => FileSystem.delete(this.uri, { idempotent: true }));
   }
@@ -159,7 +160,7 @@ export class Directory extends Entry {
       this.delete();
     }
     this.prepare(options);
-    pendingMoves.delete(this.uri);
+    pendingTransfers.delete(this.uri);
     index.set(this.uri, "directory");
     later(() => FileSystem.makeDirectory(this.uri, { intermediates: true }));
   }
@@ -206,7 +207,7 @@ export class File extends Entry {
   create(options: CreateOptions = {}): void {
     if (this.exists && !options.overwrite) throw new Error(`${this.name} already exists.`);
     this.prepare(options);
-    pendingMoves.delete(this.uri);
+    pendingTransfers.delete(this.uri);
     index.set(this.uri, 0);
     later(() => FileSystem.writeAsString(this.uri, ""));
   }
@@ -245,8 +246,9 @@ export class File extends Entry {
     }, "caller");
   }
 
-  private async refresh(): Promise<void> {
+  private async refresh(current?: () => boolean): Promise<void> {
     const info = await FileSystem.getInfo(this.uri);
+    if (current && !current()) return;
     if (info.exists) index.set(this.uri, fileEntry(info));
     else index.delete(this.uri);
   }
@@ -286,16 +288,23 @@ export class File extends Entry {
   private queueCopy(to: File | Directory, report: "caller" | "nextRead"): Promise<void> {
     const target = placeIn(to, this.name);
     own(target.uri);
-    pendingMoves.delete(target.uri);
+    const destination = trackTransfer(target.uri);
     const source = index.get(this.uri);
     index.set(target.uri, source === undefined || source === "directory" ? 0 : source);
     return enqueue(async () => {
-      // Another app's file, or one that a person chose in a browser, has no place to copy from.
-      if (/^(content|blob):/i.test(this.uri)) {
-        const staged = await FileSystem.toTempFile(this.uri);
-        await FileSystem.move(staged.uri, target.uri);
-      } else await FileSystem.copy(this.uri, target.uri);
-      await target.refresh();
+      try {
+        // Another app's file, or one that a person chose in a browser, has no place to copy from.
+        if (/^(content|blob):/i.test(this.uri)) {
+          const staged = await FileSystem.toTempFile(this.uri);
+          await FileSystem.move(staged.uri, target.uri);
+        } else await FileSystem.copy(this.uri, target.uri);
+        await target.refresh(destination.current);
+      } catch (error) {
+        await destination.reconcile();
+        throw error;
+      } finally {
+        destination.release();
+      }
     }, report);
   }
   move(to: File | Directory, options?: MoveOptions): Promise<void> {
@@ -307,8 +316,8 @@ export class File extends Entry {
     own(target.uri);
     own(this.uri);
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
-    const source = trackMove(this.uri);
-    const destination = trackMove(target.uri);
+    const source = trackTransfer(this.uri);
+    const destination = trackTransfer(target.uri);
     removeFromIndex(index, target.uri);
     moveInIndex(index, this.uri, target.uri);
     return enqueue(async () => {
