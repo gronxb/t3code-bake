@@ -404,6 +404,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
 
     return (
       <View
+        onLayout={props.onLayout}
         style={{
           flexShrink: 1,
           minWidth: 0,

@@ -24,7 +24,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";
-import { AppState } from "@bake-native/react";
+import { AppState, type LayoutChangeEvent } from "@bake-native/react";
 import { Pressable, ScrollView, View } from "../../platform/views";
 import { useSafeAreaInsets } from "../../platform/safe-area";
 
@@ -46,6 +46,7 @@ import { peerLinkEnvironment } from "../../state/peerLinks";
 import { useEnvironmentQuery } from "../../state/query";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import type { LinkedThreadRouteParams } from "./linkedThreadRoute";
+import { useLinkedHistoryPosition } from "./linkedHistoryPosition";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
 import { CommandOutputNotice } from "./thread-command-output";
@@ -162,12 +163,13 @@ function ActivityRow(props: {
 function LinkedThreadEntry(props: {
   readonly entry: ThreadFeedEntry;
   readonly target: LinkedThreadTarget;
+  readonly onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
 }) {
   const { entry } = props;
   const styles = useMarkdownPreviewStyles();
   if (entry.type === "activity-group") {
     return (
-      <View className="gap-1.5">
+      <View className="gap-1.5" onLayout={props.onLayout}>
         {entry.activities.map((activity) => (
           <ActivityRow key={activity.id} activity={activity} target={props.target} />
         ))}
@@ -176,17 +178,30 @@ function LinkedThreadEntry(props: {
   }
   // A message the agent sent with a tool reads as its own words, as on the thread screen.
   if (entry.type === "sent-message") {
-    return <SelectableMarkdownText markdown={entry.text} textStyle={styles.nativeTextStyle} />;
+    return (
+      <SelectableMarkdownText
+        onLayout={props.onLayout}
+        markdown={entry.text}
+        textStyle={styles.nativeTextStyle}
+      />
+    );
   }
   if (entry.type !== "message" || entry.message.text.trim() === "") return null;
   return entry.message.role === "user" ? (
-    <View className="max-w-[88%] self-end rounded-2xl bg-user-bubble px-3.5 py-2.5">
+    <View
+      onLayout={props.onLayout}
+      className="max-w-[88%] self-end rounded-2xl bg-user-bubble px-3.5 py-2.5"
+    >
       <Text selectable className="text-sm text-user-bubble-foreground">
         {entry.message.text}
       </Text>
     </View>
   ) : (
-    <SelectableMarkdownText markdown={entry.message.text} textStyle={styles.nativeTextStyle} />
+    <SelectableMarkdownText
+      onLayout={props.onLayout}
+      markdown={entry.message.text}
+      textStyle={styles.nativeTextStyle}
+    />
   );
 }
 
@@ -304,6 +319,13 @@ export function LinkedThreadView(props: {
     view !== null && view.thread.historyCursor !== null && view.history.failed;
   const lastLayoutHadHistoryError = useRef(false);
   const linkedThreadKey = `${target.viaEnvironmentId}:${target.environmentId}:${target.threadId}`;
+  const firstRow = feed.find(
+    (entry) =>
+      entry.type === "activity-group" ||
+      entry.type === "sent-message" ||
+      (entry.type === "message" && entry.message.text.trim() !== ""),
+  );
+  const historyPosition = useLinkedHistoryPosition(linkedThreadKey, firstRow?.id, scroll);
   const historyAutoLoadRef = useRef<ThreadHistoryAutoLoadState>(
     INITIAL_THREAD_HISTORY_AUTO_LOAD_STATE,
   );
@@ -453,8 +475,6 @@ export function LinkedThreadView(props: {
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
           contentContainerClassName="gap-3 px-5 pb-3 pt-3"
-          // An earlier page lands above what is being read without moving it.
-          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           scrollEventThrottle={16}
           onLayout={({ nativeEvent }) => {
             scrollMetricsRef.current = {
@@ -472,6 +492,7 @@ export function LinkedThreadView(props: {
           onScroll={({ nativeEvent }) => {
             const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
             const scrollOffset = contentOffset.y;
+            historyPosition.scrolled(scrollOffset);
             const previousOffset = scrollMetricsRef.current.scrollOffset;
             const scrollingUp = isDraggingRef.current && scrollOffset < previousOffset - 1;
             const metrics = {
@@ -583,7 +604,12 @@ export function LinkedThreadView(props: {
                 </Text>
               ) : null}
               {feed.map((entry) => (
-                <LinkedThreadEntry key={entry.id} entry={entry} target={target} />
+                <LinkedThreadEntry
+                  key={entry.id}
+                  entry={entry}
+                  target={target}
+                  onLayout={historyPosition.layoutFor(entry.id)}
+                />
               ))}
               {failure === null ? null : <FailureCard failure={failure} stale onRetry={retry} />}
             </>

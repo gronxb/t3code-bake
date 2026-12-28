@@ -1,3 +1,5 @@
+import type { LayoutChangeEvent } from "@bake-native/react";
+
 export interface NativeMarkdownTextStyle {
   readonly selectionColor?: string;
   readonly selectionHandleColor?: string;
@@ -72,6 +74,7 @@ export interface MarkdownLinkCustomization {
 }
 
 export interface SelectableMarkdownTextProps {
+  readonly onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
   readonly markdown: string;
   readonly userMessage?: boolean;
   readonly textStyle: NativeMarkdownTextStyle;
