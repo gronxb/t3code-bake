@@ -3,6 +3,7 @@
     <!-- The schemes Linking.canOpenURL asks about (Android 11+ package visibility): add the ones
          the app checks. -->
     <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="http" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="mailto" /></intent>
