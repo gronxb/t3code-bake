@@ -234,6 +234,15 @@ export class File extends Entry {
     }, "caller");
   }
 
+  // End capture immediately, then queue metadata behind any pending filesystem writes.
+  async indexHostRecording(): Promise<void> {
+    own(this.uri);
+    await enqueue(async () => {
+      await this.refresh();
+      if (!this.exists || !this.size) throw new Error("The host did not save a recording.");
+    }, "caller");
+  }
+
   private async refresh(): Promise<void> {
     const info = await FileSystem.getInfo(this.uri);
     if (info.exists) index.set(this.uri, info.size ?? 0);

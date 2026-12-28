@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import bakenative.app.activityresult.ActivityResultModule
+import bakenative.app.voicecapture.VoiceCaptureModule
 import com.bakenative.BakeNativeScreen
 import com.bakenative.BakeNativeRootView
 import com.bakenative.generated.bakeRegistryModules
@@ -20,6 +21,15 @@ import java.io.File
  */
 class MainActivity : FragmentActivity() {
     private lateinit var rootView: BakeNativeRootView
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        VoiceCaptureModule.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

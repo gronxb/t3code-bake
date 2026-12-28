@@ -1,71 +1,19 @@
 import { useSyncExternalStore } from "react";
 import type { AudioPlayer } from "../audio-output";
 import type { AudioStatus } from "../audio-status";
-import { absent, DENIED, NO_SUBSCRIPTION, NotInThisVersionError } from "./errors";
+import { AudioRecorder, voiceCapture } from "../voice-recorder";
+import { DENIED } from "./errors";
 
 export { AudioPlayer, createAudioPlayer } from "../audio-output";
 export type { AudioStatus } from "../audio-status";
 
-export interface RecordingOptions {
-  readonly extension: string;
-  readonly sampleRate: number;
-  readonly numberOfChannels: number;
-  readonly bitRate: number;
-  readonly isMeteringEnabled?: boolean;
-}
-export interface RecorderState {
-  readonly canRecord: boolean;
-  readonly isRecording: boolean;
-  readonly durationMillis: number;
-  readonly mediaServicesDidReset: boolean;
-  readonly metering?: number;
-  readonly url: string | null;
-}
-export interface RecordingStatus {
-  readonly id: number;
-  readonly isFinished: boolean;
-  readonly hasError: boolean;
-  readonly error: string | null;
-  readonly url: string | null;
-  readonly mediaServicesDidReset?: boolean;
-}
-export interface RecordingInput {
-  readonly uid: string;
-  readonly name: string;
-  readonly type: string;
-}
-class AudioRecorder {
-  readonly id = 0;
-  readonly uri: string | null = null;
-  readonly currentTime = 0;
-  readonly isRecording = false;
-  constructor(readonly options: RecordingOptions) {}
-  prepareToRecordAsync: () => Promise<void> = absent("Voice recording");
-  record(_options?: unknown): void {
-    throw new NotInThisVersionError("Voice recording");
-  }
-  pause(): void {}
-  stop = async (): Promise<void> => {};
-  release(): void {}
-  getStatus(): RecorderState {
-    return {
-      canRecord: false,
-      isRecording: false,
-      durationMillis: 0,
-      mediaServicesDidReset: false,
-      url: null,
-    };
-  }
-  getAvailableInputs(): ReadonlyArray<RecordingInput> {
-    return [];
-  }
-  setInput: (uid: string) => Promise<void> = absent("Choosing a microphone");
-  addListener(_name: "recordingStatusUpdate", _listener: (status: RecordingStatus) => void) {
-    return NO_SUBSCRIPTION;
-  }
-}
-export type { AudioRecorder };
-
+export type {
+  AudioRecorder,
+  RecordingOptions,
+  RecordingInput,
+  RecordingStatus,
+  RecorderState,
+} from "../voice-recorder";
 export const AudioModule = {
   AudioRecorder,
   setAudioSessionOwner: undefined as ((owned: boolean) => void) | undefined,
@@ -80,8 +28,19 @@ export function useAudioPlayerStatus(player: AudioPlayer): AudioStatus {
 }
 export const setAudioModeAsync = async (_mode: object): Promise<void> => {};
 export const setIsAudioActiveAsync = async (_active: boolean): Promise<void> => {};
-export const getRecordingPermissionsAsync = async () => DENIED;
-export const requestRecordingPermissionsAsync = async () => DENIED;
+async function permission(request: boolean): Promise<typeof DENIED> {
+  const capture = voiceCapture();
+  if (!capture) return DENIED;
+  const { granted, canAskAgain } = await capture.permission(request);
+  return {
+    granted,
+    canAskAgain,
+    status: granted ? "granted" : canAskAgain ? "undetermined" : "denied",
+    expires: "never",
+  };
+}
+export const getRecordingPermissionsAsync = () => permission(false);
+export const requestRecordingPermissionsAsync = () => permission(true);
 export const RecordingPresets = {
   HIGH_QUALITY: {
     extension: ".m4a",

@@ -42,7 +42,7 @@ targets:
         # ProMotion: without it an iPhone caps the display link at 60 Hz.
         CADisableMinimumFrameDurationOnPhone: true
         CFBundleDisplayName: $(BAKENATIVE_DISPLAY_NAME)
-        NSMicrophoneUsageDescription: "Allow B3Code to record sound with videos you attach."
+        NSMicrophoneUsageDescription: "Allow B3Code to record voice messages and sound for videos you attach."
         UIBackgroundModes: [audio]
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:

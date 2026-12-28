@@ -50,9 +50,9 @@ export default defineConfig({
     "mac",
     "windows",
   ],
-  // Upstream declares it too. This version only chooses photos and files, which needs none. Engine gap
-  // (#1170): the build asks for it as soon as an app has the module of the system's pickers.
+  // The system camera can capture video with sound. Voice messages use the same microphone grant.
   permissions: {
+    microphone: "Allow B3Code to record voice messages and sound for videos you attach.",
     camera:
       "Allow B3Code to use your camera to scan pairing QR codes and capture photos and videos to attach.",
   },
