@@ -82,6 +82,10 @@ enum VideoPoster {
     let asset = AVURLAsset(url: url)
     let generator = AVAssetImageGenerator(asset: asset)
     generator.appliesPreferredTrackTransform = true
+    if seconds > 0 {
+      generator.requestedTimeToleranceBefore = .zero
+      generator.requestedTimeToleranceAfter = .zero
+    }
     let size = VideoInput.edge(edge)
     generator.maximumSize = CGSize(width: size, height: size)
     let time = CMTime(seconds: seconds, preferredTimescale: 600)
