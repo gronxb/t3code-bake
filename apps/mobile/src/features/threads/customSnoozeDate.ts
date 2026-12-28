@@ -1,18 +1,21 @@
+import { timeOnDay, withCalendarDate } from "../../platform/date-time-picker-logic";
+
 /** Compose calendars exchange calendar days at UTC midnight, not local instants. */
 export function snoozeDateToPickerDate(date: Date): string {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString();
 }
 
 export function applySnoozePickerDate(date: Date, selected: Date): Date {
-  const next = new Date(date);
-  next.setFullYear(selected.getUTCFullYear(), selected.getUTCMonth(), selected.getUTCDate());
-  return next;
+  return withCalendarDate(
+    date,
+    selected.getUTCFullYear(),
+    selected.getUTCMonth(),
+    selected.getUTCDate(),
+  );
 }
 
 export function applySnoozePickerTime(date: Date, selected: Date): Date {
-  const next = new Date(date);
-  next.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
-  return next;
+  return withSnoozeTime(date, { hours: selected.getHours(), minutes: selected.getMinutes() });
 }
 
 /** Format the segment labels without changing the device's hour-cycle setting. */
@@ -31,14 +34,17 @@ const DAY_CHOICES = 366;
 
 /** The days that a wheel offers, from the day of `today` on. The value is the distance in days. */
 export function snoozeDayChoices(today: Date, locale: string) {
-  return Array.from({ length: DAY_CHOICES }, (_, value) => ({
-    value,
-    label: new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate() + value,
-    ).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" }),
-  }));
+  const format = new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+  const choices: { value: number; label: string }[] = [];
+  for (let value = 0; value < DAY_CHOICES; value++) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + value, 12);
+    if (snoozeDayOf(day, today) === value) choices.push({ value, label: format.format(day) });
+  }
+  return choices;
 }
 
 export function snoozeDayOf(date: Date, today: Date): number {
@@ -47,15 +53,14 @@ export function snoozeDayOf(date: Date, today: Date): number {
 }
 
 export function withSnoozeDay(date: Date, today: Date, day: number): Date {
-  const next = new Date(date);
-  next.setFullYear(today.getFullYear(), today.getMonth(), today.getDate() + day);
-  return next;
+  const selected = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + day));
+  return applySnoozePickerDate(date, selected);
 }
 
-/** A clock change can skip the chosen hour; the date then shows the next one that exists. */
+/** A missing hour moves forward unless that would change the selected date. */
 export function withSnoozeTime(date: Date, time: { hours?: number; minutes?: number }): Date {
-  const next = new Date(date);
-  next.setHours(time.hours ?? date.getHours(), time.minutes ?? date.getMinutes(), 0, 0);
+  const next = timeOnDay(date, time.hours ?? date.getHours(), time.minutes ?? date.getMinutes());
+  next.setUTCSeconds(0, 0);
   return next;
 }
 

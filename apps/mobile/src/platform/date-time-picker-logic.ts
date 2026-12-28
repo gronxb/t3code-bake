@@ -49,24 +49,19 @@ export function isCalendarDayDisabled(
   minimumDate?: Date,
   maximumDate?: Date,
 ): boolean {
+  const startOfDay = new Date(year, month, day);
+  if (startOfDay.getDate() !== day) return true;
   const min = isValidDate(minimumDate) ? minimumDate.getTime() : null;
   const max = isValidDate(maximumDate) ? maximumDate.getTime() : null;
   if (min !== null && max !== null && min > max) return false;
-  if (min !== null) {
-    const endOfDay = new Date(year, month, day, 23, 59, 59, 999).getTime();
-    if (endOfDay < min) return true;
-  }
-  if (max !== null) {
-    const startOfDay = new Date(year, month, day, 0, 0, 0, 0).getTime();
-    if (startOfDay > max) return true;
-  }
-  return false;
+  // Local 23:59 can be missing or occur twice. Compare to the next day's start.
+  if (min !== null && new Date(year, month, day + 1).getTime() <= min) return true;
+  return max !== null && startOfDay.getTime() > max;
 }
 
 export function isMonthBeforeMinimum(year: number, month: number, minimumDate?: Date): boolean {
   if (!isValidDate(minimumDate)) return false;
-  const endOfMonth = new Date(year, month, daysInMonth(year, month), 23, 59, 59, 999).getTime();
-  return endOfMonth < minimumDate.getTime();
+  return new Date(year, month + 1, 1).getTime() <= minimumDate.getTime();
 }
 
 export function isMonthAfterMaximum(year: number, month: number, maximumDate?: Date): boolean {
@@ -112,8 +107,17 @@ export function shiftYearClamped(
 export function withCalendarDate(base: Date, year: number, month: number, day: number): Date {
   const clampedDay = Math.min(Math.max(1, day), daysInMonth(year, month));
   const next = new Date(base.getTime());
+  // Setting even the same date can move a repeated hour to its first occurrence.
+  if (year === base.getFullYear() && month === base.getMonth() && clampedDay === base.getDate()) {
+    return next;
+  }
   next.setFullYear(year, month, clampedDay);
-  return next;
+  if (next.getDate() === clampedDay) return next;
+  // The requested hour was missing at the end of the selected day.
+  next.setHours(12, 0);
+  next.setFullYear(year, month, clampedDay);
+  if (next.getDate() !== clampedDay) return new Date(base.getTime());
+  return timeOnDay(next, base.getHours(), base.getMinutes());
 }
 
 /** Updates local hour and minute while preserving the base date's calendar day, seconds, and ms. */
@@ -166,12 +170,32 @@ export function stepLocalHour(base: Date, delta: number, is24Hour: boolean): Dat
 }
 
 export function stepLocalMinute(base: Date, delta: number): Date {
-  return withLocalTime(base, base.getHours(), base.getMinutes() + delta);
+  // A clock change can leave only part of this hour available to the minute wheel.
+  for (let i = 0; i < 60; i++) {
+    const minute = base.getMinutes() + delta + i * Math.sign(delta);
+    const next = withLocalTime(base, base.getHours(), minute);
+    if (
+      next.getHours() === base.getHours() &&
+      next.getMinutes() === ((minute % 60) + 60) % 60 &&
+      sameCalendarDay(base, next)
+    )
+      return next;
+  }
+  return new Date(base.getTime());
+}
+
+// If the clock jumps straight to tomorrow, use the last available hour at the chosen minute.
+export function timeOnDay(day: Date, hour: number, minute: number): Date {
+  for (let earlier = 0; earlier < 24; earlier++) {
+    const next = withLocalTime(day, hour - earlier, minute);
+    if (sameCalendarDay(day, next)) return next;
+  }
+  return new Date(day.getTime());
 }
 
 export function withDayPeriod(base: Date, period: DayPeriod): Date {
   const { hour12 } = from24Hour(base.getHours());
-  return withLocalTime(base, to24Hour(hour12, period), base.getMinutes());
+  return timeOnDay(base, to24Hour(hour12, period), base.getMinutes());
 }
 
 export function sameCalendarDay(left: Date, right: Date): boolean {

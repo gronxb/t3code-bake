@@ -27,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  vi.unstubAllEnvs();
   container.remove();
   document.body.innerHTML = "";
 });
@@ -52,6 +53,22 @@ function click(element: HTMLElement) {
 }
 
 describe("DateTimePicker dialog workflows", () => {
+  it("does not render the next day twice when a date was skipped", () => {
+    vi.stubEnv("TZ", "Pacific/Apia");
+    const onValueChange = vi.fn();
+    renderPicker({
+      value: new Date(2011, 11, 29, 12),
+      mode: "date",
+      display: "default",
+      onDismiss: vi.fn(),
+      onValueChange,
+    });
+    expect(queryTestId("date-picker-day-2011-12-30")).toBeNull();
+    click(byTestId("date-picker-day-2011-12-31"));
+    click(byTestId("date-picker-confirm"));
+    expect(onValueChange.mock.calls[0]?.[1]).toEqual(new Date(2011, 11, 31, 12));
+  });
+
   it("cancels time edits via Cancel, backdrop press, and Escape without calling onValueChange", () => {
     const initial = new Date(2026, 8, 16, 9, 30, 15, 250);
     const onDismiss = vi.fn();

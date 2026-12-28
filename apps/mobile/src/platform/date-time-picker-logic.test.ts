@@ -37,6 +37,46 @@ describe("date-time-picker-logic", () => {
     }
   });
 
+  it("keeps the second occurrence when confirming the same calendar date", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    const second = new Date("2026-11-01T01:30:12.345-08:00");
+    expect(withCalendarDate(second, 2026, 10, 1)).toEqual(second);
+  });
+
+  it("keeps the chosen day when its final hour is skipped", () => {
+    vi.stubEnv("TZ", "America/Scoresbysund");
+    const previous = new Date("2026-03-27T23:30:12.345-02:00");
+    const morning = new Date("2026-03-28T11:30:12.345-02:00");
+    const lastHour = new Date("2026-03-28T22:30:12.345-02:00");
+    expect(withCalendarDate(previous, 2026, 2, 28)).toEqual(lastHour);
+    expect(withDayPeriod(morning, "pm")).toEqual(lastHour);
+  });
+
+  it("checks date limits against the real end of shortened and repeated days", () => {
+    vi.stubEnv("TZ", "America/Scoresbysund");
+    const midnight = new Date("2026-03-29T00:00:00-01:00");
+    expect(isCalendarDayDisabled(2026, 2, 28, midnight)).toBe(true);
+    const repeated = new Date("2026-10-24T23:30:00-02:00");
+    expect(isCalendarDayDisabled(2026, 9, 24, repeated)).toBe(false);
+  });
+
+  it("does not offer a calendar day skipped by a date-line change", () => {
+    vi.stubEnv("TZ", "Pacific/Apia");
+    expect(isCalendarDayDisabled(2011, 11, 30)).toBe(true);
+    expect(isCalendarDayDisabled(2011, 11, 31)).toBe(false);
+  });
+
+  it.each([
+    ["02:00", "02:44", "+12:45"],
+    ["03:45", "03:59", "+13:45"],
+  ] as const)("wraps minutes within the partial hour starting at %s", (first, last, offset) => {
+    vi.stubEnv("TZ", "Pacific/Chatham");
+    const start = new Date(`2026-09-27T${first}:12.345${offset}`);
+    const end = new Date(`2026-09-27T${last}:12.345${offset}`);
+    expect(stepLocalMinute(start, -1)).toEqual(end);
+    expect(stepLocalMinute(end, 1)).toEqual(start);
+  });
+
   it("wraps minutes within the available part of a half-hour clock change", () => {
     vi.stubEnv("TZ", "Australia/Lord_Howe");
     const start = new Date("2026-10-04T02:30:00+11:00");

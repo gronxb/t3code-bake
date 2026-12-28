@@ -210,6 +210,9 @@ export function InlineDateTimePicker(props: InlineDateTimePickerProps) {
                   return <View key={`empty-${dayIndex}`} className="h-10 flex-1" />;
                 }
                 const cellDate = new Date(visibleMonth.year, visibleMonth.month, day, 12);
+                if (cellDate.getDate() !== day) {
+                  return <View key={day} className="h-10 flex-1" />;
+                }
                 const isSelected =
                   props.selected !== null && sameCalendarDay(props.selected, cellDate);
                 const isToday = sameCalendarDay(today, cellDate);
