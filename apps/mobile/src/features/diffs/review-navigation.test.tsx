@@ -4,6 +4,22 @@ import { expect, it, vi } from "vite-plus/test";
 import { ReviewDiffSurface } from "./ReviewDiffSurface";
 import type { NativeReviewDiffViewHandle } from "./nativeReviewDiffViewTypes";
 
+function mountPage() {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  Object.assign(document, { fonts: new EventTarget(), getAnimations: () => [] });
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  return { page, root };
+}
+
 const rows = ["a", "b"].flatMap((fileId) => [
   {
     kind: "file",
@@ -36,18 +52,7 @@ it.each([
 ] as const)(
   "places the file below the toolbar without waiting for a scroll echo (animated %s, expanding %s, replacement %s)",
   async (animated, expanding, replacement) => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-    Object.assign(document, { fonts: new EventTarget(), getAnimations: () => [] });
-    const page = document.body.appendChild(document.createElement("div"));
-    const root = createRoot(page);
+    const { page, root } = mountPage();
     const handle = createRef<NativeReviewDiffViewHandle>();
     try {
       const draw = (folded: boolean, key = "original") => {
@@ -88,18 +93,7 @@ it.each([
 it.each([60, 201])(
   "reveals successive line links below the toolbar in a %i-line file",
   async (count) => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-    Object.assign(document, { fonts: new EventTarget(), getAnimations: () => [] });
-    const page = document.body.appendChild(document.createElement("div"));
-    const root = createRoot(page);
+    const { page, root } = mountPage();
     const lines = Array.from({ length: count }, (_, index) => ({
       kind: "line",
       id: "line-" + index,
@@ -157,3 +151,40 @@ it.each([60, 201])(
     }
   },
 );
+
+it.each([
+  ["a", 0],
+  ["b", 300],
+] as const)("anchors only the pinned header when folding %s", (file, expected) => {
+  const { page, root } = mountPage();
+  const draw = (folded: string[]) =>
+    act(() => {
+      root.render(
+        <ReviewDiffSurface
+          appearanceScheme="light"
+          contentWidth={0}
+          rowHeight={22}
+          rowsJson={JSON.stringify(rows)}
+          themeJson="{}"
+          collapsedFileIdsJson={JSON.stringify(folded)}
+        />,
+      );
+    });
+  try {
+    draw([]);
+    const list = page.querySelector<HTMLElement>('[role="list"]')!;
+    Object.defineProperty(list, "clientHeight", { value: 300 });
+    draw([]);
+    act(() => {
+      list.scrollTop = 300;
+      list.dispatchEvent(new Event("scroll"));
+    });
+    expect(list.scrollTop).toBe(300);
+    draw([file]);
+    expect(list.scrollTop).toBe(expected);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});

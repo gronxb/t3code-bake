@@ -345,9 +345,20 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     file: null,
   });
 
+  const { contentResetKey = "" } = props;
+  const pinned = useRef<{ key: string; fileId: string; folded: ReadonlySet<string> } | null>(null);
   const look = useEffectEvent((toolbar = insetTop) => {
     const top = offset.current;
     const sticky = stickyHeader(layout, (item) => geometry.positionAt(item) ?? 0, top);
+    const fileIdAtTop = sticky ? fileIdOf(items[sticky.item]!.row) : null;
+    if (!fileIdAtTop || foldedFiles.has(fileIdAtTop)) pinned.current = null;
+    else if (
+      pinned.current?.fileId !== fileIdAtTop ||
+      pinned.current.key !== contentResetKey ||
+      pinned.current.folded !== foldedFiles
+    ) {
+      pinned.current = { key: contentResetKey, fileId: fileIdAtTop, folded: foldedFiles };
+    }
     push.set(sticky?.push ?? 0);
     setStuck(sticky?.item ?? null);
     if (items.length === 0 || view.height === 0) return;
@@ -385,7 +396,6 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     if (shortFile.current) shortFile.current.scrollTo({ y: 0, animated });
     else list.current?.scrollToOffset({ offset: 0, animated });
   };
-  const { contentResetKey = "" } = props;
   const expanding = useRef<{ key: string; fileId: string; animated: boolean } | null>(null);
   useImperativeHandle(props.nativeViewRef, () => ({
     scrollToFile: async (fileId, animated = true) => {
@@ -423,6 +433,23 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
       placed.current = { key, line: targetLine };
       void toFile(jump.fileId, jump.animated);
       return;
+    }
+    // A single fold can remove every visible row. Restore its pinned header before
+    // reporting a range so the next file does not inherit the old scroll offset.
+    const previous = pinned.current;
+    if (
+      previous?.key === key &&
+      foldedFiles.has(previous.fileId) &&
+      foldedFiles.size === previous.folded.size + 1 &&
+      [...previous.folded].every((id) => foldedFiles.has(id))
+    ) {
+      const header = layout.headers.find(
+        (index) => fileIdOf(items[index]!.row) === previous.fileId,
+      );
+      if (header !== undefined) {
+        offset.current = geometry.positionAt(header) ?? 0;
+        list.current?.scrollToOffset({ offset: offset.current, animated: false });
+      }
     }
     if (height === 0 || items.length === 0) return;
     const sameContent = placed.current?.key === key;
