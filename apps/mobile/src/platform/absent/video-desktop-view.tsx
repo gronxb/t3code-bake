@@ -34,7 +34,7 @@ import {
 
 export type { VideoPlayerEvents, VideoPlayerStatus, VideoSource, VideoThumbnail };
 
-const DESKTOP_SURFACE_CAPABILITY = "VideoPlayer.surfaceViewName";
+const DESKTOP_SURFACE_CAPABILITY = "VideoPlayer.surfaceView_VideoSurface";
 const EMPTY_PROGRESS: VideoProgressSnapshot = { currentTime: 0, duration: 0 };
 const IDLE_TRANSPORT: VideoTransportSnapshot = {
   status: "idle",
@@ -50,15 +50,12 @@ const NativeVideoSurface = defineCustomView<VideoSurfaceProps>(videoSurface);
  * frame bridge. Older hosts without it fail closed so playback never emits audio without video.
  */
 export function hasDesktopVideoSurface(): boolean {
-  return getDesktopNativeVideo() !== null;
+  return hasNative(DESKTOP_SURFACE_CAPABILITY);
 }
 
 function getDesktopNativeVideo(): NativeVideoPlayerModule | null {
-  if (!hasNative(DESKTOP_SURFACE_CAPABILITY)) return null;
-  const module = NativeModuleRegistry.get<NativeVideoPlayerModule & { surfaceViewName: string }>(
-    "VideoPlayer",
-  );
-  return module?.surfaceViewName === videoSurface.name ? module : null;
+  if (!hasDesktopVideoSurface()) return null;
+  return NativeModuleRegistry.get<NativeVideoPlayerModule>("VideoPlayer");
 }
 
 const desktopVideoAdapter = createNativeVideoAdapter(getDesktopNativeVideo);

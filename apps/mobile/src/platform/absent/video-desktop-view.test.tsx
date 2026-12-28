@@ -34,7 +34,12 @@ function createFakeHost(options?: { readonly surfaceViewName?: string }) {
   const unsubscribe = vi.fn();
 
   const host: VideoModule & { readonly surfaceViewName?: string } = {
-    ...(options?.surfaceViewName !== undefined ? { surfaceViewName: options.surfaceViewName } : {}),
+    ...(options?.surfaceViewName !== undefined
+      ? {
+          surfaceViewName: options.surfaceViewName,
+          [`surfaceView_${options.surfaceViewName}`]: true,
+        }
+      : {}),
     create: vi.fn(() => nextId++),
     onEvent: vi.fn((listener: (event: VideoPlayerEvent) => void) => {
       listeners.add(listener);
@@ -110,7 +115,7 @@ describe("desktop video platform glue", () => {
     }
   });
 
-  it("fails closed on older hosts without VideoPlayer.surfaceViewName and never allocates or plays sound", async () => {
+  it("fails closed on older hosts without the exact video surface and never allocates or plays sound", async () => {
     const oldHost = createFakeHost();
     registerDesktopHost(oldHost.host as unknown as Record<string, unknown>);
     expect(desktopView.hasDesktopVideoSurface()).toBe(false);
@@ -149,7 +154,7 @@ describe("desktop video platform glue", () => {
       await act(async () => root.unmount());
     }
 
-    // Check is evaluated dynamically at runtime (not cached at import): registering surfaceViewName later unlocks playback.
+    // Check is evaluated dynamically at runtime (not cached at import): registering the view later unlocks playback.
     const newHost = createFakeHost({ surfaceViewName: "VideoSurface" });
     registerDesktopHost(newHost.host as unknown as Record<string, unknown>);
     expect(desktopView.hasDesktopVideoSurface()).toBe(true);
