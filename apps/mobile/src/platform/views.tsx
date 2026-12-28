@@ -373,6 +373,7 @@ export interface TextInputProps
     Omit<Shared, "style"> {
   readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
+  readonly allowBrowserFilePaste?: boolean | undefined;
   readonly onBrowserImagePaste?: ((files: readonly Blob[]) => void) | undefined;
   readonly onBrowserTextPaste?: ((paste: ComposerTextPaste) => void) | undefined;
   readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
@@ -424,6 +425,7 @@ export function TextInput(props: TextInputProps) {
   const inheritedImagePaste = useContext(BrowserImagePasteContext);
   const {
     ref,
+    allowBrowserFilePaste = false,
     onBrowserImagePaste = inheritedImagePaste,
     onBrowserTextPaste,
     onEndEditing,
@@ -462,7 +464,7 @@ export function TextInput(props: TextInputProps) {
   const focused = useRef(false);
   const pasteCount = useRef(0);
   const hasPaste = Boolean(onBrowserTextPaste || onBrowserImagePaste);
-  const pasteHandlers = useRef({ onBrowserTextPaste, onBrowserImagePaste });
+  const pasteHandlers = useRef({ onBrowserTextPaste, onBrowserImagePaste, allowBrowserFilePaste });
   const detachPaste = useRef<(() => void) | undefined>(undefined);
   const attachBrowserField = useCallback(
     (handle: TextInputHandle | null) => {
@@ -545,7 +547,7 @@ export function TextInput(props: TextInputProps) {
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- event handlers read the newest props
   useLayoutEffect(() => {
-    pasteHandlers.current = { onBrowserTextPaste, onBrowserImagePaste };
+    pasteHandlers.current = { onBrowserTextPaste, onBrowserImagePaste, allowBrowserFilePaste };
     latest.current = { value: rest.value ?? latest.current.value, onSelectionChange };
   });
   const start = selection?.start;

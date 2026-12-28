@@ -29,6 +29,7 @@ import {
   getComposerDraftSnapshot,
   type ComposerDraftInsertion,
 } from "./use-composer-drafts";
+import { isBrowserDocument } from "../platform/browser-image-paste";
 import { startComposerDraftOperation } from "./composerDraftOperations";
 import { getQueuedRunEdit, keptQueuedEditAttachments } from "./queued-run-edit";
 import { loadResizeImageAttachments } from "./preferences";
@@ -159,9 +160,15 @@ export function useComposerAttachmentActions(props: {
     const key = props.draftKey;
     if (!key || props.locked || !uris.length) return false;
     const insertion = captureComposerDraftInsertion(key);
-    const fileUris = uris.filter(
-      (uri): uri is string => typeof uri === "string" && isPastedFileUri(uri),
-    );
+    const fileUris: Array<string | File> = [];
+    const imageUris: Array<string | Blob> = [];
+    for (const source of uris) {
+      if ((typeof source === "string" && isPastedFileUri(source)) || isBrowserDocument(source)) {
+        fileUris.push(source);
+      } else {
+        imageUris.push(source);
+      }
+    }
     const failureTitle = fileUris.length
       ? m(msg("Could not attach file"))
       : m(msg("Could not paste images"));
@@ -170,17 +177,26 @@ export function useComposerAttachmentActions(props: {
       const { signal } = operation;
       operation.startAttachmentImport();
       try {
-        const images = await convertPastedImagesToAttachments({
-          signal,
-          uris: uris.filter((uri) => typeof uri !== "string" || !isPastedFileUri(uri)),
-          resizeImages: await loadResizeImageAttachments(),
-        });
-        const files = await convertPastedFilesToAttachments({
-          uris: fileUris,
-          maxBytes: maxFileBytes,
-        });
-        const attachments = [...images.attachments, ...files.attachments];
-        const problems = [images.error, files.error].filter((problem) => problem !== null);
+        const attachments: DraftComposerAttachment[] = [];
+        const problems: string[] = [];
+        if (imageUris.length) {
+          const images = await convertPastedImagesToAttachments({
+            signal,
+            uris: imageUris,
+            resizeImages: await loadResizeImageAttachments(),
+          });
+          attachments.push(...images.attachments);
+          if (images.error !== null) problems.push(images.error);
+        }
+        if (fileUris.length) {
+          const files = await convertPastedFilesToAttachments({
+            uris: fileUris,
+            signal,
+            maxBytes: maxFileBytes,
+          });
+          attachments.push(...files.attachments);
+          if (files.error !== null) problems.push(files.error);
+        }
         const rejected = await append(key, operation, attachments, insertion);
         report(failureTitle, problems.join("\n\n"), rejected);
         if (signal.aborted) return false;

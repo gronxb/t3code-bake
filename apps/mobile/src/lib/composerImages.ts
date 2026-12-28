@@ -734,7 +734,8 @@ export function isPastedFileUri(uri: string): boolean {
 }
 
 export async function convertPastedFilesToAttachments(input: {
-  readonly uris: ReadonlyArray<string>;
+  readonly uris: ReadonlyArray<string | File>;
+  readonly signal?: AbortSignal;
   /** Undefined when the server takes no file attachments. */
   readonly maxBytes: number | undefined;
 }): Promise<{
@@ -745,27 +746,46 @@ export async function convertPastedFilesToAttachments(input: {
   const { File } = await files();
   const attachments: DraftComposerFileAttachment[] = [];
   let error: string | null = null;
-  for (const uri of input.uris) {
-    const file = new File(uri);
-    const name = pastedFileName(uri) ?? file.name;
+  for (const source of input.uris) {
+    const staged = typeof source === "string" ? new File(source) : null;
+    const name =
+      typeof source === "string" ? (pastedFileName(source) ?? staged!.name) : source.name;
     try {
+      if (input.signal?.aborted) continue;
       if (input.maxBytes === undefined) {
         throw new Error(m(msg("This server does not support file attachments.")));
       }
-      attachments.push(
-        await createComposerFileAttachment({
-          uri,
-          name,
-          mimeType: file.type || "application/octet-stream",
-          sizeBytes: null,
-          maxBytes: clampFileAttachmentUploadBytes(input.maxBytes),
-        }),
-      );
+      const maxBytes = clampFileAttachmentUploadBytes(input.maxBytes);
+      if (typeof source === "string") {
+        attachments.push(
+          await createComposerFileAttachment({
+            uri: source,
+            name,
+            mimeType: staged!.type || "application/octet-stream",
+            sizeBytes: null,
+            maxBytes,
+          }),
+        );
+      } else {
+        if (source.size > maxBytes)
+          throw new Error(fileAttachmentTooLargeMessage(name, maxBytes, m));
+        if (!source.size) throw new Error(m(msg`'${{ name }}' is empty or could not be read.`));
+        const contents = new Uint8Array(await source.arrayBuffer());
+        if (input.signal?.aborted) continue;
+        // Keep the picker name for display and leave space for the UUID and atomic write suffix.
+        const saved = await createGeneratedComposerAttachment({
+          contents,
+          maxBytes,
+          name: safeComposerAttachmentName(name).slice(-180),
+          mimeType: source.type || "application/octet-stream",
+        });
+        attachments.push({ ...saved, name });
+      }
     } catch (cause) {
       error = errorDisplayMessage(cause, m) ?? m(msg`Could not read '${{ name }}'.`);
     } finally {
       try {
-        if (file.exists) file.delete();
+        if (staged?.exists) staged.delete();
       } catch (cause) {
         console.warn("[composer-attachments] could not remove a pasted file", cause);
       }

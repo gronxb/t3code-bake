@@ -60,3 +60,41 @@ it("never reads clipboard bytes for a discarded draft", async () => {
     vi.unstubAllEnvs();
   }
 });
+
+it("saves document clipboard bytes under an owned name and checks limits before reading", async () => {
+  vi.stubEnv("BAKE_TARGET", "web");
+  try {
+    const { convertPastedFilesToAttachments } = await import("../lib/composerImages");
+    const doc = new File(["abc"], "notes #1.txt", { type: "text/plain" });
+    const read = vi.spyOn(doc, "arrayBuffer");
+    for (const maxBytes of [undefined, 2]) {
+      const result = await convertPastedFilesToAttachments({ uris: [doc], maxBytes });
+      expect(result.attachments).toEqual([]);
+      expect(result.error).toBeTruthy();
+    }
+    const cancelled = await convertPastedFilesToAttachments({
+      uris: [doc],
+      maxBytes: 3,
+      signal: AbortSignal.abort(),
+    });
+    expect(cancelled.attachments).toEqual([]);
+    expect(read).not.toHaveBeenCalled();
+    const result = await convertPastedFilesToAttachments({ uris: [doc], maxBytes: 3 });
+    expect(result.error).toBeNull();
+    expect(result.attachments).toHaveLength(1);
+    const saved = result.attachments[0]!;
+    expect(saved).toMatchObject({ type: "file", name: doc.name, mimeType: doc.type, sizeBytes: 3 });
+    const { Paths } = await files();
+    const { resolveOwnedComposerAttachmentFileUri } =
+      await import("../lib/composerAttachmentFiles");
+    expect(resolveOwnedComposerAttachmentFileUri(saved.fileUri, Paths.document.uri)).toBe(
+      saved.fileUri,
+    );
+    expect(decodeURIComponent(saved.fileUri)).toMatch(
+      /\/t3-composer-attachments\/[a-f0-9-]{36}-notes -1\.txt$/,
+    );
+    expect(await readPhotoBlob(saved.fileUri).text()).toBe("abc");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

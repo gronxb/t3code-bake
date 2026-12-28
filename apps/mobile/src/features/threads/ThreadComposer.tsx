@@ -1237,6 +1237,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     rememberComposerDraftSelection(composerDraftKey, accepted, caret);
                     composerMenu.onSelectionChange(caret);
                   }}
+                  allowBrowserFilePaste={
+                    props.serverConfig?.environment.capabilities.fileAttachments !== undefined
+                  }
                   onPasteImages={(uris) => {
                     if (isEditorLocked) return;
                     void nativePasteSubmit.pasteImages(uris);

@@ -2,6 +2,16 @@ import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttach
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { files } from "./files";
 
+export function isBrowserDocument(source: Blob | string): source is File {
+  return (
+    typeof source !== "string" &&
+    "name" in source &&
+    typeof source.name === "string" &&
+    source.name.length > 0 &&
+    !/^image\//i.test(source.type)
+  );
+}
+
 export async function stageBrowserImage(blob: Blob, id: string) {
   if (
     import.meta.env.BAKE_TARGET !== "web" ||

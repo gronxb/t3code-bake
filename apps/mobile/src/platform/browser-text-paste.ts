@@ -1,3 +1,4 @@
+import { isBrowserDocument } from "./browser-image-paste";
 import { createContext } from "react";
 import { pastedTextDisposition } from "@t3tools/client-runtime/text-paste";
 import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@t3tools/contracts/chatAttachment";
@@ -11,6 +12,7 @@ export function listenForTextPaste(
   field: HTMLInputElement | HTMLTextAreaElement,
   handlers: {
     readonly current: {
+      readonly allowBrowserFilePaste: boolean;
       readonly onBrowserTextPaste: ((paste: ComposerTextPaste) => void) | undefined;
       readonly onBrowserImagePaste: ((files: readonly Blob[]) => void) | undefined;
     };
@@ -26,7 +28,14 @@ export function listenForTextPaste(
     if (data.files.length) {
       if (!images) return;
       const files = Array.from(data.files);
-      if (!files.every((file) => /^(image\/(png|jpeg|gif|webp))$/i.test(file.type))) return;
+      if (
+        !files.every(
+          (file) =>
+            /^(image\/(png|jpeg|gif|webp))$/i.test(file.type) ||
+            (handlers.current.allowBrowserFilePaste && isBrowserDocument(file)),
+        )
+      )
+        return;
       event.preventDefault();
       images(files);
       return;

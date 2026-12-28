@@ -79,6 +79,7 @@ export interface ComposerEditorProps {
     }) => { value: string; selection: ComposerEditorSelection } | undefined;
   };
   readonly onSelectionChange?: (selection: ComposerEditorSelection) => void;
+  readonly allowBrowserFilePaste?: boolean;
   readonly onPasteImages?: (uris: ReadonlyArray<string | Blob>) => void;
   /** iOS: change in pasted images still loading natively, +n on paste and -n once they settle. */
   readonly onPasteImagesPending?: (delta: number) => void;

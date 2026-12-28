@@ -607,3 +607,48 @@ it.each([true, false])(
     }
   },
 );
+
+it("takes mixed document clipboard batches only when file attachments are available", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const receive = vi.fn();
+  const files = [
+    new File(["pixels"], "shot.png", { type: "image/png" }),
+    new File(["abc"], "notes.txt", { type: "text/plain" }),
+  ];
+  const draw = (allowBrowserFilePaste: boolean) =>
+    act(() =>
+      root.render(
+        <TextInput
+          multiline
+          allowBrowserFilePaste={allowBrowserFilePaste}
+          onBrowserImagePaste={receive}
+        />,
+      ),
+    );
+  const paste = (batch: File[]) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", {
+      value: { files: batch, getData: () => "alternate" },
+    });
+    page.querySelector("textarea")!.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  try {
+    draw(false);
+    expect(paste(files)).toBe(false);
+    draw(true);
+    expect(paste(files)).toBe(true);
+    expect(receive.mock.calls[0]?.[0][0]).toBe(files[0]);
+    expect(receive.mock.calls[0]?.[0][1]).toBe(files[1]);
+    expect(paste([new File(["unsupported"], "file.tiff", { type: "image/tiff" })])).toBe(false);
+    draw(false);
+    expect(paste(files)).toBe(false);
+    expect(receive).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
