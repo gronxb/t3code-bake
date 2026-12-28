@@ -71,8 +71,9 @@ export function useFileChipShare(
         file.dispose();
         if (saved === null) return;
         if (AsyncResult.isFailure(saved)) throw squashAtomCommandFailure(saved);
+        if (AsyncResult.isSuccess(saved) && saved.value === false) return;
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-        if (import.meta.env.BAKE_TARGET !== "web" && Platform.OS === "android") {
+        if (import.meta.env.BAKE_TARGET === "android") {
           const folder = libraryKind === "video" ? `Movies/${APP_NAME}` : `Pictures/${APP_NAME}`;
           ToastAndroid.show(gt`Saved to ${{ folder }}`, ToastAndroid.SHORT);
         } else if (Platform.OS === "ios") {

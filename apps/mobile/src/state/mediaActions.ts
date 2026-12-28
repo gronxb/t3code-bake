@@ -192,6 +192,7 @@ export function useMediaActions(
       file.dispose();
       if (result === null) return;
       if (AsyncResult.isFailure(result)) throw squashAtomCommandFailure(result);
+      if (AsyncResult.isSuccess(result) && result.value === false) return;
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       if (!mounted.aborted) {
         setSaved(true);
@@ -201,7 +202,7 @@ export function useMediaActions(
         }, SAVED_CONFIRMATION_MS);
       }
       // The menu or viewer stays as it was, so Android says where the file went.
-      if (import.meta.env.BAKE_TARGET !== "web" && Platform.OS === "android") {
+      if (import.meta.env.BAKE_TARGET === "android") {
         const folder = libraryKind === "video" ? `Movies/${APP_NAME}` : `Pictures/${APP_NAME}`;
         ToastAndroid.show(gt`Saved to ${{ folder }}`, ToastAndroid.SHORT);
       } else if (Platform.OS === "ios") {

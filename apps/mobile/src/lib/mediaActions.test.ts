@@ -1,7 +1,7 @@
 import { AuthFilesystemReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({
   sessions: new Map<string, Pick<AuthSessionState, "authenticated" | "scopes">>(),
@@ -103,7 +103,13 @@ function hostSource(_tag: "workspace-file" | "media-file" = "media-file"): Media
   };
 }
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
+  vi.stubEnv("BAKE_TARGET", "android");
+  state.toast.mockClear();
   state.sessions.clear();
   state.sessions.set(environmentId, denied);
   state.refresh.mockReset().mockResolvedValue("https://host.test/image.png");
@@ -171,4 +177,21 @@ it("saves a host image from its downloaded file, then removes the file", async (
     expect.objectContaining({ url: "https://host.test/image.png" }),
   );
   expect(state.saveImage).toHaveBeenCalledWith("file:///cache/image.png", "image/png", "image.png");
+  expect(state.toast).toHaveBeenCalledOnce();
+});
+
+it("disposes the preview without announcing a save after cancellation", async () => {
+  state.sessions.set(environmentId, granted);
+  const disposed = Promise.withResolvers<void>();
+  state.downloadPreview.mockResolvedValue({
+    uri: "file:///cache/image.png",
+    dispose: disposed.resolve,
+  });
+  state.saveImage.mockResolvedValue(false);
+  useMediaActions(hostSource())
+    .actions.find(({ id }) => id === "save-to-library")!
+    .run();
+  await disposed.promise;
+  expect(state.saveImage).toHaveBeenCalledOnce();
+  expect(state.toast).not.toHaveBeenCalled();
 });

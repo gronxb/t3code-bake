@@ -1,4 +1,6 @@
-import { requireNativeModule } from "../platform/native-modules";
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { MediaLibrary } from "../../native/media-library/MediaLibrary.native";
+import { mediaFileName } from "./attachmentFileName";
 import { Platform } from "../platform/host-platform";
 
 const LIBRARY_IMAGE_MIME_TYPE = /^image\/(png|jpe?g|gif|webp|heic|heif)$/i;
@@ -23,18 +25,21 @@ export function mediaLibraryKind(mimeType: string): "image" | "video" | null {
   return null;
 }
 
-/** Adds a local image or video to Photos on iOS, or to Pictures or Movies on Android, in a folder with the name of the app. */
+/** A dismissed desktop panel returns false. The caller may dispose the source after this settles. */
 export async function saveToMediaLibrary(
   uri: string,
   mimeType: string,
   name: string,
-): Promise<void> {
+): Promise<boolean> {
+  if (!mediaLibraryKind(mimeType)) throw new Error("Unsupported media type.");
+  const base = baseMimeType(mimeType);
+  const type = base === "image/jpg" ? "image/jpeg" : base;
   if (import.meta.env.BAKE_TARGET === "web") {
-    if (!mediaLibraryKind(mimeType)) throw new Error("Unsupported media type.");
     const { downloadMedia } = await import("../platform/browser-media-save");
-    return downloadMedia(uri, baseMimeType(mimeType), name);
+    downloadMedia(uri, type, name);
+    return true;
   }
-  return requireNativeModule<{
-    saveToMediaLibrary(uri: string, mimeType: string, name: string): Promise<void>;
-  }>("T3NativeControls").saveToMediaLibrary(uri, baseMimeType(mimeType), name);
+  const library = NativeModuleRegistry.get<MediaLibrary>("MediaLibrary");
+  if (!library) throw new Error("Media saving is unavailable on this device.");
+  return library.save(uri, type, mediaFileName(name, type));
 }

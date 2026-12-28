@@ -12,6 +12,8 @@ type PlistValue =
 export function iosInfoPlist(argv: readonly string[]): Readonly<Record<string, PlistValue>> {
   const debug = argv.includes("run") && !argv.includes("--release");
   return {
+    NSPhotoLibraryAddUsageDescription:
+      "Allow B3Code to save images and videos you choose to Photos.",
     CFBundleURLTypes: [
       { CFBundleURLName: "dev.bakenative.threaddesk", CFBundleURLSchemes: ["threaddesk"] },
     ],

@@ -55,7 +55,12 @@ export function mediaFileName(name: string, mimeType: string): string {
   const type = mimeType === "image/jpg" ? "image/jpeg" : mimeType;
   const extension = EXTENSION_BY_MIME_TYPE[type];
   if (!extension) throw new Error("Unsupported media type.");
-  const base = name.split(/[\\/]/).at(-1)?.trim() ?? "";
+  const base =
+    name
+      .replace(/[<>:"|?*]/g, "_")
+      .split(/[\\/]/)
+      .at(-1)
+      ?.trim() ?? "";
   const lower = base.toLowerCase();
   const matches = lower.endsWith(extension) || (type === "image/jpeg" && lower.endsWith(".jpeg"));
   return downloadFileName(matches || !base || /^\.+$/.test(base) ? base : base + extension, type);

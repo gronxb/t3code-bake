@@ -3,6 +3,7 @@ import { expect, it } from "vite-plus/test";
 import { iosInfoPlist } from "./ios-info-plist";
 
 const links = {
+  NSPhotoLibraryAddUsageDescription: "Allow B3Code to save images and videos you choose to Photos.",
   CFBundleURLTypes: [
     { CFBundleURLName: "dev.bakenative.threaddesk", CFBundleURLSchemes: ["threaddesk"] },
   ],
@@ -19,6 +20,6 @@ it.each([
   ["bake", "run", "ios", "--release"],
   ["bake", "build", "--target", "ios"],
   ["bake", "package", "--target", "ios"],
-])("adds only the link scheme for %s %s %s %s", (...argv) => {
+])("includes the link scheme and add-only Photos explanation for %s %s %s %s", (...argv) => {
   expect(iosInfoPlist(argv)).toEqual(links);
 });
