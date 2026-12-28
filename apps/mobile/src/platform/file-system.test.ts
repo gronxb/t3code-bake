@@ -93,7 +93,10 @@ beforeEach(() => {
   });
   host.touched.length = 0;
 });
-afterEach(() => NodeFs.rmSync(root, { recursive: true, force: true }));
+afterEach(() => {
+  vi.restoreAllMocks();
+  NodeFs.rmSync(root, { recursive: true, force: true });
+});
 
 it("knows its files again and never looks at what lies beside its folder", async () => {
   write("saved", "Documents", APP_ID, "drafts", "one.json");
@@ -261,4 +264,104 @@ it("reports a background write failure even after a successful attachment copy",
   await draft.copy(copy);
   await expect(copy.text()).rejects.toThrow("blocked.json");
   expect(await copy.text()).toBe("saved");
+});
+
+async function failMoveOnce(afterCopy = false) {
+  const { FileSystem } = await import("../../native/file-system/FileSystem.native");
+  const error = new Error("rename failed");
+  vi.spyOn(FileSystem, "move").mockImplementationOnce(async (from, to) => {
+    if (afterCopy) NodeFs.copyFileSync(fileURLToPath(from), fileURLToPath(to));
+    throw error;
+  });
+  return error;
+}
+
+it("cleans up a rejected atomic draft replacement and keeps the old draft readable", async () => {
+  write("old", "Documents", APP_ID, "draft.json");
+  const { File, Paths } = await (await import("./files")).files();
+  const { writeFileAtomically } = await import("../lib/atomic-file");
+  const draft = new File(Paths.document, "draft.json");
+  const error = await failMoveOnce();
+  await expect(writeFileAtomically(draft, "unsaved")).rejects.toBe(error);
+  expect(await draft.text()).toBe("old");
+  expect(draft.size).toBe(3);
+  expect(NodeFs.readdirSync(fileURLToPath(Paths.document.uri))).toEqual(["draft.json"]);
+  await writeFileAtomically(draft, "retry");
+  expect(await draft.text()).toBe("retry");
+});
+
+it.each([false, true])("checks both paths after a failed move (copied: %s)", async (copied) => {
+  const { File, Paths } = await (await import("./files")).files();
+  const partial = new File(Paths.cache, "photo.partial");
+  const preview = new File(Paths.cache, "photo.png");
+  await partial.write("photo");
+  const error = await failMoveOnce(copied);
+  const move = partial.moveSync(preview);
+  expect(partial.exists).toBe(false);
+  expect(preview.size).toBe(5);
+  await expect(move).rejects.toBe(error);
+  expect(partial.size).toBe(5);
+  expect(preview.exists).toBe(copied);
+  if (!preview.exists) await partial.move(preview);
+  expect(await preview.text()).toBe("photo");
+});
+
+it("keeps a later move to the same destination when the first move fails", async () => {
+  const { File, Paths } = await (await import("./files")).files();
+  const first = new File(Paths.cache, "first");
+  const second = new File(Paths.cache, "second");
+  const target = new File(Paths.cache, "target");
+  await first.write("first");
+  await second.write("later");
+  const error = await failMoveOnce();
+  const rejected = first.moveSync(target);
+  const accepted = second.moveSync(target, { overwrite: true });
+  await expect(rejected).rejects.toBe(error);
+  await accepted;
+  expect(first.size).toBe(5);
+  expect(target.size).toBe(5);
+  expect(await target.text()).toBe("later");
+});
+
+it("does not restore files into a deleted and recreated ancestor", async () => {
+  write("saved", "Documents", APP_ID, "nested", "old", "source");
+  const { Directory, File, Paths } = await (await import("./files")).files();
+  const parent = new Directory(Paths.document, "nested");
+  const source = new File(parent, "old", "source");
+  const target = new File(Paths.cache, "target");
+  const error = await failMoveOnce();
+  const rejected = source.moveSync(target);
+  parent.delete();
+  new Directory(parent, "old").create({ intermediates: true });
+  await expect(rejected).rejects.toBe(error);
+  expect(source.exists).toBe(false);
+  expect(target.exists).toBe(false);
+  await target.write("retry");
+  expect(NodeFs.readdirSync(fileURLToPath(source.parentDirectory.uri))).toEqual([]);
+});
+
+it("keeps a newer creation during metadata recovery and reports the original move error", async () => {
+  const { File, Paths } = await (await import("./files")).files();
+  const { FileSystem } = await import("../../native/file-system/FileSystem.native");
+  const source = new File(Paths.cache, "source");
+  const target = new File(Paths.cache, "target");
+  await source.write("old");
+  const error = await failMoveOnce();
+  const lookup = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const getInfo = FileSystem.getInfo;
+  vi.spyOn(FileSystem, "getInfo").mockImplementation(async (uri) => {
+    if (uri === source.uri) throw new Error("metadata unavailable");
+    lookup.resolve();
+    await resume.promise;
+    return getInfo(uri);
+  });
+  const rejected = source.moveSync(target);
+  await lookup.promise;
+  target.create({ overwrite: true });
+  resume.resolve();
+  await expect(rejected).rejects.toBe(error);
+  expect(source.size).toBe(3);
+  expect(target.size).toBe(0);
+  expect(await target.text()).toBe("");
 });

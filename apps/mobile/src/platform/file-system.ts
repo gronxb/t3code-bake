@@ -9,6 +9,7 @@ import {
   nameOfUri,
   parentUri,
   removeFromIndex,
+  watchMovePath,
   type FileIndex,
 } from "./file-index";
 
@@ -23,6 +24,7 @@ import {
  * folders can be the person's own (engine gap), so the app lists, writes and deletes nothing there.
  */
 const index: FileIndex = new Map();
+const pendingMoves = new Map<string, Set<symbol>>();
 let work: Promise<void> = Promise.resolve();
 let failure: { readonly error: unknown } | null = null;
 
@@ -97,6 +99,27 @@ function own(uri: string): string {
   throw new Error(`${nameOfUri(uri)} is not in the folder of the app.`);
 }
 
+function trackMove(uri: string) {
+  const watch = watchMovePath(pendingMoves, uri);
+  const previous = index.get(uri);
+  return {
+    release: watch.release,
+    async reconcile() {
+      if (!watch.current()) return;
+      let entry = previous;
+      try {
+        const info = await FileSystem.getInfo(uri);
+        entry = !info.exists ? undefined : info.isDirectory ? "directory" : (info.size ?? 0);
+      } catch {
+        // If metadata is unavailable, keep the last known entry and report the move error.
+      }
+      if (!watch.current()) return;
+      if (entry === undefined) index.delete(uri);
+      else index.set(uri, entry);
+    },
+  };
+}
+
 export interface CreateOptions {
   readonly intermediates?: boolean;
   readonly overwrite?: boolean;
@@ -120,6 +143,7 @@ abstract class Entry {
   delete(): void {
     if (!this.exists) throw new Error(`${this.name} does not exist.`);
     own(this.uri);
+    pendingMoves.delete(this.uri);
     removeFromIndex(index, this.uri);
     later(() => FileSystem.delete(this.uri, { idempotent: true }));
   }
@@ -140,6 +164,7 @@ export class Directory extends Entry {
       this.delete();
     }
     this.prepare(options);
+    pendingMoves.delete(this.uri);
     index.set(this.uri, "directory");
     later(() => FileSystem.makeDirectory(this.uri, { intermediates: true }));
   }
@@ -185,6 +210,7 @@ export class File extends Entry {
   create(options: CreateOptions = {}): void {
     if (this.exists && !options.overwrite) throw new Error(`${this.name} already exists.`);
     this.prepare(options);
+    pendingMoves.delete(this.uri);
     index.set(this.uri, 0);
     later(() => FileSystem.writeAsString(this.uri, ""));
   }
@@ -244,6 +270,7 @@ export class File extends Entry {
   private queueCopy(to: File | Directory, report: "caller" | "nextRead"): Promise<void> {
     const target = placeIn(to, this.name);
     own(target.uri);
+    pendingMoves.delete(target.uri);
     index.set(target.uri, this.size ?? 0);
     return enqueue(async () => {
       // Another app's file, or one that a person chose in a browser, has no place to copy from.
@@ -263,9 +290,22 @@ export class File extends Entry {
     own(target.uri);
     own(this.uri);
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
+    const source = trackMove(this.uri);
+    const destination = trackMove(target.uri);
     removeFromIndex(index, target.uri);
     moveInIndex(index, this.uri, target.uri);
-    return enqueue(() => FileSystem.move(this.uri, target.uri), "caller");
+    return enqueue(async () => {
+      try {
+        await FileSystem.move(this.uri, target.uri);
+      } catch (error) {
+        // The host may have copied the file but failed to remove the source.
+        await Promise.all([source.reconcile(), destination.reconcile()]);
+        throw error;
+      } finally {
+        source.release();
+        destination.release();
+      }
+    }, "caller");
   }
 
   /** The host sends a body from memory and tells no progress on the way, only the end. */

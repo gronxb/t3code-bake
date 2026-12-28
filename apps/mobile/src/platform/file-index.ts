@@ -66,11 +66,19 @@ export const childrenOf = (index: FileIndex, directory: string) =>
   [...index].filter(([uri]) => parentUri(uri) === directory);
 
 export function removeFromIndex(index: FileIndex, uri: string): void {
+  const directory = index.get(uri) === "directory";
   index.delete(uri);
+  if (!directory) return;
   for (const known of [...index.keys()]) if (known.startsWith(`${uri}/`)) index.delete(known);
 }
 
 export function moveInIndex(index: FileIndex, from: string, to: string): void {
+  const file = index.get(from);
+  if (file !== "directory") {
+    index.delete(from);
+    if (file !== undefined) index.set(to, file);
+    return;
+  }
   for (const [uri, entry] of [...index]) {
     if (uri !== from && !uri.startsWith(`${from}/`)) continue;
     index.delete(uri);
@@ -86,4 +94,26 @@ export function addDirectory(index: FileIndex, uri: string): void {
     at = parentUri(at)
   )
     index.set(at, "directory");
+}
+
+/** Watch only in-flight paths. Removing a directory invalidates its children even if recreated. */
+export function watchMovePath(pending: Map<string, Set<symbol>>, uri: string) {
+  pending.delete(uri);
+  const token = Symbol();
+  const paths: string[] = [];
+  for (let at = uri; at.includes("://") && nameOfUri(at) !== ""; at = parentUri(at)) {
+    const watchers = pending.get(at) ?? new Set<symbol>();
+    watchers.add(token);
+    pending.set(at, watchers);
+    paths.push(at);
+  }
+  return {
+    current: () => paths.every((path) => pending.get(path)?.has(token)),
+    release() {
+      for (const path of paths) {
+        const watchers = pending.get(path);
+        if (watchers?.delete(token) && watchers.size === 0) pending.delete(path);
+      }
+    },
+  };
 }

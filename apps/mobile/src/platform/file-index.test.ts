@@ -7,6 +7,7 @@ import {
   moveInIndex,
   nameOfUri,
   removeFromIndex,
+  watchMovePath,
   type FileIndex,
 } from "./file-index";
 
@@ -29,4 +30,24 @@ it("moves, lists and removes a directory with what it holds", () => {
   expect(index.get("file:///d/three/two/f")).toBe(3);
   removeFromIndex(index, "file:///d/three");
   expect([...index.keys()]).toEqual(["file:///d"]);
+});
+
+it("releases move watchers without forgetting newer or sibling operations", () => {
+  const pending = new Map<string, Set<symbol>>();
+  const first = watchMovePath(pending, "file:///dir/file");
+  const sibling = watchMovePath(pending, "file:///dir/other");
+  const second = watchMovePath(pending, "file:///dir/file");
+  expect(first.current()).toBe(false);
+  first.release();
+  expect(second.current()).toBe(true);
+  expect(sibling.current()).toBe(true);
+  pending.delete("file:///dir");
+  const recreated = watchMovePath(pending, "file:///dir/new");
+  expect(second.current()).toBe(false);
+  expect(sibling.current()).toBe(false);
+  second.release();
+  sibling.release();
+  expect(recreated.current()).toBe(true);
+  recreated.release();
+  expect(pending.size).toBe(0);
 });
