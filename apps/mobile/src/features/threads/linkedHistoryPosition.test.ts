@@ -1,6 +1,27 @@
 import { expect, it } from "vite-plus/test";
 import { LinkedHistoryPosition } from "./linkedHistoryPosition";
 
+it("uses the actual position when a short page cannot scroll yet", () => {
+  const initial = new LinkedHistoryPosition("thread", "A");
+  initial.measured("A", 42);
+  const short = initial.next("thread", "B");
+  short.measured("B", 42);
+  expect(short.measured("A", 242)).toBe(200);
+  short.restoredAt({ scrollTop: 0 });
+  expect(short.next("thread", "C").measured("B", 292)).toBe(250);
+});
+
+it("follows the bottom of an activity group when older activities join it", () => {
+  const initial = new LinkedHistoryPosition("thread", "activity-10");
+  initial.measured("activity-10", 42, "last", 80);
+  const merged = initial.next("thread", "activity-7");
+  expect(merged.measured("activity-7", 42, "last", 200)).toBe(120);
+  const older = merged.next("thread", "message");
+  older.measured("message", 0);
+  expect(older.measured("activity-4", 150, "last", 250)).toBe(278);
+  expect(initial.next("thread", "other").measured("other", 42, "unrelated", 200)).toBeUndefined();
+});
+
 it("keeps the same message at the top across two prepends and removal of the load button", () => {
   const first = new LinkedHistoryPosition("thread", "A");
   first.measured("A", 42);

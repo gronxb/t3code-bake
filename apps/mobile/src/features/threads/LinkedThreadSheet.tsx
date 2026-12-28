@@ -608,7 +608,10 @@ export function LinkedThreadView(props: {
                   key={entry.id}
                   entry={entry}
                   target={target}
-                  onLayout={historyPosition.layoutFor(entry.id)}
+                  onLayout={historyPosition.layoutFor(
+                    entry.id,
+                    entry.type === "activity-group" ? entry.activities.at(-1)?.id : undefined,
+                  )}
                 />
               ))}
               {failure === null ? null : <FailureCard failure={failure} stale onRetry={retry} />}

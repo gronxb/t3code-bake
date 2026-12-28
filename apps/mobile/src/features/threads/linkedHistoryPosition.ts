@@ -5,6 +5,8 @@ import type { LayoutChangeEvent, ScrollViewHandle } from "@bake-native/react";
 // the same layout, so the change in total content height cannot locate the old row.
 class Boundary {
   top?: number;
+  lastActivity: string | undefined;
+  height = 0;
   offset = 0;
   constructor(readonly id: string | undefined) {}
 }
@@ -35,16 +37,33 @@ export class LinkedHistoryPosition {
     this.first.offset = offset;
   }
 
-  measured(id: string, top: number): number | undefined {
+  restoredAt(node: unknown) {
+    // A short page can clamp scrollTo to zero without emitting a scroll event.
+    if (
+      node &&
+      typeof node === "object" &&
+      "scrollTop" in node &&
+      typeof node.scrollTop === "number"
+    ) {
+      this.scrolled(node.scrollTop);
+    }
+  }
+
+  measured(id: string, top: number, lastActivity?: string, height = 0): number | undefined {
     if (this.first.id === id) {
       this.first.top = top;
-      return;
+      this.first.lastActivity = lastActivity;
+      this.first.height = height;
     }
     const old = this.previous;
-    if (this.restored || !old || old.id !== id || old.top === undefined) return;
+    if (this.restored || !old || old.top === undefined) return;
+    // A group takes its ID from its first activity. When a page extends it at
+    // the start, the last activity still identifies the same bottom edge.
+    if (old.id !== id && (!lastActivity || lastActivity !== old.lastActivity)) return;
     this.restored = true;
     // An absolute destination also handles browsers that already anchored this row.
-    const offset = Math.max(0, old.offset + top - old.top);
+    const growth = old.id === id ? 0 : height - old.height;
+    const offset = Math.max(0, old.offset + top - old.top + growth);
     if (offset === this.first.offset) return;
     this.first.offset = offset;
     return offset;
@@ -61,11 +80,19 @@ export function useLinkedHistoryPosition(
   if (next !== position) setPosition(next);
   return {
     scrolled: (offset: number) => next.scrolled(offset),
-    layoutFor(id: string) {
-      if (id !== first && id !== next.previous?.id) return undefined;
+    layoutFor(id: string, lastActivity?: string) {
+      if (
+        id !== first &&
+        id !== next.previous?.id &&
+        (!lastActivity || lastActivity !== next.previous?.lastActivity)
+      )
+        return undefined;
       return (event: LayoutChangeEvent) => {
-        const y = next.measured(id, event.nativeEvent.layout.y);
-        if (y !== undefined) scroll.current?.scrollTo({ y, animated: false });
+        const layout = event.nativeEvent.layout;
+        const y = next.measured(id, layout.y, lastActivity, layout.height);
+        if (y === undefined || !scroll.current) return;
+        scroll.current.scrollTo({ y, animated: false });
+        next.restoredAt(scroll.current.getScrollableNode?.());
       };
     },
   };
