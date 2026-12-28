@@ -1,3 +1,4 @@
+import { reviewRefreshAction } from "./review-refresh";
 import { useGT } from "gt-react";
 
 import type {
@@ -14,13 +15,10 @@ export function useReviewHeaderPresentation(
     subtitle: props.androidSubtitle || gt`Select a diff`,
     gitMenu: null,
     menuIcon: "ellipsis.circle",
-    refreshAction: {
-      id: "refresh",
-      title: gt`Refresh current diff`,
-      disabled: !props.selectedSection || props.selectedSection.isLoading,
-      onPress: () => {
-        void props.onRefresh();
-      },
-    },
+    refreshAction: reviewRefreshAction(
+      gt`Refresh current diff`,
+      props.selectedSection,
+      props.onRefresh,
+    ),
   };
 }

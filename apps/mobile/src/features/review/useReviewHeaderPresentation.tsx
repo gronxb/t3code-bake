@@ -1,3 +1,5 @@
+import { useGT } from "gt-react";
+import { reviewRefreshAction } from "./review-refresh";
 import { useEnvironmentQuery } from "../../state/query";
 import { useSelectedThreadGitActions } from "../../state/use-selected-thread-git-actions";
 import { useSelectedThreadGitState } from "../../state/use-selected-thread-git-state";
@@ -12,6 +14,7 @@ import type {
 export function useReviewHeaderPresentation(
   props: ReviewHeaderPresentationProps,
 ): ReviewHeaderPresentation {
+  const gt = useGT();
   const { selectedThread, selectedThreadProject } = useThreadSelection();
   const gitState = useSelectedThreadGitState();
   const gitActions = useSelectedThreadGitActions();
@@ -40,6 +43,11 @@ export function useReviewHeaderPresentation(
     title: props.title,
     subtitle: props.subtitle,
     menuIcon: "ellipsis",
+    refreshAction: reviewRefreshAction(
+      gt`Refresh current diff`,
+      props.selectedSection,
+      props.onRefresh,
+    ),
     gitMenu: gitMenuAvailable ? gitMenu : null,
   };
 }
