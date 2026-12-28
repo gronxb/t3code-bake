@@ -123,6 +123,29 @@ it("draws each kind of row and tells its owner the rows it has", () => {
   ]);
 });
 
+it("draws decorative diff icons with the original sizes and rounded strokes", () => {
+  const { page } = show();
+  const icons = [...page.querySelectorAll("svg")].filter((icon) => icon.hasAttribute("stroke"));
+  expect(
+    icons.map((icon) => [icon.getAttribute("width"), icon.getAttribute("stroke-width")]),
+  ).toEqual(
+    expect.arrayContaining([
+      ["20", "2"],
+      ["22", "2"],
+      ["22", "1.8"],
+      ["16", "1.7"],
+    ]),
+  );
+  for (const icon of icons) {
+    const size = icon.getAttribute("width");
+    expect(icon.getAttribute("height")).toBe(size);
+    expect(icon.getAttribute("viewBox")).toBe(`0 0 ${size} ${size}`);
+    expect(icon.getAttribute("stroke-linecap")).toBe("round");
+    expect(icon.getAttribute("stroke-linejoin")).toBe("round");
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+  }
+});
+
 it("gives a press to the part of the row that was pressed, and to that part only", () => {
   const { page, holding, press } = show();
   expect(press(holding("src/a.ts"))).toEqual([["file", { fileId: "a" }]]);
