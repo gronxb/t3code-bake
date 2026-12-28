@@ -19,6 +19,21 @@ describe("host list adjustments", () => {
     expect(isListAdjustment(before, geometry(496, 1204), false, false)).toBe(false);
     expect(isListAdjustment(before, geometry(540, 1204), false, false)).toBe(false);
   });
+  it("recognizes simultaneous same-sign resizes above and below the reader within resting jitter", () => {
+    const before = geometry(500, 3100);
+    // Above grows by +4 while a row below also grows by +20 (total growth +24, anchor shift +4).
+    expect(isListAdjustment(before, geometry(504, 3124), false, false)).toBe(true);
+    // Above shrinks by -4 while a row below also shrinks by -20 (total growth -24, anchor shift -4).
+    expect(isListAdjustment(before, geometry(496, 3076), false, false)).toBe(true);
+    // Real drags beyond resting jitter (e.g. 7px or 40px) during larger content growth stay drags.
+    expect(isListAdjustment(before, geometry(507, 3300), false, false)).toBe(false);
+    expect(isListAdjustment(before, geometry(540, 3300), false, false)).toBe(false);
+    expect(isListAdjustment(before, geometry(493, 2900), false, false)).toBe(false);
+    expect(isListAdjustment(before, geometry(460, 2900), false, false)).toBe(false);
+    // Simultaneous real scroll larger than total content growth still counts as user scroll.
+    expect(isListAdjustment(before, geometry(530, 3124), false, false)).toBe(false);
+    expect(isListAdjustment(before, geometry(470, 3076), false, false)).toBe(false);
+  });
   it("distinguishes following a smaller viewport from clamping to a larger one", () => {
     const before = geometry(800, 1200);
     expect(isListAdjustment(before, geometry(880, 1200, 320), true, true)).toBe(true);

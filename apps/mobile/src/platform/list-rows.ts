@@ -34,8 +34,8 @@ export const nearEnd = (
   scroll.contentHeight - scroll.viewportHeight - scroll.scrollOffset <=
   threshold * scroll.viewportHeight;
 
-/** A measured row above the reader moves the viewport by exactly the change in content
- * height. At the bottom the host can also follow a moving end or clamp to a shorter list. */
+/** Measured rows above the reader match the change in content height, or stay within resting
+ * jitter (<= 4px) when rows below grow in the same turn. At the bottom, also match follow/clamp. */
 export function isListAdjustment(
   previous: NativeScrollEvent,
   next: NativeScrollEvent,
@@ -46,7 +46,13 @@ export function isListAdjustment(
   const growth = next.contentSize.height - previous.contentSize.height;
   const viewport = next.layoutMeasurement.height - previous.layoutMeasurement.height;
   if (dy === 0) return false;
-  if (viewport === 0 && growth * dy > 0 && Math.abs(dy - growth) <= 1) return true;
+  if (
+    viewport === 0 &&
+    growth * dy > 0 &&
+    (Math.abs(dy - growth) <= 1 || (Math.abs(dy) <= 4 && Math.abs(dy) <= Math.abs(growth) + 1))
+  ) {
+    return true;
+  }
   if (!atEnd) return false;
   const oldEnd = Math.max(0, previous.contentSize.height - previous.layoutMeasurement.height);
   const newEnd = Math.max(0, next.contentSize.height - next.layoutMeasurement.height);
