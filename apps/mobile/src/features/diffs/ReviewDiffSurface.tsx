@@ -365,16 +365,19 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     }
   });
 
-  const toItem = async (item: number, animated: boolean) => {
-    list.current?.scrollToIndex({ index: item + 1, animated });
-    if (insetTop === 0 || animated) return;
-    // The host puts the row at the top of the view; then it moves out from under the bar.
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    list.current?.scrollToOffset({ offset: Math.max(0, offset.current - insetTop), animated });
+  const toItem = (item: number, animated: boolean) => {
+    if (insetTop === 0) {
+      list.current?.scrollToIndex({ index: item + 1, animated });
+      return;
+    }
+    // The list's leading spacer matches the toolbar. Go straight to the content offset:
+    // a second command could read the old scroll position before the host replies.
+    const target = geometry.positionAt(item);
+    if (target !== undefined) list.current?.scrollToOffset({ offset: target, animated });
   };
   const toFile = async (fileId: string, animated: boolean) => {
     const item = items.findIndex(({ row }) => row.kind === "file" && fileIdOf(row) === fileId);
-    if (item >= 0) await toItem(item, animated);
+    if (item >= 0) toItem(item, animated);
   };
   const toTop = (animated: boolean) => list.current?.scrollToOffset({ offset: 0, animated });
   useImperativeHandle(props.nativeViewRef, () => ({
@@ -402,7 +405,7 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     if (initialFileId) void toFile(initialFileId, false);
     else if (initialRowIndex >= 0) {
       const item = items.findIndex(({ index }) => index >= initialRowIndex);
-      void toItem(item < 0 ? items.length - 1 : item, false);
+      toItem(item < 0 ? items.length - 1 : item, false);
     } else if (!first) toTop(false);
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the places of the rows live beside React, as the host's scroll offset does
