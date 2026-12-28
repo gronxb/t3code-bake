@@ -1,54 +1,59 @@
-import type { ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+/** @jsxImportSource react */
+import {
+  BakeView,
+  Button,
+  Menu as SwiftMenu,
+  Section,
+  Text,
+  Toggle,
+} from "@bake-native/react/ui/swift-ui";
+import { Children, isValidElement, type ReactNode } from "react";
 import { expect, it, vi } from "vite-plus/test";
 
+import { menuTree } from "./menuTree";
 import type { MenuProps } from "./Menu.types";
 
+function Host(): never {
+  throw new Error("Unexpected theme host mount");
+}
+function DrawnMenu(): never {
+  throw new Error("Unexpected mount");
+}
+
 type Props = Record<string, unknown> & { readonly children?: ReactNode };
-const seen: { kind: string; props: Props }[] = [];
-
-vi.mock("@bake-native/react/ui/swift-ui", () => {
-  const part = (kind: string) => (props: Props) => {
-    seen.push({ kind, props });
-    return <div data-kind={kind}>{props.children}</div>;
-  };
-  return {
-    BakeView: part("view"),
-    Button: part("button"),
-    Image: part("image"),
-    Menu: Object.assign(part("menu"), { Label: part("label") }),
-    Section: part("section"),
-    Text: part("text"),
-    Toggle: part("toggle"),
-    disabled: (value: boolean) => ({ disabled: value }),
-    tint: (color: string) => ({ tint: color }),
-  };
-});
-vi.mock("./NativeThemeHost", () => ({
-  NativeThemeHost: (props: Props) => {
-    seen.push({ kind: "host", props });
-    return <div>{props.children}</div>;
-  },
-}));
-vi.mock("./Menu.android", () => ({
-  Menu: (props: Props) => {
-    seen.push({ kind: "drawn", props });
-    return null;
-  },
-}));
-
+const parts = {
+  host: Host,
+  menu: SwiftMenu,
+  button: Button,
+  text: Text,
+  toggle: Toggle,
+  drawn: DrawnMenu,
+  view: BakeView,
+};
 const Trigger = (_: Props) => <i>Sort</i>;
 
 async function menu(props: Partial<MenuProps>) {
-  const { Menu } = await import("./Menu");
-  seen.length = 0;
   const onPressAction = vi.fn();
-  renderToStaticMarkup(
-    <Menu actions={[{ id: "a", title: "A" }]} onPressAction={onPressAction} {...props}>
-      {props.children ?? <Trigger accessibilityLabel="Sort by" />}
-    </Menu>,
+  const tree = menuTree(
+    {
+      actions: [{ id: "a", title: "A" }],
+      onPressAction,
+      ...props,
+      children: props.children ?? <Trigger accessibilityLabel="Sort by" />,
+    },
+    Host,
+    DrawnMenu,
   );
-  const all = (kind: string) => seen.filter((part) => part.kind === kind).map((p) => p.props);
+  function all(kind: keyof typeof parts) {
+    const found: Props[] = [];
+    function visit(node: ReactNode) {
+      if (!isValidElement<Props>(node)) return;
+      if (node.type === parts[kind]) found.push(node.props);
+      Children.forEach(node.props.children, visit);
+    }
+    visit(tree);
+    return found;
+  }
   return { all, picked: () => onPressAction.mock.calls.map(([event]) => event.nativeEvent.event) };
 }
 
@@ -60,8 +65,8 @@ it("names the menu after its label, then its trigger, then its title", async () 
 
 it("does not open from a disabled trigger", async () => {
   const off = await menu({ children: <Trigger accessibilityLabel="Sort" disabled /> });
-  expect(off.all("menu")[0]?.modifiers).toEqual([{ disabled: true }]);
-  expect((await menu({})).all("menu")[0]?.modifiers).toEqual([{ disabled: false }]);
+  expect(off.all("menu")[0]?.modifiers).toEqual([{ $type: "disabled", value: true }]);
+  expect((await menu({})).all("menu")[0]?.modifiers).toEqual([{ $type: "disabled", value: false }]);
 });
 
 it("is as wide as its trigger, or as its box with `fill`", async () => {
@@ -99,13 +104,18 @@ it("shows marks, second lines, submenus and colors, and tells the picked line", 
     { label: "Off", isOn: false },
   ]);
   expect(all("toggle").map((props) => props.modifiers)).toEqual([
-    [{ disabled: false }, { tint: "#f00" }],
-    [{ disabled: true }],
+    [
+      { $type: "disabled", value: false },
+      { $type: "tint", color: "#f00" },
+    ],
+    [{ $type: "disabled", value: true }],
   ]);
   expect(all("text").map((props) => props.children)).toEqual(["Two", "Second"]);
   expect(all("button").map((props) => props.role)).toEqual([undefined, "destructive", undefined]);
   expect(all("menu").map((props) => props.label)).toEqual(["Sort by", "More"]);
-  (all("toggle")[0]?.onIsOnChange as (on: boolean) => void)(false);
+  const toggle = all("toggle").at(0);
+  if (!toggle) throw new Error("Expected a toggle in the system menu");
+  (toggle.onIsOnChange as (on: boolean) => void)(false);
   for (const button of all("button")) (button.onPress as () => void)();
   expect(picked()).toEqual(["on", "two", "gone", "deep"]);
 });
@@ -115,4 +125,33 @@ it("leaves a long press and lines that the system cannot show to the drawn menu"
   const mixed = await menu({ actions: [{ id: "a", title: "A", state: "mixed" }] });
   expect(mixed.all("drawn")).toHaveLength(1);
   expect(mixed.all("menu")).toHaveLength(0);
+});
+
+it("distinguishes repeated section names and preserves keys when another group appears", () => {
+  function keys(names: string[]) {
+    const tree = menuTree(
+      {
+        children: <Trigger />,
+        actions: names.map((title) => ({
+          title,
+          displayInline: true,
+          subactions: [{ title: "Open" }],
+        })),
+      },
+      Host,
+      DrawnMenu,
+    );
+    const keys: Array<string | null> = [];
+    function visit(node: ReactNode) {
+      if (!isValidElement<Props>(node)) return;
+      if (node.type === Section) keys.push(node.key);
+      Children.forEach(node.props.children, visit);
+    }
+    visit(tree);
+    return keys;
+  }
+  const pair = keys(["Files", "Files"]);
+  expect(pair).toHaveLength(2);
+  expect(pair[0]).not.toBe(pair[1]);
+  expect(keys(["People", "Files", "Files"]).slice(1)).toEqual(pair);
 });
