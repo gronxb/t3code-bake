@@ -349,3 +349,95 @@ it("continues to report selections after switching between an input and a textar
     vi.unstubAllGlobals();
   }
 });
+
+it.each([
+  { keyCode: 13, isComposing: true },
+  { keyCode: 229, isComposing: false },
+])("does not submit the Enter that commits Korean input ($keyCode)", (ime) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const submit = vi.fn();
+  try {
+    act(() => root.render(<TextInput defaultValue="한글" onSubmitEditing={submit} />));
+    const field = page.querySelector("input")!;
+    act(() => field.focus());
+    const enter = (keyCode: number, isComposing: boolean) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Enter",
+        keyCode,
+        isComposing,
+        bubbles: true,
+        cancelable: true,
+      });
+      act(() => void field.dispatchEvent(event));
+      return event.defaultPrevented;
+    };
+    expect(enter(ime.keyCode, ime.isComposing)).toBe(false);
+    expect(submit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(field);
+    expect(enter(13, false)).toBe(true);
+    expect(submit.mock.calls).toEqual([[{ nativeEvent: { text: "한글" } }]]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each([
+  { multiline: false, behavior: undefined, blur: undefined, submits: true, blurs: true },
+  { multiline: false, behavior: undefined, blur: false, submits: true, blurs: false },
+  { multiline: false, behavior: "submit", blur: true, submits: true, blurs: false },
+  { multiline: true, behavior: "newline", blur: true, submits: false, blurs: false },
+  { multiline: true, behavior: undefined, blur: undefined, submits: false, blurs: false },
+  { multiline: true, behavior: undefined, blur: true, submits: true, blurs: true },
+  { multiline: true, behavior: "submit", blur: undefined, submits: true, blurs: false },
+  { multiline: true, behavior: "blurAndSubmit", blur: false, submits: true, blurs: true },
+] as const)(
+  "handles Enter in multiline=$multiline with $behavior and blurOnSubmit=$blur",
+  ({ multiline, behavior, blur, submits, blurs }) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const events: string[] = [];
+    try {
+      act(() =>
+        root.render(
+          <TextInput
+            multiline={multiline}
+            defaultValue="test"
+            submitBehavior={behavior}
+            blurOnSubmit={blur}
+            onKeyDown={(event) => {
+              if (event.shiftKey) event.preventDefault?.();
+            }}
+            onSubmitEditing={(event) => events.push("submit " + event.nativeEvent.text)}
+            onEndEditing={(event) => events.push("end " + event.nativeEvent.text)}
+          />,
+        ),
+      );
+      const field = page.querySelector("input, textarea") as HTMLElement;
+      act(() => field.focus());
+      const enter = (shiftKey: boolean) => {
+        const event = new KeyboardEvent("keydown", {
+          key: "Enter",
+          shiftKey,
+          bubbles: true,
+          cancelable: true,
+        });
+        act(() => void field.dispatchEvent(event));
+        return event.defaultPrevented;
+      };
+      expect(enter(true)).toBe(true);
+      expect(events).toEqual([]);
+      expect(enter(false)).toBe(submits);
+      expect(events).toEqual(blurs ? ["submit test", "end test"] : submits ? ["submit test"] : []);
+      expect(document.activeElement === field).toBe(!blurs);
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);

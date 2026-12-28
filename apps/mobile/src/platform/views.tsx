@@ -35,6 +35,7 @@ import {
   type Ref,
 } from "react";
 
+import { browserSubmitProps } from "./browser-submit";
 import { applyBrowserInputHints } from "./browser-input-hints";
 import { useDragDismiss, useScrollGesture } from "./drag-dismiss";
 import { target } from "./host-platform";
@@ -566,6 +567,7 @@ export function TextInput(props: TextInputProps) {
   return (
     <HostTextInput
       {...(rest as HostTextInputProps)}
+      {...(target === "web" ? browserSubmitProps(props) : undefined)}
       ref={target === "web" ? attachBrowserField : input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
       onChangeText={(text: string) => {
