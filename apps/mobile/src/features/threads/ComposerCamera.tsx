@@ -38,7 +38,7 @@ export function useComposerCamera() {
     };
   }, [active]);
 
-  const captureMedia = (maxVideoBytes: number) => {
+  const captureMedia = (maxVideoBytes: number, systemMode?: "photo" | "video") => {
     if (!active || pending.current) return Promise.resolve(null);
     const { promise, resolve, reject } = Promise.withResolvers<ImagePickerResult | null>();
     const request: Capture = {
@@ -59,6 +59,16 @@ export function useComposerCamera() {
     };
     pending.current = request;
     const open = async () => {
+      if (systemMode) {
+        const { captureFromCamera } = await import("../../platform/pickers");
+        if (pending.current !== request) return;
+        void KeyboardController.dismiss();
+        const result = await captureFromCamera(systemMode);
+        if (!request.resolve(result) && !result.canceled) {
+          for (const asset of result.assets) await removeTemporaryCapture(asset.uri);
+        }
+        return;
+      }
       let permission = await Camera.getCameraPermissionsAsync();
       if (pending.current !== request) return;
       if (!permission.granted && permission.canAskAgain) {

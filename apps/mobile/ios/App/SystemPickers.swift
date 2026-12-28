@@ -1,13 +1,14 @@
+import AVFoundation
 import BakeNativeKit
 import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// The system's photo and file pickers for the `ActivityResult` module, which leaves them to the app on iOS.
-/// Both run outside the app and hand over only what was chosen, so no permission is asked.
+/// The library and document pickers share only selected files. Camera capture requests access separately.
 @MainActor
 final class SystemPickers: NSObject {
   private weak var root: UIViewController?
+  private var camera: (picker: UIImagePickerController, result: CheckedContinuation<URL?, Error>, quality: CGFloat)?
   private var photos: CheckedContinuation<[PHPickerResult], Never>?
   private var documents: CheckedContinuation<[URL], Never>?
 
@@ -21,11 +22,79 @@ final class SystemPickers: NSObject {
         guard let self else { return PickerResult(canceled: true, assets: []) }
         return try await self.pickMedia(options)
       },
+      captureMedia: { [weak self] options in
+        guard let self else { return PickerResult(canceled: true, assets: []) }
+        return try await self.captureMedia(options)
+      },
       pickDocument: { [weak self] options in
         guard let self else { return DocumentPickerResult(canceled: true, assets: []) }
         return try await self.pickDocument(options)
       }
     )
+  }
+
+  private func captureMedia(_ options: CameraCaptureOptions?) async throws -> PickerResult {
+    let video = options?.kind == .video
+    let lens: UIImagePickerController.CameraDevice = options?.camera == .front ? .front : .rear
+    let mode: UIImagePickerController.CameraCaptureMode = video ? .video : .photo
+    let type = video ? UTType.movie.identifier : UTType.image.identifier
+    let canceled = PickerResult(canceled: true, assets: [])
+    guard UIImagePickerController.isSourceTypeAvailable(.camera),
+          UIImagePickerController.isCameraDeviceAvailable(lens),
+          UIImagePickerController.availableMediaTypes(for: .camera)?.contains(type) == true,
+          UIImagePickerController.availableCaptureModes(for: lens)?.contains(NSNumber(value: mode.rawValue)) == true
+    else { throw BakeNativeModuleError(code: "E_UNAVAILABLE", "The requested camera is unavailable") }
+
+    _ = try front(photos == nil && documents == nil)
+    for medium in video ? [AVMediaType.video, .audio] : [.video] {
+      if Task.isCancelled { return canceled }
+      guard await AVCaptureDevice.requestAccess(for: medium) else {
+        throw BakeNativeModuleError(code: "E_UNAVAILABLE", "Camera or microphone access was denied")
+      }
+    }
+    let presenter = try front(photos == nil && documents == nil)
+    let picker = UIImagePickerController()
+    picker.sourceType = .camera
+    picker.cameraDevice = lens
+    picker.mediaTypes = [type]
+    picker.cameraCaptureMode = mode
+    let quality = options?.quality ?? 0.9
+    if video { picker.videoQuality = quality < 0.34 ? .typeLow : quality < 0.67 ? .typeMedium : .typeHigh }
+    picker.modalPresentationStyle = .fullScreen
+    picker.delegate = self
+    picker.presentationController?.delegate = self
+
+    let file: URL? = try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { result in
+        guard !Task.isCancelled else { result.resume(returning: nil); return }
+        camera = (picker, result, CGFloat(quality))
+        presenter.present(picker, animated: true)
+        if picker.presentingViewController == nil {
+          finishCamera(picker) { _ in throw BakeNativeModuleError(code: "E_FAILED", "Cannot present camera") }
+        }
+      }
+    } onCancel: {
+      Task { @MainActor [weak self, weak picker] in
+        if let picker { self?.imagePickerControllerDidCancel(picker) }
+      }
+    }
+    guard let file else { return canceled }
+    let asset = ActivityResultModule.asset(from: file)
+    guard !Task.isCancelled, root != nil, let size = asset.size, size > 0 else {
+      try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+      if Task.isCancelled || root == nil { return canceled }
+      throw BakeNativeModuleError(code: "E_FAILED", "The camera returned an empty file")
+    }
+    return PickerResult(canceled: false, assets: [asset])
+  }
+
+  private func finishCamera(_ picker: UIImagePickerController, file: (CGFloat) throws -> URL?) {
+    guard let pending = camera, pending.picker === picker else { return }
+    camera = nil
+    picker.delegate = nil
+    let result = Result { try file(pending.quality) }
+    if picker.presentingViewController != nil { picker.dismiss(animated: true) }
+    pending.result.resume(with: result)
   }
 
   private func pickMedia(_ options: MediaPickerOptions?) async throws -> PickerResult {
@@ -63,7 +132,7 @@ final class SystemPickers: NSObject {
 
   /// The page in front: a sheet of the app may be open.
   private func front(_ free: Bool) throws -> UIViewController {
-    guard free, var top = root, top.viewIfLoaded?.window != nil else {
+    guard free, camera == nil, var top = root, top.viewIfLoaded?.window != nil else {
       throw BakeNativeModuleError(code: "E_UNAVAILABLE", "ActivityResult: the app cannot show a picker now")
     }
     while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
@@ -103,6 +172,40 @@ final class SystemPickers: NSObject {
   }
 }
 
+extension SystemPickers: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+  func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+    finishCamera(picker) { _ in nil }
+  }
+
+  func imagePickerController(_ picker: UIImagePickerController,
+                             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+    finishCamera(picker) { quality in
+      let manager = FileManager.default
+      let folder = manager.temporaryDirectory.appendingPathComponent("capture-\(UUID())", isDirectory: true)
+      do {
+        try manager.createDirectory(at: folder, withIntermediateDirectories: false)
+        if picker.cameraCaptureMode == .video {
+          guard let movie = info[.mediaURL] as? URL, movie.isFileURL,
+                ["mov", "mp4", "m4v"].contains(movie.pathExtension.lowercased()) else {
+            throw BakeNativeModuleError(code: "E_FAILED", "Missing or unsupported camera video")
+          }
+          let file = folder.appendingPathComponent("video.\(movie.pathExtension.lowercased())")
+          try manager.moveItem(at: movie, to: file)
+          return file
+        }
+        guard let image = info[.originalImage] as? UIImage, let data = image.jpegData(compressionQuality: quality)
+        else { throw BakeNativeModuleError(code: "E_FAILED", "Cannot encode camera photo") }
+        let file = folder.appendingPathComponent("photo.jpg")
+        try data.write(to: file, options: .withoutOverwriting)
+        return file
+      } catch {
+        try? manager.removeItem(at: folder)
+        throw BakeNativeModuleError(code: "E_FAILED", "Camera capture failed: \(error.localizedDescription)")
+      }
+    }
+  }
+}
+
 extension SystemPickers: PHPickerViewControllerDelegate {
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
     picker.dismiss(animated: true)
@@ -123,7 +226,11 @@ extension SystemPickers: UIDocumentPickerDelegate {
 /// A sheet that is swiped away tells neither delegate above.
 extension SystemPickers: UIAdaptivePresentationControllerDelegate {
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-    end(photos: [])
-    end(documents: [])
+    switch presentationController.presentedViewController {
+    case let picker as UIImagePickerController: imagePickerControllerDidCancel(picker)
+    case is PHPickerViewController: end(photos: [])
+    case is UIDocumentPickerViewController: end(documents: [])
+    default: break
+    }
   }
 }

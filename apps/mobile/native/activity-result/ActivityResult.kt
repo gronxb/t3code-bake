@@ -5,7 +5,9 @@ package bakenative.app.activityresult
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
+import androidx.core.content.FileProvider
 import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Color
@@ -99,12 +101,41 @@ class ActivityResultModule(
             }
             null -> {}
         }
-        val (resultCode, data) = launchForResult(intent, "camera")
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            return PickerResult(canceled = true, assets = emptyList())
+        if (launcher == null && context.activity() == null) {
+            throw BakeNativeModuleError("E_UNAVAILABLE", "ActivityResult: no Activity available to open camera")
         }
-        val uris = extractUris(data)
-        return PickerResult(canceled = uris.isEmpty(), assets = uris.map { inspectAsset(it) })
+        val video = kind == CaptureKind.VIDEO
+        val folder = File(context.cacheDir, "camera-output")
+        if (!folder.isDirectory && !folder.mkdirs() && !folder.isDirectory) {
+            throw BakeNativeModuleError("E_FAILED", "Cannot prepare camera output.")
+        }
+        val file = File.createTempFile("capture-", if (video) ".mp4" else ".jpg", folder)
+        var retained = false
+        try {
+            val output = FileProvider.getUriForFile(context, context.packageName + ".attachments", file)
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, output)
+            intent.clipData = ClipData.newRawUri("capture", output)
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val (resultCode, data) = launchForResult(intent, "camera")
+            if (resultCode != Activity.RESULT_OK) return PickerResult(canceled = true, assets = emptyList())
+            // Camera apps normally write the full-size capture and return no data Intent.
+            if (file.length() > 0) {
+                val asset = PickedAsset(
+                    uri = BakeFileAddress.addressOrPath(file.absolutePath),
+                    name = file.name,
+                    mimeType = if (video) "video/mp4" else "image/jpeg",
+                    size = file.length(),
+                    width = null, height = null, duration = null,
+                )
+                retained = true
+                return PickerResult(canceled = false, assets = listOf(asset))
+            }
+            val uris = data?.let(::extractUris).orEmpty().filterNot { it == output }
+            if (uris.isEmpty()) throw BakeNativeModuleError("E_FAILED", "The camera returned no media.")
+            return PickerResult(canceled = false, assets = uris.map { inspectAsset(it) })
+        } finally {
+            if (!retained) file.delete()
+        }
     }
 
     override suspend fun pickDocument(options: DocumentPickerOptions?): DocumentPickerResult {

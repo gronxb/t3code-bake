@@ -1,3 +1,4 @@
+import { temporaryCapture } from "./camera-output";
 import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 import {
   ActivityResult,
@@ -80,10 +81,38 @@ export async function launchImageLibraryAsync(options: {
     multiple: options.allowsMultipleSelection,
     selectionLimit: options.selectionLimit,
   });
+  return stageMedia(canceled, assets, PHOTOS);
+}
+
+export async function captureFromCamera(kind: "photo" | "video"): Promise<ImagePickerResult> {
+  const { canceled, assets } = await ActivityResult.captureMedia({ kind, quality: 0.9 });
+  try {
+    return await stageMedia(canceled, assets, "Camera");
+  } finally {
+    const { FileSystem } = await import("../../native/file-system/FileSystem.native");
+    for (const { uri } of assets) {
+      if (uri.startsWith("blob:")) {
+        URL.revokeObjectURL(uri);
+        continue;
+      }
+      const output = temporaryCapture(uri, FileSystem.cacheDirectory, FileSystem.tempDirectory);
+      if (output)
+        await FileSystem.delete(output, { idempotent: true }).catch((error) =>
+          console.warn("Could not remove camera output", error),
+        );
+    }
+  }
+}
+
+async function stageMedia(
+  canceled: boolean,
+  assets: PickedAsset[],
+  folder: string,
+): Promise<ImagePickerResult> {
   if (canceled) return { canceled: true, assets: null };
   return {
     canceled: false,
-    assets: (await stageBatch(PHOTOS, assets)).map(({ asset, uri, size }) => {
+    assets: (await stageBatch(folder, assets)).map(({ asset, uri, size }) => {
       // A provider can supply a display name without a MIME type, even for a local JPEG.
       const name = asset.name ?? "";
       const dot = name.lastIndexOf(".");

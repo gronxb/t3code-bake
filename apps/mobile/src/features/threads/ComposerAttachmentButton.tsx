@@ -1,6 +1,7 @@
 import type { MenuAction } from "../../platform/menu";
 import { msg, useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
+import { target } from "../../platform/host-platform";
 import { Pressable } from "../../platform/views";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
@@ -49,8 +50,12 @@ export function ComposerAttachmentButton(props: {
     </Pressable>
   );
 
+  const canCapture = target === "ios" || target === "android" || target === "web";
   const actions = [
-    ...MEDIA_MENU_ACTIONS,
+    ...MEDIA_MENU_ACTIONS.filter((action) => canCapture || action.id !== "camera"),
+    ...(canCapture && props.supportsFiles
+      ? [{ id: "record-video", title: msg("Record Video"), image: "video" }]
+      : []),
     ...(props.supportsFiles && props.onPickFiles ? [FILES_MENU_ACTION] : []),
     ...(props.onAddSecret ? [SECRET_MENU_ACTION] : []),
   ];
@@ -67,15 +72,12 @@ export function ComposerAttachmentButton(props: {
           accessibilityRole="button"
           actions={actions.map((action) => ({
             ...action,
-            title: m(
-              action.id === "camera" && props.supportsFiles
-                ? msg("Take Photo or Video")
-                : action.title,
-            ),
+            title: m(action.title),
           }))}
           onPressAction={({ nativeEvent }) => {
-            if (nativeEvent.event === "camera") {
-              void props.onPickMedia({ captureMedia });
+            if (nativeEvent.event === "camera" || nativeEvent.event === "record-video") {
+              const mode = nativeEvent.event === "camera" ? "photo" : "video";
+              void props.onPickMedia({ captureMedia: (limit) => captureMedia(limit, mode) });
             } else if (nativeEvent.event === "photos") {
               void props.onPickMedia("library");
             } else if (nativeEvent.event === "files") {
