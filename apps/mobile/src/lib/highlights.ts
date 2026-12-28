@@ -39,7 +39,7 @@ export interface TokenizedCode {
 /** Keep native records compact; expand only lines a client will display. */
 export function tokenizeCode(code: string, language: string): TokenizedCode {
   const id = highlightLanguageId(language);
-  // Engine gap (#1170): a packaged macOS app takes no module with a C library, so there code is plain text.
+  // Older hosts without the lexer can still display the source as plain text.
   const highlights = id === 0 ? null : NativeModuleRegistry.get<Highlights>("Highlights");
   const tokens = highlights?.tokenize(code, id);
   const records = tokens ? Uint32Array.from(tokens) : null;
