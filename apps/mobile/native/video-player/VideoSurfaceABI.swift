@@ -53,17 +53,19 @@ public func videoSurfaceRead(_ handle: UnsafeMutableRawPointer?, _ lastSequence:
   guard let handle else { return 0 }
   let frames = Unmanaged<VideoSubscription>.fromOpaque(handle).takeUnretainedValue().frames
   let flags: UInt32 = frames.expectsFrame ? 1 : 0
-  guard let buffer = frames.latest else { return lastSequence == 0 ? flags : flags | 2 }
+  guard let buffer = frames.latest, let transform = frames.preferredTransform else {
+    return lastSequence == 0 ? flags : flags | 2
+  }
   guard frames.sequence != lastSequence, let emit else { return flags }
   let sequence = frames.sequence
-  let delivered = withPackedBGRA(buffer) { width, height, bytes, length in
+  let delivered = withPackedBGRA(buffer, transform: transform) { width, height, bytes, length in
     emit(context, sequence, width, height, bytes, length)
   }
   return delivered ? flags : flags | 2
 }
 
 // CVPixelBuffer rows can contain alignment padding. The callback borrows only opaque BGRA pixels.
-func withPackedBGRA(_ buffer: CVPixelBuffer,
+func withPackedBGRA(_ buffer: CVPixelBuffer, transform: CGAffineTransform = .identity,
                     _ body: (UInt32, UInt32, UnsafePointer<UInt8>, Int) -> Void) -> Bool {
   let width = CVPixelBufferGetWidth(buffer)
   let height = CVPixelBufferGetHeight(buffer)
@@ -76,14 +78,23 @@ func withPackedBGRA(_ buffer: CVPixelBuffer,
   let count = width * height
   let pixels = UnsafeMutablePointer<UInt32>.allocate(capacity: count)
   defer { pixels.deallocate() }
+  // Map the track axes to packed display rows, normalizing translation to the image bounds.
+  // Quarter turns exchange the axes. Negative directions also handle mirrored recordings.
+  let swap = abs(transform.b) > abs(transform.a)
+  let displayWidth = swap ? height : width
+  let displayHeight = swap ? width : height
+  let xStep = swap ? (transform.b < 0 ? -displayWidth : displayWidth) : (transform.a < 0 ? -1 : 1)
+  let yStep = swap ? (transform.c < 0 ? -1 : 1) : (transform.d < 0 ? -displayWidth : displayWidth)
+  let origin = max(0, -xStep * (width - 1)) + max(0, -yStep * (height - 1))
   for y in 0..<height {
     let row = base.advanced(by: y * stride)
-    let target = pixels.advanced(by: y * width)
+    let target = pixels.advanced(by: origin + y * yStep)
     for x in 0..<width {
-      target[x] = row.loadUnaligned(fromByteOffset: x * 4, as: UInt32.self) | 0xff000000
+      target[x * xStep] = row.loadUnaligned(fromByteOffset: x * 4, as: UInt32.self) | 0xff000000
     }
   }
-  body(UInt32(width), UInt32(height), UnsafeRawPointer(pixels).assumingMemoryBound(to: UInt8.self), count * 4)
+  body(UInt32(displayWidth), UInt32(displayHeight),
+       UnsafeRawPointer(pixels).assumingMemoryBound(to: UInt8.self), count * 4)
   return true
 }
 #endif

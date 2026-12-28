@@ -67,7 +67,7 @@ struct VideoPlayerTest {
     print("Video source, symlink confinement, seek, poster bounds and concurrent handle tests passed")
   }
 
-  static func writeMovie(_ movie: URL, colors: [UInt32], fps: Int32) async throws {
+  static func writeMovie(_ movie: URL, colors: [UInt32], fps: Int32, markers: Bool = false) async throws {
     let writer = try AVAssetWriter(outputURL: movie, fileType: .mov)
     let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
       AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 96, AVVideoHeightKey: 64
@@ -94,6 +94,13 @@ struct VideoPlayerTest {
       for row in 0..<64 {
         let pixels = bytes.advanced(by: row * CVPixelBufferGetBytesPerRow(buffer))
         pixels.initializeMemory(as: UInt32.self, repeating: color, count: 96)
+        if markers && (8..<24).contains(row) {
+          let line = pixels.assumingMemoryBound(to: UInt32.self)
+          for x in 8..<24 {
+            line[x] = 0xff10e010
+            line[x + 64] = 0xffe0e010
+          }
+        }
       }
       CVPixelBufferUnlockBaseAddress(buffer, [])
       let time = CMTime(value: Int64(index), timescale: fps)
@@ -185,7 +192,13 @@ struct VideoPlayerTest {
         context, sequence, w, h, bytes, length in
         let result = Unmanaged<Sample>.fromOpaque(context!).takeUnretainedValue()
         precondition(sequence > 0 && result.sequence != sequence)
-        precondition(w * h == 96 * 64 && length == Int(w * h) * 4 && bytes[3] == 255)
+        precondition(w == 64 && h == 96, "Expected clockwise portrait, got \(w)x\(h)")
+        precondition(length == Int(w * h) * 4 && bytes[3] == 255)
+        // Green at source top left and yellow at top right rotate onto the right edge.
+        let green = bytes.advanced(by: (16 * 64 + 48) * 4)
+        let yellow = bytes.advanced(by: (80 * 64 + 48) * 4)
+        precondition(green[0] < 50 && green[1] > 170 && green[2] < 50)
+        precondition(yellow[0] < 50 && yellow[1] > 170 && yellow[2] > 170)
         precondition((bytes[0] > 170 && bytes[2] < 50) || (bytes[2] > 170 && bytes[0] < 50))
         result.blue = bytes[0] > 170
         result.sequence = sequence
@@ -282,6 +295,10 @@ struct VideoPlayerTest {
     let detached = updates
     try await module.load(playerId: id, uri: movie.absoluteString)
     precondition(track.player.currentItem!.outputs.isEmpty && updates == detached)
+    let marked = movie.deletingLastPathComponent().appendingPathComponent("marked.mov")
+    let colors: [UInt32] = (0..<16).map { $0 < 8 ? 0xffe01010 : 0xff1010e0 }
+    try await writeMovie(marked, colors: colors, fps: 8, markers: true)
+    try await module.load(playerId: id, uri: marked.absoluteString)
     try await verifySurface(id: id, track: track)
     try await module.load(playerId: id, uri: movie.absoluteString)
     let next = VideoTrack.attachFrames(playerId: id) {}!

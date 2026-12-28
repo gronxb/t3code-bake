@@ -10,6 +10,8 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
   private var clock: Any?
   private var jump: NSObjectProtocol?
   private var invalidate: (@MainActor () -> Void)?
+  private var orientationTask: Task<Void, Never>?
+  private(set) var preferredTransform: CGAffineTransform?
   private(set) var latest: CVPixelBuffer?
 
   private(set) var sequence: UInt64 = 0
@@ -38,6 +40,9 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
   }
 
   func bind(_ next: AVPlayerItem?) {
+    orientationTask?.cancel()
+    orientationTask = nil
+    preferredTransform = nil
     if let jump { NotificationCenter.default.removeObserver(jump) }
     jump = nil
     if let output {
@@ -58,6 +63,16 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
     ])
     item = next
     output = source
+    orientationTask = Task { [weak self, weak source, asset = next.asset] in
+      let track = try? await asset.loadTracks(withMediaType: .video).first
+      let transform = try? await track?.load(.preferredTransform)
+      guard !Task.isCancelled, let self, let source, self.output === source else { return }
+      self.preferredTransform = transform ?? .identity
+      if self.latest != nil {
+        self.pendingUntil = nil
+        self.invalidate?()
+      }
+    }
     source.setDelegate(self, queue: .main)
     next.add(source)
     jump = NotificationCenter.default.addObserver(
@@ -107,7 +122,7 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
     guard let time = item?.currentTime(), time.isNumeric,
           source.hasNewPixelBuffer(forItemTime: time),
           let buffer = source.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return }
-    pendingUntil = nil
+    if preferredTransform != nil { pendingUntil = nil }
     sequence = sequence == .max ? 1 : sequence + 1
     latest = buffer
     invalidate?()
