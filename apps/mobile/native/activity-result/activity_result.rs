@@ -218,13 +218,18 @@ fn uri_of(path: &Path) -> Result<String, ModuleError> {
 fn mime_for_extension(ext: &str) -> Option<String> {
     let m = match ext.to_ascii_lowercase().as_str() {
         "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
+        "jpg" | "jpeg" | "jfif" => "image/jpeg",
+        "bmp" => "image/bmp",
+        "heif" => "image/heif",
         "gif" => "image/gif",
         "webp" => "image/webp",
         "heic" => "image/heic",
         "svg" => "image/svg+xml",
         "mp4" => "video/mp4",
         "mov" => "video/quicktime",
+        "m4v" => "video/x-m4v",
+        "3gp" => "video/3gpp",
+        "avi" => "video/x-msvideo",
         "webm" => "video/webm",
         "mkv" => "video/x-matroska",
         "pdf" => "application/pdf",
@@ -295,15 +300,20 @@ fn build_filter(pairs: &[(&str, &str)]) -> Vec<u16> {
     out
 }
 
+const IMAGE_FILES: &str = "*.png;*.jpg;*.jpeg;*.jfif;*.gif;*.webp;*.bmp;*.heic;*.heif";
+const VIDEO_FILES: &str = "*.mp4;*.mov;*.webm;*.mkv;*.avi;*.m4v;*.3gp";
+
 fn media_filter(kind: &MediaKind) -> Vec<u16> {
-    match kind {
-        MediaKind::Images => build_filter(&[("Images", "*.png;*.jpg;*.jpeg;*.gif;*.webp;*.bmp"), ("All Files", "*.*")]),
-        MediaKind::Videos => build_filter(&[("Videos", "*.mp4;*.mov;*.webm;*.mkv;*.avi"), ("All Files", "*.*")]),
-        MediaKind::All => build_filter(&[
-            ("Media Files", "*.png;*.jpg;*.jpeg;*.gif;*.webp;*.mp4;*.mov;*.webm"),
-            ("All Files", "*.*"),
-        ]),
-    }
+    let combined;
+    let filter = match kind {
+        MediaKind::Images => ("Images", IMAGE_FILES),
+        MediaKind::Videos => ("Videos", VIDEO_FILES),
+        MediaKind::All => {
+            combined = format!("{IMAGE_FILES};{VIDEO_FILES}");
+            ("Media Files", combined.as_str())
+        }
+    };
+    build_filter(&[filter, ("All Files", "*.*")])
 }
 
 fn document_filter(mimes: &[String]) -> Vec<u16> {
@@ -315,8 +325,8 @@ fn document_filter(mimes: &[String]) -> Vec<u16> {
             "application/json" => exts.push("*.json"),
             "text/csv" => exts.push("*.csv"),
             "application/zip" => exts.push("*.zip"),
-            "image\x2f*" => exts.push("*.png;*.jpg;*.jpeg;*.gif;*.webp"),
-            "video\x2f*" => exts.push("*.mp4;*.mov;*.webm"),
+            "image\x2f*" => exts.push(IMAGE_FILES),
+            "video\x2f*" => exts.push(VIDEO_FILES),
             _ => {}
         }
     }
@@ -659,6 +669,25 @@ mod tests {
         assert_eq!(paths.len(), 2);
         assert_eq!(paths[0], PathBuf::from("C:\\Users\\ada\\Pictures").join("a.png"));
         assert_eq!(paths[1], PathBuf::from("C:\\Users\\ada\\Pictures").join("b.jpg"));
+    }
+
+    #[test]
+    fn mixed_picker_offers_the_image_and_video_filters_together() {
+        let patterns = |kind| {
+            let filter = String::from_utf16(&media_filter(&kind)).unwrap();
+            filter.split('\0').nth(1).unwrap().split(';').map(str::to_owned)
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let mut expected = patterns(MediaKind::Images);
+        expected.extend(patterns(MediaKind::Videos));
+        assert_eq!(patterns(MediaKind::All), expected);
+        for (ext, mime) in [
+            ("HEIC", "image/heic"), ("heif", "image/heif"), ("bmp", "image/bmp"),
+            ("jfif", "image/jpeg"), ("m4v", "video/x-m4v"), ("3gp", "video/3gpp"),
+        ] {
+            assert!(expected.contains(&format!("*.{}", ext.to_ascii_lowercase())), "{ext}");
+            assert_eq!(mime_for_extension(ext).as_deref(), Some(mime));
+        }
     }
 
     #[test]

@@ -78,7 +78,7 @@ class ActivityResultModule(
             return PickerResult(canceled = true, assets = emptyList())
         }
         val uris = extractUris(data)
-        val limit = options?.selectionLimit?.toInt()
+        val limit = options?.selectionLimit?.coerceAtMost(uris.size.toLong())?.toInt()
         val selected = if (limit != null) uris.take(limit) else uris
         return PickerResult(canceled = false, assets = selected.map { inspectAsset(it) })
     }
@@ -234,17 +234,17 @@ class ActivityResultModule(
 
     private fun mediaPickerIntent(options: MediaPickerOptions?): Intent {
         val kind = options?.kind ?: MediaKind.ALL
-        val multiple = options?.multiple == true
+        val multiple = options?.multiple == true && options.selectionLimit != 1L
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
                 when (kind) {
                     MediaKind.IMAGES -> type = MIME_IMAGES
                     MediaKind.VIDEOS -> type = MIME_VIDEOS
-                    MediaKind.ALL -> type = MIME_ANY
+                    MediaKind.ALL -> Unit // No filter asks the system photo picker for both kinds.
                 }
                 if (multiple) {
-                    val max = options?.selectionLimit?.toInt()?.takeIf { it > 1 }
-                        ?: MediaStore.getPickImagesMaxLimit()
+                    val systemMax = MediaStore.getPickImagesMaxLimit().toLong()
+                    val max = (options?.selectionLimit ?: systemMax).coerceAtMost(systemMax).toInt()
                     putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, max)
                 }
             }

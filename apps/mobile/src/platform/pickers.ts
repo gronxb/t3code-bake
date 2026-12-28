@@ -3,10 +3,9 @@ import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 import {
   ActivityResult,
   type PickedAsset,
-  type PickedDocument,
 } from "../../native/activity-result/ActivityResult.native";
 import { files } from "./files";
-import { randomUUID } from "./crypto";
+import { stagePickerFiles } from "./picker-files";
 
 interface PickedImage {
   readonly uri: string;
@@ -29,39 +28,6 @@ export type DocumentPickerResult =
       readonly canceled: false;
       readonly assets: Array<{ uri: string; name: string; size?: number; mimeType?: string }>;
     };
-
-/**
- * Copies what a person chose into the app's cache, as upstream's pickers do: the host gives another
- * app's address on Android and the person's own file on a desktop, which the app must never delete.
- */
-async function stageBatch<T extends PickedAsset | PickedDocument>(
-  directoryName: string,
-  assets: readonly T[],
-) {
-  const { Directory, File, Paths } = await files();
-  const directory = new Directory(Paths.cache, directoryName);
-  const destinations = [];
-  const staged = [];
-  try {
-    directory.create({ intermediates: true, idempotent: true });
-    for (const asset of assets) {
-      const name = asset.name ?? "";
-      const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
-      const copy = new File(directory, encodeURIComponent(`${randomUUID()}.${extension}`));
-      if (copy.exists) throw new Error("Picker cache destination already exists.");
-      // File.copy indexes its destination before the host can reject the copy.
-      destinations.push(copy);
-      await new File(asset.uri).copy(copy);
-      staged.push({ asset, uri: copy.uri, size: copy.size ?? asset.size });
-    }
-    return staged;
-  } catch (error) {
-    for (const copy of destinations) {
-      if (copy.exists) copy.delete();
-    }
-    throw error;
-  }
-}
 
 const PHOTOS = "ImagePicker";
 
@@ -112,7 +78,7 @@ async function stageMedia(
   if (canceled) return { canceled: true, assets: null };
   return {
     canceled: false,
-    assets: (await stageBatch(folder, assets)).map(({ asset, uri, size }) => {
+    assets: (await stagePickerFiles(folder, assets)).map(({ asset, uri, size }) => {
       // A provider can supply a display name without a MIME type, even for a local JPEG.
       const name = asset.name ?? "";
       const dot = name.lastIndexOf(".");
@@ -143,7 +109,7 @@ export async function getDocumentAsync(options: {
   if (canceled) return { canceled: true, assets: null };
   return {
     canceled: false,
-    assets: (await stageBatch("DocumentPicker", assets)).map(({ asset, uri, size }) => ({
+    assets: (await stagePickerFiles("DocumentPicker", assets)).map(({ asset, uri, size }) => ({
       uri,
       name: asset.name,
       size,
