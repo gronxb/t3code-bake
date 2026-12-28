@@ -272,7 +272,10 @@ import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
 import { ThreadSideChatsRow } from "./ThreadSideChatsRow";
 import { ReadAloudBar } from "../read-aloud/ReadAloudBar";
 import type { ThreadContentPresentation } from "./threadContentPresentation";
-import { resolveThreadFeedSubmissionAnchor } from "./thread-feed-scroll-position";
+import {
+  threadReadingPosition,
+  resolveThreadFeedSubmissionAnchor,
+} from "./thread-feed-scroll-position";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
 import { useGlobalVoiceInput } from "../voice-input/VoiceInputProvider";
 import { threadOpens } from "../../state/threadOpens";
@@ -708,18 +711,10 @@ function ThreadDetailBody(
   const leaveReadingPosition = useEffectEvent(() => {
     const { environmentId, selectedThread } = props;
     if (!workspaceThreadKeepsPosition(environmentId, selectedThread.id)) return;
-    const list = listRef.current;
-    const state = list?.getState();
-    const first =
-      !list || !state || state.isFollowingEnd || state.isAtEnd
-        ? undefined
-        : list.anchorVisibleContent({ hold: false });
     leaveWorkspaceThreadPosition(
       environmentId,
       selectedThread.id,
-      first && state
-        ? { rowId: first.key, offsetWithinRow: first.offset, scrollOffset: state.scroll }
-        : undefined,
+      threadReadingPosition(listRef.current),
     );
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the native list's scroll position when the screen closes; a layout cleanup runs while the list is still attached

@@ -6,6 +6,17 @@ export interface ThreadWorkGroupScrollPosition {
   readonly scrollOffset: number;
 }
 
+export function threadReadingPosition(
+  list: LegendListRef | null,
+): ThreadWorkGroupScrollPosition | undefined {
+  if (!list) return undefined;
+  const state = list.getState();
+  // Hosts report the last 24px as the end, even when the reader stopped above it.
+  if (state.scrollLength <= 0 || state.distanceFromEnd <= 1) return undefined;
+  const first = list.anchorVisibleContent({ hold: false });
+  return first && { rowId: first.key, offsetWithinRow: first.offset, scrollOffset: state.scroll };
+}
+
 export function resolveThreadWorkGroupInitialScroll(
   rows: ReadonlyArray<{ readonly id: string }>,
   position: ThreadWorkGroupScrollPosition | undefined,

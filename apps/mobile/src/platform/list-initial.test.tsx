@@ -3,7 +3,10 @@ import { Text } from "@bake-native/react";
 import { act, createRef } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
-import { resolveThreadWorkGroupInitialScroll } from "../features/threads/thread-feed-scroll-position";
+import {
+  threadReadingPosition,
+  resolveThreadWorkGroupInitialScroll,
+} from "../features/threads/thread-feed-scroll-position";
 import { NativeScrollView } from "../native/NativeScrollViewMarker";
 import { LegendList, type LegendListRef } from "./list";
 
@@ -14,12 +17,15 @@ const work = resolveThreadWorkGroupInitialScroll(rows, {
   scrollOffset: 927,
 })!;
 it.each([
-  [work, 0, 1047],
-  [{ index: 10, viewOffset: 12 }, 16, 1024],
-  [{ index: 0, viewOffset: 16 }, 16, 0],
-  [{ index: 10, viewOffset: 0 }, 16, 1036],
-  [10, 16, 1036],
-] as const)("restores %j once with header %i", async (initial, header, expected) => {
+  [work, 0, 1047, false],
+  [{ index: 10, viewOffset: 12 }, 16, 1024, false],
+  [{ index: 0, viewOffset: 16 }, 16, 0, false],
+  [{ index: 10, viewOffset: 0 }, 16, 1036, false],
+  [10, 16, 1036, false],
+  [work, 0, 1027, true],
+  [work, 16, 1043, true],
+  [{ index: 26, viewOffset: -80 }, 0, 2680, true],
+] as const)("restores %j once with header %i", async (initial, header, expected, follow) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
     "ResizeObserver",
@@ -38,7 +44,11 @@ it.each([
       this: HTMLElement,
     ) {
       const rowHeight =
-        this.textContent === "2" ? 120 : this.textContent === "" && header ? header : 100;
+        !follow && this.textContent === "2"
+          ? 120
+          : this.textContent === "" && header
+            ? header
+            : 100;
       return new DOMRect(
         0,
         0,
@@ -65,19 +75,22 @@ it.each([
       return style;
     });
     const ref = createRef<LegendListRef>();
-    act(() =>
-      root.render(
-        <LegendList
-          ref={ref}
-          renderScrollComponent={NativeScrollView}
-          data={rows}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <Text>{item.id}</Text>}
-          initialScrollIndex={initial}
-          contentContainerStyle={{ paddingTop: header }}
-        />,
-      ),
-    );
+    const draw = (data: typeof rows) =>
+      act(() =>
+        root.render(
+          <LegendList
+            ref={ref}
+            renderScrollComponent={NativeScrollView}
+            maintainScrollAtEnd={follow}
+            data={data}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <Text>{item.id}</Text>}
+            initialScrollIndex={initial}
+            contentContainerStyle={{ paddingTop: header }}
+          />,
+        ),
+      );
+    draw(rows);
     const list = page.querySelector<HTMLElement>('[role="list"]')!;
     Object.defineProperty(list, "clientHeight", { get: () => height });
     const layout = async () =>
@@ -88,6 +101,29 @@ it.each([
     await layout();
     expect(ref.current!.getState().scrollLength).toBe(300);
     expect(list.scrollTop).toBe(expected);
+    if (follow) {
+      act(() => {
+        list.dispatchEvent(new Event("scroll"));
+      });
+      const saved = threadReadingPosition(ref.current);
+      expect(resolveThreadWorkGroupInitialScroll(rows, saved)).toEqual(initial);
+      draw([...rows, { id: "next" }]);
+      await layout();
+      expect(list.scrollTop).toBe(expected);
+      if (typeof initial === "number") throw new Error("Expected a saved position");
+      expect(ref.current!.anchorVisibleContent({ hold: false })).toEqual({
+        key: String(initial.index),
+        offset: -initial.viewOffset,
+      });
+      act(() => {
+        list.scrollTop = 2800 + header;
+        list.dispatchEvent(new Event("scroll"));
+      });
+      expect(threadReadingPosition(ref.current)).toBeUndefined();
+      draw([...rows, { id: "next" }, { id: "latest" }]);
+      await layout();
+      expect(list.scrollTop).toBe(2900 + header);
+    }
     act(() => {
       list.scrollTop = 70;
       list.dispatchEvent(new Event("scroll"));

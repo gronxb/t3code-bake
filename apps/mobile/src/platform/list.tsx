@@ -279,7 +279,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const { data, extraData, keyExtractor, renderItem } = props;
   const wanted = Boolean(props.maintainScrollAtEnd);
   const [state] = useState(
-    () => new ListState(new RowGeometry(estimate), wanted || props.initialScrollAtEnd === true),
+    () =>
+      new ListState(
+        new RowGeometry(estimate),
+        props.initialScrollIndex === undefined && (wanted || props.initialScrollAtEnd === true),
+      ),
   );
   const end = useEndFollow(state, wanted);
   const { follows } = end;
@@ -441,7 +445,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     const key = state.rows.keyAt(index);
     if (key === undefined) return;
     const dataKey = state.dataKey;
-    const align = () => {
+    const position = () => {
       if (state.dataKey !== dataKey || state.rows.keyAt(index) !== key) return;
       const rowTop = state.rows.positionAt(index);
       if (rowTop === undefined) return;
@@ -450,9 +454,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       const offset = Math.max(0, state.headerSize + rowTop - viewOffset - room * viewPosition);
       const estimated = !animated && viewPosition !== 0 && !state.sizes.has(key);
       programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
+      return estimated ? height : undefined;
+    };
+    const align = () => {
+      const height = position();
       // A newly mounted target may take less of the viewport than its estimate.
       // Only correct this jump during its first layout, never on later content edits.
-      if (estimated) {
+      if (height !== undefined) {
         alignmentFrame.current = requestAnimationFrame(() => {
           alignmentFrame.current = null;
           if (
@@ -462,7 +470,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
             !state.sizes.has(key)
           )
             return;
-          if (state.sizeAtIndex(index) !== height) align();
+          if (state.sizeAtIndex(index) !== height) position();
         });
       }
     };

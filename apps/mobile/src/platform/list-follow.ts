@@ -7,22 +7,17 @@ import type { ListState } from "./list-state";
 /** A list is at its end only at the end itself, as upstream's threshold of 0 says. */
 const AT_END = 1;
 
-/**
- * Whether a list goes along with its end. It lets go when a row is held, as after a scroll, and
- * comes back once the reader or the app is at the end again.
- *
- * Engine gap (#1170): an app cannot tell a `List` which row to hold. A list that goes along with
- * its end holds the lower edge of the view, any other list the upper one. So a row that opens keeps
- * its place, but the row below one that shrinks does not.
- */
+/** The host holds the lower edge while following and the upper edge while reading.
+ * Holding a particular row across a collapse still requires a separate anchor. */
 export function useEndFollow(state: ListState, wanted: boolean) {
-  const [on, setOn] = useState(wanted);
+  // A restored row stays put even inside the host's 24px end zone. Rejoin at the actual end.
+  const [on, setOn] = useState(wanted && state.following);
   const seen = useRef(wanted);
   /** Where a list let go that stood at its end, and how long its rows were then. */
   const held = useRef<{ scroll: number; rows: number; opened: boolean } | null>(null);
   const goingToEnd = useRef(false);
 
-  // Turning it on moves the list to its end at once, so a list that stands elsewhere waits.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- read the host's latest scroll distance at commit before enabling sticky scrolling, which immediately moves the viewport
   useLayoutEffect(() => {
     if (seen.current === wanted) return;
     seen.current = wanted;
