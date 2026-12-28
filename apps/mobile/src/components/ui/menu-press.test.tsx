@@ -165,6 +165,33 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
     ]);
   });
 
+  it("keeps a selected trigger disabled when the menu takes over its button", async () => {
+    vi.resetModules();
+    if (look === "material") vi.doMock("./MenuPopup", () => import("./MenuPopup.android"));
+    else vi.doUnmock("./MenuPopup");
+    const { AndroidAnchoredMenu } = await import("./AndroidAnchoredMenu.android");
+    const { OverlayPortalHost } = await import("./OverlayPortal");
+    const { Pressable } = await import("../../platform/views");
+    const { extractTriggerAccessibility } = await import("./menuTrigger");
+    const trigger = (
+      <Pressable accessibilityLabel="Unavailable" accessibilityState={{ selected: true }} disabled>
+        <i />
+      </Pressable>
+    );
+    expect(extractTriggerAccessibility(trigger).accessibilityState).toEqual({
+      selected: true,
+      disabled: true,
+    });
+    const page = render(
+      <>
+        <AndroidAnchoredMenu actions={actions}>{trigger}</AndroidAnchoredMenu>
+        <OverlayPortalHost />
+      </>,
+    );
+    await page.press(page.button("Unavailable"));
+    expect([page.menus(), page.covers().length]).toEqual([0, 0]);
+  });
+
   it("goes one level down for a press on the icon of a submenu", async () => {
     const page = await load();
     await page.press(page.item("More")?.querySelector("[data-icon]") ?? page.item("More"));

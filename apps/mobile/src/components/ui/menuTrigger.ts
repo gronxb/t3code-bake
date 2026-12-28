@@ -87,7 +87,13 @@ export function extractTriggerAccessibility(
     acc.accessibilityHint = accessibilityHint;
   }
   if (acc.accessibilityState === undefined) {
-    const nextState = accessibilityState ?? (disabled !== undefined ? { disabled } : undefined);
+    const nextState =
+      disabled === undefined
+        ? accessibilityState
+        : {
+            ...accessibilityState,
+            disabled: disabled || accessibilityState?.disabled === true,
+          };
     if (nextState !== undefined) acc.accessibilityState = nextState;
   }
   if (acc.hitSlop === undefined && hitSlop !== undefined) {
