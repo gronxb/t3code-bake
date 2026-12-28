@@ -273,6 +273,17 @@ const needsWav = (model: SelectableAudioModel) =>
 
 // The attachment can upload before the user switches agents. Without host conversion,
 // keep it playable by every selectable audio model.
+export function acceptsM4aRecording(
+  driver: string | undefined,
+  capabilities?: object,
+  selectableModels: readonly SelectableAudioModel[] = [],
+) {
+  return (
+    voiceM4aMode(capabilities) === "decode" ||
+    (acceptsM4a(driver) && !selectableModels.some(needsWav))
+  );
+}
+
 export function m4aRecordingName(
   path: string,
   driver: string | undefined,
@@ -281,11 +292,7 @@ export function m4aRecordingName(
   capabilities?: object,
   selectableModels: readonly SelectableAudioModel[] = [],
 ) {
-  if (
-    !path.endsWith(".m4a") ||
-    (voiceM4aMode(capabilities) !== "decode" &&
-      (!acceptsM4a(driver) || selectableModels.some(needsWav)))
-  )
+  if (!path.endsWith(".m4a") || !acceptsM4aRecording(driver, capabilities, selectableModels))
     return null;
   const ms = Math.round(durationMillis ?? 0);
   return Number.isSafeInteger(ms) && ms > 0 && ms < 1_000_000_000

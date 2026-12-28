@@ -246,6 +246,7 @@ function useGrantEnvironment() {
 }
 
 export function SettingsVoiceRouteScreen() {
+  const canCapture = hasEnvironmentVoiceCapture();
   const gt = useGT();
   const m = useMessages();
   const navigation = useNavigation();
@@ -275,7 +276,7 @@ export function SettingsVoiceRouteScreen() {
             : gt`Ready`
       }
     />
-  ) : !hasEnvironmentVoiceCapture || !grantEnvironment ? null : destination.kind === "cloud" ? (
+  ) : !canCapture || !grantEnvironment ? null : destination.kind === "cloud" ? (
     <CloudVoiceStatus environment={grantEnvironment} active={destination} />
   ) : (
     <EnvironmentVoiceStatus
@@ -314,7 +315,7 @@ export function SettingsVoiceRouteScreen() {
               saveDestination(null, m);
             }}
           />
-          {hasEnvironmentVoiceCapture &&
+          {canCapture &&
             environments.map((environment) => (
               <EnvironmentChoice
                 key={environment.environmentId}
@@ -373,7 +374,7 @@ export function SettingsVoiceRouteScreen() {
             />
           </SettingsSection>
         ) : null}
-        {hasEnvironmentVoiceCapture ? (
+        {canCapture ? (
           <SettingsSection>
             <SettingsSwitchRow
               label={gt`Raw audio`}
@@ -459,7 +460,7 @@ export function SettingsVoiceAdvancedRouteScreen() {
         contentContainerClassName="gap-3 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
-        {!hasEnvironmentVoiceCapture ? null : grantEnvironment ? (
+        {!hasEnvironmentVoiceCapture() ? null : grantEnvironment ? (
           <EnvironmentMethodSections environment={grantEnvironment} grant={grant} />
         ) : environments.length > 0 ? (
           <Text className="px-2 text-sm text-foreground-muted">

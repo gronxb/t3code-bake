@@ -23,13 +23,19 @@ import {
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import type * as HttpClient from "effect/http/HttpClient";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import { voiceM4aMode, effectiveSpeechLanguage } from "@t3tools/shared/speech";
+import { effectiveSpeechLanguage } from "@t3tools/shared/speech";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { requireOptionalNativeModule } from "../../platform/native-modules";
+import {
+  transcriptionModule,
+  hasEnvironmentVoiceCapture,
+  hasRecordingDecoder,
+  transcriptionFormat,
+} from "./voiceCaptureRoute";
+export { hasEnvironmentVoiceCapture } from "./voiceCaptureRoute";
 import { File } from "../../platform/file-system";
 import { fetch as expoFetch } from "../../platform/fetch";
 
@@ -96,18 +102,13 @@ export function pendingCloudVoiceChoice(
   };
 }
 
-const native = requireOptionalNativeModule<{
-  decodeRecording?: (uri: string) => Promise<Uint8Array>;
-}>("T3VoiceTranscription");
-export const hasEnvironmentVoiceCapture = typeof native?.decodeRecording === "function";
-
 export function decodeRecording(uri: string) {
-  if (!native?.decodeRecording)
+  if (!transcriptionModule?.decodeRecording)
     throw new VoiceTranscriptionError({
       code: "unavailable",
       ...translatableMessage(msg("Update T3 Code to transcribe on an environment.")),
     });
-  return native.decodeRecording(uri);
+  return transcriptionModule.decodeRecording(uri);
 }
 
 const voiceConnections = (capability: "voiceTranscription" | "cloudVoiceTranscription") =>
@@ -115,7 +116,7 @@ const voiceConnections = (capability: "voiceTranscription" | "cloudVoiceTranscri
     Atom.make((get) => {
       const environment = get(environmentPresentations.presentationAtom(id));
       if (
-        !hasEnvironmentVoiceCapture ||
+        !hasEnvironmentVoiceCapture() ||
         environment?.connection.phase !== "connected" ||
         !environment.serverConfig?.environment.capabilities[capability] ||
         !sessionHasScope(
@@ -124,7 +125,17 @@ const voiceConnections = (capability: "voiceTranscription" | "cloudVoiceTranscri
         )
       )
         return null;
-      return Option.getOrNull(get(environmentSession.preparedConnectionValueAtom(id)));
+      const prepared = Option.getOrNull(get(environmentSession.preparedConnectionValueAtom(id)));
+      if (
+        !prepared ||
+        !transcriptionFormat(
+          prepared.descriptor?.capabilities,
+          capability === "cloudVoiceTranscription",
+          hasRecordingDecoder,
+        )
+      )
+        return null;
+      return prepared;
     }),
   );
 export const voiceConnectionAtom = voiceConnections("voiceTranscription");
@@ -183,8 +194,12 @@ function environmentTranscriber(
 ) {
   const provider = cloud?.provider;
   const model = cloud?.provider === "openrouter" ? cloud.model : undefined;
-  const mode = voiceM4aMode(prepared.descriptor?.capabilities);
-  const useM4a = mode === "decode" || (mode === "passthrough" && provider !== undefined);
+  const useM4a =
+    transcriptionFormat(
+      prepared.descriptor?.capabilities,
+      provider !== undefined,
+      hasRecordingDecoder,
+    ) === "m4a";
   return createEnvironmentTranscriber({
     canSend,
     prepare: async (signal) => {

@@ -27,7 +27,7 @@ import {
   isUsageLimitsCommand,
 } from "@t3tools/shared/usageLimits";
 import { isForkComposerCommand } from "@t3tools/shared/composerTrigger";
-import { voiceMessageDuration } from "@t3tools/shared/speech";
+import { acceptsM4aRecording, voiceMessageDuration } from "@t3tools/shared/speech";
 import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/core";
 import { msg, T, useGT, useMessages } from "gt-react";
 import type { ComponentProps, ReactNode } from "react";
@@ -157,7 +157,7 @@ import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { rawAudioChoiceAtom } from "../voice-input/VoiceInputProvider";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
-import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
+import { hasEnvironmentVoiceCapture, hasRecordingDecoder } from "../voice-input/voiceCaptureRoute";
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -550,11 +550,24 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const maxAudioBytes =
     props.serverConfig?.environment.capabilities.fileAttachments?.maxUploadBytes;
+  const selectableAudioModels = () =>
+    modelOptions
+      .filter((option) => !option.isHidden)
+      .map((option) => ({
+        driver: option.providerDriver,
+        supportsAudioInput: option.supportsAudioInput,
+      }));
   const acceptsAudio =
-    hasEnvironmentVoiceCapture &&
+    hasEnvironmentVoiceCapture() &&
     maxAudioBytes !== undefined &&
     findSelectedModel(selectedProviderStatus ?? undefined, currentModelSelection.model)
-      ?.supportsAudioInput === true;
+      ?.supportsAudioInput === true &&
+    (hasRecordingDecoder ||
+      acceptsM4aRecording(
+        selectedProviderStatus?.driver,
+        props.serverConfig?.environment.capabilities,
+        selectableAudioModels(),
+      ));
   const composerLocked = props.interactionLocked === true || queuedEdit?.saving === true;
   const voiceInput = useVoiceInputController({
     disabled: composerLocked,
@@ -564,12 +577,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         ? (uri, { signal, durationMillis }) =>
             attachVoiceRecording({
               driver: selectedProviderStatus?.driver,
-              selectableModels: modelOptions
-                .filter((option) => !option.isHidden)
-                .map((option) => ({
-                  driver: option.providerDriver,
-                  supportsAudioInput: option.supportsAudioInput,
-                })),
+              selectableModels: selectableAudioModels(),
               capabilities: props.serverConfig?.environment.capabilities,
               durationMillis,
               draftKey: composerDraftKey,
