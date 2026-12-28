@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useState } from "react";
 
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 import { target } from "./host-platform";
+import { getWebTouchTracker, ownerDocumentOf } from "./web-touch-tracker";
 
 /** Hears a finger and a scroll view, and tells the start of a drag: a scroll under a finger that is still down. */
 export class DragStart {
@@ -33,190 +34,16 @@ type Scroll = NativeSyntheticEvent<NativeScrollEvent>;
 type ScrollHandler = (event: Scroll) => void;
 type Pointer = Pick<React.PointerEvent, "pointerId" | "pointerType" | "clientX" | "clientY">;
 
-type TouchPhaseEvent = "touchmove" | "touchend" | "touchcancel";
-interface TouchLike {
-  readonly identifier: number;
-  readonly clientX: number;
-  readonly clientY: number;
-  readonly target?: EventTarget | null;
-}
-type TouchSubscriber = (type: TouchPhaseEvent, touch: TouchLike) => void;
-
-interface LiveTouch {
-  readonly identifier: number;
-  readonly target: EventTarget | null;
-  clientX: number;
-  clientY: number;
-  ended: boolean;
-  readonly subscribers: Set<TouchSubscriber>;
-  readonly dispose: () => void;
-}
-
-function ownerDocumentOf(target: EventTarget | null | undefined): Document | undefined {
-  if (!target || typeof target !== "object") return undefined;
-  if ("nodeType" in target) {
-    const node = target as Node;
-    return node.nodeType === 9 ? (node as Document) : (node.ownerDocument ?? undefined);
-  }
-  return undefined;
-}
-
-function targetRelation(
-  touchTarget: EventTarget | null,
-  pointerTarget: EventTarget | null,
-  container: EventTarget | null,
-): number {
-  if (!touchTarget || !pointerTarget) return 0;
-  if (touchTarget === pointerTarget) return 2;
-  if (typeof Node !== "undefined" && touchTarget instanceof Node && pointerTarget instanceof Node) {
-    if (pointerTarget.contains(touchTarget) || touchTarget.contains(pointerTarget)) return 2;
-    if (container instanceof Node && container.contains(touchTarget)) return 1;
-  }
-  return 0;
-}
-
-/**
- * Tracks active touches from the capture phase of `document` so `touchstart` is observed whether
- * it precedes `pointerdown` (WebKit) or follows it (Chromium/Firefox), and attaches follow-up
- * listeners directly to the original touch target so detached elements still deliver `touchend`.
- */
-class DocumentTouchTracker {
-  private refs = 0;
-  private readonly live = new Map<number, LiveTouch>();
-  private readonly waiters = new Set<(touch: LiveTouch) => boolean>();
-
-  constructor(private readonly doc: Document) {}
-
-  retain(): () => void {
-    if (this.refs++ === 0) {
-      this.doc.addEventListener("touchstart", this.onTouchStart, { capture: true, passive: true });
-    }
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      if (--this.refs > 0) return;
-      this.doc.removeEventListener("touchstart", this.onTouchStart, true);
-      for (const entry of this.live.values()) entry.dispose();
-      this.waiters.clear();
-    };
-  }
-
-  private readonly onTouchStart = (event: Event) => {
-    const { changedTouches } = event as TouchEvent;
-    if (!changedTouches) return;
-    for (let i = 0; i < changedTouches.length; i++) {
-      const touch = changedTouches[i] as TouchLike;
-      const touchTarget = touch.target ?? event.target;
-      this.live.get(touch.identifier)?.dispose();
-      const entry = this.trackTouch(touch, touchTarget);
-      this.live.set(touch.identifier, entry);
-      for (const waiter of this.waiters) {
-        if (waiter(entry)) this.waiters.delete(waiter);
-      }
-    }
-  };
-
-  private trackTouch(initial: TouchLike, touchTarget: EventTarget | null): LiveTouch {
-    const subscribers = new Set<TouchSubscriber>();
-    let lastEvent: Event | undefined;
-    const directTarget =
-      touchTarget &&
-      touchTarget !== this.doc &&
-      typeof (touchTarget as EventTarget).addEventListener === "function"
-        ? touchTarget
-        : undefined;
-
-    const entry: LiveTouch = {
-      identifier: initial.identifier,
-      target: touchTarget,
-      clientX: initial.clientX,
-      clientY: initial.clientY,
-      ended: false,
-      subscribers,
-      dispose: () => {
-        if (entry.ended) return;
-        entry.ended = true;
-        this.doc.removeEventListener("touchmove", onEvent, true);
-        this.doc.removeEventListener("touchend", onEvent, true);
-        this.doc.removeEventListener("touchcancel", onEvent, true);
-        if (directTarget) {
-          directTarget.removeEventListener("touchmove", onEvent);
-          directTarget.removeEventListener("touchend", onEvent);
-          directTarget.removeEventListener("touchcancel", onEvent);
-        }
-        if (this.live.get(initial.identifier) === entry) this.live.delete(initial.identifier);
-      },
-    };
-
-    const onEvent = (event: Event) => {
-      if (event === lastEvent) return;
-      const { changedTouches } = event as TouchEvent;
-      if (!changedTouches) return;
-      for (let i = 0; i < changedTouches.length; i++) {
-        const touch = changedTouches[i] as TouchLike;
-        if (touch.identifier !== initial.identifier) continue;
-        lastEvent = event;
-        entry.clientX = touch.clientX;
-        entry.clientY = touch.clientY;
-        const type = event.type as TouchPhaseEvent;
-        if (type !== "touchmove") entry.dispose();
-        for (const notify of subscribers) notify(type, touch);
-        return;
-      }
-    };
-
-    this.doc.addEventListener("touchmove", onEvent, { capture: true, passive: true });
-    this.doc.addEventListener("touchend", onEvent, true);
-    this.doc.addEventListener("touchcancel", onEvent, true);
-    if (directTarget) {
-      directTarget.addEventListener("touchmove", onEvent, { passive: true });
-      directTarget.addEventListener("touchend", onEvent);
-      directTarget.addEventListener("touchcancel", onEvent);
-    }
-    return entry;
-  }
-
-  findMatching(
-    pointerTarget: EventTarget | null,
-    container: EventTarget | null,
-    clientX: number,
-    clientY: number,
-  ): LiveTouch | undefined {
-    let best: LiveTouch | undefined;
-    let bestRank = 0;
-    let bestDistance = Number.POSITIVE_INFINITY;
-    for (const entry of this.live.values()) {
-      if (entry.ended) continue;
-      const rank = targetRelation(entry.target, pointerTarget, container);
-      if (rank === 0) continue;
-      const distance = Math.abs(entry.clientX - clientX) + Math.abs(entry.clientY - clientY);
-      if (rank > bestRank || (rank === bestRank && distance <= bestDistance)) {
-        best = entry;
-        bestRank = rank;
-        bestDistance = distance;
-      }
-    }
-    return best;
-  }
-
-  watchTouchStart(match: (touch: LiveTouch) => boolean): () => void {
-    this.waiters.add(match);
-    return () => {
-      this.waiters.delete(match);
-    };
-  }
-}
-
-const touchTrackers = new WeakMap<Document, DocumentTouchTracker>();
-
-function getTouchTracker(doc: Document): DocumentTouchTracker {
-  let tracker = touchTrackers.get(doc);
-  if (!tracker) {
-    tracker = new DocumentTouchTracker(doc);
-    touchTrackers.set(doc, tracker);
-  }
-  return tracker;
+interface Contact {
+  readonly id: number;
+  cross: number;
+  along: number;
+  delta: number;
+  min: number;
+  max: number;
+  axisLead: number;
+  touchPhase?: "pending" | "panning";
+  release?: (endedByPointerUp: boolean) => void;
 }
 
 /**
@@ -224,24 +51,16 @@ function getTouchTracker(doc: Document): DocumentTouchTracker {
  */
 export class ListDrag {
   constructor(private readonly horizontal = false) {}
-  private contact?: {
-    id: number;
-    cross: number;
-    along: number;
-    delta: number;
-    travel: number;
-    axisLead: number;
-  };
+  private readonly contacts = new Map<number, Contact>();
   private active = false;
-  private releaseContact?: (() => void) | undefined;
-  private touchPhase?: "pending" | "panning";
-  private trackedTouch?: LiveTouch;
+  private activeContactId?: number;
   private programmaticTarget?: number;
+  private smoothEnd?: number;
   private last?: Scroll;
   private end: ScrollHandler | undefined;
 
   get hasContact(): boolean {
-    return this.contact !== undefined;
+    return this.contacts.size > 0;
   }
   get isActive(): boolean {
     return this.active;
@@ -258,83 +77,66 @@ export class ListDrag {
   }
 
   down(event: React.PointerEvent, readStart?: (event: React.PointerEvent) => Scroll | undefined) {
-    if (this.contact || event.pointerType === "mouse") return;
-    if (!this.last && readStart) this.last = readStart(event);
-    this.contact = {
-      id: event.pointerId,
+    if (event.pointerType === "mouse" || this.contacts.has(event.pointerId)) return;
+    if (readStart) this.last = readStart(event) ?? this.last;
+    const pointerId = event.pointerId;
+    const contact: Contact = {
+      id: pointerId,
       cross: this.horizontal ? event.clientY : event.clientX,
       along: this.horizontal ? event.clientX : event.clientY,
       delta: 0,
-      travel: 0,
+      min: this.horizontal ? event.clientX : event.clientY,
+      max: this.horizontal ? event.clientX : event.clientY,
       axisLead: 0,
     };
+    this.contacts.set(pointerId, contact);
     if (target !== "web") return;
     const owner = ownerDocumentOf(event.target) ?? ownerDocumentOf(event.currentTarget);
     if (!owner) return;
     // A pointer can lift outside the scroller without delivering pointerup to it.
-    owner.addEventListener("pointerup", this.up, true);
-    owner.addEventListener("pointercancel", this.cancel, true);
-    let releaseTouch: (() => void) | undefined;
-    if (event.pointerType === "touch") {
-      releaseTouch = this.followTouch(owner, event);
-    }
-    this.releaseContact = () => {
-      owner.removeEventListener("pointerup", this.up, true);
-      owner.removeEventListener("pointercancel", this.cancel, true);
-      releaseTouch?.();
+    const onUp = (domEvent: Event) => {
+      if ((domEvent as PointerEvent).pointerId === pointerId) this.up({ pointerId });
     };
-  }
-  // The browser cancels the pointer when it owns the pan. The original touch
-  // target continues receiving the finger's movement and actual release.
-  private followTouch(owner: Document, event: React.PointerEvent): () => void {
-    const tracker = getTouchTracker(owner);
-    const releaseTracker = tracker.retain();
-    const pointerId = event.pointerId;
-    let unsubTouch: (() => void) | undefined;
-    let unsubWaiter: (() => void) | undefined;
-
-    const attach = (touch: LiveTouch) => {
-      if (this.contact?.id !== pointerId || this.trackedTouch) return;
-      this.trackedTouch = touch;
-      this.touchPhase = "pending";
-      const onTouch: TouchSubscriber = (type, item) => {
-        if (type === "touchmove") {
-          this.move({ pointerId, clientX: item.clientX, clientY: item.clientY });
-        } else {
-          this.finish({ pointerId });
-        }
-      };
-      touch.subscribers.add(onTouch);
-      unsubTouch = () => {
-        touch.subscribers.delete(onTouch);
-      };
+    const onCancel = (domEvent: Event) => {
+      if ((domEvent as PointerEvent).pointerId === pointerId) this.cancel({ pointerId });
     };
-
-    const existing = tracker.findMatching(
-      event.target,
-      event.currentTarget,
-      event.clientX,
-      event.clientY,
-    );
-    if (existing) {
-      attach(existing);
-    } else {
-      unsubWaiter = tracker.watchTouchStart((touch) => {
-        if (targetRelation(touch.target, event.target, event.currentTarget) === 0) return false;
-        attach(touch);
-        return true;
-      });
-    }
-
-    return () => {
-      unsubWaiter?.();
-      unsubTouch?.();
-      releaseTracker();
+    owner.addEventListener("pointerup", onUp, true);
+    owner.addEventListener("pointercancel", onCancel, true);
+    // The browser cancels the pointer when it owns the pan. The original touch
+    // target continues receiving the finger's movement and actual release.
+    const releaseTouch =
+      event.pointerType === "touch"
+        ? getWebTouchTracker(owner).followPointer(
+            {
+              pointerId,
+              target: event.target,
+              clientX: event.clientX,
+              clientY: event.clientY,
+            },
+            {
+              onAttach: () => {
+                if (this.contacts.get(pointerId) === contact && !contact.touchPhase) {
+                  contact.touchPhase = "pending";
+                }
+              },
+              onMove: (clientX, clientY) => {
+                this.move({ pointerId, clientX, clientY });
+              },
+              onEnd: () => {
+                this.finish({ pointerId });
+              },
+            },
+          )
+        : undefined;
+    contact.release = (endedByPointerUp) => {
+      owner.removeEventListener("pointerup", onUp, true);
+      owner.removeEventListener("pointercancel", onCancel, true);
+      releaseTouch?.(endedByPointerUp);
     };
   }
   move(event: Pick<Pointer, "pointerId" | "clientX" | "clientY">) {
-    const contact = this.contact;
-    if (!contact || contact.id !== event.pointerId) return;
+    const contact = this.contacts.get(event.pointerId);
+    if (!contact) return;
     const cross = this.horizontal ? event.clientY : event.clientX;
     const along = this.horizontal ? event.clientX : event.clientY;
     const delta = along - contact.along;
@@ -342,29 +144,30 @@ export class ListDrag {
     contact.axisLead += Math.abs(delta) - Math.abs(cross - contact.cross);
     contact.cross = cross;
     contact.along = along;
+    contact.min = Math.min(contact.min, along);
+    contact.max = Math.max(contact.max, along);
     if (contact.axisLead <= 0) {
       contact.delta = 0;
-      contact.travel = 0;
     } else if (delta !== 0) {
-      contact.travel = contact.delta * delta > 0 ? contact.travel + delta : delta;
       contact.delta = delta;
     }
   }
   cancel = (event: Pick<Pointer, "pointerId">) => {
-    if (event.pointerId !== this.contact?.id) return;
+    const contact = this.contacts.get(event.pointerId);
+    if (!contact) return;
     // Until the browser takes over, even a matching scroll may be a list anchor correction.
-    if (this.touchPhase) this.touchPhase = "panning";
-    else this.finish(event);
+    if (contact.touchPhase) contact.touchPhase = "panning";
+    else this.finishContact(event.pointerId, true);
   };
-  programmaticScroll(run: () => void, readOffset: () => number | undefined) {
-    const contact = this.contact;
-    if (!contact || this.active) return run();
+  programmaticScroll(run: () => void, readOffset: () => number | undefined, destination?: number) {
+    if (this.contacts.size === 0 || this.active) return run();
     // Keep the contact so the same finger can still start a drag after the scroll.
     const beforeOffset = readOffset();
     this.resetContactMotion();
     this.programmaticTarget = undefined;
+    this.smoothEnd = undefined;
     run();
-    if (this.active || this.contact !== contact) return;
+    if (this.active || this.contacts.size === 0) return;
     const afterOffset = readOffset();
     if (
       afterOffset !== undefined &&
@@ -372,39 +175,61 @@ export class ListDrag {
       Math.abs(afterOffset - beforeOffset) > 0.5
     ) {
       this.programmaticTarget = afterOffset;
+    } else if (
+      beforeOffset !== undefined &&
+      destination !== undefined &&
+      destination !== beforeOffset
+    ) {
+      this.smoothEnd = destination;
     }
   }
   noteHostScroll(targetOffset: number) {
     if (this.active) return;
     this.resetContactMotion();
+    this.smoothEnd = undefined;
     this.programmaticTarget = targetOffset;
   }
   private resetContactMotion() {
-    if (!this.contact) return;
-    this.contact.delta = 0;
-    this.contact.travel = 0;
-    this.contact.axisLead = 0;
+    for (const contact of this.contacts.values()) {
+      contact.delta = 0;
+      contact.min = contact.max = contact.along;
+      contact.axisLead = 0;
+    }
   }
   up = (event: Pick<Pointer, "pointerId">) => {
-    if (event.pointerId !== this.contact?.id) return;
-    // A pointerup means the browser did not hand the touch off to a pan; dispose the
-    // tracked touch entry so a synthetic pointerup without touchend cannot leave it live.
-    this.trackedTouch?.dispose();
-    this.finish(event);
+    if (!this.contacts.has(event.pointerId)) return;
+    this.finishContact(event.pointerId, true);
   };
   finish = (event?: Pick<Pointer, "pointerId">) => {
-    if (event && event.pointerId !== this.contact?.id) return;
-    this.releaseContact?.();
-    this.releaseContact = undefined;
-    this.trackedTouch = undefined;
-    this.touchPhase = undefined;
+    if (event) {
+      this.finishContact(event.pointerId, false);
+      return;
+    }
+    for (const pointerId of this.contacts.keys()) {
+      this.finishContact(pointerId, false);
+    }
     this.programmaticTarget = undefined;
-    this.contact = undefined;
-    if (this.active && this.last) {
+    if (this.active) {
       this.active = false;
-      this.end?.(this.last);
+      this.activeContactId = undefined;
+      if (this.last) this.end?.(this.last);
     }
   };
+  private finishContact(pointerId: number, endedByPointerUp: boolean) {
+    const contact = this.contacts.get(pointerId);
+    if (!contact) return;
+    this.contacts.delete(pointerId);
+    contact.release?.(endedByPointerUp);
+    if (this.contacts.size === 0) {
+      this.programmaticTarget = undefined;
+      this.smoothEnd = undefined;
+    }
+    if (this.active && this.activeContactId === pointerId) {
+      this.active = false;
+      this.activeContactId = undefined;
+      if (this.last) this.end?.(this.last);
+    }
+  }
   scrolled(event: Scroll, begin?: ScrollHandler, hostAdjustment = false) {
     const previous = this.last;
     this.last = event;
@@ -412,7 +237,32 @@ export class ListDrag {
     const offset = event.nativeEvent.contentOffset[axis];
     const programmatic = this.programmaticTarget;
     this.programmaticTarget = undefined;
-    if (this.active || !this.contact || !previous) return;
+    if (this.active || this.contacts.size === 0 || !previous) return;
+    if (this.smoothEnd !== undefined) {
+      const prior = previous.nativeEvent.contentOffset[axis];
+      const size = this.horizontal ? "width" : "height";
+      const limit = Math.max(
+        0,
+        event.nativeEvent.contentSize[size] - event.nativeEvent.layoutMeasurement[size],
+      );
+      const end = Math.max(0, Math.min(this.smoothEnd, limit));
+      const remaining = end - prior;
+      const step = offset - prior;
+      let interrupted = false;
+      for (const contact of this.contacts.values()) {
+        if (contact.touchPhase === "panning" || contact.max - contact.min > 4) {
+          interrupted = true;
+          break;
+        }
+      }
+      // A gesture can interrupt a smooth scroll before the requested end.
+      if (!interrupted && step * remaining >= 0 && Math.abs(step) <= Math.abs(remaining) + 1) {
+        if (Math.abs(end - offset) < 1) this.smoothEnd = undefined;
+        this.resetContactMotion();
+        return;
+      }
+      this.smoothEnd = undefined;
+    }
     if (hostAdjustment) {
       this.resetContactMotion();
       return;
@@ -422,15 +272,36 @@ export class ListDrag {
     }
     const baseline = programmatic ?? previous.nativeEvent.contentOffset[axis];
     const delta = offset - baseline;
-    if (this.contact.delta * delta < 0) {
+    let driver: Contact | undefined;
+    let driverPanning = false;
+    let driverTravel = -1;
+    let sawDirectionMatch = false;
+    for (const contact of this.contacts.values()) {
+      if (contact.delta * delta >= 0) continue;
+      sawDirectionMatch = true;
       // Before the browser confirms a touch pan via pointercancel (and for pen or pointer-only
       // contacts), a 1:1 direct-manipulation scroll cannot exceed the pointer's own travel.
-      if (this.touchPhase !== "panning" && Math.abs(delta) > Math.abs(this.contact.travel) + 1) {
-        this.resetContactMotion();
-        return;
+      const travel = delta > 0 ? contact.max - contact.along : contact.along - contact.min;
+      if (contact.touchPhase !== "panning" && Math.abs(delta) > travel + 1) {
+        continue;
       }
+      const panning = contact.touchPhase === "panning";
+      if (
+        !driver ||
+        (panning && !driverPanning) ||
+        (panning === driverPanning && travel >= driverTravel)
+      ) {
+        driver = contact;
+        driverPanning = panning;
+        driverTravel = travel;
+      }
+    }
+    if (driver) {
       this.active = true;
+      this.activeContactId = driver.id;
       begin?.(previous);
+    } else if (sawDirectionMatch) {
+      this.resetContactMotion();
     }
   }
 }
@@ -454,7 +325,7 @@ export function useScrollGesture(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- observe touchstart before pointerdown (WebKit) and keep passive listeners ref-counted
   useLayoutEffect(() => {
     if (!gesture || target !== "web" || typeof document === "undefined") return undefined;
-    return getTouchTracker(document).retain();
+    return getWebTouchTracker(document).retain();
   }, [gesture]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- release the external swipe gate if the host disappears during a drag
   useLayoutEffect(() => gesture?.finish, [gesture]);

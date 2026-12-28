@@ -319,8 +319,8 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       }
     : undefined;
   const readOffset = () => (target === "web" ? portRef.current?.scrollTop : undefined);
-  const programmaticScroll = (run: () => void) =>
-    gesture ? gesture.programmaticScroll(run, readOffset) : run();
+  const programmaticScroll = (run: () => void, destination?: number) =>
+    gesture ? gesture.programmaticScroll(run, readOffset, destination) : run();
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);
   const top = content.top + (props.contentInset?.top ?? 0);
@@ -373,23 +373,30 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
-        programmaticScroll(() => toOffset(offset, animated));
+        programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
         const hostIndex = index + (header ? 1 : 0);
-        programmaticScroll(() =>
-          list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
+        programmaticScroll(
+          () => list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
+          animated && gesture?.hasContact
+            ? state.headerSize + state.positionAtIndex(index)
+            : undefined,
         );
         if (viewOffset === 0 && viewPosition === 0) return;
         // The host puts the row at the top and measures the rows it passed; then it moves back.
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const room = (state.scrollLength - state.sizeAtIndex(index)) * viewPosition;
-        programmaticScroll(() => toOffset(state.scroll - viewOffset - Math.max(0, room), animated));
+        const offset = state.scroll - viewOffset - Math.max(0, room);
+        programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToEnd(options) {
         const animated = options?.animated ?? false;
         end.toEnd(animated);
-        programmaticScroll(() => list.current?.scrollToEnd({ animated }));
+        programmaticScroll(
+          () => list.current?.scrollToEnd({ animated }),
+          animated ? Infinity : undefined,
+        );
       },
       cancelScroll() {},
       anchorVisibleContent(options) {

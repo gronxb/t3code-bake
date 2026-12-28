@@ -403,6 +403,55 @@ it("keeps a live touch drag working after a programmatic scrollTo before the dra
   }
 });
 
+it("ignores smooth scroll frames under a resting pen and accepts the next drag", () => {
+  const ref = createRef<React.ComponentRef<typeof ScrollView>>();
+  const events: string[] = [];
+  const parent = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(parent);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  try {
+    act(() =>
+      root.render(
+        <ScrollView
+          ref={ref}
+          onScrollBeginDrag={(e) => events.push("begin " + e.nativeEvent.contentOffset.y)}
+          onScrollEndDrag={(e) => events.push("end " + e.nativeEvent.contentOffset.y)}
+        >
+          <View testID="smooth-target" />
+        </ScrollView>,
+      ),
+    );
+    const box = ref.current!.getScrollableNode() as HTMLElement;
+    Object.defineProperties(box, { scrollHeight: { value: 1400 }, clientHeight: { value: 400 } });
+    const row = box.querySelector('[data-testid="smooth-target"]')!;
+    const pen = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(event, { pointerType: "pen", pointerId: 31 });
+      act(() => void row.dispatchEvent(event));
+    };
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+    // The browser starts changing scrollTop only after scrollTo returns.
+    box.scrollTo = () => {};
+    scroll(100);
+    pen("pointerdown", 200);
+    ref.current!.scrollTo({ y: 500, animated: true });
+    pen("pointermove", 197);
+    for (const offset of [103, 129, 258, 430, 498, 500]) scroll(offset);
+    expect(events).toEqual([]);
+    pen("pointermove", 157);
+    scroll(540);
+    pen("pointerup", 157);
+    expect(events).toEqual(["begin 500", "end 540"]);
+  } finally {
+    act(() => root.unmount());
+    parent.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("ignores programmatic scrolls under a resting pen while allowing a real pen drag", () => {
   const ref = createRef<React.ComponentRef<typeof ScrollView>>();
   const calls: string[] = [];
@@ -525,6 +574,27 @@ it("handles touchstart before pointerdown, non-element targets, and detached ori
     scroll(310);
     touch("touchend", 3, 140, other);
     expect(calls).toEqual(["begin 270", "end 310"]);
+
+    // A second finger can take over even if a third taps the same row during the pan.
+    calls.length = 0;
+    point("pointerdown", 14, 100, other);
+    touch("touchstart", 4, 100, other);
+    point("pointerdown", 15, 250, other);
+    touch("touchstart", 5, 250, other);
+    point("pointerup", 14, 100, other);
+    touch("touchend", 4, 100, other);
+    point("pointercancel", 15, 250, other);
+    touch("touchmove", 5, 210, other);
+    scroll(350);
+    point("pointerdown", 16, 210, other);
+    touch("touchstart", 6, 210, other);
+    point("pointerup", 16, 210, other);
+    touch("touchend", 6, 210, other);
+    expect(calls).toEqual(["begin 310"]);
+    touch("touchmove", 5, 180, other);
+    scroll(380);
+    touch("touchend", 5, 180, other);
+    expect(calls).toEqual(["begin 310", "end 380"]);
   } finally {
     act(() => root.unmount());
     vi.unstubAllGlobals();

@@ -284,15 +284,21 @@ export function ScrollView(props: ScrollViewProps) {
       const value = horizontal ? node?.scrollLeft : node?.scrollTop;
       return typeof value === "number" ? value : undefined;
     };
-    const programmaticScroll = (run: () => void) =>
-      gesture ? gesture.programmaticScroll(run, readOffset) : run();
+    const programmaticScroll = (run: () => void, destination?: number) =>
+      gesture ? gesture.programmaticScroll(run, readOffset, destination) : run();
     return {
       getScrollableNode: () => scroll.current?.getScrollableNode(),
       scrollTo(options) {
-        programmaticScroll(() => scroll.current?.scrollTo(options));
+        programmaticScroll(
+          () => scroll.current?.scrollTo(options),
+          options?.animated === false ? undefined : ((horizontal ? options?.x : options?.y) ?? 0),
+        );
       },
       scrollToEnd(options) {
-        programmaticScroll(() => scroll.current?.scrollToEnd(options));
+        programmaticScroll(
+          () => scroll.current?.scrollToEnd(options),
+          options?.animated === false ? undefined : Infinity,
+        );
       },
     };
   }, [gesture, horizontal]);
