@@ -25,9 +25,20 @@ export function listenForTextPaste(
     const data = event.clipboardData;
     if (!event.cancelable || event.defaultPrevented || !data || field.disabled || field.readOnly)
       return;
+    let files: File[] | undefined;
     if (data.files.length) {
       if (!images) return;
-      const files = Array.from(data.files);
+      files = Array.from(data.files);
+    } else if (data.items) {
+      for (const item of data.items) {
+        if (item.kind !== "file") continue;
+        if (!images) return;
+        const file = item.getAsFile();
+        if (!file) return;
+        (files ??= []).push(file);
+      }
+    }
+    if (files && images) {
       if (
         !files.every(
           (file) =>

@@ -652,3 +652,43 @@ it("takes mixed document clipboard batches only when file attachments are availa
     vi.unstubAllGlobals();
   }
 });
+
+it("reads files from clipboard items only when the file list is empty", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const receive = vi.fn();
+  const png = new File(["pixels"], "shot.png", { type: "image/png" });
+  const doc = new File(["abc"], "memo.txt", { type: "text/plain" });
+  const read = vi.fn(() => png);
+  const paste = (files: File[], extra: File | null) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    const items = [
+      { kind: "string", type: "text/plain" },
+      { kind: "file", getAsFile: read },
+      { kind: "file", getAsFile: () => extra },
+    ];
+    Object.defineProperty(event, "clipboardData", {
+      value: { files, items, getData: () => "alternate" },
+    });
+    page.querySelector("textarea")!.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  try {
+    act(() =>
+      root.render(<TextInput multiline allowBrowserFilePaste onBrowserImagePaste={receive} />),
+    );
+    expect(paste([png], doc)).toBe(true);
+    expect(read).not.toHaveBeenCalled();
+    expect(receive.mock.calls[0]?.[0]).toHaveLength(1);
+    expect(paste([], null)).toBe(false);
+    expect(paste([], doc)).toBe(true);
+    expect(receive).toHaveBeenCalledTimes(2);
+    expect(receive.mock.calls[1]?.[0][0]).toBe(png);
+    expect(receive.mock.calls[1]?.[0][1]).toBe(doc);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
