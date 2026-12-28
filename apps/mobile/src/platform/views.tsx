@@ -255,7 +255,6 @@ export function ScrollView(props: ScrollViewProps) {
     testID,
   } = toHost(props, "box scroll") as any;
   const scroll = useRef<ScrollViewHandle>(null);
-  useImperativeHandle(ref, () => scroll.current!, []);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the first place of the scroll view; the host has no prop for it
   useEffect(() => {
     if (contentOffset && (contentOffset.x || contentOffset.y))
@@ -264,16 +263,39 @@ export function ScrollView(props: ScrollViewProps) {
   }, []);
   const drag = useDragDismiss(keyboardDismissMode);
   const { gesture, pointer } = useScrollGesture(
-    Boolean(onScrollBeginDrag || onScrollEndDrag),
+    onScrollBeginDrag,
+    onScrollEndDrag,
     drag,
     horizontal,
+    () => {
+      const node = scroll.current?.getScrollableNode() as
+        | { scrollTop?: number; scrollLeft?: number }
+        | undefined;
+      if (typeof (horizontal ? node?.scrollLeft : node?.scrollTop) !== "number") return undefined;
+      return scrollEventOf({ currentTarget: node });
+    },
+  );
+  useImperativeHandle(
+    ref,
+    (): ScrollViewHandle => ({
+      getScrollableNode: () => scroll.current?.getScrollableNode(),
+      scrollTo(options) {
+        gesture?.finish();
+        scroll.current?.scrollTo(options);
+      },
+      scrollToEnd(options) {
+        gesture?.finish();
+        scroll.current?.scrollToEnd(options);
+      },
+    }),
+    [gesture],
   );
   const report =
     onScroll || gesture || drag
       ? (event: unknown) => {
           drag?.scrolled();
           const translated = scrollEventOf(event);
-          gesture?.scrolled(translated, onScrollBeginDrag, onScrollEndDrag);
+          gesture?.scrolled(translated, onScrollBeginDrag);
           onScroll?.(translated);
         }
       : undefined;

@@ -284,7 +284,8 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const started = useRef(false);
   const drag = useDragDismiss(props.keyboardDismissMode);
   const { gesture, pointer } = useScrollGesture(
-    Boolean(props.onScrollBeginDrag || props.onScrollEndDrag),
+    props.onScrollBeginDrag,
+    props.onScrollEndDrag,
     drag,
   );
   const askedAt = useRef(-1);
@@ -446,7 +447,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         layoutMeasurement: { width: 0, height: event.viewportHeight },
       },
     };
-    gesture?.scrolled(translated, props.onScrollBeginDrag, props.onScrollEndDrag);
+    gesture?.scrolled(translated, props.onScrollBeginDrag);
     props.onScroll?.(translated);
     state.tell();
     // Once for each length of the data, as upstream's list does.

@@ -41,10 +41,15 @@ export class ListDrag {
   private contact?: { id: number; cross: number; along: number; delta: number; axisLead: number };
   private active = false;
   private last?: Scroll;
-  private end?: ScrollHandler;
+  private end: ScrollHandler | undefined;
 
-  down(event: Pointer) {
+  setEndListener(end: ScrollHandler | undefined) {
+    this.end = end;
+  }
+
+  down(event: Pointer, readStart?: () => Scroll | undefined) {
     if (this.contact || event.pointerType === "mouse") return;
+    if (!this.last && readStart) this.last = readStart();
     this.contact = {
       id: event.pointerId,
       cross: this.horizontal ? event.clientY : event.clientX,
@@ -72,10 +77,9 @@ export class ListDrag {
     if (this.active && this.last) {
       this.active = false;
       this.end?.(this.last);
-      this.end = undefined;
     }
   };
-  scrolled(event: Scroll, begin?: ScrollHandler, end?: ScrollHandler) {
+  scrolled(event: Scroll, begin?: ScrollHandler) {
     const previous = this.last;
     this.last = event;
     if (this.active || !this.contact || !previous) return;
@@ -83,24 +87,34 @@ export class ListDrag {
     const delta = event.nativeEvent.contentOffset[axis] - previous.nativeEvent.contentOffset[axis];
     if (this.contact.delta * delta < 0) {
       this.active = true;
-      this.end = end;
       begin?.(previous);
     }
   }
 }
 
-export function useScrollGesture(enabled: boolean, dismiss?: DragStart, horizontal = false) {
+export function useScrollGesture(
+  begin: ScrollHandler | undefined,
+  end: ScrollHandler | undefined,
+  dismiss?: DragStart,
+  horizontal = false,
+  readStart?: () => Scroll | undefined,
+) {
+  const enabled = Boolean(begin || end);
   const gesture = useMemo(
     () => (enabled ? new ListDrag(horizontal) : undefined),
     [enabled, horizontal],
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the live pointer can outlast the listener installed at touch down
+  useLayoutEffect(() => {
+    gesture?.setEndListener(end);
+  }, [gesture, end]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- release the external swipe gate if the host disappears during a drag
   useLayoutEffect(() => gesture?.finish, [gesture]);
   const pointer = gesture
     ? {
         onPointerDown(event: React.PointerEvent) {
           dismiss?.pointer.onPointerDown();
-          gesture.down(event);
+          gesture.down(event, readStart);
         },
         onPointerMove: (event: React.PointerEvent) => gesture.move(event),
         onPointerUp(event: React.PointerEvent) {

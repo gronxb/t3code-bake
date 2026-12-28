@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, createRef } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -15,6 +15,53 @@ const render = (page: React.ReactNode) => {
   return (name: string) =>
     root.querySelector<HTMLElement>(`[data-testid="${name}"], [id="${name}"]`)!;
 };
+
+it.each(["first", "scrollTo", "scrollToEnd", "replace listener"] as const)(
+  "distinguishes the reader from an app scroll (%s)",
+  (scenario) => {
+    const ref = createRef<React.ComponentRef<typeof ScrollView>>();
+    const calls: string[] = [];
+    const root = createRoot(document.body.appendChild(document.createElement("div")));
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const show = (listener: string) =>
+      act(() =>
+        root.render(
+          <ScrollView
+            ref={ref}
+            onScrollBeginDrag={(e) => calls.push("begin " + e.nativeEvent.contentOffset.y)}
+            onScrollEndDrag={() => calls.push(listener)}
+          >
+            <View testID="message" />
+          </ScrollView>,
+        ),
+      );
+    show("original");
+    const box = ref.current!.getScrollableNode() as HTMLElement;
+    const point = (type: string, clientY: number) => {
+      const e = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(e, { pointerType: "touch", pointerId: 1 });
+      act(() => void box.querySelector('[data-testid="message"]')!.dispatchEvent(e));
+    };
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+    if (scenario !== "first") scroll(0);
+    point("pointerdown", 100);
+    point("pointermove", 80);
+    if (scenario === "scrollTo") ref.current!.scrollTo({ y: 20 });
+    if (scenario === "scrollToEnd") ref.current!.scrollToEnd();
+    scroll(20);
+    if (scenario === "replace listener") show("latest");
+    point("pointerup", 80);
+    act(() => root.unmount());
+    expect(calls).toEqual(
+      scenario.startsWith("scroll")
+        ? []
+        : ["begin 0", scenario === "first" ? "original" : "latest"],
+    );
+  },
+);
 
 it.each([
   ["pointerup", false],
