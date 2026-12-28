@@ -142,6 +142,7 @@ vi.mock("../../platform/image-viewing", () => ({
 }));
 
 import { FilePreviewModal as IosFilePreviewModal } from "./FilePreviewModal";
+import { FilePreviewModal as WebFilePreviewModal } from "./FilePreviewModal.web";
 import { FilePreviewModal as AndroidFilePreviewModal } from "./FilePreviewModal.android";
 import type { FilePreviewItem, FilePreviewViewerProps } from "./FilePreviewModal.types";
 import { FilePreviewSession } from "./FilePreviewSession";
@@ -173,7 +174,7 @@ function pendingUrl() {
 async function openGallery(
   selected: FilePreviewItem,
   gallery: readonly FilePreviewItem[],
-  progressiveGallery: boolean | "ios",
+  progressiveGallery: boolean | "ios" | "web",
 ) {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   harness.previews.length = 0;
@@ -187,6 +188,8 @@ async function openGallery(
     root.render(
       progressiveGallery === "ios" ? (
         <IosFilePreviewModal source={source} onRequestClose={onRequestClose} />
+      ) : progressiveGallery === "web" ? (
+        <WebFilePreviewModal source={source} onRequestClose={onRequestClose} />
       ) : progressiveGallery ? (
         <FilePreviewSession
           source={source}
@@ -289,37 +292,40 @@ it("closes the preview when the selected image cannot be resolved", async () => 
   expect(harness.alert).toHaveBeenCalledOnce();
 });
 
-it("loads a workspace PDF when retried after reconnecting through a new address", async () => {
-  const unavailableUrl = "https://previous.test/manual.pdf";
-  const currentUrl = "https://reconnected.test/manual.pdf";
-  const localPdf = "file:///cache/manual.pdf";
-  const resource = {
-    _tag: "workspace-file",
-    threadId: ThreadId.make("thread"),
-    path: "/repo/manual.pdf",
-  } as const;
-  const pdf = {
-    kind: "pdf",
-    name: "manual.pdf",
-    uri: unavailableUrl,
-    actionsSource: { name: "manual.pdf", mimeType: "application/pdf", environmentId, resource },
-  } as const;
-  let reachableUrl: string | null = null;
-  harness.refreshAssetUrl.mockImplementation(async () => reachableUrl);
-  harness.download.mockImplementation(async ({ url }) => {
-    if (url !== reachableUrl) throw new Error("Address unreachable");
-    return { uri: localPdf, share: async () => {}, dispose: () => {} };
-  });
-  await using preview = await openGallery(pdf, [], false);
-  expect(preview.container.textContent).toContain("Could not load PDF");
+it.each([false, "web"] as const)(
+  "loads a workspace PDF when retried after reconnecting through a new address (%s)",
+  async (platform) => {
+    const unavailableUrl = "https://previous.test/manual.pdf";
+    const currentUrl = "https://reconnected.test/manual.pdf";
+    const localPdf = "file:///cache/manual.pdf";
+    const resource = {
+      _tag: "workspace-file",
+      threadId: ThreadId.make("thread"),
+      path: "/repo/manual.pdf",
+    } as const;
+    const pdf = {
+      kind: "pdf",
+      name: "manual.pdf",
+      uri: unavailableUrl,
+      actionsSource: { name: "manual.pdf", mimeType: "application/pdf", environmentId, resource },
+    } as const;
+    let reachableUrl: string | null = null;
+    harness.refreshAssetUrl.mockImplementation(async () => reachableUrl);
+    harness.download.mockImplementation(async ({ url }) => {
+      if (url !== reachableUrl) throw new Error("Address unreachable");
+      return { uri: localPdf, share: async () => {}, dispose: () => {} };
+    });
+    await using preview = await openGallery(pdf, [], platform);
+    expect(preview.container.textContent).toContain("Could not load PDF");
 
-  reachableUrl = currentUrl;
-  const retry = [...preview.container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Try again",
-  )!;
-  await act(async () => retry.click());
-  expect(preview.container.textContent).toBe("Project manual");
-});
+    reachableUrl = currentUrl;
+    const retry = [...preview.container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Try again",
+    )!;
+    await act(async () => retry.click());
+    expect(preview.container.textContent).toBe("Project manual");
+  },
+);
 
 it.each([null, "https://signed.test/slow.png"])(
   "keeps iOS on the selected picture when a pending sibling resolves to %s",
