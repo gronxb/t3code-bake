@@ -1,0 +1,52 @@
+# After ios/build.sh, run xcodegen generate --spec project.share.yml from ios/.
+# Set B3_SHARE_GROUP to a registered group shared by both signed targets.
+include:
+  - path: project.yml
+    relativePaths: false
+settings:
+  base:
+    B3_SHARE_GROUP: group.dev.bakenative.threaddesk
+targets:
+  ThreadDesk:
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: IncomingShare/Group.entitlements
+    info:
+      properties:
+        IncomingShareGroup: $(B3_SHARE_GROUP)
+    dependencies:
+      - target: ShareExtension
+        embed: true
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: IncomingShare/ShareViewController.swift
+      - path: IncomingShare/ShareLoader.swift
+      - path: App/ShareInbox.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.bakenative.threaddesk.share
+        CODE_SIGN_ENTITLEMENTS: IncomingShare/Group.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+    info:
+      path: IncomingShare/Info.plist
+      properties:
+        CFBundleDisplayName: B3Code
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        IncomingShareGroup: $(B3_SHARE_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationDictionaryVersion: 2
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 8
+              NSExtensionActivationSupportsMovieWithMaxCount: 8
+              NSExtensionActivationSupportsFileWithMaxCount: 8
+              NSExtensionActivationSupportsAttachmentsWithMaxCount: 8
