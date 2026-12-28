@@ -1,5 +1,5 @@
 // Compiles modules/t3-highlights for the app module native/highlights: `android` with the NDK,
-// `ios` with Xcode (on a Mac). Windows needs no step, its crate compiles the same sources.
+// `ios` with Xcode, or `apple` for iOS and macOS together. Windows builds the same C in its crate.
 //
 //   node scripts/build-highlights.mts android
 import * as NodeChildProcess from "node:child_process";
@@ -89,8 +89,11 @@ function android(): void {
   }
 }
 
-function ios(): void {
-  const work = emptyFolder("ios");
+export function buildAppleHighlights(
+  target: "ios" | "apple",
+  work: string,
+  execute: typeof run,
+): string {
   // The module map in a folder of its own name: two libraries with one at the top would collide.
   const headers = NodePath.join(work, "headers");
   NodeFS.mkdirSync(NodePath.join(headers, "HighlightsC"), { recursive: true });
@@ -101,17 +104,18 @@ function ios(): void {
     NodeFS.copyFileSync(header, NodePath.join(headers, "HighlightsC", NodePath.basename(header)));
   }
 
-  const parts = [
+  const parts: [string, string, string[]][] = [
     ["iphoneos", "-miphoneos-version-min=15.0", ["arm64"]],
     ["iphonesimulator", "-mios-simulator-version-min=15.0", ["arm64", "x86_64"]],
-  ] as const;
+  ];
+  if (target === "apple") parts.push(["macosx", "-mmacosx-version-min=14.0", ["arm64", "x86_64"]]);
   const libraries = parts.flatMap(([sdk, version, architectures]) => {
     const folder = NodePath.join(work, sdk);
     NodeFS.mkdirSync(folder);
-    const sysroot = run("xcrun", ["--sdk", sdk, "--show-sdk-path"]);
+    const sysroot = execute("xcrun", ["--sdk", sdk, "--show-sdk-path"]);
     const objects = sources.map((file) => {
       const object = NodePath.join(folder, `${NodePath.basename(file, ".c")}.o`);
-      run("xcrun", [
+      execute("xcrun", [
         "--sdk",
         sdk,
         "clang",
@@ -128,16 +132,25 @@ function ios(): void {
       return object;
     });
     const library = NodePath.join(folder, "libHighlightsC.a");
-    run("xcrun", ["libtool", "-static", "-o", library, ...objects]);
+    execute("xcrun", ["libtool", "-static", "-o", library, ...objects]);
     return ["-library", library, "-headers", headers];
   });
+  const framework = NodePath.join(work, "HighlightsC.xcframework");
+  execute("xcodebuild", ["-create-xcframework", ...libraries, "-output", framework]);
+  return framework;
+}
+
+function apple(target: "ios" | "apple"): void {
+  const built = buildAppleHighlights(target, emptyFolder(target), run);
   const framework = NodePath.join(output, "HighlightsC.xcframework");
   NodeFS.rmSync(framework, { recursive: true, force: true });
-  run("xcodebuild", ["-create-xcframework", ...libraries, "-output", framework]);
+  NodeFS.renameSync(built, framework);
   console.log(framework);
 }
 
-const builds: Record<string, () => void> = { android, ios };
-const build = builds[process.argv[2] ?? ""];
-if (!build) throw new Error("Usage: node scripts/build-highlights.mts android|ios");
-build();
+if (import.meta.main) {
+  const target = process.argv[2];
+  if (target === "android") android();
+  else if (target === "ios" || target === "apple") apple(target);
+  else throw new Error("Usage: node scripts/build-highlights.mts android|ios|apple");
+}
