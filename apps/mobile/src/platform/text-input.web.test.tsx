@@ -133,7 +133,8 @@ it.each([true, false])("clears uncontrolled answers (selection API %s)", (select
     expect(field.value).toBe("");
     act(() => field.blur());
     expect(ended.mock.calls).toEqual([[""]]);
-    expect(change.mock.calls).toEqual([[""]]);
+    // The option that replaced this custom answer must not receive another edit.
+    expect(change).not.toHaveBeenCalled();
   } finally {
     act(() => root.unmount());
     page.remove();
@@ -141,40 +142,52 @@ it.each([true, false])("clears uncontrolled answers (selection API %s)", (select
   }
 });
 
-it("selects the expanded address on focus without selecting later edits", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const page = document.body.appendChild(document.createElement("div"));
-  const root = createRoot(page);
-  const url = "https://example.com/some/path";
-  function Address() {
-    const [text, setText] = useState("example.com");
-    return (
-      <TextInput
-        value={text}
-        selectTextOnFocus
-        onFocus={() => setText(url)}
-        onChangeText={setText}
-      />
-    );
-  }
-  try {
-    act(() => root.render(<Address />));
-    const field = page.querySelector("input")!;
-    await act(async () => field.focus());
-    expect(field.value).toBe(url);
-    expect([field.selectionStart, field.selectionEnd]).toEqual([0, url.length]);
-    act(() => {
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      set.call(field, "abc");
-      field.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
-  } finally {
-    act(() => root.unmount());
-    page.remove();
-    vi.unstubAllGlobals();
-  }
-});
+it.each([false, true])(
+  "selects the expanded address once (interrupted focus %s)",
+  async (interrupt) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const url = "https://example.com/some/path";
+    function Address() {
+      const [text, setText] = useState("example.com");
+      return (
+        <TextInput
+          value={text}
+          selectTextOnFocus
+          onFocus={() => {
+            if (interrupt) {
+              interrupt = false;
+              page.querySelector("input")!.blur();
+            } else setText(url);
+          }}
+          onChangeText={setText}
+        />
+      );
+    }
+    try {
+      act(() => root.render(<Address />));
+      const field = page.querySelector("input")!;
+      if (interrupt) {
+        await act(async () => field.focus());
+        expect(document.activeElement).not.toBe(field);
+      }
+      await act(async () => field.focus());
+      expect(field.value).toBe(url);
+      expect([field.selectionStart, field.selectionEnd]).toEqual([0, url.length]);
+      act(() => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        set.call(field, "abc");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 it("keeps the caret behind each typed letter", () => {
   const { field, tell, type } = open("");

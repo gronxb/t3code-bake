@@ -435,6 +435,7 @@ export function TextInput(props: TextInputProps) {
         if (uncontrolled && field && "value" in field) {
           field.value = "";
           latest.current.value = "";
+          return;
         }
         rest.onChangeText?.("");
       },
@@ -503,7 +504,8 @@ export function TextInput(props: TextInputProps) {
       }}
       onBlur={(event: unknown) => {
         focused.current = false;
-        if (selectOnFocus) setSelectOnFocus(false);
+        // Focus and blur can both run before React commits the selection request.
+        setSelectOnFocus(false);
         // Read before onBlur can unmount the field. The host may have restored a rejected edit.
         const field = input.current;
         const value = field && "value" in field ? field.value : undefined;
