@@ -225,6 +225,23 @@ function copyTo(from: string, to: string) {
 
 let tempCounter = 0;
 
+function readableBytes(uri: string) {
+  const key = normalizeUri(uri, false);
+  const dirKey = normalizeUri(uri, true);
+  if (dirs.has(dirKey)) {
+    throw failure("E_FAILED", `FileSystem.readAsString: "${uri}" is a directory`);
+  }
+  const entry = files.get(key);
+  if (!entry) throw failure("E_NOT_FOUND", `FileSystem.readAsString: "${uri}" does not exist`);
+  return entry.data;
+}
+
+// Writes replace the entry. Readers keep the opened version but can only copy ranges of it.
+export function cachedFileSnapshot(uri: string) {
+  const data = readableBytes(uri);
+  return { slice: (start?: number, end?: number) => data.slice(start, end) };
+}
+
 /** Blob snapshots the bytes, so media readers need no intermediate copy. */
 export function readPhotoBlob(uri: string) {
   const key = normalizeUri(uri);
@@ -310,16 +327,8 @@ const web: FileSystem = {
   },
 
   async readAsString(uri, options) {
-    const key = normalizeUri(uri, false);
-    const dirKey = normalizeUri(uri, true);
-    if (dirs.has(dirKey)) {
-      throw failure("E_FAILED", `FileSystem.readAsString: "${uri}" is a directory`);
-    }
-    const entry = files.get(key);
-    if (!entry) throw failure("E_NOT_FOUND", `FileSystem.readAsString: "${uri}" does not exist`);
-    return (options?.encoding ?? "utf8") === "base64"
-      ? bytesToBase64(entry.data)
-      : decoder.decode(entry.data);
+    const data = readableBytes(uri);
+    return (options?.encoding ?? "utf8") === "base64" ? bytesToBase64(data) : decoder.decode(data);
   },
 
   async writeAsString(uri, content, options) {

@@ -1,3 +1,4 @@
+import { fileSnapshot } from "./file-snapshot";
 import { FileSystem } from "../../native/file-system/FileSystem.native";
 import { APP_ID } from "./app-id";
 import {
@@ -266,10 +267,10 @@ export class File extends Entry {
   }
   open(_mode?: string) {
     let position = 0;
-    let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined;
+    let bytes: ReturnType<typeof fileSnapshot> | undefined;
     return {
       readBytes: async (length: number) => {
-        const all = await (bytes ??= this.bytes());
+        const all = await (bytes ??= fileSnapshot(this, settled));
         position += length;
         return all.slice(position - length, position);
       },
