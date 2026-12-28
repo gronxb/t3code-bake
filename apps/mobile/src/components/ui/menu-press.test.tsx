@@ -88,7 +88,7 @@ function render(node: ReactNode) {
 }
 
 describe.each(["ios", "material"])("the menu of the %s look", (look) => {
-  const load = async () => {
+  const load = async (items = actions) => {
     vi.resetModules();
     if (look === "material") vi.doMock("./MenuPopup", () => import("./MenuPopup.android"));
     else vi.doUnmock("./MenuPopup");
@@ -98,7 +98,7 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
     const page = render(
       <>
         <AndroidAnchoredMenu
-          actions={actions}
+          actions={items}
           accessibilityLabel="Options"
           onPressAction={({ nativeEvent }) => picked.push(nativeEvent.event)}
         >
@@ -123,6 +123,25 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
     const page = await load();
     await page.press(page.item("Copy")?.querySelector("[data-icon]") ?? page.item("Copy"));
     expect([page.picked, page.menus(), page.covers().length]).toEqual([["copy"], 0, 0]);
+  });
+
+  it("lets a reader pick several repeat days before choosing a preset", async () => {
+    const attributes = { keepsMenuPresented: true };
+    const page = await load([
+      { id: "mon", title: "Monday", attributes },
+      { id: "wed", title: "Wednesday", attributes },
+      { id: "all", title: "Every day" },
+    ]);
+    await page.press(page.item("Monday"));
+    expect([page.picked, page.menus()]).toEqual([["mon"], 1]);
+    await page.press(page.item("Wednesday"));
+    expect([page.picked, page.menus()]).toEqual([["mon", "wed"], 1]);
+    await page.press(page.item("Every day"));
+    expect([page.picked, page.menus(), page.covers().length]).toEqual([
+      ["mon", "wed", "all"],
+      0,
+      0,
+    ]);
   });
 
   it("goes one level down for a press on the icon of a submenu", async () => {
