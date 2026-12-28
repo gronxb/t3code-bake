@@ -11,6 +11,9 @@
           "Media_Playback",
           "Media_SpeechSynthesis",
           "Storage_Streams",
+          "Win32_Media_MediaFoundation",
+          "Win32_System_Com_StructuredStorage",
+          "Win32_System_Variant",
           "Win32_System_WinRT"
         ],
         "license": "MIT",
