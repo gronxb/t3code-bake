@@ -1,3 +1,4 @@
+import { Keyboard } from "@bake-native/core";
 import { useEffect, useEffectEvent, type PropsWithChildren } from "react";
 import { target, isDesktop } from "../platform/host-platform";
 import { jumpDigit, keyboardCommand } from "./keyboard-command";
@@ -15,6 +16,21 @@ function shortcutHost() {
         : undefined;
   return host;
 }
+
+// Released 0.13 hosts can only receive events bubbling from a focused view.
+const desktopKeys = isDesktop && target !== "web";
+const windowKeyboard = Keyboard as typeof Keyboard & {
+  addKeyListener?: (
+    type: "keydown",
+    listener: (
+      event: Parameters<typeof keyboardCommand>[0] & {
+        preventDefault(): void;
+        stopPropagation(): void;
+      },
+    ) => void,
+    options: { capture: boolean },
+  ) => { remove(): void };
+};
 
 export function T3KeyboardCommands(
   props: PropsWithChildren<{
@@ -40,6 +56,12 @@ export function T3KeyboardCommands(
   const onWindowKey = useEffectEvent(dispatch);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen even with no field focused, capturing palette commands before the workspace
   useEffect(() => {
+    if (desktopKeys && windowKeyboard.addKeyListener) {
+      const subscription = windowKeyboard.addKeyListener("keydown", onWindowKey, {
+        capture: palette,
+      });
+      return () => subscription.remove();
+    }
     if (import.meta.env.BAKE_TARGET !== "web") return;
     const listener = (event: KeyboardEvent) => onWindowKey(event);
     window.addEventListener("keydown", listener, palette);
@@ -85,7 +107,10 @@ export function T3KeyboardCommands(
     };
   }, [hintsEnabled]);
   return (
-    <View className="flex-1" onKeyDown={isDesktop && target !== "web" ? dispatch : undefined}>
+    <View
+      className="flex-1"
+      onKeyDown={desktopKeys && !windowKeyboard.addKeyListener ? dispatch : undefined}
+    >
       {props.children}
     </View>
   );
