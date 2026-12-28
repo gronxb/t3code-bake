@@ -275,3 +275,77 @@ it("puts the caret where the app wants it", () => {
   expect(field.value).toBe("/model rest");
   expect(field.selectionStart).toBe(7);
 });
+
+it("keeps URL, one-time code and keyboard hints on the current browser field only", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  try {
+    act(() =>
+      root.render(
+        <TextInput keyboardType="url" returnKeyType="go" autoComplete="off" spellCheck={false} />,
+      ),
+    );
+    const field = page.querySelector("input")!;
+    const hints = (element: Element) =>
+      ["inputmode", "enterkeyhint", "autocomplete", "spellcheck"].map((key) =>
+        element.getAttribute(key),
+      );
+    expect(hints(field)).toEqual(["url", "go", "off", "false"]);
+    act(() =>
+      root.render(
+        <TextInput
+          keyboardType="number-pad"
+          returnKeyType="done"
+          enterKeyHint="next"
+          autoComplete="one-time-code"
+          spellCheck
+        />,
+      ),
+    );
+    expect(hints(field)).toEqual(["numeric", "next", "one-time-code", "true"]);
+    act(() => root.render(<TextInput />));
+    expect(hints(field)).toEqual([null, null, null, null]);
+    act(() => root.render(<TextInput keyboardType="decimal-pad" spellCheck={false} />));
+    act(() => root.render(<TextInput multiline keyboardType="decimal-pad" spellCheck={false} />));
+    expect(hints(page.querySelector("textarea")!)).toEqual(["decimal", null, null, "false"]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("continues to report selections after switching between an input and a textarea", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const changed = vi.fn();
+  const ref = createRef<TextInputRef>();
+  try {
+    for (const multiline of [false, true, false]) {
+      act(() =>
+        root.render(
+          <TextInput
+            ref={ref}
+            multiline={multiline}
+            defaultValue="한🎉글"
+            onSelectionChange={changed}
+          />,
+        ),
+      );
+      const field = page.querySelector("input, textarea") as HTMLInputElement | HTMLTextAreaElement;
+      expect(ref.current?.isFocused()).toBe(false);
+      act(() => field.focus());
+      expect(ref.current?.isFocused()).toBe(true);
+      changed.mockClear();
+      field.setSelectionRange(1, 3);
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect(changed.mock.calls).toEqual([[{ nativeEvent: { selection: { start: 1, end: 3 } } }]]);
+    }
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});

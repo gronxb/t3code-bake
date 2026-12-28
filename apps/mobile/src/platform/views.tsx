@@ -24,6 +24,7 @@ import {
   useKeyboardState,
 } from "@bake-native/react";
 import {
+  useCallback,
   useContext,
   useEffect,
   useImperativeHandle,
@@ -34,6 +35,7 @@ import {
   type Ref,
 } from "react";
 
+import { applyBrowserInputHints } from "./browser-input-hints";
 import { useDragDismiss, useScrollGesture } from "./drag-dismiss";
 import { target } from "./host-platform";
 import type {
@@ -427,8 +429,8 @@ export function TextInput(props: TextInputProps) {
     selectionColorClassName: _3,
     selectionHandleColorClassName: _4,
     cursorColorClassName: _5,
-    spellCheck: _6,
-    autoComplete: _7,
+    spellCheck,
+    autoComplete,
     textContentType: _8,
     importantForAutofill: _9,
     textAlignVertical: _10,
@@ -441,15 +443,32 @@ export function TextInput(props: TextInputProps) {
     allowFontScaling: _16,
     maxFontSizeMultiplier: _17,
     underlineColorAndroid: _18,
-    enterKeyHint: _19,
+    enterKeyHint,
     onFocus,
     onBlur,
     style: _20,
     ...rest
   } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);
-  const uncontrolled = rest.value === undefined;
+  const { keyboardType, returnKeyType } = props;
   const focused = useRef(false);
+  const attachBrowserField = useCallback(
+    (handle: TextInputHandle | null) => {
+      input.current = handle;
+      const field = browserInput(handle);
+      if (!field) return;
+      focused.current = field.ownerDocument.activeElement === field;
+      applyBrowserInputHints(field, {
+        keyboardType,
+        returnKeyType,
+        enterKeyHint,
+        autoComplete,
+        spellCheck,
+      });
+    },
+    [keyboardType, returnKeyType, enterKeyHint, autoComplete, spellCheck],
+  );
+  const uncontrolled = rest.value === undefined;
   // A blur handler can restore focus in the same render. Count each selection request.
   const [selectionRequest, requestSelection] = useState(0);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- select the committed DOM text after onFocus expands a host name to a full URL
@@ -530,22 +549,24 @@ export function TextInput(props: TextInputProps) {
   const reportsSelection = onSelectionChange !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a browser tells the selection to the document only
   useEffect(() => {
-    const element = browserInput(input.current);
-    if (!reportsSelection || !element) return;
+    const owner = browserInput(input.current)?.ownerDocument;
+    if (!reportsSelection || !owner) return;
     const report = () => {
-      if (element.ownerDocument.activeElement !== element) return;
+      // React replaces the element when multiline changes, even if the listener stays.
+      const element = browserInput(input.current);
+      if (!element || owner.activeElement !== element) return;
       const at = { start: element.selectionStart ?? 0, end: element.selectionEnd ?? 0 };
       told.current = { value: element.value, ...at };
       latest.current.onSelectionChange?.({ nativeEvent: { selection: at } });
     };
-    element.ownerDocument.addEventListener("selectionchange", report);
-    return () => element.ownerDocument.removeEventListener("selectionchange", report);
+    owner.addEventListener("selectionchange", report);
+    return () => owner.removeEventListener("selectionchange", report);
   }, [reportsSelection]);
 
   return (
     <HostTextInput
       {...(rest as HostTextInputProps)}
-      ref={input}
+      ref={target === "web" ? attachBrowserField : input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
       onChangeText={(text: string) => {
         // The selection from this render predates the edit, even before the first selectionchange
