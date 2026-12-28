@@ -120,8 +120,13 @@ export function withCalendarDate(base: Date, year: number, month: number, day: n
 export function withLocalTime(base: Date, hours: number, minutes: number): Date {
   const normalizedHours = ((hours % 24) + 24) % 24;
   const normalizedMinutes = ((minutes % 60) + 60) % 60;
-  const next = new Date(base.getTime());
-  next.setHours(normalizedHours, normalizedMinutes);
+  // Try the selected UTC offset first. setHours alone picks the first occurrence of a repeated hour.
+  const delta = (normalizedHours - base.getHours()) * 60 + normalizedMinutes - base.getMinutes();
+  const next = new Date(base.getTime() + delta * 60_000);
+  if (next.getTimezoneOffset() !== base.getTimezoneOffset()) {
+    next.setTime(base.getTime());
+    next.setHours(normalizedHours, normalizedMinutes);
+  }
   return next;
 }
 
@@ -142,13 +147,22 @@ export function to24Hour(hour12: number, period: DayPeriod): number {
 }
 
 export function stepLocalHour(base: Date, delta: number, is24Hour: boolean): Date {
-  if (is24Hour) {
-    return withLocalTime(base, base.getHours() + delta, base.getMinutes());
+  const cycle = is24Hour ? 24 : 12;
+  const first = !is24Hour && base.getHours() >= 12 ? 12 : 0;
+  // A missing local hour normalizes forward, which would trap a backward step after a clock change.
+  for (let i = 0; i < cycle; i++) {
+    const index = base.getHours() + delta + i * Math.sign(delta);
+    const hour = first + (((index % cycle) + cycle) % cycle);
+    const next = withLocalTime(base, hour, base.getMinutes());
+    if (
+      next.getHours() === hour &&
+      next.getMinutes() === base.getMinutes() &&
+      sameCalendarDay(base, next)
+    ) {
+      return next;
+    }
   }
-  const { period } = from24Hour(base.getHours());
-  const offset = ((base.getHours() % 12) + delta + 12) % 12;
-  const nextHour24 = period === "pm" ? offset + 12 : offset;
-  return withLocalTime(base, nextHour24, base.getMinutes());
+  return new Date(base.getTime());
 }
 
 export function stepLocalMinute(base: Date, delta: number): Date {

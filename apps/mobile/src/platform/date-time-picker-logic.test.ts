@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   calendarWeeks,
@@ -19,6 +19,32 @@ import {
 } from "./date-time-picker-logic";
 
 describe("date-time-picker-logic", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([true, false])("skips the missing hour in both directions (24-hour mode %s)", (use24) => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    const before = new Date("2026-03-08T01:35:12.456-08:00");
+    const after = new Date("2026-03-08T03:35:12.456-07:00");
+    expect(stepLocalHour(after, -1, use24)).toEqual(before);
+    expect(stepLocalHour(before, 1, use24)).toEqual(after);
+  });
+
+  it("keeps the selected occurrence of a repeated hour when editing minutes", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    for (const offset of ["-07:00", "-08:00"]) {
+      const start = new Date(`2026-11-01T01:35:12.456${offset}`);
+      expect(stepLocalMinute(start, 1).getTime()).toBe(start.getTime() + 60_000);
+    }
+  });
+
+  it("wraps minutes within the available part of a half-hour clock change", () => {
+    vi.stubEnv("TZ", "Australia/Lord_Howe");
+    const start = new Date("2026-10-04T02:30:00+11:00");
+    const end = new Date("2026-10-04T02:59:00+11:00");
+    expect(stepLocalMinute(start, -1)).toEqual(end);
+    expect(stepLocalMinute(end, 1)).toEqual(start);
+  });
+
   it("clamps month-end and leap-year days while preserving local time", () => {
     expect(daysInMonth(2026, 1)).toBe(28);
     expect(daysInMonth(2028, 1)).toBe(29);
