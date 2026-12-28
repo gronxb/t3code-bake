@@ -586,7 +586,10 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         return { key, offset };
       },
       clearCaches() {
+        if (state.sizes.size === 0) return;
         state.rows.clearSizes();
+        state.tell();
+        reportAfterMeasurement();
       },
       reportContentInset() {},
       setItemSize(key, { height }) {

@@ -210,6 +210,30 @@ it("updates visible pull requests on mount, resize, replacement and measurement 
   });
 });
 
+it("refreshes visible rows after clearing measured sizes without a scroll or resize", async () => {
+  await withList(undefined, 0, false, async (list, ref, _draw, _layout, reports, sizes) => {
+    const frame = () =>
+      act(async () => {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      });
+    const api = ref.current!;
+    api.setItemSize("0", { width: 360, height: 200 });
+    await frame();
+    expect(reports.at(-1)).toEqual(["0", "1"]);
+    expect(sizes.get("2")).toBe(0);
+    const count = reports.length;
+    api.clearCaches({ mode: "sizes" });
+    await frame();
+    expect(api.getState().positionByKey("2")).toBe(200);
+    expect.soft(sizes.get("2")).toBe(100);
+    expect.soft(reports.at(-1)).toEqual(["0", "1", "2"]);
+    api.clearCaches({ mode: "sizes" });
+    await frame();
+    expect(reports).toHaveLength(count + 1);
+    expect(list.scrollTop).toBe(0);
+  });
+});
+
 it("moves media visibility with keyed rows even when their total height stays the same", async () => {
   await withList(undefined, 0, false, async (list, ref, draw, layout, reports, sizes) => {
     await layout(360);
