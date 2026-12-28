@@ -197,7 +197,7 @@ export function QuestionAttachments(props: {
       />
       <FilePreviewModal source={previewFile} onRequestClose={() => setPreviewFile(null)} />
       <VideoPreviewModal source={previewVideo} onRequestClose={() => setPreviewVideo(null)} />
-      <TextInputWrapper onPaste={paste}>
+      <TextInputWrapper canAttach={canAttach} onPaste={paste}>
         <TextInput
           ref={inputRef}
           defaultValue={initialText}

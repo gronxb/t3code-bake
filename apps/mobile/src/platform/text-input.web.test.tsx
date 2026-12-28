@@ -568,10 +568,10 @@ it.each([true, false])(
     const attach = vi.fn();
     const direct = vi.fn();
     const png = new File(["pixels"], "answer.png", { type: "image/png" });
-    function Answer({ override = false, disabled = false }) {
+    function Answer({ override = false, disabled = false, canAttach = true }) {
       const paste = useNativePaste(attach);
       return (
-        <TextInputWrapper onPaste={paste}>
+        <TextInputWrapper canAttach={canAttach} onPaste={paste}>
           <TextInput
             multiline={multiline}
             editable={!disabled}
@@ -587,6 +587,9 @@ it.each([true, false])(
       return event.defaultPrevented;
     };
     try {
+      act(() => root.render(<Answer canAttach={false} />));
+      expect(paste([png])).toBe(false);
+      expect(attach).not.toHaveBeenCalled();
       act(() => root.render(<Answer />));
       expect(paste([])).toBe(false);
       expect(paste([png])).toBe(true);

@@ -7,12 +7,16 @@ export type PasteEventPayload =
   | { readonly type: "unsupported" };
 /** Browser inputs expose clipboard images. Native inputs still handle text only. */
 export function TextInputWrapper({
+  canAttach = true,
   onPaste,
   ...props
-}: ViewProps & { readonly onPaste?: (payload: PasteEventPayload) => void }) {
+}: ViewProps & {
+  readonly canAttach?: boolean;
+  readonly onPaste?: (payload: PasteEventPayload) => void;
+}) {
   return (
     <BrowserImagePasteContext.Provider
-      value={onPaste ? (uris) => onPaste({ type: "images", uris }) : undefined}
+      value={canAttach && onPaste ? (uris) => onPaste({ type: "images", uris }) : undefined}
     >
       <View {...props} />
     </BrowserImagePasteContext.Provider>
