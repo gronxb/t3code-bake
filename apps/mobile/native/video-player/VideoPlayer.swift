@@ -344,7 +344,8 @@ final class VideoTrack {
     guard seconds.isFinite, let item = player.currentItem else { return }
     ended = false
     let time = VideoInput.position(seconds, duration: item.duration.seconds)
-    player.seek(to: CMTime(seconds: time, preferredTimescale: 600))
+    player.seek(to: CMTime(seconds: time, preferredTimescale: 600),
+                toleranceBefore: .zero, toleranceAfter: .zero)
   }
 
   func configure(_ options: VideoPlaybackOptions) {

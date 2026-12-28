@@ -249,7 +249,7 @@ struct VideoPlayerTest {
         }
         try await Task.sleep(for: .milliseconds(20))
       }
-      fatalError("Missing native frame, expected red = \(red), updates = \(updates)")
+      fatalError("Missing native frame at \(track.player.currentTime().seconds)s, expected red = \(red), updates = \(updates)")
     }
     try await expect(red: true)
     precondition(updates > 0)
@@ -271,6 +271,12 @@ struct VideoPlayerTest {
     precondition(frames.latest == nil)
     try await module.load(playerId: id, uri: movie.absoluteString)
     try await expect(red: true)
+    precondition(track.player.timeControlStatus == .paused && track.player.currentTime().seconds == 0)
+    module.seek(playerId: id, seconds: 1.25)
+    try await expect(red: false)
+    let position = track.player.currentTime().seconds
+    precondition(track.player.timeControlStatus == .paused && abs(position - 1.25) < 0.001)
+    print("Paused module seek delivered blue at \(position)s")
     frames.detach()
     precondition(frames.latest == nil && track.player.currentItem!.outputs.isEmpty)
     let detached = updates
