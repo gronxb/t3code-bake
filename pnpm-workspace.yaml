@@ -122,6 +122,7 @@ catalog:
 overrides:
   # Pin every patched package, including transitive dependencies, so lockfile-free
   # release installs cannot drift past the patch. Update these with patchedDependencies.
+  "@bake-native/core": 0.13.0
   react-native-image-viewing: 0.2.2
   "@react-native/normalize-colors": 0.88.1
   "@exodus/bytes": 1.15.1
