@@ -1,13 +1,14 @@
 import * as Dialog from "./Dialog";
 import { requireNativeModule } from "../../platform/native-modules";
 import { useMessages, msg, useGT } from "gt-react";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import type {
-  FilePreviewImage,
+  ResolvedFilePreviewDocument,
   FilePreviewModalProps,
   FilePreviewViewerProps,
 } from "./FilePreviewModal.types";
+import { ImageGalleryPreview } from "./ImageGalleryPreview";
 import { FilePreviewSession } from "./FilePreviewSession";
 
 export type {
@@ -24,29 +25,31 @@ const NativeControls = requireNativeModule<{
     identifier: string,
     webLink: boolean,
   ): Promise<void>;
-  presentFiles(
-    uris: readonly (string | null)[],
-    names: readonly string[],
-    selectedIndex: number,
-    sourceIdentifiers: readonly string[],
-    identifier: string,
-  ): Promise<void>;
-  updateFile(identifier: string, index: number, uri: string | null): Promise<void>;
   dismissFile(identifier: string): Promise<void>;
   isFilePreviewFinished(identifier: string): boolean;
 }>("T3NativeControls");
 
-// Null tells the viewer an image failed; undefined means its URL has not arrived yet.
-const nativeUri = (image: FilePreviewImage) => (image.failed ? null : image.uri);
+function FilePreview(props: FilePreviewViewerProps) {
+  if (props.source.kind === "image") {
+    return (
+      <ImageGalleryPreview
+        source={props.source}
+        onRequestClose={props.onRequestClose}
+        onAttachFile={props.onAttachFile}
+      />
+    );
+  }
+  return <NativeFilePreview {...props} source={props.source} />;
+}
 
-function NativeFilePreview(props: FilePreviewViewerProps) {
+function NativeFilePreview(
+  props: FilePreviewViewerProps & { source: ResolvedFilePreviewDocument },
+) {
   const m = useMessages();
   const readMessages = useEffectEvent(() => m);
   const gt = useGT();
   const identifier = useId();
-  // Later URLs reach the native presentation through updateFile instead of presenting again.
   const [presented] = useState(props.source);
-  const delivered = useRef<(string | null | undefined)[]>([]);
   const onRequestClose = useEffectEvent(props.onRequestClose);
   const onPresent = useEffectEvent((isFinished: () => boolean) => props.onPresent?.(isFinished));
   const onOpenError = useEffectEvent((error: unknown) => {
@@ -58,31 +61,14 @@ function NativeFilePreview(props: FilePreviewViewerProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- presents the native file preview and dismisses it on cleanup
   useEffect(() => {
     let canceled = false;
-    let presentation: Promise<void>;
-    // Images hand over before every URL resolves; other files must download first so Quick Look can refuse them.
-    if (presented.kind === "image") {
-      const { images, selectedIndex } = presented;
-      delivered.current = images.map((image) => image.uri);
-      presentation = NativeControls.presentFiles(
-        images.map((image) => image.uri ?? null),
-        images.map(
-          (image) =>
-            image.name ?? readMessages()(msg({ context: "noun, preview window title" })`Preview`),
-        ),
-        selectedIndex,
-        images.map((image) => image.sourceIdentifier ?? ""),
-        identifier,
-      );
-    } else {
-      const { uri, name, sourceIdentifier, webLink } = presented;
-      presentation = NativeControls.presentFile(
-        uri,
-        name ?? readMessages()(msg({ context: "noun, preview window title" })`Preview`),
-        sourceIdentifier ?? "",
-        identifier,
-        webLink ?? false,
-      );
-    }
+    const { uri, name, sourceIdentifier, webLink } = presented;
+    const presentation = NativeControls.presentFile(
+      uri,
+      name ?? readMessages()(msg({ context: "noun, preview window title" })`Preview`),
+      sourceIdentifier ?? "",
+      identifier,
+      webLink ?? false,
+    );
     onPresent(() => NativeControls.isFilePreviewFinished(identifier));
     void presentation
       .catch((error: unknown) => {
@@ -97,21 +83,9 @@ function NativeFilePreview(props: FilePreviewViewerProps) {
     };
   }, [presented, identifier]);
 
-  const images = props.source.kind === "image" ? props.source.images : undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands image URLs that resolve after opening to the native viewer
-  useEffect(() => {
-    images?.forEach((image, index) => {
-      const uri = nativeUri(image);
-      if (uri === undefined || delivered.current[index] === uri) return;
-      delivered.current[index] = uri;
-      void NativeControls.updateFile(identifier, index, uri).catch(() => undefined);
-    });
-  }, [images, identifier]);
-
   return null;
 }
 
-/** Shows images, PDFs and documents full screen in the native viewer (Android: FilePreviewModal.android.tsx). */
 export function FilePreviewModal(props: FilePreviewModalProps) {
-  return <FilePreviewSession {...props} progressiveGallery Viewer={NativeFilePreview} />;
+  return <FilePreviewSession {...props} progressiveGallery Viewer={FilePreview} />;
 }

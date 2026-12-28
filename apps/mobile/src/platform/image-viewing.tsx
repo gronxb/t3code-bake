@@ -7,6 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from "@bake-native/react";
+import { useGT } from "gt-react";
 import { useLayoutEffect, useState, type ComponentType } from "react";
 
 import { Modal } from "./modal";
@@ -23,6 +24,7 @@ import { useSafeAreaInsets } from "./safe-area";
 
 interface Source {
   readonly uri?: string;
+  readonly failed?: boolean;
 }
 
 const DRAG_SLOP = 8;
@@ -245,6 +247,7 @@ function Picture(props: {
   readonly onSize: (size: Size) => void;
 }) {
   const { screen, motion } = props;
+  const gt = useGT();
   const [failed, setFailed] = useState(false);
   // Until the file has told its size it lies over the screen, unseen.
   const size = props.size ?? screen;
@@ -288,11 +291,15 @@ function Picture(props: {
           />
         </Animated.View>
       ) : null}
-      {props.size || failed ? null : (
+      {props.size ? null : (
         <View
           style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}
         >
-          <ActivityIndicator size="small" color="#FFFFFF" />
+          {props.source.failed || failed ? (
+            <Text style={{ color: "#FFFFFF" }}>{gt`Could not load image`}</Text>
+          ) : (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          )}
         </View>
       )}
     </>

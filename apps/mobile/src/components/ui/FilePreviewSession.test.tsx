@@ -125,6 +125,7 @@ vi.mock("../../platform/image-viewing", () => ({
   },
 }));
 
+import { FilePreviewModal as IosFilePreviewModal } from "./FilePreviewModal";
 import { FilePreviewModal as AndroidFilePreviewModal } from "./FilePreviewModal.android";
 import type { FilePreviewItem, FilePreviewViewerProps } from "./FilePreviewModal.types";
 import { FilePreviewSession } from "./FilePreviewSession";
@@ -145,10 +146,18 @@ const image = (url: string): FilePreviewItem => ({
   resource: { _tag: SOURCE_CONTROL_MEDIA_ASSET, cwd: "/repo", url },
 });
 
+function pendingUrl() {
+  let resolve!: (url: string | null) => void;
+  const promise = new Promise<string | null>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 async function openGallery(
   selected: FilePreviewItem,
   gallery: readonly FilePreviewItem[],
-  progressiveGallery: boolean,
+  progressiveGallery: boolean | "ios",
 ) {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   harness.previews.length = 0;
@@ -160,7 +169,9 @@ async function openGallery(
   const source = { ...selected, gallery };
   await act(async () =>
     root.render(
-      progressiveGallery ? (
+      progressiveGallery === "ios" ? (
+        <IosFilePreviewModal source={source} onRequestClose={onRequestClose} />
+      ) : progressiveGallery ? (
         <FilePreviewSession
           source={source}
           onRequestClose={onRequestClose}
@@ -182,7 +193,7 @@ async function openGallery(
 it.each([true, false])(
   "keeps the gallery stable while a sibling is still resolving (progressive: %s)",
   async (progressiveGallery) => {
-    const slow = Promise.withResolvers<string>();
+    const slow = pendingUrl();
     harness.refreshAssetUrl.mockImplementation(async (_environmentId, resource) =>
       resource.url.endsWith("slow.png") ? slow.promise : "https://signed.test/a.png",
     );
@@ -293,3 +304,33 @@ it("loads a workspace PDF when retried after reconnecting through a new address"
   await act(async () => retry.click());
   expect(preview.container.textContent).toBe("Project manual");
 });
+
+it.each([null, "https://signed.test/slow.png"])(
+  "keeps iOS on the selected picture when a pending sibling resolves to %s",
+  async (url) => {
+    const slow = pendingUrl();
+    harness.refreshAssetUrl.mockImplementation(async (_environmentId, resource) =>
+      resource.url.endsWith("slow.png") ? slow.promise : "https://signed.test/a.png",
+    );
+    const selected = image("https://github.com/a.png");
+    await using preview = await openGallery(
+      selected,
+      [image("https://github.com/slow.png"), selected],
+      "ios",
+    );
+    expect(harness.previews.at(-1)).toMatchObject({
+      selectedIndex: 1,
+      images: [
+        expect.not.objectContaining({ uri: expect.anything() }),
+        { uri: "https://signed.test/a.png" },
+      ],
+    });
+    await act(async () => slow.resolve(url));
+    expect(harness.previews.at(-1)).toMatchObject({
+      selectedIndex: 1,
+      images: [url ? { uri: url } : { failed: true }, { uri: "https://signed.test/a.png" }],
+    });
+    expect(harness.mounts).toBe(1);
+    expect(preview.onRequestClose).not.toHaveBeenCalled();
+  },
+);
