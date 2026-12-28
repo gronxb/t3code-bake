@@ -109,3 +109,33 @@ it("keeps browser files while a selection is being imported and retires them on 
     vi.unstubAllGlobals();
   }
 });
+
+it("opens the browser picker for one file when the draft has one free attachment slot", async () => {
+  await import("../../native/activity-result/ActivityResult.web");
+  const { launchImageLibraryAsync } = await import("./pickers");
+  const modes: boolean[] = [];
+  vi.stubGlobal("document", {
+    createElement: () =>
+      Object.assign(new EventTarget(), {
+        files: [],
+        style: {},
+        remove() {},
+        click(this: EventTarget & { multiple: boolean }) {
+          modes.push(this.multiple);
+          this.dispatchEvent(new Event("cancel"));
+        },
+      }),
+  });
+  try {
+    for (const selectionLimit of [1, 2]) {
+      await launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: true,
+        selectionLimit,
+      });
+    }
+    expect(modes).toEqual([false, true]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
