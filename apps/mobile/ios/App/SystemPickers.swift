@@ -9,8 +9,8 @@ import UniformTypeIdentifiers
 final class SystemPickers: NSObject {
   private weak var root: UIViewController?
   private var camera: (picker: UIImagePickerController, result: CheckedContinuation<URL?, Error>, quality: CGFloat)?
-  private var photos: CheckedContinuation<[PHPickerResult], Never>?
-  private var documents: CheckedContinuation<[URL], Never>?
+  private let photos = PickerSelection<PHPickerViewController, PHPickerResult>()
+  private let documents = PickerSelection<UIDocumentPickerViewController, URL>()
 
   init(root: UIViewController) {
     self.root = root
@@ -45,14 +45,14 @@ final class SystemPickers: NSObject {
           UIImagePickerController.availableCaptureModes(for: lens)?.contains(NSNumber(value: mode.rawValue)) == true
     else { throw BakeNativeModuleError(code: "E_UNAVAILABLE", "The requested camera is unavailable") }
 
-    _ = try front(photos == nil && documents == nil)
+    _ = try front(!photos.isActive && !documents.isActive)
     for medium in video ? [AVMediaType.video, .audio] : [.video] {
       if Task.isCancelled { return canceled }
       guard await AVCaptureDevice.requestAccess(for: medium) else {
         throw BakeNativeModuleError(code: "E_UNAVAILABLE", "Camera or microphone access was denied")
       }
     }
-    let presenter = try front(photos == nil && documents == nil)
+    let presenter = try front(!photos.isActive && !documents.isActive)
     let picker = UIImagePickerController()
     picker.sourceType = .camera
     picker.cameraDevice = lens
@@ -111,8 +111,7 @@ final class SystemPickers: NSObject {
     let picker = PHPickerViewController(configuration: configuration)
     picker.delegate = self
     picker.presentationController?.delegate = self
-    let presenter = try front(photos == nil)
-    let results = await withCheckedContinuation { photos = $0; presenter.present(picker, animated: true) }
+    let results = try await select(picker, using: photos, free: !documents.isActive) { picker.delegate = nil }
     var assets: [PickedAsset] = []
     for result in results { assets.append(try await Self.file(of: result.itemProvider)) }
     return PickerResult(canceled: results.isEmpty, assets: assets)
@@ -124,10 +123,29 @@ final class SystemPickers: NSObject {
     picker.allowsMultipleSelection = options?.multiple == true
     picker.delegate = self
     picker.presentationController?.delegate = self
-    let presenter = try front(documents == nil)
-    let urls = await withCheckedContinuation { documents = $0; presenter.present(picker, animated: true) }
+    let urls = try await select(picker, using: documents, free: !photos.isActive) { picker.delegate = nil }
     let assets = try urls.map { try ActivityResultModule.document(from: $0, copyToCache: false) }
     return DocumentPickerResult(canceled: urls.isEmpty, assets: assets)
+  }
+
+  private func select<Picker: UIViewController, Item>(
+    _ picker: Picker, using selection: PickerSelection<Picker, Item>,
+    free: @autoclosure () -> Bool, clearDelegate: @escaping () -> Void
+  ) async throws -> [Item] {
+    try await selection.select(
+      picker, unavailable: BakeNativeModuleError(code: "E_UNAVAILABLE", "A picker is already open"),
+      present: {
+        let presenter = try front(free())
+        presenter.present(picker, animated: true)
+        guard picker.presentingViewController != nil else {
+          throw BakeNativeModuleError(code: "E_FAILED", "Cannot present picker")
+        }
+      },
+      teardown: {
+        clearDelegate()
+        picker.presentationController?.delegate = nil
+        if picker.presentingViewController != nil && !picker.isBeingDismissed { picker.dismiss(animated: true) }
+      })
   }
 
   /// The page in front: a sheet of the app may be open.
@@ -135,18 +153,13 @@ final class SystemPickers: NSObject {
     guard free, camera == nil, var top = root, top.viewIfLoaded?.window != nil else {
       throw BakeNativeModuleError(code: "E_UNAVAILABLE", "ActivityResult: the app cannot show a picker now")
     }
-    while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+    while let next = top.presentedViewController {
+      guard !next.isBeingDismissed, !next.isBeingPresented else {
+        throw BakeNativeModuleError(code: "E_UNAVAILABLE", "A sheet is changing")
+      }
+      top = next
+    }
     return top
-  }
-
-  private func end(photos results: [PHPickerResult]) {
-    photos?.resume(returning: results)
-    photos = nil
-  }
-
-  private func end(documents urls: [URL]) {
-    documents?.resume(returning: urls)
-    documents = nil
   }
 
   /// The system deletes its file when the closure returns, so it is moved to a folder of its own first.
@@ -208,18 +221,17 @@ extension SystemPickers: UIImagePickerControllerDelegate, UINavigationController
 
 extension SystemPickers: PHPickerViewControllerDelegate {
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-    picker.dismiss(animated: true)
-    end(photos: results)
+    photos.finish(picker, .success(results))
   }
 }
 
 extension SystemPickers: UIDocumentPickerDelegate {
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-    end(documents: urls)
+    documents.finish(controller, .success(urls))
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-    end(documents: [])
+    documents.finish(controller, .success([]))
   }
 }
 
@@ -228,8 +240,8 @@ extension SystemPickers: UIAdaptivePresentationControllerDelegate {
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     switch presentationController.presentedViewController {
     case let picker as UIImagePickerController: imagePickerControllerDidCancel(picker)
-    case is PHPickerViewController: end(photos: [])
-    case is UIDocumentPickerViewController: end(documents: [])
+    case let picker as PHPickerViewController: photos.finish(picker, .success([]))
+    case let picker as UIDocumentPickerViewController: documents.finish(picker, .success([]))
     default: break
     }
   }
