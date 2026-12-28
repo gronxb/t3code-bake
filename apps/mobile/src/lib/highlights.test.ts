@@ -1,8 +1,27 @@
-import "../../native/highlights/Highlights.web";
+import { highlights } from "../../native/highlights/Highlights.web";
 import { codeToTokens } from "@pierre/highlights";
 import { pierreDark, pierreLight } from "@pierre/highlights/themes";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { highlightCode, tokenizeCode } from "./highlights";
+
+describe("web Highlights module", () => {
+  it.each([-1, 256, 257])("rejects language %i before it can wrap to a byte", (language) => {
+    expect(highlights.tokenize("const a = 1;", language)).toBeNull();
+  });
+
+  it("keeps UTF-16 records intact and recovers after an unsupported lexer traps", () => {
+    const code = "한🎉\nb";
+    const records = highlights.tokenize(code, 1);
+    expect(records).not.toBeNull();
+    const saved = records?.slice();
+    expect(highlights.tokenize("a", 0)).toEqual([1, 0]);
+    expect(highlights.tokenize("a", 255)).toBeNull();
+    expect(records).toEqual(saved);
+    expect(highlights.tokenize(code, 1)).toEqual(saved);
+    expect(records?.at(-2)).toBe(code.length);
+    expect(records?.filter((_, i) => i % 2 === 0 && records[i + 1] === 0xffffffff)).toEqual([4]);
+  });
+});
 
 describe("highlightCode", () => {
   it("produces @pierre/highlights' own tokens and colors", () => {

@@ -15,9 +15,18 @@ let highlighter: LineRecordHighlighter | undefined;
 
 export const highlights: Pick<Highlights, "tokenize"> = {
   tokenize(code, language) {
+    // The lexer writes its language ID to one byte and would silently wrap.
+    if (!Number.isInteger(language) || language < 0 || language > 255) return null;
     highlighter ??= createHighlighter() as unknown as LineRecordHighlighter;
-    // The records lie in memory that the next call reuses.
-    return Array.from(highlighter.tokenizeLineRecords(language, highlighter.writeInput(code)));
+    try {
+      // The records lie in memory that the next call reuses.
+      return Array.from(highlighter.tokenizeLineRecords(language, highlighter.writeInput(code)));
+    } catch (error) {
+      if (!(error instanceof WebAssembly.RuntimeError)) throw error;
+      // As in the native lexer, discard the trapped instance before the next call.
+      highlighter = undefined;
+      return null;
+    }
   },
 };
 
