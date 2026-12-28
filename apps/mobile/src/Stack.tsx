@@ -30,6 +30,7 @@ import {
   recordHomeFocus,
   recordHomeTransitionEnd,
   recordHomeTransitionStart,
+  recordThreadFocus,
 } from "./features/home/home-route-visibility";
 import { AndroidWorkspaceTabsProvider } from "./features/layout/workspace/AndroidWorkspaceTabsProvider";
 import {
@@ -768,6 +769,7 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     Thread: createNativeStackScreen({
       screen: ThreadRouteScreen,
+      listeners: { focus: recordThreadFocus },
       linking: { path: "threads/:environmentId?/:threadId?", alias: ["new/draft"] },
       options: pageRoute({ duoMinimize: "onScrollUp" }),
     }),

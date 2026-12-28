@@ -35,6 +35,14 @@ vi.mock("../native/PageFrame", () => ({
 }));
 
 import { createNativeStackNavigator, NativeStackView } from "./native-stack";
+import {
+  recordHomeFocus,
+  recordHomeTransitionEnd,
+  recordHomeTransitionStart,
+  recordThreadFocus,
+  runWhenHomeCovered,
+  useHomeRouteVisible,
+} from "../features/home/home-route-visibility";
 import type { NativeStackNavigationOptions } from "./native-stack-types";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "./safe-area";
 
@@ -178,6 +186,51 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+it("pauses Home and clears its search once when a thread covers it", async () => {
+  const covered = vi.fn();
+  let visible: boolean | undefined;
+  function Home() {
+    const showing = useHomeRouteVisible();
+    useLayoutEffect(() => {
+      visible = showing;
+    }, [showing]);
+    return <p>Threads</p>;
+  }
+  navigation = createNavigationContainerRef<Record<string, undefined>>();
+  act(() =>
+    root.render(
+      <BaseNavigationContainer theme={theme} ref={navigation}>
+        <Stack.Navigator>
+          <Stack.Screen
+            name="Home"
+            component={Home}
+            listeners={({ navigation }) => ({
+              transitionStart: ({ data }) => recordHomeTransitionStart(data.closing),
+              transitionEnd: ({ data }) =>
+                recordHomeTransitionEnd(data.closing, navigation.isFocused()),
+              focus: recordHomeFocus,
+            })}
+          />
+          <Stack.Screen name="Thread" listeners={{ focus: recordThreadFocus }}>
+            {() => <p>Thread</p>}
+          </Stack.Screen>
+        </Stack.Navigator>
+      </BaseNavigationContainer>,
+    ),
+  );
+  await settle();
+  expect(visible).toBe(true);
+  runWhenHomeCovered(covered);
+  act(() => navigation.dispatch(StackActions.push("Thread")));
+  await settle();
+  expect(routes()).toEqual(["Home", "Thread"]);
+  expect(visible).toBe(false);
+  expect(covered).toHaveBeenCalledOnce();
+  await host.backKey();
+  expect(visible).toBe(true);
+  expect(covered).toHaveBeenCalledOnce();
 });
 
 it("asks a page with unsaved input before the host's back, and lets it go after Discard", async () => {

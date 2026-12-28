@@ -52,6 +52,11 @@ export function recordHomeTransitionStart(closing: boolean): void {
  */
 export function recordHomeTransitionEnd(closing: boolean, homeFocused: boolean): void {
   if (!closing || homeFocused) return;
+  recordThreadFocus();
+}
+
+/** A pushed thread covers the phone list. The host only reports a transition end on dismissal. */
+export function recordThreadFocus(): void {
   setHomeVisible(false);
   const action = onHomeCovered;
   onHomeCovered = null;
