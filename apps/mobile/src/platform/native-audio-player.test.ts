@@ -162,24 +162,31 @@ it("does not let an older end or focus callback stop a new play or cancel a newe
   player.release();
 });
 
-it("shares the BakeNative event source until the last Android player releases it", async () => {
+it("shares the BakeNative event source until the last native player releases it", async () => {
   const { host, listeners, sources, send } = playback();
   registerWebModule("AttachmentAudio", host);
   const { createAudioPlayer } = await import("./audio-output.android");
-  const a = createAudioPlayer("file:///one.wav");
-  const b = createAudioPlayer("file:///two.wav");
+  const ios = await import("./audio-output.ios");
+  const mac = await import("./audio-output.macos");
+  const android = createAudioPlayer("file:///speech.wav");
+  const a = ios.createAudioPlayer("file:///one.wav");
+  const b = mac.createAudioPlayer("file:///two.wav");
   try {
+    android.play();
     a.play();
     b.play();
     expect(listeners.size).toBe(1);
-    send(sources[1]!, { playing: true, position: 2 });
+    send(sources[2]!, { playing: true, position: 2 });
+    expect(android.playing).toBe(false);
+    android.release();
     expect(a.playing).toBe(false);
     expect(b.playing).toBe(true);
     a.release();
     expect(listeners.size).toBe(1);
-    send(sources[1]!, { playing: true, position: 3 });
+    send(sources[2]!, { playing: true, position: 3 });
     expect(b.currentTime).toBe(3);
   } finally {
+    android.release();
     a.release();
     b.release();
   }
