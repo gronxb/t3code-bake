@@ -66,6 +66,27 @@ beforeEach(() => {
 });
 const inCache = () => [...host.files.keys()].filter((uri) => uri.startsWith(CACHE));
 
+it.each([
+  ["camera.JFIF", undefined, "image/jpeg", "image"],
+  ["photo.PNG", "", "image/png", "image"],
+  ["clip.MOV", undefined, "video/quicktime", "video"],
+  ["wrong.jpg", "application/pdf", "application/pdf", "application"],
+  ["unknown.xyz", undefined, undefined, undefined],
+  ["file", undefined, undefined, undefined],
+] as const)(
+  "resolves media metadata for %s without overriding the host",
+  async (name, mimeType, expectedMime, expectedType) => {
+    const uri = "content://provider/picked/42";
+    host.files.set(uri, "bytes");
+    host.chosen.assets = [{ uri, name, mimeType }];
+    const selection = await launchImageLibraryAsync({ mediaTypes: ["images", "videos"] });
+    const asset = selection.assets![0]!;
+    expect(asset.mimeType).toBe(expectedMime);
+    expect(asset.type).toBe(expectedType);
+    expect(asset.fileName).toBe(name);
+  },
+);
+
 it("gives photos of another app as files of its own, with the size on the disk", async () => {
   host.files.set("content://media/picker/0/1?a=b", "12345");
   host.chosen.assets = [

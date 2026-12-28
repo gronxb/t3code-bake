@@ -1,3 +1,4 @@
+import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 import {
   ActivityResult,
   type PickedAsset,
@@ -82,16 +83,25 @@ export async function launchImageLibraryAsync(options: {
   if (canceled) return { canceled: true, assets: null };
   return {
     canceled: false,
-    assets: (await stageBatch(PHOTOS, assets)).map(({ asset, uri, size }) => ({
-      uri,
-      width: asset.width ?? 0,
-      height: asset.height ?? 0,
-      type: asset.mimeType?.split("/")[0]?.toLowerCase(),
-      fileName: asset.name ?? null,
-      fileSize: size,
-      mimeType: asset.mimeType,
-      duration: asset.duration ?? null,
-    })),
+    assets: (await stageBatch(PHOTOS, assets)).map(({ asset, uri, size }) => {
+      // A provider can supply a display name without a MIME type, even for a local JPEG.
+      const name = asset.name ?? "";
+      const dot = name.lastIndexOf(".");
+      const mimeType =
+        asset.mimeType?.trim() ||
+        (dot > 0 ? mediaMimeTypeFromExtension(name.slice(dot)) : null) ||
+        undefined;
+      return {
+        uri,
+        width: asset.width ?? 0,
+        height: asset.height ?? 0,
+        type: mimeType?.split("/")[0]?.toLowerCase(),
+        fileName: asset.name ?? null,
+        fileSize: size,
+        mimeType,
+        duration: asset.duration ?? null,
+      };
+    }),
   };
 }
 
