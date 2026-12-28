@@ -39,10 +39,12 @@ async function withList(
     layout: (nextHeight?: number) => Promise<void>,
     reports: string[][],
     sizes: Map<string, number>,
+    heights: Map<string, number>,
   ) => Promise<void>,
 ) {
   const reports: string[][] = [];
   const sizes = new Map<string, number>();
+  const heights = new Map<string, number>();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
     "ResizeObserver",
@@ -72,7 +74,7 @@ async function withList(
         360,
         this === page.firstElementChild || this.getAttribute("role") === "list"
           ? height
-          : rowHeight,
+          : (heights.get(this.textContent ?? "") ?? rowHeight),
       );
     });
     vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function (
@@ -128,7 +130,7 @@ async function withList(
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       });
     await layout();
-    await check(list, ref, draw, layout, reports, sizes);
+    await check(list, ref, draw, layout, reports, sizes, heights);
   } finally {
     act(() => root.unmount());
     page.remove();
@@ -236,4 +238,83 @@ it("moves media visibility with keyed rows even when their total height stays th
     expect(sizes.get("0")).toBe(100);
     expect(sizes.get("3")).toBe(40);
   });
+});
+
+it.each([
+  ["hold", 180],
+  ["read", 240],
+  ["cancel", 240],
+  ["replace", 220],
+  ["reader", 230],
+  ["different", 240],
+  ["later", 240],
+] as const)(
+  "handles a partially hidden row collapsing above the next message (%s)",
+  async (mode, expected) => {
+    await withList(
+      undefined,
+      0,
+      false,
+      async (list, ref, draw, layout, _reports, _sizes, heights) => {
+        act(() => {
+          list.scrollTop = 240;
+          list.dispatchEvent(new Event("scroll"));
+        });
+        await layout();
+        const api = ref.current!;
+        expect(api.anchorVisibleContent({ key: "3", hold: mode !== "read" })).toEqual({
+          key: "3",
+          offset: -80,
+        });
+        if (mode === "cancel") api.cancelScroll();
+        if (mode === "replace") await api.scrollToOffset({ offset: 220, animated: false });
+        if (mode === "reader")
+          act(() => {
+            list.scrollTop = 230;
+            list.dispatchEvent(new Event("scroll"));
+          });
+        if (mode === "later") {
+          await layout();
+          await layout();
+        }
+        heights.set("2", 60);
+        const next = rows.slice();
+        if (mode === "different") next[3] = { id: "different" };
+        draw(next);
+        await layout();
+        await layout();
+        expect(api.getState().positionByKey(next[3]!.id)).toBe(260);
+        expect(list.scrollTop).toBe(expected);
+      },
+    );
+  },
+);
+
+it("holds the next message in a chat that normally follows the end", async () => {
+  await withList(
+    { index: 2, viewOffset: -40 },
+    16,
+    true,
+    async (list, ref, draw, layout, _reports, _sizes, heights) => {
+      act(() => {
+        list.dispatchEvent(new Event("scroll"));
+      });
+      expect(list.scrollTop).toBe(256);
+      act(() => {
+        expect(ref.current!.anchorVisibleContent({ key: "3" })).toEqual({ key: "3", offset: -60 });
+      });
+      heights.set("2", 60);
+      draw([...rows]);
+      await layout();
+      await layout();
+      expect(list.scrollTop).toBe(216);
+      act(() => {
+        list.dispatchEvent(new Event("scroll"));
+      });
+      expect(ref.current!.anchorVisibleContent({ key: "3", hold: false })).toEqual({
+        key: "3",
+        offset: -60,
+      });
+    },
+  );
 });

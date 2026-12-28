@@ -467,6 +467,32 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const toOffset = (offset: number, animated?: boolean) =>
     list.current?.scrollToOffset({ offset: Math.max(0, offset), animated: animated ?? false });
 
+  // When the top cuts through a message, the host holds its top. A collapse
+  // can instead ask to keep the following row at its current screen position.
+  const holdFollowingRow = (index: number, key: string, offset: number) => {
+    const above = state.rows.keyAt(index - 1);
+    if (above === undefined || offset >= 0 || offset <= -state.scrollLength) return;
+    const height = state.sizeAtIndex(index - 1);
+    if (height <= -offset) return;
+    const scroll = state.scroll;
+    // The first layout frame delivers the resized row. Read its settled size once.
+    alignmentFrame.current = requestAnimationFrame(() => {
+      alignmentFrame.current = requestAnimationFrame(() => {
+        alignmentFrame.current = null;
+        if (
+          gesture?.isActive ||
+          gesture?.hasContact ||
+          state.scroll !== scroll ||
+          state.rows.keyAt(index) !== key ||
+          state.rows.keyAt(index - 1) !== above
+        )
+          return;
+        const shrink = height - state.sizeAtIndex(index - 1);
+        if (shrink > 0) programmaticScroll(() => toOffset(scroll - shrink, false));
+      });
+    });
+  };
+
   const jumpToIndex = ({
     index,
     animated,
@@ -552,7 +578,12 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         const index = options?.key === undefined ? state.start : state.indexByKey(options.key);
         const key = index === undefined ? undefined : state.rows.keyAt(index);
         if (index === undefined || key === undefined) return undefined;
-        return { key, offset: state.scroll - state.headerSize - state.positionAtIndex(index) };
+        const offset = state.scroll - state.headerSize - state.positionAtIndex(index);
+        if (options?.hold !== false && options?.key !== undefined) {
+          cancelAlignment();
+          holdFollowingRow(index, key, offset);
+        }
+        return { key, offset };
       },
       clearCaches() {
         state.rows.clearSizes();

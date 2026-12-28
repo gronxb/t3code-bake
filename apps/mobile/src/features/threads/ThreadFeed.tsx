@@ -5125,11 +5125,11 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   };
 
   const working = props.activeWorkStartedAt !== null || props.runlessWorkActive === true;
-  const captureDisclosurePosition = (anchorKey: string, pauseLiveFollow = false, hold = true) => {
+  const captureDisclosurePosition = (anchorKey: string, pauseLiveFollow = false) => {
     const list = listRef.current;
     if (list && (pauseLiveFollow || !(working && list.getState().isFollowingEnd))) {
       list.cancelScroll();
-      list.anchorVisibleContent({ key: anchorKey, hold });
+      list.anchorVisibleContent({ key: anchorKey });
     }
     if (list && !working && !reduceMotion) {
       const state = list.getState();
@@ -5285,9 +5285,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       const nextKey = groupedFeed[groupedFeed.findIndex((item) => item.id === anchorKey) + 1]?.id;
       // Once the message top is scrolled away, collapse toward it like the web: what follows stays put.
       if (anchor && anchor.offset > 0 && nextKey) {
-        // The list cannot hold a given row. It holds this one, below the message,
-        // only as long as it goes along with its end.
-        preserveDisclosurePosition(nextKey, false, false);
+        preserveDisclosurePosition(nextKey);
         toggleWorkRow(rowId);
         return;
       }
