@@ -1,5 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react";
 import { Pressable, ScrollView, View } from "../../platform/views";
+import { target } from "../../platform/host-platform";
 import { StyleSheet } from "@bake-native/react";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -91,6 +92,8 @@ export function PullRequestCompletionSuggestions({
               key={completion.token}
               accessibilityRole="button"
               accessibilityLabel={gt`Insert ${{ token: completion.token }}`}
+              // A browser focuses the button before click. Blurring the editor would remove it.
+              onPointerDown={target === "web" ? (event) => event.preventDefault() : undefined}
               onPress={() => completions.select(completion)}
               className="flex-row items-center gap-2.5 border-border px-3.5 py-2.5 active:opacity-60"
               style={{
