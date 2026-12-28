@@ -1,4 +1,8 @@
-// Changing a picture (turn, crop, make smaller, another format) is not in this version.
+import { uuidv4 } from "../../lib/uuid";
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { PhotoEditor } from "../../../native/photo-editor/PhotoEditor.native";
+import { files } from "../files";
+import { createPhotoManipulator } from "../photo-manipulator";
 import type { ImagePickerResult } from "../pickers";
 import { DENIED, NotInThisVersionError } from "./errors";
 
@@ -27,12 +31,32 @@ export interface ImageManipulatorContext {
 }
 export const SaveFormat = { JPEG: "jpeg", PNG: "png", WEBP: "webp" } as const;
 export const FlipType = { Horizontal: "horizontal", Vertical: "vertical" } as const;
-export const ImageManipulator = {
-  /** `bounds` lets a loader decode a large picture smaller. */
-  manipulate(
-    _source: string | ImageRef,
-    _bounds?: { readonly maxWidth?: number; readonly maxHeight?: number },
-  ): ImageManipulatorContext {
-    throw new NotInThisVersionError("Changing the size or format of a picture");
+export const ImageManipulator = createPhotoManipulator(
+  () => {
+    const editor = NativeModuleRegistry.get<PhotoEditor>("PhotoEditor");
+    if (!editor) throw new NotInThisVersionError("Changing the size or format of a picture");
+    return editor;
   },
-};
+  async (editor, pixels, options) => {
+    const format = options?.format ?? SaveFormat.JPEG;
+    if (format !== "jpeg" && format !== "png" && format !== "webp")
+      throw new Error("Unknown photo format.");
+    const quality = options?.compress ?? 1;
+    if (!Number.isFinite(quality) || quality < 0 || quality > 1)
+      throw new RangeError("Invalid photo quality.");
+    const { File, Paths } = await files();
+    const file = new File(Paths.cache, "photo-" + uuidv4() + "." + format);
+    await file.writeFromHost((uri) => editor.save(pixels.handle, { uri, format, quality }));
+    try {
+      return {
+        uri: file.uri,
+        width: pixels.width,
+        height: pixels.height,
+        ...(options?.base64 ? { base64: await file.base64() } : {}),
+      };
+    } catch (error) {
+      file.delete();
+      throw error;
+    }
+  },
+);

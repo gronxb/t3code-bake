@@ -14,14 +14,8 @@ import {
 } from "./file-index";
 
 /**
- * Files as upstream uses them: many of its calls answer at once, while the host's answer later.
- * So the names and sizes of the app's own files are read once (`loadFileIndex`, which `files()`
- * waits for), the calls that answer at once use those, and the work runs in order behind them.
- * Every call that returns a promise waits for the work before it. A call that answers at once and
- * then fails on the disk fails the next call that waits.
- *
- * The app keeps its files in a folder it makes itself, below the host's two. On a desktop the host's
- * folders can be the person's own (engine gap), so the app lists, writes and deletes nothing there.
+ * Synchronous calls use an index of the app's own folders, never the user's desktop folders.
+ * Async calls wait for earlier writes and surface any failure from a synchronous call.
  */
 const index: FileIndex = new Map();
 const pendingMoves = new Map<string, Set<symbol>>();
@@ -226,6 +220,17 @@ export class File extends Entry {
         encoding: binary ? "base64" : (options.encoding ?? "utf8"),
       });
       await this.refresh();
+    }, "caller");
+  }
+
+  /** Index a new file created directly by a platform encoder, in queue order. */
+  async writeFromHost(write: (uri: string) => Promise<void>): Promise<void> {
+    own(this.uri);
+    await enqueue(async () => {
+      if (this.exists) throw new Error(`${this.name} already exists.`);
+      await write(this.uri);
+      await this.refresh();
+      if (!this.exists) throw new Error("The host did not create the file.");
     }, "caller");
   }
 
