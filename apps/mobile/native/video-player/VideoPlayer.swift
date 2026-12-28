@@ -1,6 +1,10 @@
 import AVFoundation
+#if os(macOS)
+import AppKit
+#else
 import BakeNativeKit
 import UIKit
+#endif
 
 public final class VideoPlayerModule: VideoPlayerSpec, @unchecked Sendable {
   private static let handles = VideoHandles()
@@ -11,6 +15,14 @@ public final class VideoPlayerModule: VideoPlayerSpec, @unchecked Sendable {
   @MainActor private var tracks: [Int: VideoTrack] = [:]
 
   public init() {}
+
+  #if os(macOS)
+  // The GPUI bridge drops its member closures without calling releaseResources.
+  deinit {
+    let remaining = Array(tracks.values)
+    DispatchQueue.main.async { for track in remaining { track.close() } }
+  }
+  #endif
 
   public func onEvent(emit: @escaping @Sendable (VideoPlayerEvent) -> Void) -> BakeNativeSubscription {
     let key = UUID()
@@ -117,7 +129,9 @@ final class VideoTrack {
   init(id: Int, emit: @escaping (VideoPlayerEvent) -> Void) {
     self.id = id
     self.emit = emit
+    #if os(iOS)
     player.audiovisualBackgroundPlaybackPolicy = .pauses
+    #endif
   }
 
   func publish() {
@@ -225,8 +239,13 @@ final class VideoTrack {
       }
     ]
     let center = NotificationCenter.default
+    #if os(macOS)
+    let background = NSApplication.didHideNotification
+    #else
+    let background = UIApplication.didEnterBackgroundNotification
+    #endif
     notifications = [
-      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+      center.addObserver(forName: background, object: nil, queue: .main) { _ in
         update { track, _ in track.pause() }
       },
       center.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) { _ in
@@ -266,7 +285,11 @@ final class VideoTrack {
   }
 
   func play() {
+    #if os(macOS)
+    guard NSApp?.isHidden != true else { pause(); return }
+    #else
     guard UIApplication.shared.applicationState != .background else { pause(); return }
+    #endif
     pausedByCommand = false
     requested = true
     guard player.currentItem != nil else { return }
