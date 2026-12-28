@@ -6,7 +6,7 @@ use bake_runtime::app_directories::AppDirectories;
 use bake_runtime::file_address::{file_path, is_file_address};
 use bake_runtime::modules::{ModuleError, Subscription};
 use std::ffi::c_void;
-use std::fs::{self, OpenOptions};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -55,10 +55,10 @@ fn normalize_aac_format(format: &VoiceFormat) -> (u32, u16, u32) {
     (sample_rate, channels, bit_rate)
 }
 
-fn pcm16_peak_dbfs(samples: &[i16]) -> f64 {
-    let peak = samples
-        .iter()
-        .map(|&s| i32::from(s).unsigned_abs())
+fn pcm16le_peak_dbfs(bytes: &[u8]) -> f64 {
+    let peak = bytes
+        .chunks_exact(2)
+        .map(|chunk| i32::from(i16::from_le_bytes([chunk[0], chunk[1]])).unsigned_abs())
         .max()
         .unwrap_or(0);
     if peak == 0 {
@@ -66,6 +66,90 @@ fn pcm16_peak_dbfs(samples: &[i16]) -> f64 {
     }
     let ratio = (peak as f64 / MAX_PCM16_AMPLITUDE).min(1.0);
     (20.0 * ratio.log10()).clamp(MIN_METERING_DBFS, 0.0)
+}
+
+/// Encodes an executable path as Windows' `ConsentStore\microphone\NonPackaged` subkey name
+/// (strips `\\?\` verbatim prefix and replaces path separators with `#`).
+fn encode_non_packaged_exe_key(exe_path: &Path) -> Option<String> {
+    let raw = exe_path.to_str()?;
+    let stripped = raw.strip_prefix(r"\\?\").unwrap_or(raw);
+    if stripped.is_empty() {
+        return None;
+    }
+    Some(stripped.replace(['\\', '/'], "#"))
+}
+
+/// Pure Windows privacy evaluation covering Group Policy (`LetAppsAccessMicrophone == 2`),
+/// machine/user ConsentStore, `NonPackaged`, and per-executable `NonPackaged\<exe>` overrides.
+fn evaluate_windows_microphone_privacy(
+    policy_let_apps_access_mic: Option<u32>,
+    hklm_base: Option<&str>,
+    hklm_non_packaged: Option<&str>,
+    hkcu_base: Option<&str>,
+    hkcu_non_packaged: Option<&str>,
+    hkcu_exe: Option<&str>,
+) -> VoicePermission {
+    if policy_let_apps_access_mic == Some(2) {
+        return VoicePermission { granted: false, canAskAgain: false };
+    }
+    let is_deny = |v: Option<&str>| v.is_some_and(|s| s.eq_ignore_ascii_case("Deny"));
+    if is_deny(hklm_base)
+        || is_deny(hklm_non_packaged)
+        || is_deny(hkcu_base)
+        || is_deny(hkcu_non_packaged)
+        || is_deny(hkcu_exe)
+    {
+        VoicePermission { granted: false, canAskAgain: false }
+    } else {
+        VoicePermission { granted: true, canAskAgain: true }
+    }
+}
+
+const HRESULT_E_ACCESSDENIED: i32 = 0x8007_0005u32 as i32;
+
+fn classify_win32_start_error(hr: Option<i32>, permission_granted: bool) -> &'static str {
+    if !permission_granted || hr == Some(HRESULT_E_ACCESSDENIED) {
+        "E_PERMISSION"
+    } else {
+        "E_FAILED"
+    }
+}
+
+/// Exports `temp_file` to a brand-new file at `dest` without loading the file into RAM:
+/// prefers same-volume atomic `hard_link` (O(1) RAM, 0 extra disk, atomic no-clobber),
+/// falling back to streaming `io::copy` into `CREATE_NEW` on filesystems without hard links.
+fn export_temp_file_exclusive(temp_file: &Path, dest: &Path) -> Result<(), ModuleError> {
+    let meta = fs::metadata(temp_file)
+        .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.finish: cannot stat capture ({e}).")))?;
+    if !meta.is_file() || meta.len() == 0 {
+        return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: recording produced no audio data."));
+    }
+    match fs::hard_link(temp_file, dest) {
+        Ok(()) => return Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+            return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: output file already exists."));
+        }
+        Err(_) => {}
+    }
+    stream_copy_exclusive(temp_file, dest)
+}
+
+fn stream_copy_exclusive(temp_file: &Path, dest: &Path) -> Result<(), ModuleError> {
+    let mut src = File::open(temp_file)
+        .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.finish: cannot read capture ({e}).")))?;
+    let mut file = OpenOptions::new().write(true).create_new(true).open(dest).map_err(|e| {
+        if e.kind() == io::ErrorKind::AlreadyExists {
+            ModuleError::new("E_FAILED", "VoiceCapture.finish: output file already exists.")
+        } else {
+            ModuleError::new("E_FAILED", format!("VoiceCapture.finish: cannot create output file ({e})."))
+        }
+    })?;
+    if let Err(e) = io::copy(&mut src, &mut file).and_then(|_| file.flush()) {
+        drop(file);
+        let _ = fs::remove_file(dest);
+        return Err(ModuleError::new("E_FAILED", format!("VoiceCapture.finish: write failed ({e}).")));
+    }
+    Ok(())
 }
 
 fn classify_input_kind(name: &str) -> &'static str {
@@ -173,7 +257,7 @@ trait VoiceBackend: Send + Sync + 'static {
         format: VoiceFormat,
         preferred_uid: Option<String>,
         notify: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
-    ) -> Result<Box<dyn CaptureHandle>, String>;
+    ) -> Result<Box<dyn CaptureHandle>, ModuleError>;
 }
 
 // --- Windows OS permission, Media Foundation AAC M4A writer, and waveIn capture ---
@@ -224,6 +308,7 @@ mod win32 {
     const HKEY_CURRENT_USER: isize = -2147483647isize;
     const HKEY_LOCAL_MACHINE: isize = -2147483646isize;
     const RRF_RT_REG_SZ: u32 = 0x0000_0002;
+    const RRF_RT_REG_DWORD: u32 = 0x0000_0010;
 
     const WAVE_FORMAT_PCM: u16 = 1;
     const WAVE_MAPPER: u32 = u32::MAX;
@@ -621,21 +706,54 @@ mod win32 {
         Some(String::from_utf16_lossy(&buf[..len]))
     }
 
+    fn read_reg_dword(root: isize, subkey: &str, value_name: &str) -> Option<u32> {
+        let sub_w = wide(subkey);
+        let val_w = wide(value_name);
+        let mut data: u32 = 0;
+        let mut bytes: u32 = std::mem::size_of::<u32>() as u32;
+        let status = unsafe {
+            RegGetValueW(
+                root,
+                sub_w.as_ptr(),
+                val_w.as_ptr(),
+                RRF_RT_REG_DWORD,
+                ptr::null_mut(),
+                (&mut data as *mut u32).cast(),
+                &mut bytes,
+            )
+        };
+        (status == 0).then_some(data)
+    }
+
     pub struct Win32MicrophonePermission;
 
     impl PermissionProvider for Win32MicrophonePermission {
         fn check(&self, _request: bool) -> Result<VoicePermission, ModuleError> {
-            // Read-only Windows Privacy ConsentStore check; never opens audio hardware or prompts.
+            // Read-only Windows Privacy & Group Policy check; never opens audio hardware or prompts.
+            const POLICY: &str = r"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy";
             const BASE: &str = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
             const NON_PACKAGED: &str = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged";
-            let denied = |root, key| {
-                read_reg_string(root, key, "Value").is_some_and(|v| v.eq_ignore_ascii_case("Deny"))
-            };
-            if denied(HKEY_LOCAL_MACHINE, BASE) || denied(HKEY_CURRENT_USER, BASE) || denied(HKEY_CURRENT_USER, NON_PACKAGED) {
-                Ok(VoicePermission { granted: false, canAskAgain: false })
-            } else {
-                Ok(VoicePermission { granted: true, canAskAgain: true })
-            }
+
+            let policy = read_reg_dword(HKEY_LOCAL_MACHINE, POLICY, "LetAppsAccessMicrophone");
+            let hklm_base = read_reg_string(HKEY_LOCAL_MACHINE, BASE, "Value");
+            let hklm_non_packaged = read_reg_string(HKEY_LOCAL_MACHINE, NON_PACKAGED, "Value");
+            let hkcu_base = read_reg_string(HKEY_CURRENT_USER, BASE, "Value");
+            let hkcu_non_packaged = read_reg_string(HKEY_CURRENT_USER, NON_PACKAGED, "Value");
+            let hkcu_exe = std::env::current_exe()
+                .ok()
+                .and_then(|p| encode_non_packaged_exe_key(&p))
+                .and_then(|encoded| {
+                    let subkey = format!(r"{NON_PACKAGED}\{encoded}");
+                    read_reg_string(HKEY_CURRENT_USER, &subkey, "Value")
+                });
+            Ok(evaluate_windows_microphone_privacy(
+                policy,
+                hklm_base.as_deref(),
+                hklm_non_packaged.as_deref(),
+                hkcu_base.as_deref(),
+                hkcu_non_packaged.as_deref(),
+                hkcu_exe.as_deref(),
+            ))
         }
     }
 
@@ -688,6 +806,15 @@ mod win32 {
                 SetEvent(self.wake_event.0);
             }
         }
+
+        fn join_if_other_thread(&mut self) {
+            if let Some(handle) = self.worker.take() {
+                // Interruption notifications run on the capture thread itself; never self-join.
+                if handle.thread().id() != std::thread::current().id() {
+                    let _ = handle.join();
+                }
+            }
+        }
     }
 
     impl CaptureHandle for WaveInCaptureHandle {
@@ -704,25 +831,23 @@ mod win32 {
         fn finish(mut self: Box<Self>) -> Result<(), String> {
             self.signal_stop(false);
             match self.worker.take() {
-                Some(handle) => handle.join().unwrap_or_else(|_| Err("Capture thread panicked.".into())),
-                None => Ok(()),
+                Some(handle) if handle.thread().id() != std::thread::current().id() => {
+                    handle.join().unwrap_or_else(|_| Err("Capture thread panicked.".into()))
+                }
+                _ => Ok(()),
             }
         }
 
         fn discard(mut self: Box<Self>) {
             self.signal_stop(true);
-            if let Some(handle) = self.worker.take() {
-                let _ = handle.join();
-            }
+            self.join_if_other_thread();
         }
     }
 
     impl Drop for WaveInCaptureHandle {
         fn drop(&mut self) {
             self.signal_stop(true);
-            if let Some(handle) = self.worker.take() {
-                let _ = handle.join();
-            }
+            self.join_if_other_thread();
         }
     }
 
@@ -755,14 +880,21 @@ mod win32 {
             format: VoiceFormat,
             preferred_uid: Option<String>,
             notify: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
-        ) -> Result<Box<dyn CaptureHandle>, String> {
-            let device_id = Self::parse_device_id(preferred_uid.as_deref())?;
+        ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+            let device_id = Self::parse_device_id(preferred_uid.as_deref())
+                .map_err(|msg| ModuleError::new("E_NOT_FOUND", format!("VoiceCapture.start: {msg}")))?;
             let (sample_rate, channels, bit_rate) = normalize_aac_format(&format);
-            let mut writer = MediaFoundationAacWriter::create(&temp_file, sample_rate, channels, bit_rate)?;
+            let writer = MediaFoundationAacWriter::create(&temp_file, sample_rate, channels, bit_rate).map_err(|msg| {
+                let hr = msg
+                    .contains("0x80070005")
+                    .then_some(HRESULT_E_ACCESSDENIED);
+                let granted = Win32MicrophonePermission.check(false).map(|p| p.granted).unwrap_or(true);
+                ModuleError::new(classify_win32_start_error(hr, granted), format!("VoiceCapture.start: {msg}"))
+            })?;
 
             let event_raw = unsafe { CreateEventW(ptr::null_mut(), 0, 0, ptr::null()) };
             if event_raw.is_null() {
-                return Err("CreateEventW failed.".into());
+                return Err(ModuleError::new("E_FAILED", "VoiceCapture.start: CreateEventW failed."));
             }
             let wake_event = Arc::new(RawEvent(event_raw));
 
@@ -781,7 +913,13 @@ mod win32 {
                 waveInOpen(&mut hwi, device_id, &wfx, wake_event.0 as usize, 0, CALLBACK_EVENT)
             };
             if open_res != 0 || hwi.is_null() {
-                return Err(format!("waveInOpen failed (MMRESULT {open_res})."));
+                drop(writer);
+                let granted = Win32MicrophonePermission.check(false).map(|p| p.granted).unwrap_or(true);
+                let code = classify_win32_start_error(None, granted);
+                return Err(ModuleError::new(
+                    code,
+                    format!("VoiceCapture.start: waveInOpen failed (MMRESULT {open_res})."),
+                ));
             }
 
             let hwi_addr = hwi as usize;
@@ -796,6 +934,7 @@ mod win32 {
             let worker = std::thread::Builder::new()
                 .name("VoiceCapture-IO".into())
                 .spawn(move || -> Result<(), String> {
+                    let mut writer = Some(writer);
                     let hwi = hwi_addr as *mut c_void;
                     let frames_per_buf = (sample_rate / 16).max(256) as usize; // ~62ms chunks
                     let buf_bytes = frames_per_buf * usize::from(block_align);
@@ -848,20 +987,18 @@ mod win32 {
                                 let recorded = hdr.dw_bytes_recorded as usize;
                                 if recorded > 0 && !worker_paused.load(Ordering::Acquire) && !worker_discard.load(Ordering::Acquire) {
                                     let slice = unsafe { std::slice::from_raw_parts(hdr.lp_data, recorded) };
-                                    match writer.write_pcm_bytes(slice) {
-                                        Ok(duration_millis) => {
-                                            let samples: Vec<i16> = slice
-                                                .chunks_exact(2)
-                                                .map(|c| i16::from_le_bytes([c[0], c[1]]))
-                                                .collect();
-                                            notify(CaptureEvent::Meter {
-                                                duration_millis,
-                                                dbfs: pcm16_peak_dbfs(&samples),
-                                            });
-                                        }
-                                        Err(err) => {
-                                            capture_err = Some(err);
-                                            break;
+                                    if let Some(w) = writer.as_mut() {
+                                        match w.write_pcm_bytes(slice) {
+                                            Ok(duration_millis) => {
+                                                notify(CaptureEvent::Meter {
+                                                    duration_millis,
+                                                    dbfs: pcm16le_peak_dbfs(slice),
+                                                });
+                                            }
+                                            Err(err) => {
+                                                capture_err = Some(err);
+                                                break;
+                                            }
                                         }
                                     }
                                 }
@@ -883,6 +1020,25 @@ mod win32 {
                     unsafe {
                         let _ = waveInStop(hwi);
                         let _ = waveInReset(hwi);
+                    }
+
+                    // Drain any final partially-filled buffer returned by waveInReset on clean finish.
+                    if capture_err.is_none() && !worker_discard.load(Ordering::Acquire) && !worker_paused.load(Ordering::Acquire) {
+                        for hdr in &mut headers {
+                            if hdr.dw_flags & WHDR_DONE != 0 && hdr.dw_bytes_recorded > 0 {
+                                let recorded = hdr.dw_bytes_recorded as usize;
+                                let slice = unsafe { std::slice::from_raw_parts(hdr.lp_data, recorded) };
+                                if let Some(w) = writer.as_mut() {
+                                    if let Err(err) = w.write_pcm_bytes(slice) {
+                                        capture_err = Some(err);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    unsafe {
                         for hdr in &mut headers {
                             let _ = waveInUnprepareHeader(hwi, &mut **hdr, hdr_size);
                         }
@@ -890,21 +1046,27 @@ mod win32 {
                     }
 
                     if let Some(err) = capture_err {
+                        // Release IMFSinkWriter's file handle BEFORE notifying so cleanup_session can delete temp_file on Windows.
+                        drop(writer.take());
                         if !worker_discard.load(Ordering::Acquire) {
                             notify(CaptureEvent::Interrupted(err.clone()));
                         }
                         return Err(err);
                     }
                     if worker_discard.load(Ordering::Acquire) {
+                        drop(writer.take());
                         return Ok(());
                     }
-                    writer.finalize()
+                    match writer.take() {
+                        Some(w) => w.finalize(),
+                        None => Ok(()),
+                    }
                 })
                 .map_err(|e| {
                     unsafe {
                         let _ = waveInClose(hwi);
                     }
-                    format!("Failed to spawn capture thread: {e}")
+                    ModuleError::new("E_FAILED", format!("VoiceCapture.start: failed to spawn capture thread ({e})."))
                 })?;
 
             Ok(Box::new(WaveInCaptureHandle {
@@ -938,8 +1100,22 @@ struct CaptureSession {
     handle: Option<Box<dyn CaptureHandle>>,
 }
 
+struct PendingPrepare {
+    seq: u64,
+    id: String,
+    canceled: Arc<AtomicBool>,
+}
+
+struct InFlightFinish {
+    id: String,
+    canceled: Arc<AtomicBool>,
+}
+
 struct ModuleState {
     next_token: u64,
+    prepare_seq: u64,
+    pending_prepare: Option<PendingPrepare>,
+    finishing: Option<InFlightFinish>,
     active: Option<CaptureSession>,
 }
 
@@ -973,6 +1149,9 @@ impl VoiceCaptureModule {
             backend,
             state: Arc::new(Mutex::new(ModuleState {
                 next_token: 1,
+                prepare_seq: 0,
+                pending_prepare: None,
+                finishing: None,
                 active: None,
             })),
             listener: Arc::new(Mutex::new(None)),
@@ -995,7 +1174,17 @@ impl VoiceCaptureModule {
 
     pub fn release_resources(&self) {
         *self.listener.lock().unwrap_or_else(|e| e.into_inner()) = None;
-        let dropped = self.state.lock().unwrap_or_else(|e| e.into_inner()).active.take();
+        let dropped = {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            guard.prepare_seq += 1;
+            if let Some(pending) = guard.pending_prepare.take() {
+                pending.canceled.store(true, Ordering::Release);
+            }
+            if let Some(finishing) = guard.finishing.take() {
+                finishing.canceled.store(true, Ordering::Release);
+            }
+            guard.active.take()
+        };
         if let Some(session) = dropped {
             Self::cleanup_session(session);
         }
@@ -1025,32 +1214,66 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
             ));
         }
 
-        let inputs = self
-            .backend
-            .list_inputs()
-            .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.prepare: {e}")))?;
+        // Reserve a monotonic prepare generation before calling list_inputs() so concurrent
+        // discard(id), release_resources(), or a newer prepare() cancels stale installs cleanly.
+        let (my_seq, my_canceled) = {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            guard.prepare_seq += 1;
+            let seq = guard.prepare_seq;
+            if let Some(prev) = guard.pending_prepare.take() {
+                prev.canceled.store(true, Ordering::Release);
+            }
+            let canceled = Arc::new(AtomicBool::new(false));
+            guard.pending_prepare = Some(PendingPrepare {
+                seq,
+                id: id.clone(),
+                canceled: canceled.clone(),
+            });
+            (seq, canceled)
+        };
+
+        let inputs = match self.backend.list_inputs() {
+            Ok(list) => list,
+            Err(e) => {
+                let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+                if guard.pending_prepare.as_ref().is_some_and(|p| p.seq == my_seq) {
+                    guard.pending_prepare = None;
+                }
+                return Err(ModuleError::new("E_FAILED", format!("VoiceCapture.prepare: {e}")));
+            }
+        };
 
         let tmp_dir = self.cache_dir.join("voice-capture-tmp");
-        fs::create_dir_all(&tmp_dir)
-            .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.prepare: cannot create temp dir ({e}).")))?;
-
-        let (replaced, _temp_file) = {
+        if let Err(e) = fs::create_dir_all(&tmp_dir) {
             let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.pending_prepare.as_ref().is_some_and(|p| p.seq == my_seq) {
+                guard.pending_prepare = None;
+            }
+            return Err(ModuleError::new("E_FAILED", format!("VoiceCapture.prepare: cannot create temp dir ({e}).")));
+        }
+
+        let replaced = {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.pending_prepare.as_ref().is_some_and(|p| p.seq == my_seq) {
+                guard.pending_prepare = None;
+            }
+            if guard.prepare_seq != my_seq || my_canceled.load(Ordering::Acquire) {
+                return Err(ModuleError::new("E_FAILED", "VoiceCapture.prepare: recording was canceled."));
+            }
             let token = guard.next_token;
             guard.next_token += 1;
             let temp_file = tmp_dir.join(format!("voice-{}-{token}.m4a", std::process::id()));
             let _ = fs::remove_file(&temp_file);
-            let old = guard.active.replace(CaptureSession {
+            guard.active.replace(CaptureSession {
                 token,
                 id,
                 format,
-                temp_file: temp_file.clone(),
+                temp_file,
                 selected_input_uid: None,
                 state: SessionState::Prepared,
                 duration_millis: 0,
                 handle: None,
-            });
-            (old, temp_file)
+            })
         };
         if let Some(old) = replaced {
             Self::cleanup_session(old);
@@ -1188,7 +1411,7 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
             }
         });
 
-        let handle = match self.backend.start_capture(temp_file, format, selected_uid, notify) {
+        let handle = match self.backend.start_capture(temp_file.clone(), format, selected_uid, notify) {
             Ok(h) => h,
             Err(err) => {
                 let dropped = {
@@ -1201,8 +1424,10 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
                 };
                 if let Some(s) = dropped {
                     Self::cleanup_session(s);
+                } else {
+                    let _ = fs::remove_file(&temp_file);
                 }
-                return Err(ModuleError::new("E_FAILED", format!("VoiceCapture.start: {err}")));
+                return Err(err);
             }
         };
 
@@ -1218,6 +1443,9 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
         };
         if let Some(orphaned) = attached {
             orphaned.discard();
+            // Concurrent discard/release_resources may have removed temp_file before start_capture
+            // recreated it via MFCreateSinkWriterFromURL; always delete after closing the handle.
+            let _ = fs::remove_file(&temp_file);
         }
         Ok(())
     }
@@ -1260,6 +1488,7 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
             ));
         }
 
+        let finish_canceled = Arc::new(AtomicBool::new(false));
         let mut session = {
             let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
             let matches = guard.active.as_ref().is_some_and(|s| s.id == id);
@@ -1275,6 +1504,10 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
                 Self::cleanup_session(taken);
                 return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: recording was never started."));
             }
+            guard.finishing = Some(InFlightFinish {
+                id: id.clone(),
+                canceled: finish_canceled.clone(),
+            });
             taken
         };
 
@@ -1287,10 +1520,8 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
                 .finish()
                 .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.finish: {e}")))?;
 
-            let data = fs::read(&session.temp_file)
-                .map_err(|e| ModuleError::new("E_FAILED", format!("VoiceCapture.finish: cannot read capture ({e}).")))?;
-            if data.is_empty() {
-                return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: recording produced no audio data."));
+            if finish_canceled.load(Ordering::Acquire) {
+                return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: recording was canceled."));
             }
 
             let parent = dest
@@ -1307,21 +1538,23 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
                 ));
             }
 
-            let mut file = OpenOptions::new().write(true).create_new(true).open(&dest).map_err(|e| {
-                if e.kind() == io::ErrorKind::AlreadyExists {
-                    ModuleError::new("E_FAILED", "VoiceCapture.finish: output file already exists.")
-                } else {
-                    ModuleError::new("E_FAILED", format!("VoiceCapture.finish: cannot create output file ({e})."))
-                }
-            })?;
-            if let Err(e) = file.write_all(&data).and_then(|()| file.flush()) {
-                drop(file);
-                let _ = fs::remove_file(&dest);
-                return Err(ModuleError::new("E_FAILED", format!("VoiceCapture.finish: write failed ({e}).")));
+            if finish_canceled.load(Ordering::Acquire) {
+                return Err(ModuleError::new("E_FAILED", "VoiceCapture.finish: recording was canceled."));
             }
-            Ok(())
+
+            export_temp_file_exclusive(&session.temp_file, &dest)
         })();
 
+        {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard
+                .finishing
+                .as_ref()
+                .is_some_and(|f| Arc::ptr_eq(&f.canceled, &finish_canceled))
+            {
+                guard.finishing = None;
+            }
+        }
         let _ = fs::remove_file(&session.temp_file);
         result
     }
@@ -1329,6 +1562,13 @@ impl VoiceCaptureSpec for VoiceCaptureModule {
     fn discard(&self, id: String) -> Result<(), ModuleError> {
         let dropped = {
             let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(pending) = guard.pending_prepare.as_ref().filter(|p| p.id == id) {
+                pending.canceled.store(true, Ordering::Release);
+                guard.pending_prepare = None;
+            }
+            if let Some(finishing) = guard.finishing.as_ref().filter(|f| f.id == id) {
+                finishing.canceled.store(true, Ordering::Release);
+            }
             if guard.active.as_ref().is_some_and(|s| s.id == id) {
                 guard.active.take()
             } else {
@@ -1470,8 +1710,9 @@ mod tests {
             _format: VoiceFormat,
             preferred_uid: Option<String>,
             notify: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
-        ) -> Result<Box<dyn CaptureHandle>, String> {
-            fs::write(&temp_file, b"in-progress").map_err(|e| e.to_string())?;
+        ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+            fs::write(&temp_file, b"in-progress")
+                .map_err(|e| ModuleError::new("E_FAILED", e.to_string()))?;
             let events = Arc::new(Mutex::new(vec!["start".to_string()]));
             let discarded = Arc::new(AtomicBool::new(false));
             self.captures.lock().unwrap().push(RecordedCapture {
@@ -1504,11 +1745,14 @@ mod tests {
         assert_eq!(normalize_aac_format(&VoiceFormat { sampleRate: 16_000, channels: 1, bitRate: 64_000 }), (44_100, 1, 96_000));
         assert_eq!(normalize_aac_format(&VoiceFormat { sampleRate: 48_000, channels: 2, bitRate: 192_000 }), (48_000, 2, 192_000));
 
-        assert_eq!(pcm16_peak_dbfs(&[]), -160.0);
-        assert_eq!(pcm16_peak_dbfs(&[0, 0]), -160.0);
-        assert!((pcm16_peak_dbfs(&[32_767]) - 0.0).abs() < 1e-6);
-        assert!((pcm16_peak_dbfs(&[-32_768]) - 0.0).abs() < 1e-6);
-        assert!((-20.5..-19.5).contains(&pcm16_peak_dbfs(&[3277])));
+        let le_bytes = |samples: &[i16]| -> Vec<u8> {
+            samples.iter().flat_map(|s| s.to_le_bytes()).collect()
+        };
+        assert_eq!(pcm16le_peak_dbfs(&[]), -160.0);
+        assert_eq!(pcm16le_peak_dbfs(&le_bytes(&[0, 0])), -160.0);
+        assert!((pcm16le_peak_dbfs(&le_bytes(&[32_767])) - 0.0).abs() < 1e-6);
+        assert!((pcm16le_peak_dbfs(&le_bytes(&[-32_768])) - 0.0).abs() < 1e-6);
+        assert!((-20.5..-19.5).contains(&pcm16le_peak_dbfs(&le_bytes(&[3277]))));
 
         assert_eq!(classify_input_kind("AirPods Pro Hands-Free"), "BluetoothSCO");
         assert_eq!(classify_input_kind("Blue Yeti USB Microphone"), "USBAudio");
@@ -1720,6 +1964,357 @@ mod tests {
             .invoke_async("finish", &[serde_json::json!("owner-2"), serde_json::json!(file_address(&out).unwrap())])
             .unwrap();
         assert_eq!(fs::read(&out).unwrap(), backend.payload);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn privacy_evaluator_covers_group_policy_non_packaged_exe_and_access_denied_mapping() {
+        assert_eq!(
+            encode_non_packaged_exe_key(Path::new(r"\\?\C:\Program Files\B3Code\b3.exe")).as_deref(),
+            Some("C:#Program Files#B3Code#b3.exe")
+        );
+        assert_eq!(
+            evaluate_windows_microphone_privacy(None, None, None, None, None, None),
+            VoicePermission { granted: true, canAskAgain: true }
+        );
+        assert_eq!(
+            evaluate_windows_microphone_privacy(Some(2), Some("Allow"), Some("Allow"), Some("Allow"), Some("Allow"), Some("Allow")),
+            VoicePermission { granted: false, canAskAgain: false }
+        );
+        assert_eq!(
+            evaluate_windows_microphone_privacy(None, None, Some("Deny"), None, None, None),
+            VoicePermission { granted: false, canAskAgain: false }
+        );
+        assert_eq!(
+            evaluate_windows_microphone_privacy(None, None, None, None, Some("Allow"), Some("Deny")),
+            VoicePermission { granted: false, canAskAgain: false }
+        );
+
+        assert_eq!(classify_win32_start_error(Some(HRESULT_E_ACCESSDENIED), true), "E_PERMISSION");
+        assert_eq!(classify_win32_start_error(None, false), "E_PERMISSION");
+        assert_eq!(classify_win32_start_error(Some(-1), true), "E_FAILED");
+        assert_eq!(pcm16le_peak_dbfs(&[0xFF, 0x7F, 0x00, 0x00]), 0.0);
+        assert_eq!(pcm16le_peak_dbfs(&[0x00, 0x00, 0x00, 0x00]), -160.0);
+
+        // Backend E_PERMISSION error from start_capture propagates as E_PERMISSION and cleans up.
+        struct AccessDeniedBackend;
+        impl VoiceBackend for AccessDeniedBackend {
+            fn list_inputs(&self) -> Result<Vec<VoiceInputDevice>, String> {
+                Ok(vec![])
+            }
+            fn start_capture(
+                &self,
+                temp_file: PathBuf,
+                _: VoiceFormat,
+                _: Option<String>,
+                _: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
+            ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+                let _ = fs::write(&temp_file, b"partial");
+                Err(ModuleError::new("E_PERMISSION", "Access denied (0x80070005)"))
+            }
+        }
+        let (root, cache, _) = temp_workspace("perm-map");
+        let module = VoiceCaptureModule::with_dependencies(
+            cache.clone(),
+            FakePermission::new(true, true),
+            Arc::new(AccessDeniedBackend),
+        );
+        module.prepare("deny-start".into(), default_format()).unwrap();
+        let err = module.start("deny-start".into()).unwrap_err();
+        assert_eq!(err.code, "E_PERMISSION");
+        let tmp_entries: Vec<_> = fs::read_dir(cache.join("voice-capture-tmp")).unwrap().collect();
+        assert!(tmp_entries.is_empty());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn self_thread_interruption_closes_real_mf_writer_before_notify_without_self_join() {
+        let (root, cache, _) = temp_workspace("self-interrupt");
+        let (trigger_tx, trigger_rx) = std::sync::mpsc::channel::<()>();
+        let (done_tx, done_rx) = std::sync::mpsc::channel::<()>();
+        let temp_holder = Arc::new(Mutex::new(None::<PathBuf>));
+
+        struct SelfInterruptHandle {
+            worker: Option<std::thread::JoinHandle<()>>,
+        }
+        impl CaptureHandle for SelfInterruptHandle {
+            fn pause(&mut self) -> Result<(), String> { Ok(()) }
+            fn resume(&mut self) -> Result<(), String> { Ok(()) }
+            fn finish(self: Box<Self>) -> Result<(), String> { Ok(()) }
+            fn discard(mut self: Box<Self>) {
+                if let Some(h) = self.worker.take() {
+                    if h.thread().id() != std::thread::current().id() {
+                        let _ = h.join();
+                    }
+                }
+            }
+        }
+        struct SelfInterruptBackend {
+            trigger_rx: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+            done_tx: std::sync::mpsc::Sender<()>,
+            temp_holder: Arc<Mutex<Option<PathBuf>>>,
+        }
+        impl VoiceBackend for SelfInterruptBackend {
+            fn list_inputs(&self) -> Result<Vec<VoiceInputDevice>, String> { Ok(vec![]) }
+            fn start_capture(
+                &self,
+                temp_file: PathBuf,
+                _: VoiceFormat,
+                _: Option<String>,
+                notify: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
+            ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+                let mut writer = win32::MediaFoundationAacWriter::create(&temp_file, 44_100, 1, 128_000)
+                    .map_err(|e| ModuleError::new("E_FAILED", e))?;
+                *self.temp_holder.lock().unwrap() = Some(temp_file);
+                let rx = self.trigger_rx.lock().unwrap().take().unwrap();
+                let done = self.done_tx.clone();
+                let worker = std::thread::spawn(move || {
+                    let _ = writer.write_pcm_bytes(&vec![0u8; 4410 * 2]);
+                    let _ = rx.recv();
+                    // Close writer BEFORE notifying on this same worker thread (matching Win32VoiceBackend).
+                    drop(writer);
+                    notify(CaptureEvent::Interrupted("Device unplugged".into()));
+                    let _ = done.send(());
+                });
+                Ok(Box::new(SelfInterruptHandle { worker: Some(worker) }))
+            }
+        }
+
+        let module = VoiceCaptureModule::with_dependencies(
+            cache.clone(),
+            FakePermission::new(true, true),
+            Arc::new(SelfInterruptBackend {
+                trigger_rx: Mutex::new(Some(trigger_rx)),
+                done_tx,
+                temp_holder: temp_holder.clone(),
+            }),
+        );
+        let events = Arc::new(Mutex::new(Vec::<VoiceProgress>::new()));
+        let sink = events.clone();
+        let unsub = module
+            .on_progress(Box::new(move |p| sink.lock().unwrap().push(p)))
+            .unwrap();
+
+        module.prepare("int-self".into(), default_format()).unwrap();
+        module.start("int-self".into()).unwrap();
+        let temp_path = temp_holder.lock().unwrap().clone().unwrap();
+        assert!(temp_path.exists());
+
+        trigger_tx.send(()).unwrap();
+        done_rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .expect("worker thread must complete without self-join deadlock");
+
+        assert!(!temp_path.exists(), "temp M4A must be deleted once writer is dropped before notify");
+        let ev = events.lock().unwrap();
+        assert_eq!(ev.len(), 1);
+        assert_eq!(ev[0].id, "int-self");
+        assert_eq!(ev[0].error.as_deref(), Some("Device unplugged"));
+        unsub();
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn races_discard_during_prepare_start_and_finish_leave_no_zombie_or_leaked_files() {
+        let (root, cache, _) = temp_workspace("races");
+
+        // 1) discard(id) while prepare(id) is blocked in list_inputs prevents zombie install.
+        let (prep_in_tx, prep_in_rx) = std::sync::mpsc::channel::<()>();
+        let (prep_go_tx, prep_go_rx) = std::sync::mpsc::channel::<()>();
+        struct BlockingPrepareBackend {
+            entered: Mutex<Option<std::sync::mpsc::Sender<()>>>,
+            resume: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+        }
+        impl VoiceBackend for BlockingPrepareBackend {
+            fn list_inputs(&self) -> Result<Vec<VoiceInputDevice>, String> {
+                if let Some(tx) = self.entered.lock().unwrap().take() {
+                    let _ = tx.send(());
+                }
+                if let Some(rx) = self.resume.lock().unwrap().take() {
+                    let _ = rx.recv();
+                }
+                Ok(vec![])
+            }
+            fn start_capture(
+                &self,
+                _: PathBuf,
+                _: VoiceFormat,
+                _: Option<String>,
+                _: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
+            ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+                unreachable!()
+            }
+        }
+        let prep_mod = Arc::new(VoiceCaptureModule::with_dependencies(
+            cache.clone(),
+            FakePermission::new(true, true),
+            Arc::new(BlockingPrepareBackend {
+                entered: Mutex::new(Some(prep_in_tx)),
+                resume: Mutex::new(Some(prep_go_rx)),
+            }),
+        ));
+        let prep_thread = {
+            let m = prep_mod.clone();
+            std::thread::spawn(move || m.prepare("race-prep".into(), default_format()))
+        };
+        prep_in_rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        prep_mod.discard("race-prep".into()).unwrap();
+        prep_go_tx.send(()).unwrap();
+        assert_eq!(prep_thread.join().unwrap().unwrap_err().code, "E_FAILED");
+        assert!(prep_mod.state.lock().unwrap().active.is_none());
+
+        // 2) discard(id) while start(id) is blocked inside start_capture discards handle and deletes temp_file.
+        let (start_in_tx, start_in_rx) = std::sync::mpsc::channel::<PathBuf>();
+        let (start_go_tx, start_go_rx) = std::sync::mpsc::channel::<()>();
+        let orphan_discarded = Arc::new(AtomicBool::new(false));
+        struct BlockingStartBackend {
+            entered: Mutex<Option<std::sync::mpsc::Sender<PathBuf>>>,
+            resume: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+            discarded: Arc<AtomicBool>,
+        }
+        impl VoiceBackend for BlockingStartBackend {
+            fn list_inputs(&self) -> Result<Vec<VoiceInputDevice>, String> { Ok(vec![]) }
+            fn start_capture(
+                &self,
+                temp_file: PathBuf,
+                _: VoiceFormat,
+                _: Option<String>,
+                _: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
+            ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+                if let Some(tx) = self.entered.lock().unwrap().take() {
+                    let _ = tx.send(temp_file.clone());
+                }
+                if let Some(rx) = self.resume.lock().unwrap().take() {
+                    let _ = rx.recv();
+                }
+                fs::write(&temp_file, b"recreated-after-discard").unwrap();
+                Ok(Box::new(FakeCaptureHandle {
+                    temp_file,
+                    payload: vec![],
+                    events: Arc::new(Mutex::new(vec![])),
+                    discarded: self.discarded.clone(),
+                }))
+            }
+        }
+        let start_mod = Arc::new(VoiceCaptureModule::with_dependencies(
+            cache.clone(),
+            FakePermission::new(true, true),
+            Arc::new(BlockingStartBackend {
+                entered: Mutex::new(Some(start_in_tx)),
+                resume: Mutex::new(Some(start_go_rx)),
+                discarded: orphan_discarded.clone(),
+            }),
+        ));
+        start_mod.prepare("race-start".into(), default_format()).unwrap();
+        let start_thread = {
+            let m = start_mod.clone();
+            std::thread::spawn(move || m.start("race-start".into()))
+        };
+        let start_temp = start_in_rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        start_mod.discard("race-start".into()).unwrap();
+        start_go_tx.send(()).unwrap();
+        start_thread.join().unwrap().unwrap();
+        assert!(orphan_discarded.load(Ordering::Acquire));
+        assert!(!start_temp.exists(), "recreated temp file from orphaned start_capture must be deleted");
+
+        // 3) discard(id) during in-flight finish() aborts export, creates no dest, and deletes temp_file.
+        let (fin_in_tx, fin_in_rx) = std::sync::mpsc::channel::<PathBuf>();
+        let (fin_go_tx, fin_go_rx) = std::sync::mpsc::channel::<()>();
+        struct BlockingFinishHandle {
+            temp_file: PathBuf,
+            entered: Option<std::sync::mpsc::Sender<PathBuf>>,
+            resume: Option<std::sync::mpsc::Receiver<()>>,
+        }
+        impl CaptureHandle for BlockingFinishHandle {
+            fn pause(&mut self) -> Result<(), String> { Ok(()) }
+            fn resume(&mut self) -> Result<(), String> { Ok(()) }
+            fn finish(mut self: Box<Self>) -> Result<(), String> {
+                fs::write(&self.temp_file, b"finalized-m4a").map_err(|e| e.to_string())?;
+                if let Some(tx) = self.entered.take() {
+                    let _ = tx.send(self.temp_file.clone());
+                }
+                if let Some(rx) = self.resume.take() {
+                    let _ = rx.recv();
+                }
+                Ok(())
+            }
+            fn discard(self: Box<Self>) {}
+        }
+        struct BlockingFinishBackend {
+            entered: Mutex<Option<std::sync::mpsc::Sender<PathBuf>>>,
+            resume: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+        }
+        impl VoiceBackend for BlockingFinishBackend {
+            fn list_inputs(&self) -> Result<Vec<VoiceInputDevice>, String> { Ok(vec![]) }
+            fn start_capture(
+                &self,
+                temp_file: PathBuf,
+                _: VoiceFormat,
+                _: Option<String>,
+                _: Arc<dyn Fn(CaptureEvent) + Send + Sync>,
+            ) -> Result<Box<dyn CaptureHandle>, ModuleError> {
+                Ok(Box::new(BlockingFinishHandle {
+                    temp_file,
+                    entered: self.entered.lock().unwrap().take(),
+                    resume: self.resume.lock().unwrap().take(),
+                }))
+            }
+        }
+        let fin_mod = Arc::new(VoiceCaptureModule::with_dependencies(
+            cache.clone(),
+            FakePermission::new(true, true),
+            Arc::new(BlockingFinishBackend {
+                entered: Mutex::new(Some(fin_in_tx)),
+                resume: Mutex::new(Some(fin_go_rx)),
+            }),
+        ));
+        fin_mod.prepare("race-fin".into(), default_format()).unwrap();
+        fin_mod.start("race-fin".into()).unwrap();
+        let dest = cache.join("aborted-finish.m4a");
+        let fin_thread = {
+            let m = fin_mod.clone();
+            let uri = file_address(&dest).unwrap();
+            std::thread::spawn(move || m.finish("race-fin".into(), uri))
+        };
+        let fin_temp = fin_in_rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        fin_mod.discard("race-fin".into()).unwrap();
+        fin_go_tx.send(()).unwrap();
+        assert_eq!(fin_thread.join().unwrap().unwrap_err().code, "E_FAILED");
+        assert!(!dest.exists(), "canceled finish must not create destination file");
+        assert!(!fin_temp.exists(), "canceled finish must delete temp file");
+
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn no_clobber_hard_link_and_stream_copy_export_preserve_existing_files() {
+        let (root, cache, _) = temp_workspace("export");
+        let temp1 = cache.join("src1.m4a");
+        let payload = vec![0x42u8; 64 * 1024 + 13];
+        fs::write(&temp1, &payload).unwrap();
+
+        let dest1 = cache.join("linked.m4a");
+        export_temp_file_exclusive(&temp1, &dest1).unwrap();
+        assert_eq!(fs::read(&dest1).unwrap(), payload);
+
+        // Existing destination is never clobbered by hard_link or stream_copy_exclusive.
+        let existing = cache.join("existing.m4a");
+        fs::write(&existing, b"keep-original").unwrap();
+        assert_eq!(export_temp_file_exclusive(&temp1, &existing).unwrap_err().code, "E_FAILED");
+        assert_eq!(stream_copy_exclusive(&temp1, &existing).unwrap_err().code, "E_FAILED");
+        assert_eq!(fs::read(&existing).unwrap(), b"keep-original");
+
+        // Streaming copy path transfers multi-chunk payload accurately.
+        let dest2 = cache.join("streamed.m4a");
+        stream_copy_exclusive(&temp1, &dest2).unwrap();
+        assert_eq!(fs::read(&dest2).unwrap(), payload);
+
+        // Empty temp file fails closed.
+        let empty = cache.join("empty.m4a");
+        fs::write(&empty, b"").unwrap();
+        assert_eq!(export_temp_file_exclusive(&empty, &cache.join("never.m4a")).unwrap_err().code, "E_FAILED");
+        assert!(!cache.join("never.m4a").exists());
+
         let _ = fs::remove_dir_all(root);
     }
 }

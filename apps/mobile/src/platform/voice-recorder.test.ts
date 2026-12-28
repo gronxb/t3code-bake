@@ -163,3 +163,22 @@ it("does not advertise a file when export fails", async () => {
   expect(f.calls).not.toContain("index");
   expect(f.events).toEqual([]);
 });
+
+it("clears the prepared path when the audio driver refuses to start", async () => {
+  const f = fixture();
+  await f.recorder.prepareToRecordAsync();
+  f.host.start = () => {
+    throw new Error("input unavailable");
+  };
+  expect(() => f.recorder.record()).toThrow("input unavailable");
+  expect(f.recorder.getStatus()).toMatchObject({ canRecord: false, isRecording: false, url: null });
+  expect(f.calls).toEqual(["prepare", "unsubscribe", "discard:" + f.id]);
+});
+
+it("never presents a discarded preparation as an exported recording", async () => {
+  const f = fixture();
+  await f.recorder.prepareToRecordAsync();
+  f.recorder.release();
+  expect(f.recorder.uri).toBeNull();
+  expect(f.calls).not.toContain("index");
+});

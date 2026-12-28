@@ -71,6 +71,7 @@ export class AudioRecorder {
   private close(capture: Capture) {
     if (this.current !== capture) return;
     this.current = null;
+    if (capture.phase !== "finishing") this.uri = null;
     this.inputs = [];
     capture.unsubscribe?.();
     capture.host.discard(capture.id);
@@ -108,7 +109,6 @@ export class AudioRecorder {
         if (this.options.isMeteringEnabled) this.level = event.metering;
         if (event.error && capture.phase !== "finishing") {
           this.close(capture);
-          this.uri = null;
           this.notify(event.error);
         }
       });
