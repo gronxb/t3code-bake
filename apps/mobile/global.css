@@ -172,3 +172,14 @@ body,
     background-color: #0a0a0a;
   }
 }
+
+.launch-message {
+  color: #16181a;
+  font-size: 16px;
+  line-height: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  .launch-message {
+    color: #fcfcfc;
+  }
+}
