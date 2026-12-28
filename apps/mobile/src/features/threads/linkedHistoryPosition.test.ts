@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import { LinkedHistoryPosition } from "./linkedHistoryPosition";
+import type { ThreadFeedActivity } from "@t3tools/client-runtime/work-log/thread-feed";
+import { linkedHistoryRows, LinkedHistoryPosition } from "./linkedHistoryPosition";
 
 it("keeps movement between a prepend and the layout callback when the app owns anchoring", () => {
   const first = new LinkedHistoryPosition("thread", "A");
@@ -7,7 +8,7 @@ it("keeps movement between a prepend and the layout callback when the app owns a
   first.scrolled(114);
   const second = first.next("thread", "B");
   second.scrolled(94);
-  expect(second.measured("A", 228, undefined, 0, 94)).toBe(280);
+  expect(second.measured("A", 228, 94)).toBe(280);
 });
 
 it("uses the actual position when a short page cannot scroll yet", () => {
@@ -20,15 +21,16 @@ it("uses the actual position when a short page cannot scroll yet", () => {
   expect(short.next("thread", "C").measured("B", 292)).toBe(250);
 });
 
-it("follows the bottom of an activity group when older activities join it", () => {
+it("follows the original activity when older activities join its group", () => {
   const initial = new LinkedHistoryPosition("thread", "activity-10");
-  initial.measured("activity-10", 42, "last", 80);
+  initial.measured("activity-10", 42);
   const merged = initial.next("thread", "activity-7");
-  expect(merged.measured("activity-7", 42, "last", 200)).toBe(120);
+  merged.measured("activity-7", 42);
+  expect(merged.measured("activity-10", 162)).toBe(120);
   const older = merged.next("thread", "message");
   older.measured("message", 0);
-  expect(older.measured("activity-4", 150, "last", 250)).toBe(278);
-  expect(initial.next("thread", "other").measured("other", 42, "unrelated", 200)).toBeUndefined();
+  expect(older.measured("activity-7", 200)).toBe(278);
+  expect(initial.next("thread", "other").measured("other", 42)).toBeUndefined();
 });
 
 it("keeps the same message at the top across two prepends and removal of the load button", () => {
@@ -63,4 +65,45 @@ it("leaves a replacement thread or an unmeasured row alone", () => {
   expect(replacement.measured("A", 228)).toBeUndefined();
   expect(replacement.measured("B", 0)).toBeUndefined();
   expect(replacement.next("other", "C").measured("B", 50)).toBe(50);
+});
+
+it("keeps the last measured row through two page commits before layout", () => {
+  const initial = new LinkedHistoryPosition("thread", "cmd-10");
+  initial.measured("cmd-10", 66);
+  initial.scrolled(100);
+  const second = initial.next("thread", "p1").next("thread", "p2");
+  expect(second.measured("cmd-10", 354)).toBe(388);
+});
+
+it("uses the next measured row when an answer folds into its request", () => {
+  const initial = new LinkedHistoryPosition("thread", "answer", undefined, "message");
+  initial.measured("answer", 66);
+  initial.measured("message", 138);
+  initial.scrolled(100);
+  const older = initial.next("thread", "old", "question", (id) => id !== "answer");
+  expect(older.measured("message", 256)).toBe(218);
+});
+
+it("keeps individual activity keys and spacing when both ends of a group change", () => {
+  const group = (first: string, ...rest: string[]) =>
+    linkedHistoryRows([
+      {
+        type: "activity-group",
+        id: first,
+        createdAt: "2026-08-29T00:00:00Z",
+        runId: null,
+        activities: [first, ...rest].map((id) => ({ id }) as ThreadFeedActivity),
+      },
+    ]);
+  const before = group("cmd-10", "cmd-11");
+  const after = group("cmd-9", "cmd-10", "cmd-11", "cmd-12");
+  expect(after.slice(1, 3).map((row) => row.id)).toEqual(before.map((row) => row.id));
+  expect(after.map((row) => "activity" in row && row.continued)).toEqual([false, true, true, true]);
+});
+
+it("retains an unchanged first measurement when a live second row arrives", () => {
+  const first = new LinkedHistoryPosition("thread", "A");
+  first.measured("A", 42);
+  const live = first.next("thread", "A", "B");
+  expect(live.next("thread", "older", "A").measured("A", 114)).toBe(72);
 });

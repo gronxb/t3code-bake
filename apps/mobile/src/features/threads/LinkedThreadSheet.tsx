@@ -46,7 +46,7 @@ import { peerLinkEnvironment } from "../../state/peerLinks";
 import { useEnvironmentQuery } from "../../state/query";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import type { LinkedThreadRouteParams } from "./linkedThreadRoute";
-import { useLinkedHistoryPosition } from "./linkedHistoryPosition";
+import { linkedHistoryRows, useLinkedHistoryPosition } from "./linkedHistoryPosition";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
 import { CommandOutputNotice } from "./thread-command-output";
@@ -54,6 +54,8 @@ import { useOpenLinkedThread } from "./useOpenLinkedThread";
 
 function ActivityRow(props: {
   readonly activity: ThreadFeedActivity;
+  readonly continued: boolean;
+  readonly onLayout: ((event: LayoutChangeEvent) => void) | undefined;
   readonly target: LinkedThreadTarget;
 }) {
   const { activity, target } = props;
@@ -115,7 +117,8 @@ function ActivityRow(props: {
             ? gt`Output is no longer available.`
             : gt`Loading output…`;
   return (
-    <View>
+    // Halve the gap between activities in the same group.
+    <View className={props.continued ? "-mt-1.5" : ""} onLayout={props.onLayout}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -161,21 +164,11 @@ function ActivityRow(props: {
  * rows are drawn: what needs the thread's environment (files, visuals, apps) is left out.
  */
 function LinkedThreadEntry(props: {
-  readonly entry: ThreadFeedEntry;
-  readonly target: LinkedThreadTarget;
+  readonly entry: Extract<ThreadFeedEntry, { type: "message" | "sent-message" }>;
   readonly onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
 }) {
   const { entry } = props;
   const styles = useMarkdownPreviewStyles();
-  if (entry.type === "activity-group") {
-    return (
-      <View className="gap-1.5" onLayout={props.onLayout}>
-        {entry.activities.map((activity) => (
-          <ActivityRow key={activity.id} activity={activity} target={props.target} />
-        ))}
-      </View>
-    );
-  }
   // A message the agent sent with a tool reads as its own words, as on the thread screen.
   if (entry.type === "sent-message") {
     return (
@@ -186,7 +179,6 @@ function LinkedThreadEntry(props: {
       />
     );
   }
-  if (entry.type !== "message" || entry.message.text.trim() === "") return null;
   return entry.message.role === "user" ? (
     <View
       onLayout={props.onLayout}
@@ -319,13 +311,8 @@ export function LinkedThreadView(props: {
     view !== null && view.thread.historyCursor !== null && view.history.failed;
   const lastLayoutHadHistoryError = useRef(false);
   const linkedThreadKey = `${target.viaEnvironmentId}:${target.environmentId}:${target.threadId}`;
-  const firstRow = feed.find(
-    (entry) =>
-      entry.type === "activity-group" ||
-      entry.type === "sent-message" ||
-      (entry.type === "message" && entry.message.text.trim() !== ""),
-  );
-  const historyPosition = useLinkedHistoryPosition(linkedThreadKey, firstRow?.id, scroll);
+  const rows = linkedHistoryRows(feed);
+  const historyPosition = useLinkedHistoryPosition(linkedThreadKey, rows, scroll);
   const historyAutoLoadRef = useRef<ThreadHistoryAutoLoadState>(
     INITIAL_THREAD_HISTORY_AUTO_LOAD_STATE,
   );
@@ -603,17 +590,23 @@ export function LinkedThreadView(props: {
                   <T>Nothing in this thread yet.</T>
                 </Text>
               ) : null}
-              {feed.map((entry) => (
-                <LinkedThreadEntry
-                  key={entry.id}
-                  entry={entry}
-                  target={target}
-                  onLayout={historyPosition.layoutFor(
-                    entry.id,
-                    entry.type === "activity-group" ? entry.activities.at(-1)?.id : undefined,
-                  )}
-                />
-              ))}
+              {rows.map((row) =>
+                "activity" in row ? (
+                  <ActivityRow
+                    key={row.id}
+                    activity={row.activity}
+                    continued={row.continued}
+                    target={target}
+                    onLayout={historyPosition.layoutFor(row.id)}
+                  />
+                ) : (
+                  <LinkedThreadEntry
+                    key={row.id}
+                    entry={row.entry}
+                    onLayout={historyPosition.layoutFor(row.id)}
+                  />
+                ),
+              )}
               {failure === null ? null : <FailureCard failure={failure} stale onRetry={retry} />}
             </>
           )}

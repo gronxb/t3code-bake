@@ -1,40 +1,86 @@
 import { useLayoutEffect, useState } from "react";
 import type { LayoutChangeEvent, ScrollViewHandle } from "@bake-native/react";
+import type {
+  ThreadFeedActivity,
+  ThreadFeedEntry,
+} from "@t3tools/client-runtime/work-log/thread-feed";
 
-// Keep just the two page boundaries. A streaming reply can grow below the reader in
-// the same layout, so the change in total content height cannot locate the old row.
+type LinkedRow =
+  | { id: string; activity: ThreadFeedActivity; continued: boolean }
+  | { id: string; entry: Extract<ThreadFeedEntry, { type: "message" | "sent-message" }> };
+
+// Activities stay siblings even when paging changes both ends of their group.
+// Their keys, expansion state and layout coordinates belong to the actual rows.
+export function linkedHistoryRows(feed: readonly ThreadFeedEntry[]): LinkedRow[] {
+  const rows: LinkedRow[] = [];
+  for (const entry of feed) {
+    if (entry.type === "activity-group") {
+      entry.activities.forEach((activity, index) => {
+        rows.push({ id: activity.id, activity, continued: index > 0 });
+      });
+    } else if (
+      entry.type === "sent-message" ||
+      (entry.type === "message" && entry.message.text.trim() !== "")
+    ) {
+      rows.push({ id: entry.id, entry });
+    }
+  }
+  return rows;
+}
+
 class Boundary {
   top?: number;
-  lastActivity: string | undefined;
-  height = 0;
-  offset = 0;
   constructor(readonly id: string | undefined) {}
 }
 
 export class LinkedHistoryPosition {
   readonly first: Boundary;
+  readonly backup: Boundary;
+  private offset: number;
   private restored = false;
 
   constructor(
     readonly thread: string,
-    id: string | undefined,
+    first: string | undefined,
     readonly previous?: Boundary,
+    backup?: string,
+    private readonly initialOffset = 0,
   ) {
-    this.first = new Boundary(id);
-    this.first.offset = previous?.offset ?? 0;
+    this.first = new Boundary(first);
+    this.backup = new Boundary(backup);
+    this.offset = initialOffset;
   }
 
-  next(thread: string, first: string | undefined) {
-    if (thread === this.thread && first === this.first.id) return this;
-    return new LinkedHistoryPosition(
-      thread,
-      first,
-      thread === this.thread ? this.first : undefined,
+  next(
+    thread: string,
+    first: string | undefined,
+    backup?: string,
+    survives?: (id: string) => boolean,
+  ) {
+    if (thread !== this.thread) return new LinkedHistoryPosition(thread, first, undefined, backup);
+    if (first === this.first.id && backup === this.backup.id) return this;
+    if (first === this.first.id) {
+      // A live second row may change without moving the first or emitting layout.
+      const next = new LinkedHistoryPosition(
+        thread,
+        first,
+        this.restored ? undefined : this.previous,
+        backup,
+        this.offset,
+      );
+      next.first.top = this.first.top;
+      return next;
+    }
+    // Until restoration completes, another page still owes the full displacement
+    // from the original row. If that row folded away, use its measured neighbor.
+    const old = [this.restored ? undefined : this.previous, this.first, this.backup].find(
+      (row) => row?.top !== undefined && row.id !== undefined && (survives?.(row.id) ?? true),
     );
+    return new LinkedHistoryPosition(thread, first, old, backup, this.offset);
   }
 
   scrolled(offset: number) {
-    this.first.offset = offset;
+    this.offset = offset;
   }
 
   restoredAt(node: unknown) {
@@ -49,39 +95,29 @@ export class LinkedHistoryPosition {
     }
   }
 
-  measured(
-    id: string,
-    top: number,
-    lastActivity?: string,
-    height = 0,
-    liveOffset?: number,
-  ): number | undefined {
-    if (this.first.id === id) {
-      this.first.top = top;
-      this.first.lastActivity = lastActivity;
-      this.first.height = height;
-    }
+  measured(id: string, top: number, liveOffset?: number): number | undefined {
+    if (this.first.id === id) this.first.top = top;
+    if (this.backup.id === id) this.backup.top = top;
     const old = this.previous;
-    if (this.restored || !old || old.top === undefined) return;
-    // A group takes its ID from its first activity. When a page extends it at
-    // the start, the last activity still identifies the same bottom edge.
-    if (old.id !== id && (!lastActivity || lastActivity !== old.lastActivity)) return;
+    if (this.restored || old?.id !== id || old.top === undefined) return;
     this.restored = true;
-    // An absolute destination also handles browsers that already anchored this row.
-    const growth = old.id === id ? 0 : height - old.height;
-    const offset = Math.max(0, (liveOffset ?? old.offset) + top - old.top + growth);
-    if (offset === (liveOffset ?? this.first.offset)) return;
-    this.first.offset = offset;
+    const offset = Math.max(0, (liveOffset ?? this.initialOffset) + top - old.top);
+    if (offset === (liveOffset ?? this.offset)) return;
+    this.offset = offset;
     return offset;
   }
 }
 
 export function useLinkedHistoryPosition(
   thread: string,
-  first: string | undefined,
+  rows: readonly LinkedRow[],
   scroll: React.RefObject<ScrollViewHandle | null>,
 ) {
-  const [position, setPosition] = useState(() => new LinkedHistoryPosition(thread, first));
+  const first = rows[0]?.id;
+  const backup = rows[1]?.id;
+  const [position, setPosition] = useState(
+    () => new LinkedHistoryPosition(thread, first, undefined, backup),
+  );
   const hasRows = first !== undefined;
   // Keep one owner of anchoring so the live offset includes only the reader's
   // movement while waiting for the layout callback.
@@ -96,17 +132,12 @@ export function useLinkedHistoryPosition(
       node.style.overflowAnchor = previous;
     };
   }, [scroll, hasRows]);
-  const next = position.next(thread, first);
+  const next = position.next(thread, first, backup, (id) => rows.some((row) => row.id === id));
   if (next !== position) setPosition(next);
   return {
     scrolled: (offset: number) => next.scrolled(offset),
-    layoutFor(id: string, lastActivity?: string) {
-      if (
-        id !== first &&
-        id !== next.previous?.id &&
-        (!lastActivity || lastActivity !== next.previous?.lastActivity)
-      )
-        return undefined;
+    layoutFor(id: string) {
+      if (id !== first && id !== backup && id !== next.previous?.id) return undefined;
       return (event: LayoutChangeEvent) => {
         const layout = event.nativeEvent.layout;
         const node = scroll.current?.getScrollableNode?.();
@@ -116,7 +147,7 @@ export function useLinkedHistoryPosition(
           node.style.overflowAnchor === "none"
             ? node.scrollTop
             : undefined;
-        const y = next.measured(id, layout.y, lastActivity, layout.height, liveOffset);
+        const y = next.measured(id, layout.y, liveOffset);
         if (y === undefined || !scroll.current) return;
         scroll.current.scrollTo({ y, animated: false });
         next.restoredAt(node);
