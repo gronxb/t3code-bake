@@ -168,6 +168,8 @@ it("shares the BakeNative event source until the last native player releases it"
   const { createAudioPlayer } = await import("./audio-output.android");
   const ios = await import("./audio-output.ios");
   const mac = await import("./audio-output.macos");
+  const windows = await import("./audio-output.windows");
+  const desktop = windows.createAudioPlayer("file:///four.wav");
   const android = createAudioPlayer("file:///speech.wav");
   const a = ios.createAudioPlayer("file:///one.wav");
   const b = mac.createAudioPlayer("file:///two.wav");
@@ -175,6 +177,7 @@ it("shares the BakeNative event source until the last native player releases it"
     android.play();
     a.play();
     b.play();
+    desktop.play();
     expect(listeners.size).toBe(1);
     send(sources[2]!, { playing: true, position: 2 });
     expect(android.playing).toBe(false);
@@ -185,10 +188,16 @@ it("shares the BakeNative event source until the last native player releases it"
     expect(listeners.size).toBe(1);
     send(sources[2]!, { playing: true, position: 3 });
     expect(b.currentTime).toBe(3);
+    b.release();
+    expect(listeners.size).toBe(1);
+    expect(desktop.playing).toBe(false);
+    send(sources[3]!, { playing: true, position: 4 });
+    expect(desktop.currentTime).toBe(4);
   } finally {
     android.release();
     a.release();
     b.release();
+    desktop.release();
   }
   expect(listeners.size).toBe(0);
 });
