@@ -139,3 +139,39 @@ it("opens the browser picker for one file when the draft has one free attachment
     vi.unstubAllGlobals();
   }
 });
+
+it.each([
+  ["photo.png", "image/png; profile=srgb", "image/png"],
+  ["photo.jpg", "image/jpg", "image/jpeg"],
+  ["photo.gif", "application/octet-stream", "image/gif"],
+] as const)(
+  "keeps %s with host type %s eligible for original upload",
+  async (name, type, expected) => {
+    await import("../../native/activity-result/ActivityResult.web");
+    const { launchImageLibraryAsync } = await import("./pickers");
+    const { isProviderSendTurnSupportedImageMimeType } =
+      await import("@t3tools/contracts/chatAttachment");
+    const photo = new File(["original"], name, { type });
+    vi.stubGlobal("document", {
+      createElement: () =>
+        Object.assign(new EventTarget(), {
+          files: [photo],
+          style: {},
+          remove() {},
+          click(this: EventTarget) {
+            this.dispatchEvent(new Event("change"));
+          },
+        }),
+    });
+    try {
+      const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
+      const asset = result.assets![0]!;
+      expect(asset.mimeType).toBe(expected);
+      expect(isProviderSendTurnSupportedImageMimeType(asset.mimeType!)).toBe(true);
+      const { File: LocalFile } = await files();
+      expect(await new LocalFile(asset.uri).text()).toBe("original");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);

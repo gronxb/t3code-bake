@@ -1,3 +1,4 @@
+import { imageMimeType } from "@t3tools/shared/image";
 import { mediaPickerOptions, type LibraryOptions } from "./media-picker-options";
 import { temporaryCapture } from "./camera-output";
 import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
@@ -82,9 +83,10 @@ async function stageMedia(
       const name = asset.name ?? "";
       const dot = name.lastIndexOf(".");
       const mimeType =
-        asset.mimeType?.trim() ||
-        (dot > 0 ? mediaMimeTypeFromExtension(name.slice(dot)) : null) ||
-        undefined;
+        imageMimeType({ name, mimeType: asset.mimeType ?? "" }) ??
+        (asset.mimeType?.trim() ||
+          (dot > 0 ? mediaMimeTypeFromExtension(name.slice(dot)) : null) ||
+          undefined);
       return {
         uri,
         width: asset.width ?? 0,
