@@ -189,6 +189,39 @@ it.each([false, true])(
   },
 );
 
+it("protects the first click selection from WebKit but leaves later clicks and drags alone", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  try {
+    act(() => root.render(<TextInput defaultValue="example.com" selectTextOnFocus />));
+    const field = page.querySelector("input")!;
+    const mouse = (type: string) =>
+      field.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+    const click = (drag: boolean) => {
+      mouse("mousedown");
+      act(() => field.focus());
+      if (drag) field.setSelectionRange(1, 4);
+      // WebKit collapses the selection after an uncancelled mouseup.
+      const defaultAllowed = mouse("mouseup");
+      if (drag) expect(defaultAllowed).toBe(true);
+      else if (defaultAllowed) field.setSelectionRange(3, 3);
+      return [field.selectionStart, field.selectionEnd];
+    };
+    expect(click(false)).toEqual([0, field.value.length]);
+    expect(click(false)).toEqual([3, 3]);
+    act(() => field.blur());
+    expect(click(true)).toEqual([1, 4]);
+    act(() => field.blur());
+    act(() => field.focus());
+    expect(click(false)).toEqual([3, 3]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("keeps the caret behind each typed letter", () => {
   const { field, tell, type } = open("");
   tell();

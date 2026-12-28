@@ -419,6 +419,33 @@ export function TextInput(props: TextInputProps) {
   useLayoutEffect(() => {
     if (selectOnFocus && focused.current) browserInput(input.current)?.select();
   }, [selectOnFocus]);
+  useLayoutEffect(() => {
+    const field = selectTextOnFocus && browserInput(input.current);
+    if (!field) return;
+    // WebKit collapses the focus selection on mouseup. Preserve it only for the
+    // click that focused the field, and only if a drag hasn't changed the range.
+    let entering = false;
+    const down = (event: MouseEvent) => {
+      entering = event.button === 0 && !focused.current;
+    };
+    const up = (event: MouseEvent) => {
+      if (
+        entering &&
+        focused.current &&
+        event.button === 0 &&
+        field.selectionStart === 0 &&
+        field.selectionEnd === field.value.length
+      )
+        event.preventDefault();
+      entering = false;
+    };
+    field.addEventListener("mousedown", down);
+    field.addEventListener("mouseup", up);
+    return () => {
+      field.removeEventListener("mousedown", down);
+      field.removeEventListener("mouseup", up);
+    };
+  }, [selectTextOnFocus, props.multiline]);
   const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
   const placeholder = useResolveClassNames(placeholderTextColorClassName).accentColor;
 
