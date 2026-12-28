@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
 import { GestureHandlerRootView } from "./gestures";
+import { LegendList } from "./list";
 import { KeyboardAvoidingView, KeyboardStickyView } from "./keyboard";
 import { SafeAreaView } from "./safe-area";
 import { ScrollViewMarker } from "./screens";
@@ -15,6 +16,60 @@ const render = (page: React.ReactNode) => {
   return (name: string) =>
     root.querySelector<HTMLElement>(`[data-testid="${name}"], [id="${name}"]`)!;
 };
+
+it.each([0, 64])("starts the first list drag at the existing scroll offset %i", (initial) => {
+  const events: string[] = [];
+  const parent = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(parent);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // jsdom has neither layout observation nor a font loading event target.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const fonts = Object.getOwnPropertyDescriptor(document, "fonts");
+  if (!document.fonts)
+    Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  try {
+    act(() =>
+      root.render(
+        <LegendList
+          data={["a", "b"]}
+          renderScrollComponent={ScrollView}
+          renderItem={({ item }) => <Text>{item}</Text>}
+          onScrollBeginDrag={({ nativeEvent }) =>
+            events.push("begin " + nativeEvent.contentOffset.y)
+          }
+          onScroll={({ nativeEvent }) => events.push("scroll " + nativeEvent.contentOffset.y)}
+          onScrollEndDrag={({ nativeEvent }) => events.push("end " + nativeEvent.contentOffset.y)}
+        />,
+      ),
+    );
+    const list = parent.querySelector('[role="list"]')!;
+    const point = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(event, { pointerId: 1, pointerType: "touch" });
+      act(() => void list.dispatchEvent(event));
+    };
+    list.scrollTop = initial;
+    point("pointerdown", 100);
+    point("pointermove", 90);
+    list.scrollTop = initial + 7;
+    act(() => void list.dispatchEvent(new Event("scroll")));
+    point("pointerup", 90);
+    expect(events).toEqual(["begin " + initial, "scroll " + (initial + 7), "end " + (initial + 7)]);
+  } finally {
+    act(() => root.unmount());
+    parent.remove();
+    if (fonts) Object.defineProperty(document, "fonts", fonts);
+    else Reflect.deleteProperty(document, "fonts");
+    vi.unstubAllGlobals();
+  }
+});
 
 it.each(["touchend", "touchcancel"])(
   "follows a browser pan past pointercancel until %s",

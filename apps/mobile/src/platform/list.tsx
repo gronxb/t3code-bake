@@ -34,6 +34,8 @@ import { ListState } from "./list-state";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 import { useSharedValue, type SharedValue } from "./reanimated";
 import { RowGeometry } from "./row-geometry";
+import { target } from "./host-platform";
+import { scrollEventOf } from "./scroll-event";
 import { ScrollView, View } from "./views";
 import { cn } from "../lib/cn";
 
@@ -287,6 +289,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     props.onScrollBeginDrag,
     props.onScrollEndDrag,
     drag,
+    false,
+    (event) => {
+      if (target !== "web") return undefined;
+      const port = event.currentTarget?.firstElementChild;
+      if (port?.getAttribute("role") !== "list") return undefined;
+      return scrollEventOf({ currentTarget: port });
+    },
   );
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);

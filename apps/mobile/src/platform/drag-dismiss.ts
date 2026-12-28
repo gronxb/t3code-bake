@@ -49,9 +49,9 @@ export class ListDrag {
     this.end = end;
   }
 
-  down(event: React.PointerEvent, readStart?: () => Scroll | undefined) {
+  down(event: React.PointerEvent, readStart?: (event: React.PointerEvent) => Scroll | undefined) {
     if (this.contact || event.pointerType === "mouse") return;
-    if (!this.last && readStart) this.last = readStart();
+    if (!this.last && readStart) this.last = readStart(event);
     this.contact = {
       id: event.pointerId,
       cross: this.horizontal ? event.clientY : event.clientX,
@@ -138,7 +138,7 @@ export function useScrollGesture(
   end: ScrollHandler | undefined,
   dismiss?: DragStart,
   horizontal = false,
-  readStart?: () => Scroll | undefined,
+  readStart?: (event: React.PointerEvent) => Scroll | undefined,
 ) {
   const enabled = Boolean(begin || end);
   const gesture = useMemo(
