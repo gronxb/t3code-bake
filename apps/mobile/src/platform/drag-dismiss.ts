@@ -68,7 +68,7 @@ function targetRelation(
 ): number {
   if (!touchTarget || !pointerTarget) return 0;
   if (touchTarget === pointerTarget) return 2;
-  if (touchTarget instanceof Node && pointerTarget instanceof Node) {
+  if (typeof Node !== "undefined" && touchTarget instanceof Node && pointerTarget instanceof Node) {
     if (pointerTarget.contains(touchTarget) || touchTarget.contains(pointerTarget)) return 2;
     if (container instanceof Node && container.contains(touchTarget)) return 1;
   }

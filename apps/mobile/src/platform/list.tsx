@@ -286,9 +286,15 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const started = useRef(false);
   const portRef = useRef<HTMLElement | null>(null);
   const capturePort = (container: EventTarget | null) => {
-    if (target !== "web" || !(container instanceof Element)) return undefined;
+    if (target !== "web" || typeof Element === "undefined" || !(container instanceof Element))
+      return undefined;
     const port = container.firstElementChild;
-    if (!(port instanceof HTMLElement) || port.getAttribute("role") !== "list") return undefined;
+    if (
+      typeof HTMLElement === "undefined" ||
+      !(port instanceof HTMLElement) ||
+      port.getAttribute("role") !== "list"
+    )
+      return undefined;
     portRef.current = port;
     return port;
   };
