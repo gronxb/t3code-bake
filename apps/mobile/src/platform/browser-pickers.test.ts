@@ -140,6 +140,29 @@ it("opens the browser picker for one file when the draft has one free attachment
   }
 });
 
+async function pickBrowserMedia(name: string, type: string, mediaTypes: ("images" | "videos")[]) {
+  await import("../../native/activity-result/ActivityResult.web");
+  const { launchImageLibraryAsync } = await import("./pickers");
+  const photo = new File(["original"], name, { type });
+  vi.stubGlobal("document", {
+    createElement: () =>
+      Object.assign(new EventTarget(), {
+        files: [photo],
+        style: {},
+        remove() {},
+        click(this: EventTarget) {
+          this.dispatchEvent(new Event("change"));
+        },
+      }),
+  });
+  try {
+    const result = await launchImageLibraryAsync({ mediaTypes });
+    return result.assets![0]!;
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
 it.each([
   ["photo.png", "image/png; profile=srgb", "image/png"],
   ["photo.jpg", "image/jpg", "image/jpeg"],
@@ -147,31 +170,34 @@ it.each([
 ] as const)(
   "keeps %s with host type %s eligible for original upload",
   async (name, type, expected) => {
-    await import("../../native/activity-result/ActivityResult.web");
-    const { launchImageLibraryAsync } = await import("./pickers");
     const { isProviderSendTurnSupportedImageMimeType } =
       await import("@t3tools/contracts/chatAttachment");
-    const photo = new File(["original"], name, { type });
-    vi.stubGlobal("document", {
-      createElement: () =>
-        Object.assign(new EventTarget(), {
-          files: [photo],
-          style: {},
-          remove() {},
-          click(this: EventTarget) {
-            this.dispatchEvent(new Event("change"));
-          },
-        }),
-    });
-    try {
-      const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
-      const asset = result.assets![0]!;
-      expect(asset.mimeType).toBe(expected);
-      expect(isProviderSendTurnSupportedImageMimeType(asset.mimeType!)).toBe(true);
-      const { File: LocalFile } = await files();
-      expect(await new LocalFile(asset.uri).text()).toBe("original");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    const asset = await pickBrowserMedia(name, type, ["images"]);
+    expect(asset.mimeType).toBe(expected);
+    expect(isProviderSendTurnSupportedImageMimeType(asset.mimeType!)).toBe(true);
+    const { File: LocalFile } = await files();
+    expect(await new LocalFile(asset.uri).text()).toBe("original");
   },
 );
+
+it.each([
+  ["Recording.MOV", "application/octet-stream", "video/quicktime"],
+  ["movie.mp4", "video/mp4; codecs=avc1", "video/mp4"],
+  ["clip.m2ts", "video/vnd.dlna.mpeg-tts", "video/mp2t"],
+  ["photo.heic", "application/unknown", "image/heic"],
+  ["wrong.mp4", "application/pdf", "application/pdf"],
+] as const)("uses shared media metadata for %s", async (name, type, expected) => {
+  const asset = await pickBrowserMedia(name, type, ["images", "videos"]);
+  expect(asset.mimeType).toBe(expected);
+  expect(asset.type).toBe(expected.split("/")[0]);
+});
+
+it.each([
+  ["clamp.ts", "video/mp2t"],
+  ["clamp.mts", "video/vnd.dlna.mpeg-tts"],
+  ["radio.asx", "video/x-ms-asf"],
+])("keeps %s out of the video upload path", async (name, type) => {
+  const asset = await pickBrowserMedia(name, type, ["images", "videos"]);
+  expect(asset.type).not.toBe("video");
+  expect(asset.mimeType?.startsWith("video/")).toBeFalsy();
+});

@@ -1,4 +1,5 @@
-import { imageMimeType } from "@t3tools/shared/image";
+import { videoMimeType } from "@t3tools/shared/video";
+import { GENERIC_MIME_TYPES, imageMimeType } from "@t3tools/shared/image";
 import { mediaPickerOptions, type LibraryOptions } from "./media-picker-options";
 import { temporaryCapture } from "./camera-output";
 import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
@@ -70,6 +71,19 @@ export async function captureFromCamera(kind: "photo" | "video"): Promise<ImageP
   }
 }
 
+function pickedMediaType(asset: PickedAsset): string | undefined {
+  const name = asset.name ?? "";
+  const mimeType = asset.mimeType?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+  const media = { name, mimeType };
+  const known = imageMimeType(media) ?? videoMimeType(media);
+  if (known) return known;
+  // Windows reports some source files and playlists as video. Respect the shared exclusions.
+  if (mimeType.startsWith("video/")) return undefined;
+  if (mimeType && !GENERIC_MIME_TYPES.has(mimeType)) return mimeType;
+  const dot = name.lastIndexOf(".");
+  return (dot > 0 ? mediaMimeTypeFromExtension(name.slice(dot)) : null) ?? (mimeType || undefined);
+}
+
 async function stageMedia(
   canceled: boolean,
   assets: PickedAsset[],
@@ -79,14 +93,7 @@ async function stageMedia(
   return {
     canceled: false,
     assets: (await stagePickerFiles(folder, assets)).map(({ asset, uri, size }) => {
-      // A provider can supply a display name without a MIME type, even for a local JPEG.
-      const name = asset.name ?? "";
-      const dot = name.lastIndexOf(".");
-      const mimeType =
-        imageMimeType({ name, mimeType: asset.mimeType ?? "" }) ??
-        (asset.mimeType?.trim() ||
-          (dot > 0 ? mediaMimeTypeFromExtension(name.slice(dot)) : null) ||
-          undefined);
+      const mimeType = pickedMediaType(asset);
       return {
         uri,
         width: asset.width ?? 0,
