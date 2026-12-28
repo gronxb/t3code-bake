@@ -73,6 +73,8 @@ function ImageView({ placeholder, className, style, pointerEvents, ...props }: I
   const uri = uriOf(props.source);
   const first = uriOf(placeholder);
   const [loaded, setLoaded] = useState<string>();
+  // A removed picture cannot vouch for a later mount of the same URI.
+  if (loaded !== undefined && (!first || loaded !== uri || uri === first)) setLoaded(undefined);
   if (!first)
     return (
       <Picture
@@ -98,7 +100,7 @@ function ImageView({ placeholder, className, style, pointerEvents, ...props }: I
       ) : null}
       {waiting ? null : (
         <Picture
-          key="own"
+          key={`own:${uri}`}
           {...props}
           style={FILL}
           onLoad={(event) => {
@@ -178,7 +180,7 @@ export const Image = Object.assign(ImageView, {
     source: Source,
     options?: { readonly maxWidth?: number; readonly maxHeight?: number },
   ): Promise<ImageRef> {
-    // Engine gap (#1170): no module makes a picture smaller, and the whole one is no answer.
+    // No module makes a picture smaller, and the whole one is no answer.
     if (options?.maxWidth !== undefined || options?.maxHeight !== undefined)
       throw new NotInThisVersionError("Making a picture smaller");
     const uri = uriOf(source);
@@ -190,7 +192,7 @@ export const Image = Object.assign(ImageView, {
     const uri = uriOf(source);
     return uri ? { uri } : null;
   },
-  // Engine gap (#1170): the host's picture cache cannot be written or read by a key.
+  // The host's picture cache cannot be written or read by a key.
   writeToCacheAsync: absent("Storing a picture"),
   getCachePathAsync: async (_cacheKey: string): Promise<string | null> => null,
   async prefetch(_urls: string | string[], _options?: unknown): Promise<boolean> {

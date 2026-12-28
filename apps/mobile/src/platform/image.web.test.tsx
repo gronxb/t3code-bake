@@ -34,6 +34,20 @@ it("keeps the placeholder under a picture until that one is loaded", async () =>
 
   await show({ source: null, placeholder: { uri: sent } });
   expect(shown()).toEqual([sent]);
+
+  // Reusing a row for the same address still creates a new image to load.
+  await show({ source: stored, placeholder: sent });
+  expect(shown()).toEqual([sent, stored]);
+  const pending = document.querySelectorAll("img")[1]!;
+  const next = "https://pictures.test/next.png";
+  await show({ source: next, placeholder: sent });
+  await act(async () => pending.dispatchEvent(new Event("load")));
+  expect(shown()).toEqual([sent, next]);
+  expect(onLoad).toHaveBeenCalledTimes(2);
+  await act(async () => document.querySelectorAll("img")[1]!.dispatchEvent(new Event("load")));
+  expect(shown()).toEqual([next]);
+  expect(onLoad).toHaveBeenCalledTimes(3);
+  await act(async () => root.unmount());
 });
 
 it("draws one picture without a placeholder", async () => {
