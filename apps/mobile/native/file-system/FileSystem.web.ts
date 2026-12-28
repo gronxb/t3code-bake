@@ -224,6 +224,23 @@ function copyTo(from: string, to: string) {
 
 let tempCounter = 0;
 
+/** Share encoded bytes with the browser image decoder without a base64 round trip. */
+export function readPhotoBlob(uri: string) {
+  const key = normalizeUri(uri);
+  const entry = files.get(key);
+  if (!entry) throw failure("E_NOT_FOUND", "Missing photo.");
+  return new Blob([entry.data.slice()], { type: entry.mimeType ?? "" });
+}
+
+export async function writePhotoBlob(uri: string, blob: Blob) {
+  const key = normalizeUri(uri);
+  if (!key.startsWith(CACHE_DIR)) throw failure("E_ARGUMENT", "Expected a cache file.");
+  const data = new Uint8Array(await blob.arrayBuffer());
+  if (files.has(key) || dirs.has(key + "/")) throw failure("E_EXISTS", "Photo already exists.");
+  ensureParents(key);
+  files.set(key, { data, mtime: Date.now() / 1000, mimeType: blob.type });
+}
+
 const web: FileSystem = {
   documentDirectory: DOC_DIR,
   cacheDirectory: CACHE_DIR,

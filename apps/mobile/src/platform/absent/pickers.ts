@@ -1,4 +1,3 @@
-import { uuidv4 } from "../../lib/uuid";
 import { NativeModuleRegistry } from "@bake-native/core";
 import type { PhotoEditor } from "../../../native/photo-editor/PhotoEditor.native";
 import { files } from "../files";
@@ -44,6 +43,7 @@ export const ImageManipulator = createPhotoManipulator(
     const quality = options?.compress ?? 1;
     if (!Number.isFinite(quality) || quality < 0 || quality > 1)
       throw new RangeError("Invalid photo quality.");
+    const { uuidv4 } = await import("../../lib/uuid");
     const { File, Paths } = await files();
     const file = new File(Paths.cache, "photo-" + uuidv4() + "." + format);
     await file.writeFromHost((uri) => editor.save(pixels.handle, { uri, format, quality }));
