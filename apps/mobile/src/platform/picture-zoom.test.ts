@@ -31,6 +31,23 @@ describe("PictureZoom", () => {
     expect(double(zoom, at(0, 0), 2000)).toMatchObject({ x: 800, y: 350 });
   });
 
+  it.each(["center", "vertical", "pinch"])(
+    "leaves centered zoom after %s with a double tap",
+    (how) => {
+      const zoom = new PictureZoom(photo, screen);
+      if (how === "pinch") {
+        zoom.down([at(150, 400), at(250, 400)], 0);
+        zoom.move([at(100, 400), at(300, 400)]);
+        zoom.up();
+      } else {
+        double(zoom, at(200, how === "vertical" ? 300 : 400));
+      }
+      expect(zoom.zoomed).toBe(true);
+      expect(double(zoom, at(200, 400), 1000)).toEqual({ ...zoom.rest, duration: 300 });
+      expect(zoom.zoomed).toBe(false);
+    },
+  );
+
   it("takes two slow taps for two taps", () => {
     const zoom = new PictureZoom(photo, screen);
     zoom.down([at(100, 400)], 0);

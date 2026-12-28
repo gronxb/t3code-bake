@@ -75,7 +75,7 @@ export class PictureZoom {
     this.doubleTapped = this.lastTap !== null && time - this.lastTap < DOUBLE_TAP_MS;
     this.lastTap = this.doubleTapped ? null : time;
     if (!this.doubleTapped) return null;
-    if (this.now.x !== 0) {
+    if (this.zoomed) {
       this.now = this.rest;
     } else {
       const { x, y } = this.room(SCALE_MAX);
