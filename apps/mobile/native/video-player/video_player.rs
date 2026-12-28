@@ -1,3 +1,4 @@
+// bake:desktop-surface-v1
 // VideoPlayer on Windows: WinRT MediaPlayer progressive playback + Media Foundation
 // IMFSourceReader display-oriented poster thumbnails (no MediaPlayer or audio session for
 // thumbnails). Spec: VideoPlayer.native.ts next to this file.
