@@ -1,3 +1,4 @@
+import { mediaPickerOptions, type LibraryOptions } from "./media-picker-options";
 import { temporaryCapture } from "./camera-output";
 import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 import {
@@ -31,22 +32,13 @@ export type DocumentPickerResult =
 
 const PHOTOS = "ImagePicker";
 
-export async function launchImageLibraryAsync(options: {
-  readonly mediaTypes: ReadonlyArray<"images" | "videos">;
-  readonly allowsMultipleSelection?: boolean;
-  readonly selectionLimit?: number;
-  readonly [option: string]: unknown;
-}): Promise<ImagePickerResult> {
+export async function launchImageLibraryAsync(options: LibraryOptions): Promise<ImagePickerResult> {
   // The copies of the last choice are in the draft's own folder by now. No system empties a desktop's cache.
   const { Directory, Paths } = await files();
   const last = new Directory(Paths.cache, PHOTOS);
   if (last.exists) last.delete();
 
-  const { canceled, assets } = await ActivityResult.pickMedia({
-    kind: options.mediaTypes.includes("videos") ? "all" : "images",
-    multiple: options.allowsMultipleSelection,
-    selectionLimit: options.selectionLimit,
-  });
+  const { canceled, assets } = await ActivityResult.pickMedia(mediaPickerOptions(options));
   return stageMedia(canceled, assets, PHOTOS);
 }
 
