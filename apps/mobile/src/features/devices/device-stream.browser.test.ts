@@ -1,3 +1,4 @@
+import * as NodeStreamWeb from "node:stream/web";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { start, stop } from "./device-stream.browser";
@@ -16,6 +17,7 @@ const envelope = (tag: number, payload: number[]) => {
 
 function viewerFixture(supported: boolean) {
   vi.useFakeTimers();
+  vi.stubGlobal("ReadableStream", NodeStreamWeb.ReadableStream);
   const configured: string[] = [];
   vi.stubGlobal(
     "VideoDecoder",

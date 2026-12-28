@@ -140,6 +140,8 @@ export default defineConfig({
         ],
         test: {
           name: "react",
+          // Separate VM contexts reuse jsdom workers. Processes also honor per-test TZ changes.
+          pool: "vmForks",
           include: reactTests,
           // Native components mock BakeNative and render through react-dom in these tests.
           environment: "jsdom",
