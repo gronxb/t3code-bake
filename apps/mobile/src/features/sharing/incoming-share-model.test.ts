@@ -19,6 +19,9 @@ vi.mock("../../platform/absent/pickers", () => ({
   SaveFormat: { PNG: "png", JPEG: "jpeg" },
   ImageManipulator: {
     manipulate: (source: string | { width: number; height: number }) => {
+      if (typeof source === "string" && !source.startsWith("file:///")) {
+        throw new Error("PhotoEditor requires a local file");
+      }
       let size = typeof source === "string" ? { width: 3000, height: 1500 } : source;
       const context = {
         release: vi.fn(),
@@ -107,7 +110,10 @@ describe("incoming native shares", () => {
     header.writeUInt32BE(3000, 16);
     header.writeUInt32BE(1500, 20);
     const persistedUri = "file:///documents/t3-composer-attachments/screenshot.png";
-    const persistFile = vi.fn(async () => persistedUri);
+    const staged = "file:///documents/t3-composer-attachments/original.png";
+    const persistFile = vi.fn(async (source: string) =>
+      source.startsWith("content:") ? staged : persistedUri,
+    );
     const removeOwnedFile = vi.fn(async (_uri: string) => undefined);
 
     const draft = await buildIncomingShareDraft({
@@ -118,13 +124,17 @@ describe("incoming native shares", () => {
       ],
       resolvedPayloads: [],
       fileReader: {
-        readBase64: async () => header.toString("base64"),
+        readBase64: async (uri) => {
+          expect(uri).toBe(staged);
+          return header.toString("base64");
+        },
         persistFile,
         readSize: async () => 3,
         removeOwnedFile,
       },
     });
 
+    expect(removeOwnedFile).toHaveBeenCalledWith(staged);
     expect(nativeImage.resize).toHaveBeenCalledWith({ width: 2000, height: 1000 });
     expect(persistFile).toHaveBeenCalledWith("file:///cache/resized.png", "screenshot");
     expect(draft.attachments).toEqual([
@@ -140,6 +150,36 @@ describe("incoming native shares", () => {
     ]);
     expect(draft.warnings).toEqual([]);
     expect(removeOwnedFile).not.toHaveBeenCalledWith(persistedUri);
+  });
+
+  it("keeps the only local copy of a small provider image and releases it on read failure", async () => {
+    const uri = "content://shared/image.jpg";
+    const local = "file:///documents/t3-composer-attachments/image.jpg";
+    for (const readable of [true, false]) {
+      const persistFile = vi.fn(async () => local);
+      const removeOwnedFile = vi.fn();
+      const readBase64 = vi.fn(async () => {
+        if (!readable) throw new Error("read failed");
+        return "YWJj";
+      });
+      const draft = await buildIncomingShareDraft({
+        id: "single-copy",
+        createdAt: "2026-07-15T10:00:00.000Z",
+        payloads: [{ shareType: "image", value: uri, mimeType: "image/jpeg" }],
+        resolvedPayloads: [],
+        fileReader: { persistFile, readBase64, readSize: async () => 3, removeOwnedFile },
+      });
+      expect(persistFile).toHaveBeenCalledExactlyOnceWith(uri, "image.jpg");
+      expect(readBase64).toHaveBeenCalledExactlyOnceWith(local);
+      if (readable) {
+        expect(draft.attachments).toMatchObject([{ fileUri: local, previewUri: local }]);
+        expect(removeOwnedFile).not.toHaveBeenCalledWith(local);
+      } else {
+        expect(draft.attachments).toEqual([]);
+        expect(draft.warnings).toHaveLength(1);
+        expect(removeOwnedFile).toHaveBeenCalledWith(local);
+      }
+    }
   });
 
   it("attaches a shared image labelled image/jpg as an image/jpeg image", async () => {

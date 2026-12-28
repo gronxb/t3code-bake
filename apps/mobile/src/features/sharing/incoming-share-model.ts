@@ -445,13 +445,19 @@ export async function buildIncomingShareDraft(input: {
       continue;
     }
 
+    let stagedImageUri: string | undefined;
     let persistedImageUri: string | undefined;
     let retainedImageUri: string | undefined;
     try {
-      const sharedBase64 = await input.fileReader.readBase64(uri);
-      // Use already-read bytes because native image loaders may not read the provider's file.
+      // PhotoEditor needs a local file. Read a provider stream once and keep that copy
+      // as the draft attachment when it needs no resize.
+      if (uri.startsWith("content:") && input.fileReader.persistFile) {
+        stagedImageUri = await input.fileReader.persistFile(uri, name);
+      }
+      const source = stagedImageUri ?? uri;
+      const sharedBase64 = await input.fileReader.readBase64(source);
       const fitted = await fitComposerImage({
-        uri: `data:${supportedImageMimeType};base64,${sharedBase64}`,
+        uri: source,
         mimeType: supportedImageMimeType,
         base64: sharedBase64,
         resize: input.resizeImages,
@@ -467,7 +473,10 @@ export async function buildIncomingShareDraft(input: {
         continue;
       }
       if (input.fileReader.persistFile) {
-        persistedImageUri = await input.fileReader.persistFile(fitted?.uri ?? uri, name);
+        persistedImageUri =
+          fitted === null && stagedImageUri !== undefined
+            ? stagedImageUri
+            : await input.fileReader.persistFile(fitted?.uri ?? uri, name);
         const sizeBytes = (await input.fileReader.readSize?.(persistedImageUri)) ?? null;
         if (sizeBytes === null || sizeBytes <= 0) {
           warnings.push(m(msg`'${{ name }}' is empty or could not be read.`));
@@ -505,7 +514,7 @@ export async function buildIncomingShareDraft(input: {
     } finally {
       await releaseOwnedFiles(
         input.fileReader,
-        [uri, payload.value, persistedImageUri].filter(
+        [uri, payload.value, stagedImageUri, persistedImageUri].filter(
           (candidate) => candidate !== retainedImageUri,
         ),
       );
