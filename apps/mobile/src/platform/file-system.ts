@@ -26,10 +26,13 @@ const index: FileIndex = new Map();
 let work: Promise<void> = Promise.resolve();
 let failure: { readonly error: unknown } | null = null;
 
-function enqueue(run: () => Promise<void>): Promise<void> {
+function enqueue(
+  run: () => Promise<void>,
+  report: "caller" | "nextRead" = "nextRead",
+): Promise<void> {
   const step = work.then(run);
   work = step.catch((error) => {
-    failure ??= { error };
+    if (report === "nextRead") failure ??= { error };
   });
   return step;
 }
@@ -234,10 +237,14 @@ export class File extends Entry {
   }
 
   async copy(to: File | Directory, _options?: MoveOptions): Promise<void> {
-    await this.copySync(to);
+    // The caller handles this rejection. Only a fire-and-forget copy needs the next read to report it.
+    await this.queueCopy(to, "caller");
   }
   /** Notes the copy at once; the promise tells when it is on the disk. */
   copySync(to: File | Directory, _options?: MoveOptions): Promise<void> {
+    return this.queueCopy(to, "nextRead");
+  }
+  private queueCopy(to: File | Directory, report: "caller" | "nextRead"): Promise<void> {
     const target = placeIn(to, this.name);
     own(target.uri);
     index.set(target.uri, this.size ?? 0);
@@ -248,7 +255,7 @@ export class File extends Entry {
         await FileSystem.move(staged.uri, target.uri);
       } else await FileSystem.copy(this.uri, target.uri);
       await target.refresh();
-    });
+    }, report);
   }
   move(to: File | Directory, options?: MoveOptions): Promise<void> {
     return this.moveSync(to, options);

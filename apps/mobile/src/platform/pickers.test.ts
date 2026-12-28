@@ -30,6 +30,7 @@ vi.mock("../../native/file-system/FileSystem.native", () => {
     FileSystem: {
       documentDirectory: "file:///documents/",
       cacheDirectory: "file:///cache/",
+      readAsString: async (uri: string) => host.files.get(uri),
       readDirectory: async () => [],
       makeDirectory: async (uri: string) => void host.folders.add(uri),
       getInfo: async (uri: string) => ({
@@ -149,7 +150,27 @@ it("rolls back only the failed selection and stages the next pick", async () => 
   host.chosen.assets = [last];
   const retry = await pick();
   const retryUri = retry.assets![0]!.uri;
+  expect(await new File(retryUri).text()).toBe("last");
   expect(retryUri).not.toBe(previous.assets![0]!.uri);
   expect(host.files).toEqual(new Map(before).set(retryUri, "last"));
   expect(indexed()).toEqual([...previousIndex, retryUri].sort());
+});
+
+it("removes a failed photo batch and keeps the saved draft readable offline", async () => {
+  const { Directory, File, Paths } = await files();
+  const photo = { uri: "file:///C:/Users/me/photo.jpg", name: "photo.jpg" };
+  host.files.set(photo.uri, "photo");
+  const draft = new File(Paths.document, "saved.jpg");
+  await new File(photo.uri).copy(draft);
+  const pick = () =>
+    launchImageLibraryAsync({ mediaTypes: ["images"], allowsMultipleSelection: true });
+  host.chosen.assets = [photo, { uri: "file:///missing.jpg" }, photo];
+  await expect(pick()).rejects.toThrow("not there: file:///missing.jpg");
+  expect(new Directory(Paths.cache, "ImagePicker").list()).toEqual([]);
+  expect(await draft.text()).toBe("photo");
+  expect(inCache()).toEqual([]);
+  host.chosen.assets = [photo];
+  const retry = await pick();
+  expect(await new File(retry.assets![0]!.uri).text()).toBe("photo");
+  expect(host.files.get(photo.uri)).toBe("photo");
 });

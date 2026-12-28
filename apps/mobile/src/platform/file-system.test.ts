@@ -217,3 +217,27 @@ it("leaves the address of another app's content as it is", async () => {
   const address = "content://media/external/file/12?name=a%2Bb&x=1#p";
   expect(new File(address).uri).toBe(address);
 });
+
+it("reports an unawaited backup failure once even when a picked file also fails", async () => {
+  write("saved", "Documents", APP_ID, "draft.json");
+  const { File, Paths } = await (await import("./files")).files();
+  const draft = new File(Paths.document, "draft.json");
+  new File(Paths.document, "missing-backup.json").copySync(new File(Paths.document, "backup.json"));
+  await expect(new File(Paths.cache, "missing-photo.jpg").copy(Paths.document)).rejects.toThrow(
+    "missing-photo.jpg",
+  );
+  await expect(draft.text()).rejects.toThrow("missing-backup.json");
+  expect(await draft.text()).toBe("saved");
+});
+
+it("reports a background write failure even after a successful attachment copy", async () => {
+  write("saved", "Documents", APP_ID, "draft.json");
+  const { File, Paths } = await (await import("./files")).files();
+  const draft = new File(Paths.document, "draft.json");
+  NodeFs.mkdirSync(NodePath.join(root, "Documents", APP_ID, "blocked.json"));
+  new File(Paths.document, "blocked.json").create();
+  const copy = new File(Paths.cache, "copy.json");
+  await draft.copy(copy);
+  await expect(copy.text()).rejects.toThrow("blocked.json");
+  expect(await copy.text()).toBe("saved");
+});
