@@ -176,3 +176,33 @@ describe("IncomingShareInbox", () => {
     ]);
   });
 });
+
+it("waits for the host to acknowledge a saved handoff before reading the next one", async () => {
+  const order: string[] = [];
+  const cleared = deferred();
+  const started = deferred();
+  const { inbox } = createHarness({
+    getPayloads: async () => {
+      order.push("peek");
+      return [PAYLOAD];
+    },
+    buildDraft: async ({ payloads, id }) => {
+      expect(payloads).toEqual([PAYLOAD]);
+      return { draft: draft(id), cleanup: async () => undefined };
+    },
+    writeDraft: async () => {
+      order.push("saved");
+    },
+    clearPayloads: async () => {
+      started.resolve();
+      await cleared.promise;
+      order.push("ack");
+    },
+  });
+  const first = inbox.refresh({ ingestNative: true });
+  const second = inbox.refresh({ ingestNative: true });
+  await Promise.race([started.promise, first]);
+  cleared.resolve();
+  await Promise.all([first, second]);
+  expect(order).toEqual(["peek", "saved", "ack", "peek", "saved", "ack"]);
+});

@@ -1,4 +1,5 @@
 import { NativeModuleRegistry } from "@bake-native/core";
+import type { IncomingShare } from "../../../native/incoming-share/IncomingShare.native";
 import type { DocumentViewer } from "../../../native/document-viewer/DocumentViewer.native";
 // Sharing a file out of the app, and text or files that another app shares into it. Text and
 // links go out through the host's share sheet (platform/share.ts).
@@ -27,6 +28,8 @@ export const { isAvailableAsync, shareAsync } = fileSharing(
   },
   target === "android" ? NativeModuleRegistry.get<DocumentViewer>("DocumentViewer") : null,
 );
-export const getSharedPayloads = (): Array<SharePayload> => [];
-export const getResolvedSharedPayloadsAsync = async (): Promise<Array<ResolvedSharePayload>> => [];
-export const clearSharedPayloads = (): void => {};
+export function incomingShareHost() {
+  return target === "ios" || target === "android"
+    ? NativeModuleRegistry.get<IncomingShare>("IncomingShare")
+    : null;
+}

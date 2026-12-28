@@ -5,13 +5,7 @@ import Constants from "../../platform/constants";
 import * as Crypto from "../../platform/crypto";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttachment";
-import {
-  clearSharedPayloads,
-  getResolvedSharedPayloadsAsync,
-  getSharedPayloads,
-  type ResolvedSharePayload,
-  type SharePayload,
-} from "../../platform/absent/sharing";
+import { incomingShareHost, type SharePayload } from "../../platform/absent/sharing";
 import { type M, getMessages, msg } from "gt-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useSyncExternalStore } from "react";
@@ -25,7 +19,7 @@ import {
   type IncomingShareDestination,
   type IncomingShareDraft,
 } from "./incoming-share-model";
-import { createIncomingSharePayloadReader } from "./incoming-share-native";
+import { incomingShareReceiver } from "./incoming-share-native";
 import { IncomingShareInbox } from "./incoming-share-inbox";
 import { persistComposerAttachmentFile } from "../../lib/composerImages";
 import { subscribeAppActive } from "../../lib/appState";
@@ -64,20 +58,9 @@ function receiveSharingEnabled(): boolean {
   return Constants.expoConfig?.extra?.iosPersonalTeamBuild !== true;
 }
 
-const getIncomingSharePayloads = createIncomingSharePayloadReader({
-  platform: Platform.OS,
-  readPayloads: getSharedPayloads,
+const receiver = incomingShareReceiver(Platform.OS, incomingShareHost, () => {
+  void refreshIncomingShares();
 });
-
-async function resolvedPayloadsForFiles(): Promise<ReadonlyArray<ResolvedSharePayload>> {
-  try {
-    return await getResolvedSharedPayloadsAsync();
-  } catch (error) {
-    // Raw iOS copied file URLs remain usable; Android's File API can read content URIs when resolution fails.
-    console.warn("[incoming-share] could not resolve shared file metadata", error);
-    return [];
-  }
-}
 
 async function incomingShareIdForPayloads(payloads: ReadonlyArray<SharePayload>): Promise<string> {
   const fingerprint = JSON.stringify(
@@ -141,11 +124,7 @@ async function removeReplayedPayloadFiles(payloads: ReadonlyArray<SharePayload>)
   if (uris.size === 0) {
     return;
   }
-  const resolvedPayloads = payloads.some((payload) =>
-    ["file", "audio", "video"].includes(payload.shareType),
-  )
-    ? []
-    : await resolvedPayloadsForFiles();
+  const resolvedPayloads = receiver.resolved();
   for (const payload of resolvedPayloads) {
     if (["image", "file", "audio", "video"].includes(payload.shareType) && payload.contentUri) {
       uris.add(payload.contentUri);
@@ -159,18 +138,12 @@ const incomingShareInbox = new IncomingShareInbox({
   loadDrafts: loadIncomingShareDrafts,
   writeDraft: writeIncomingShareDraft,
   removeDraft: removeIncomingShareDraft,
-  getPayloads: getIncomingSharePayloads,
-  clearPayloads: clearSharedPayloads,
+  getPayloads: receiver.read,
+  clearPayloads: receiver.acknowledge,
   buildDraft: async ({ payloads, id, createdAt }) => {
     const cleanupUris = new Set<string>();
     const persistedUris = new Set<string>();
-    const hasGenericFilePayload = payloads.some((payload) =>
-      ["file", "audio", "video"].includes(payload.shareType),
-    );
-    const resolvedPayloads =
-      !hasGenericFilePayload && payloads.some((payload) => payload.shareType === "image")
-        ? await resolvedPayloadsForFiles()
-        : [];
+    const resolvedPayloads = receiver.resolved();
     const draft = await buildIncomingShareDraft({
       payloads,
       resolvedPayloads,
@@ -336,10 +309,14 @@ export function presentPendingIncomingShare(): void {
 
 /** App-lifetime: loads the inbox and re-ingests native handoffs on every resume. */
 export function startIncomingShareInbox(): () => void {
+  const enabled = receiveSharingEnabled();
+  const stop = enabled ? receiver.subscribe() : undefined;
+  const stopActive = enabled ? subscribeAppActive(() => void refreshIncomingShares()) : undefined;
   void refreshIncomingShares();
-  return receiveSharingEnabled()
-    ? subscribeAppActive(() => void refreshIncomingShares())
-    : () => {};
+  return () => {
+    stop?.();
+    stopActive?.();
+  };
 }
 
 async function consumeShare(shareId: string) {

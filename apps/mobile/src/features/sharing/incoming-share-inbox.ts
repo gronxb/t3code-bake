@@ -12,8 +12,8 @@ export interface IncomingShareInboxDependencies {
   readonly loadDrafts: () => Promise<ReadonlyArray<IncomingShareDraft>>;
   readonly writeDraft: (draft: IncomingShareDraft) => Promise<void>;
   readonly removeDraft: (shareId: string) => Promise<void>;
-  readonly getPayloads: () => ReadonlyArray<SharePayload>;
-  readonly clearPayloads: () => void;
+  readonly getPayloads: () => ReadonlyArray<SharePayload> | Promise<ReadonlyArray<SharePayload>>;
+  readonly clearPayloads: () => void | Promise<void>;
   readonly buildDraft: (input: {
     readonly payloads: ReadonlyArray<SharePayload>;
     readonly id: string;
@@ -68,9 +68,9 @@ export class IncomingShareInbox {
     });
   }
 
-  private clearNativePayloads(): void {
+  private async clearNativePayloads(): Promise<void> {
     try {
-      this.dependencies.clearPayloads();
+      await this.dependencies.clearPayloads();
     } catch (error) {
       this.dependencies.onClearError?.(error);
     }
@@ -86,7 +86,7 @@ export class IncomingShareInbox {
 
   refresh(options: { readonly ingestNative: boolean }): Promise<ReadonlyArray<IncomingShareDraft>> {
     return this.runExclusive(async () => {
-      const payloads = options.ingestNative ? this.dependencies.getPayloads() : [];
+      const payloads = options.ingestNative ? await this.dependencies.getPayloads() : [];
       // A resume without a native handoff has nothing new to read.
       if (options.ingestNative && payloads.length === 0 && this.drafts !== null) {
         return this.drafts;
@@ -103,7 +103,7 @@ export class IncomingShareInbox {
         if (this.dependencies.cleanupReplayedPayloads) {
           await this.cleanup(() => this.dependencies.cleanupReplayedPayloads!(payloads));
         }
-        this.clearNativePayloads();
+        await this.clearNativePayloads();
         return persisted;
       }
 
@@ -115,7 +115,7 @@ export class IncomingShareInbox {
       const { draft } = built;
       if (!hasIncomingShareContent(draft)) {
         await this.cleanup(built.cleanup);
-        this.clearNativePayloads();
+        await this.clearNativePayloads();
         throw new Error(
           draft.warnings[0] ??
             (await getMessages())(msg("The shared content is not supported by the composer.")),
@@ -132,7 +132,7 @@ export class IncomingShareInbox {
         throw error;
       }
       await this.cleanup(built.cleanup);
-      this.clearNativePayloads();
+      await this.clearNativePayloads();
       return sortAndDedupeIncomingShares([draft, ...persisted]);
     });
   }
