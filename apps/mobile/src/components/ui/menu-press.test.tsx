@@ -95,15 +95,30 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
     const { AndroidAnchoredMenu } = await import("./AndroidAnchoredMenu.android");
     const { OverlayPortalHost } = await import("./OverlayPortal");
     const picked: string[] = [];
-    const page = render(
-      <>
+    function Page() {
+      const [current, setCurrent] = useState(items);
+      return (
         <AndroidAnchoredMenu
-          actions={items}
+          actions={current}
           accessibilityLabel="Options"
-          onPressAction={({ nativeEvent }) => picked.push(nativeEvent.event)}
+          onPressAction={({ nativeEvent: { event } }) => {
+            picked.push(event);
+            if (!items.some((item) => item.id === event && item.attributes?.keepsMenuPresented))
+              return;
+            setCurrent((previous) =>
+              previous.map((item) =>
+                item.id === event ? { ...item, state: item.state === "on" ? "off" : "on" } : item,
+              ),
+            );
+          }}
         >
           <i />
         </AndroidAnchoredMenu>
+      );
+    }
+    const page = render(
+      <>
+        <Page />
         <OverlayPortalHost />
       </>,
     );
@@ -134,11 +149,17 @@ describe.each(["ios", "material"])("the menu of the %s look", (look) => {
     ]);
     await page.press(page.item("Monday"));
     expect([page.picked, page.menus()]).toEqual([["mon"], 1]);
+    expect(page.item("Monday")?.querySelector("[data-icon]")).toBeTruthy();
     await page.press(page.item("Wednesday"));
     expect([page.picked, page.menus()]).toEqual([["mon", "wed"], 1]);
+    expect(page.item("Monday")?.querySelector("[data-icon]")).toBeTruthy();
+    expect(page.item("Wednesday")?.querySelector("[data-icon]")).toBeTruthy();
+    await page.press(page.item("Monday"));
+    expect(page.item("Monday")?.querySelector("[data-icon]")).toBeNull();
+    expect(page.item("Wednesday")?.querySelector("[data-icon]")).toBeTruthy();
     await page.press(page.item("Every day"));
     expect([page.picked, page.menus(), page.covers().length]).toEqual([
-      ["mon", "wed", "all"],
+      ["mon", "wed", "mon", "all"],
       0,
       0,
     ]);
