@@ -10,7 +10,7 @@ import {
   tint,
   Toggle,
 } from "@bake-native/react/ui/swift-ui";
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import type { MenuAction } from "../../platform/menu";
 import { Menu as DrawnMenu } from "./Menu.android";
@@ -83,6 +83,11 @@ function lines(
 
 function SystemMenu(props: MenuProps) {
   const trigger = extractTriggerAccessibility(props.children);
+  // The system host takes one style object, while the trigger accepts nested view styles.
+  const style = {
+    ...(props.fill ? { alignSelf: "stretch" } : null),
+    ...StyleSheet.flatten(props.style),
+  } as ComponentProps<typeof NativeThemeHost>["style"];
   const pick = (action: MenuAction) => {
     if (action.id === undefined) return;
     props.onPressAction?.({ nativeEvent: { event: action.id } } as Parameters<
@@ -92,11 +97,7 @@ function SystemMenu(props: MenuProps) {
   return (
     <NativeThemeHost
       matchContents={props.fill ? { horizontal: false, vertical: true } : true}
-      style={{
-        ...(props.fill ? { alignSelf: "stretch" } : null),
-        // SwiftUI's host takes one React style object, while the trigger accepts nested view styles.
-        ...(StyleSheet.flatten(props.style) as CSSProperties),
-      }}
+      style={style}
     >
       <SwiftMenu
         label={props.accessibilityLabel ?? trigger.accessibilityLabel ?? props.title ?? ""}
