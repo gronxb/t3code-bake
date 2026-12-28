@@ -19,5 +19,4 @@ export const deviceType: number =
         ? DeviceType.UNKNOWN
         : DeviceType.DESKTOP;
 
-/** Engine gap: AppInfo has the model, not its maker. */
-export const manufacturer: string | null = null;
+export const manufacturer: string | null = AppInfo.manufacturer ?? null;

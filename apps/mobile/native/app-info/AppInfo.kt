@@ -29,6 +29,7 @@ class AppInfoModule(context: Context?, values: Values? = null) : AppInfoSpec() {
         val deviceName: String?,
         val osName: String,
         val osVersion: String,
+        val manufacturer: String? = null,
     ) {
         companion object {
             /** This app and device: the package's versionName / versionCode, Build, Settings.Global. */
@@ -51,6 +52,7 @@ class AppInfoModule(context: Context?, values: Values? = null) : AppInfoSpec() {
                     bundleId = pkg,
                     deviceModel = Build.MODEL?.takeIf { it.isNotEmpty() },
                     deviceName = name?.takeIf { it.isNotBlank() } ?: Build.MODEL?.takeIf { it.isNotEmpty() },
+                    manufacturer = Build.MANUFACTURER?.trim()?.takeUnless { it.isEmpty() || it.equals(Build.UNKNOWN, ignoreCase = true) },
                     osName = "Android",
                     osVersion = Build.VERSION.RELEASE ?: "",
                 )
@@ -62,6 +64,7 @@ class AppInfoModule(context: Context?, values: Values? = null) : AppInfoSpec() {
     override val buildNumber get() = values.buildNumber
     override val bundleId get() = values.bundleId
     override val deviceModel get() = values.deviceModel
+    override val manufacturer get() = values.manufacturer
     override val deviceName get() = values.deviceName
     override val osName get() = values.osName
     override val osVersion get() = values.osVersion

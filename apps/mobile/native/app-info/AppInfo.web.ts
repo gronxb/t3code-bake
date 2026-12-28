@@ -33,6 +33,7 @@ const web: AppInfo = {
       ? globalThis.location.origin
       : null,
   deviceModel: null,
+  manufacturer: null,
   deviceName: null,
   osName: name,
   osVersion: version,

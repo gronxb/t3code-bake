@@ -68,6 +68,7 @@ public final class AppInfoModule: AppInfoSpec {
   public var appVersion: String? { values.appVersion }
   public var buildNumber: String? { values.buildNumber }
   public var bundleId: String? { values.bundleId }
+  public var manufacturer: String? { "Apple" }
   public var deviceModel: String? { values.deviceModel }
   public var deviceName: String? { values.deviceName }
   public var osName: String { values.osName }

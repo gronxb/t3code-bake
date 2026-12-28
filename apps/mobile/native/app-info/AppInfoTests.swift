@@ -16,6 +16,7 @@ final class AppInfoTests: XCTestCase {
     XCTAssertEqual(try m.invoke("appVersion") as? String, "1.4.2")
     XCTAssertEqual(try m.invoke("buildNumber") as? String, "17")
     XCTAssertEqual(try m.invoke("bundleId") as? String, "com.example.app")
+    XCTAssertEqual(try m.invoke("manufacturer") as? String, "Apple")
     XCTAssertEqual(try m.invoke("deviceModel") as? String, "iPhone17,1")
     XCTAssertEqual(try m.invoke("deviceName") as? String, "iPhone")
     XCTAssertEqual(try m.invoke("osName") as? String, "iOS")

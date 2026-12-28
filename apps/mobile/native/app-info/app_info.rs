@@ -20,6 +20,7 @@ pub struct Values {
     pub app_version: Option<String>,
     pub build_number: Option<String>,
     pub bundle_id: Option<String>,
+    pub manufacturer: Option<String>,
     pub device_model: Option<String>,
     pub device_name: Option<String>,
     pub os_name: String,
@@ -47,6 +48,9 @@ impl AppInfoSpec for AppInfoModule {
     }
     fn bundle_id(&self) -> Option<String> {
         self.values.bundle_id.clone()
+    }
+    fn manufacturer(&self) -> Option<String> {
+        self.values.manufacturer.clone()
     }
     fn device_model(&self) -> Option<String> {
         self.values.device_model.clone()
@@ -158,7 +162,8 @@ mod win32 {
             app_version,
             build_number,
             bundle_id: package_family().or_else(|| exe.as_deref().and_then(exe_stem)),
-            device_model: bios_product(),
+            manufacturer: bios_value("SystemManufacturer"),
+            device_model: bios_value("SystemProductName"),
             device_name: computer_name(),
             os_name: "Windows".into(),
             os_version: os_version(),
@@ -244,9 +249,9 @@ mod win32 {
         wide(&buf)
     }
 
-    fn bios_product() -> Option<String> {
+    fn bios_value(name: &str) -> Option<String> {
         let key = z("HARDWARE\\DESCRIPTION\\System\\BIOS");
-        let value = z("SystemProductName");
+        let value = z(name);
         let mut len = 0u32;
         unsafe {
             if RegGetValueW(HKEY_LOCAL_MACHINE, key.as_ptr(), value.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), &mut len) != ERROR_SUCCESS || len == 0 {
@@ -280,6 +285,7 @@ mod tests {
             app_version: Some("1.4.2".into()),
             build_number: Some("17".into()),
             bundle_id: Some("Example.App_8wekyb3d8bbwe".into()),
+            manufacturer: Some("Microsoft".into()),
             device_model: Some("Surface Laptop 7".into()),
             device_name: Some("ADA-PC".into()),
             os_name: "Windows".into(),
@@ -293,6 +299,7 @@ mod tests {
         assert_eq!(m.invoke("appVersion", &[]).unwrap().as_str(), Some("1.4.2"));
         assert_eq!(m.invoke("buildNumber", &[]).unwrap().as_str(), Some("17"));
         assert_eq!(m.invoke("bundleId", &[]).unwrap().as_str(), Some("Example.App_8wekyb3d8bbwe"));
+        assert_eq!(m.invoke("manufacturer", &[]).unwrap().as_str(), Some("Microsoft"));
         assert_eq!(m.invoke("deviceModel", &[]).unwrap().as_str(), Some("Surface Laptop 7"));
         assert_eq!(m.invoke("deviceName", &[]).unwrap().as_str(), Some("ADA-PC"));
         assert_eq!(m.invoke("osName", &[]).unwrap().as_str(), Some("Windows"));
@@ -305,6 +312,7 @@ mod tests {
             app_version: None,
             build_number: None,
             bundle_id: None,
+            manufacturer: None,
             device_model: None,
             device_name: None,
             os_name: "Windows".into(),
@@ -314,6 +322,7 @@ mod tests {
         assert!(m.invoke("buildNumber", &[]).unwrap().is_null());
         assert!(m.invoke("bundleId", &[]).unwrap().is_null());
         assert!(m.invoke("deviceModel", &[]).unwrap().is_null());
+        assert!(m.invoke("manufacturer", &[]).unwrap().is_null());
         assert!(m.invoke("deviceName", &[]).unwrap().is_null());
         assert_eq!(m.invoke("osName", &[]).unwrap().as_str(), Some("Windows"));
         assert_eq!(m.invoke("osVersion", &[]).unwrap().as_str(), Some(""));

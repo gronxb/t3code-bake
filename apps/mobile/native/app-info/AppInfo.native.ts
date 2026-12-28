@@ -23,6 +23,8 @@ export interface AppInfo extends NativeModule {
    * Build.MODEL (Android), the BIOS SystemProductName (Windows). Null on the web.
    */
   readonly deviceModel: string | null;
+  /** Device maker reported by the OS, or null when unavailable. */
+  readonly manufacturer: string | null;
   /**
    * The device's name. iOS 16 and later return the generic name (`iPhone`, `iPad`), as UIKit does
    * without Apple's user-assigned-device-name entitlement. The computer name on macOS and Windows,
