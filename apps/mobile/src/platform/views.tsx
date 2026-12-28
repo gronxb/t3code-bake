@@ -467,6 +467,8 @@ export function TextInput(props: TextInputProps) {
       placeholderTextColor={placeholderTextColor ?? placeholder}
       onChangeText={(text: string) => {
         told.current.value = text;
+        // A handler can end editing before the next render. Native fields have no DOM value.
+        latest.current.value = text;
         rest.onChangeText?.(text);
       }}
       style={[
@@ -483,8 +485,10 @@ export function TextInput(props: TextInputProps) {
       }}
       onBlur={(event: unknown) => {
         focused.current = false;
+        // Read before onBlur can unmount the field. The browser may have restored a rejected edit.
+        const text = browserInput(input.current)?.value ?? latest.current.value;
         onBlur?.(event);
-        onEndEditing?.({ nativeEvent: { text: latest.current.value } });
+        onEndEditing?.({ nativeEvent: { text } });
       }}
     />
   );

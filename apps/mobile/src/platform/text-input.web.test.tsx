@@ -4,6 +4,49 @@ import { expect, it, vi } from "vite-plus/test";
 
 import { TextInput } from "./views";
 
+it.each(["uncontrolled", "immediate blur", "rejected edit"])(
+  "reports the text at the end of editing (%s)",
+  (mode) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const ended = vi.fn();
+    function Editor() {
+      const [value, setValue] = useState("old");
+      return (
+        <TextInput
+          multiline
+          value={mode === "uncontrolled" ? undefined : value}
+          defaultValue={mode === "uncontrolled" ? "old" : undefined}
+          onChangeText={(text) => {
+            if (mode === "immediate blur") {
+              setValue(text);
+              page.querySelector("textarea")!.blur();
+            }
+          }}
+          onEndEditing={(event) => ended(event.nativeEvent.text)}
+        />
+      );
+    }
+    try {
+      act(() => root.render(<Editor />));
+      const field = page.querySelector("textarea")!;
+      act(() => field.focus());
+      act(() => {
+        const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+        set.call(field, "new");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => field.blur());
+      expect(ended.mock.calls).toEqual([[mode === "rejected edit" ? "old" : "new"]]);
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);
+
 function Field(props: { readonly initial: string }) {
   const [value, setValue] = useState(props.initial);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
