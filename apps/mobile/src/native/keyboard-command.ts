@@ -36,7 +36,11 @@ const palette = new Map<string, HardwareKeyboardCommand>([
   ["Escape", "paletteDismiss"],
 ]);
 
-export function keyboardCommand(event: Key, enabled: readonly HardwareKeyboardCommand[]) {
+export function keyboardCommand(
+  event: Key,
+  enabled: readonly HardwareKeyboardCommand[],
+  host?: "macos" | "windows",
+) {
   if (
     event.isComposing ||
     event.defaultPrevented ||
@@ -46,14 +50,25 @@ export function keyboardCommand(event: Key, enabled: readonly HardwareKeyboardCo
     return;
   let command: HardwareKeyboardCommand | undefined;
   if (event.ctrlKey || event.metaKey) {
-    if (event.repeat) return;
+    if (
+      event.repeat ||
+      (host === "macos" && !event.metaKey) ||
+      (host === "windows" && !event.ctrlKey)
+    )
+      return;
     const key =
       !/^[a-z]$/i.test(event.key ?? "") && event.code && /^Key[A-Z]$/.test(event.code)
         ? event.code.slice(3).toLowerCase()
         : (event.key?.toLowerCase() ?? "");
     command = event.shiftKey ? shifted.get(key) : primary.get(key);
-    if (!event.shiftKey && /^[1-9]$/.test(key))
-      command = THREAD_JUMP_KEYBINDING_COMMANDS[Number(key) - 1];
+    if (!event.shiftKey && !command) {
+      const digit = /^[1-9]$/.test(key)
+        ? key
+        : /^Digit[1-9]$/.test(event.code ?? "")
+          ? event.code?.slice(5)
+          : undefined;
+      if (digit) command = THREAD_JUMP_KEYBINDING_COMMANDS[Number(digit) - 1];
+    }
   } else if (!event.shiftKey) {
     command = palette.get(event.key ?? "");
   }

@@ -15,6 +15,7 @@ it("routes shortcuts once, prioritizes the palette and releases the window on un
     act(() =>
       root.render(
         <T3KeyboardCommands
+          suspended={palette}
           enabledCommands={["commandPalette", "copyThreadReference", "thread.jump.2"]}
           onCommand={(command) => calls.push(command)}
         >
@@ -51,6 +52,7 @@ it("routes shortcuts once, prioritizes the palette and releases the window on un
     expect(press("3", { metaKey: true })).toBe(false);
     expect(press("ArrowDown")).toBe(false);
     draw(true);
+    expect(press("C", { ctrlKey: true, shiftKey: true })).toBe(false);
     expect(press("ArrowDown")).toBe(true);
     expect(press("Escape")).toBe(true);
     expect(press("k", { metaKey: true })).toBe(true);
@@ -83,5 +85,32 @@ it("honors remapped Latin keys and uses physical keys for non-Latin layouts", ()
   );
   expect(
     keyboardCommand({ key: "k", ctrlKey: true, defaultPrevented: true }, ["commandPalette"]),
+  ).toBeUndefined();
+});
+
+it("uses the host shortcut modifier and accepts top-row digits on alternate layouts", () => {
+  expect(keyboardCommand({ key: "k", ctrlKey: true }, ["commandPalette"], "macos")).toBeUndefined();
+  expect(
+    keyboardCommand({ key: "k", metaKey: true }, ["commandPalette"], "windows"),
+  ).toBeUndefined();
+  expect(keyboardCommand({ key: "k", metaKey: true }, ["commandPalette"], "macos")).toBe(
+    "commandPalette",
+  );
+  expect(
+    keyboardCommand({ key: "&", code: "Digit1", ctrlKey: true }, ["thread.jump.1"], "windows"),
+  ).toBe("thread.jump.1");
+  expect(
+    keyboardCommand(
+      { key: "2", code: "Digit1", ctrlKey: true },
+      ["thread.jump.1", "thread.jump.2"],
+      "windows",
+    ),
+  ).toBe("thread.jump.2");
+  expect(
+    keyboardCommand(
+      { key: "&", code: "Digit1", ctrlKey: true, shiftKey: true },
+      ["thread.jump.1"],
+      "windows",
+    ),
   ).toBeUndefined();
 });

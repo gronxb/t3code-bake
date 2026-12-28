@@ -7,6 +7,7 @@ import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeybo
 
 export function T3KeyboardCommands(
   props: PropsWithChildren<{
+    readonly suspended?: boolean;
     readonly enabledCommands: ReadonlyArray<HardwareKeyboardCommand>;
     readonly onCommand: (command: HardwareKeyboardCommand) => void;
   }>,
@@ -18,7 +19,15 @@ export function T3KeyboardCommands(
       stopPropagation?: () => void;
     },
   ) => {
-    const command = keyboardCommand(event, props.enabledCommands);
+    if (props.suspended) return;
+    const platform = target === "web" ? navigator.platform : "";
+    const host =
+      target === "macos" || /^Mac|^iP/.test(platform)
+        ? "macos"
+        : target === "windows" || /^(Win|Linux)/.test(platform)
+          ? "windows"
+          : undefined;
+    const command = keyboardCommand(event, props.enabledCommands, host);
     if (!command) return;
     event.preventDefault?.();
     event.stopPropagation?.();
