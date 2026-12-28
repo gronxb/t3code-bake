@@ -442,6 +442,7 @@ pnpmfileChecksum: sha256-G0L7+qfid3Wo9BlLIlMyF/+fqBnAnqHKSe0HlWAtlg8=
 
 patchedDependencies:
   '@alchemy.run/test@2.0.0-beta.88': 29c0539ea71d9cc372f0b16558640599beb9bc609605feb2a493da268d72713e
+  '@bake-native/core@0.13.0': a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71
   '@clerk/expo-native-components@1.1.3': a9b5006674a044e9d5007b0100de6e6cb32a61589b6e564974afa759cca092df
   '@cursor/sdk@1.7.0': 47a9f46b03981430fe70c5ba27df1918bd979e5d93385d4e0f7898c6b46b6b12
   '@effect/platform-node-shared@4.2.0': 393050df0c8016bd28dd54bd330bd658ad48bc1a7b0fc25c007d772fc430f987
@@ -671,13 +672,13 @@ importers:
     dependencies:
       '@bake-native/core':
         specifier: 0.13.0
-        version: 0.13.0
+        version: 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
       '@bake-native/react':
         specifier: 0.13.0
-        version: 0.13.0(@bake-native/screens@0.3.0(@bake-native/core@0.13.0))(bake-native@0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.13.0(@bake-native/screens@0.3.0(@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)))(bake-native@0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@bake-native/screens':
         specifier: 0.3.0
-        version: 0.3.0(@bake-native/core@0.13.0)
+        version: 0.3.0(@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71))
       '@effect/atom-react':
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0(patch_hash=db3741dfd156f1cb0bafa6ac837670a30ac512d0eacaf6d43ad6e8e54713d875))(react@19.3.0)(scheduler@0.28.0)
@@ -15156,14 +15157,14 @@ snapshots:
   '@bake-native/codegen@0.13.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))':
     dependencies:
       '@bake-native/compiler': 0.13.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))
-      '@bake-native/core': 0.13.0
+      '@bake-native/core': 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
     transitivePeerDependencies:
       - svelte
       - vite-plus
 
   '@bake-native/compiler@0.13.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))':
     dependencies:
-      '@bake-native/core': 0.13.0
+      '@bake-native/core': 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
       '@tsrx/oxc': 0.24.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))
       magic-string: 0.30.21
       postcss-selector-parser: 7.2.1
@@ -15171,24 +15172,24 @@ snapshots:
       - svelte
       - vite-plus
 
-  '@bake-native/core@0.13.0': {}
+  '@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)': {}
 
   '@bake-native/debugger-frontend@0.2.1': {}
 
-  '@bake-native/react@0.13.0(@bake-native/screens@0.3.0(@bake-native/core@0.13.0))(bake-native@0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@bake-native/react@0.13.0(@bake-native/screens@0.3.0(@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)))(bake-native@0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@bake-native/core': 0.13.0
+      '@bake-native/core': 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
       magic-string: 0.30.21
       react: 19.3.0
       react-reconciler: 0.34.0(react@19.3.0)
     optionalDependencies:
-      '@bake-native/screens': 0.3.0(@bake-native/core@0.13.0)
+      '@bake-native/screens': 0.3.0(@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71))
       bake-native: 0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))(yaml@2.9.0)
       react-dom: 19.3.0(react@19.3.0)
 
-  '@bake-native/screens@0.3.0(@bake-native/core@0.13.0)':
+  '@bake-native/screens@0.3.0(@bake-native/core@0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71))':
     dependencies:
-      '@bake-native/core': 0.13.0
+      '@bake-native/core': 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
 
   '@bake-native/toolchain-darwin-arm64@0.13.0':
     optional: true
@@ -19990,7 +19991,7 @@ snapshots:
       '@bake-native/bundler-vite': 0.13.0(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)
       '@bake-native/codegen': 0.13.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))
       '@bake-native/compiler': 0.13.0(vite-plus@1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))(vitest@5.1.2)(yaml@2.9.0))
-      '@bake-native/core': 0.13.0
+      '@bake-native/core': 0.13.0(patch_hash=a857396b6c7a2174deb9e9de48332242feb886d87d35ebadccba68c330a0be71)
       '@bake-native/debugger-frontend': 0.2.1
     optionalDependencies:
       '@bake-native/toolchain-darwin-arm64': 0.13.0

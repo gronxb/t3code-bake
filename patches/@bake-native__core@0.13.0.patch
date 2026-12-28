@@ -1,0 +1,22 @@
+diff --git a/src/browser-layout.js b/src/browser-layout.js
+index a8f2fa806e..4c85f80a8c 100644
+--- a/src/browser-layout.js
++++ b/src/browser-layout.js
+@@ -11,6 +11,13 @@ function scrollFrame(node, ViewTimeline) {
+   const source = horizontal.source;
+-  const x = horizontal.startOffset?.value;
+-  const y = vertical.startOffset?.value;
+-  if (!source || x == null || y == null) return null;
+-  return { source, x, y, width: horizontal.endOffset.value - x, height: vertical.endOffset.value - y };
++  if (!source) return null;
++  try {
++    const x = horizontal.startOffset?.value;
++    const y = vertical.startOffset?.value;
++    if (x == null || y == null) return null;
++    return { source, x, y, width: horizontal.endOffset.value - x, height: vertical.endOffset.value - y };
++  } catch (error) {
++    // Firefox can construct a timeline but throw when its offsets are read.
++    if (error instanceof node.ownerDocument.defaultView.DOMException && error.name === 'NotSupportedError') return null;
++    throw error;
++  }
+ }
