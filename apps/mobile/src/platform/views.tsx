@@ -27,6 +27,7 @@ import {
   useContext,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -411,7 +412,13 @@ export function TextInput(props: TextInputProps) {
     ...rest
   } = toHost(props, "box field") as any;
   const input = useRef<TextInputHandle>(null);
+  const uncontrolled = rest.value === undefined;
   const focused = useRef(false);
+  const [selectOnFocus, setSelectOnFocus] = useState(false);
+  // The address bar expands the host name to a full URL in onFocus. Select the committed text once.
+  useLayoutEffect(() => {
+    if (selectOnFocus && focused.current) browserInput(input.current)?.select();
+  }, [selectOnFocus]);
   const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
   const placeholder = useResolveClassNames(placeholderTextColorClassName).accentColor;
 
@@ -423,9 +430,16 @@ export function TextInput(props: TextInputProps) {
       setSelection: (start: number, end: number) =>
         browserInput(input.current)?.setSelectionRange(start, end),
       isFocused: () => focused.current,
-      clear: () => rest.onChangeText?.(""),
+      clear: () => {
+        const field = input.current;
+        if (uncontrolled && field && "value" in field) {
+          field.value = "";
+          latest.current.value = "";
+        }
+        rest.onChangeText?.("");
+      },
     }),
-    [rest.onChangeText],
+    [rest.onChangeText, uncontrolled],
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- event handlers read the newest props
   useEffect(() => {
@@ -466,8 +480,12 @@ export function TextInput(props: TextInputProps) {
       ref={input}
       placeholderTextColor={placeholderTextColor ?? placeholder}
       onChangeText={(text: string) => {
+        // The selection from this render predates the edit, even before the first selectionchange
+        // or just after an app completion. A new selection from the handler can still move the caret.
         told.current.value = text;
-        // A handler can end editing before the next render. Native fields have no DOM value.
+        told.current.start = start;
+        told.current.end = end;
+        // A handler can end editing before the next render, even when the ref is already gone.
         latest.current.value = text;
         rest.onChangeText?.(text);
       }}
@@ -480,13 +498,16 @@ export function TextInput(props: TextInputProps) {
       ]}
       onFocus={(event: unknown) => {
         focused.current = true;
-        if (selectTextOnFocus) browserInput(input.current)?.select();
+        if (selectTextOnFocus && browserInput(input.current)) setSelectOnFocus(true);
         onFocus?.(event);
       }}
       onBlur={(event: unknown) => {
         focused.current = false;
-        // Read before onBlur can unmount the field. The browser may have restored a rejected edit.
-        const text = browserInput(input.current)?.value ?? latest.current.value;
+        if (selectOnFocus) setSelectOnFocus(false);
+        // Read before onBlur can unmount the field. The host may have restored a rejected edit.
+        const field = input.current;
+        const value = field && "value" in field ? field.value : undefined;
+        const text = typeof value === "string" ? value : latest.current.value;
         onBlur?.(event);
         onEndEditing?.({ nativeEvent: { text } });
       }}

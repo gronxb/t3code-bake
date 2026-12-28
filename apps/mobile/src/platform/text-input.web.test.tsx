@@ -1,10 +1,10 @@
-import { act, useState } from "react";
+import { act, createRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
-import { TextInput } from "./views";
+import { TextInput, type TextInputRef } from "./views";
 
-it.each(["uncontrolled", "immediate blur", "rejected edit"])(
+it.each(["uncontrolled", "immediate blur", "rejected edit", "rejected without selection API"])(
   "reports the text at the end of editing (%s)",
   (mode) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -31,6 +31,9 @@ it.each(["uncontrolled", "immediate blur", "rejected edit"])(
     try {
       act(() => root.render(<Editor />));
       const field = page.querySelector("textarea")!;
+      if (mode === "rejected without selection API") {
+        Object.defineProperty(field, "setSelectionRange", { value: undefined });
+      }
       act(() => field.focus());
       act(() => {
         const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
@@ -38,7 +41,7 @@ it.each(["uncontrolled", "immediate blur", "rejected edit"])(
         field.dispatchEvent(new Event("input", { bubbles: true }));
       });
       act(() => field.blur());
-      expect(ended.mock.calls).toEqual([[mode === "rejected edit" ? "old" : "new"]]);
+      expect(ended.mock.calls).toEqual([[mode.startsWith("rejected") ? "old" : "new"]]);
     } finally {
       act(() => root.unmount());
       page.remove();
@@ -89,6 +92,89 @@ const open = (initial: string) => {
   };
   return { page, field, tell, type };
 };
+
+it("keeps the first typed letter in place before the first selection report", () => {
+  const { field, type } = open("");
+  for (const letter of "Stop") type(letter);
+  expect(field.value).toBe("Stop");
+});
+
+it("continues typing after a completion before the next selection report", () => {
+  const { page, field, type } = open("");
+  type("/");
+  act(() => page.querySelector("button")!.click());
+  type("h");
+  type("i");
+  expect(field.value).toBe("/model hirest");
+});
+
+it.each([true, false])("clears uncontrolled answers (selection API %s)", (selectionAPI) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const ref = createRef<TextInputRef>();
+  const change = vi.fn();
+  const ended = vi.fn();
+  try {
+    act(() =>
+      root.render(
+        <TextInput
+          ref={ref}
+          defaultValue="custom reply"
+          onChangeText={change}
+          onEndEditing={(event) => ended(event.nativeEvent.text)}
+        />,
+      ),
+    );
+    const field = page.querySelector("input")!;
+    if (!selectionAPI) Object.defineProperty(field, "setSelectionRange", { value: undefined });
+    act(() => field.focus());
+    act(() => ref.current!.clear());
+    expect(field.value).toBe("");
+    act(() => field.blur());
+    expect(ended.mock.calls).toEqual([[""]]);
+    expect(change.mock.calls).toEqual([[""]]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("selects the expanded address on focus without selecting later edits", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const url = "https://example.com/some/path";
+  function Address() {
+    const [text, setText] = useState("example.com");
+    return (
+      <TextInput
+        value={text}
+        selectTextOnFocus
+        onFocus={() => setText(url)}
+        onChangeText={setText}
+      />
+    );
+  }
+  try {
+    act(() => root.render(<Address />));
+    const field = page.querySelector("input")!;
+    await act(async () => field.focus());
+    expect(field.value).toBe(url);
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, url.length]);
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      set.call(field, "abc");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
 
 it("keeps the caret behind each typed letter", () => {
   const { field, tell, type } = open("");
