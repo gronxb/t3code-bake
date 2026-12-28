@@ -219,9 +219,14 @@ class VideoSurfaceView(context: Context) :
         nativeControls = nextControls
         fullscreenEnabled = nextFullscreen
 
-        if (playerChanged && playerId > 0L && isAttachedToWindow) {
-            surfaceState = VideoSurfaceRegistry.attachSurface(playerId, surface, this)
+        if (playerChanged) {
+            scrubbing = false
+            controlsVisible = true
+            surfaceState = if (playerId > 0L && isAttachedToWindow) {
+                VideoSurfaceRegistry.attachSurface(playerId, surface, this)
+            } else VideoSurfaceState()
         }
+        scheduleControlsAutoHide()
         if (!fullscreenEnabled && fullscreenDialog != null) {
             exitFullscreen()
         }
@@ -233,6 +238,7 @@ class VideoSurfaceView(context: Context) :
         super.onAttachedToWindow()
         if (playerId > 0L) {
             surfaceState = VideoSurfaceRegistry.attachSurface(playerId, surface, this)
+            scheduleControlsAutoHide()
             updateTextureTransform()
             updateControlsChrome()
         }
@@ -281,16 +287,17 @@ class VideoSurfaceView(context: Context) :
 
     override fun onVideoSurfaceState(state: VideoSurfaceState) {
         main.post {
+            if (!VideoSurfaceRegistry.isCurrent(playerId, this, state)) return@post
+            val previous = surfaceState
             surfaceState = state
-            updateTextureTransform()
-            updateControlsChrome()
-            if (state.playing) {
-                scheduleControlsAutoHide()
-            } else {
-                main.removeCallbacks(hideControls)
-                controlsVisible = true
-                updateControlsChrome()
+            if (previous.videoWidth != state.videoWidth || previous.videoHeight != state.videoHeight) {
+                updateTextureTransform()
             }
+            if (previous.playing != state.playing) {
+                if (!state.playing) controlsVisible = true
+                scheduleControlsAutoHide()
+            }
+            updateControlsChrome()
         }
     }
 

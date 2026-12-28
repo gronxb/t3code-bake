@@ -11,10 +11,12 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import bakenative.app.videoplayer.VideoFrameRetriever
 import bakenative.app.videoplayer.VideoPlayerModule
 import bakenative.app.videoplayer.VideoSurfaceRegistry
+import bakenative.app.videoplayer.VideoSurfaceState
 import bakenative.app.videoplayer.VideoThumbnailer
 import bakenative.app.videoplayer.VideoTrack
 import bakenative.app.videoplayer.fitThumbnailBounds
@@ -233,6 +235,46 @@ class VideoPlayerTest {
         } finally {
             module.releaseResources()
         }
+    }
+
+    private fun withMountedSurface(check: (VideoSurfaceView, ViewGroup) -> Unit) {
+        val controller = Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            val view = VideoSurfaceView(controller.get())
+            controller.get().setContentView(view)
+            view.applyCustomPayload("""{"playerId":81}""")
+            main.idle()
+            assertTrue(view.isAttachedToWindow)
+            val stage = view.getChildAt(0) as ViewGroup
+            check(view, stage.getChildAt(1) as ViewGroup)
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun progressDoesNotPostponeAutoHideAndPauseShowsControls() = withMountedSurface { _, controls ->
+        repeat(13) {
+            VideoSurfaceRegistry.publishState(81, VideoSurfaceState(playing = true, positionSec = it * 0.25))
+            main.idleFor(250, TimeUnit.MILLISECONDS)
+        }
+        assertEquals(View.GONE, controls.visibility)
+        VideoSurfaceRegistry.publishState(81, VideoSurfaceState(playing = false))
+        main.idle()
+        assertEquals(View.VISIBLE, controls.visibility)
+    }
+
+    @Test
+    fun oldTrackCannotChangeControlsAfterTheSurfaceIsReused() = withMountedSurface { view, controls ->
+        val button = controls.getChildAt(0)
+        assertEquals("Play", button.contentDescription)
+        VideoSurfaceRegistry.publishState(81, VideoSurfaceState(playing = true))
+        view.applyCustomPayload("""{"playerId":82}""")
+        main.idle()
+        assertEquals("Play", button.contentDescription)
+        VideoSurfaceRegistry.publishState(82, VideoSurfaceState(playing = true))
+        main.idle()
+        assertEquals("Pause", button.contentDescription)
     }
 
     @Test

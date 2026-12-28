@@ -46,17 +46,18 @@ object VideoSurfaceRegistry {
 
     internal fun unregisterTrack(playerId: Long, host: VideoTrackSurfaceHost) {
         val clientToNotify: VideoSurfaceClient?
+        val reset = VideoSurfaceState()
         synchronized(lock) {
             val slot = slots[playerId] ?: return
             if (slot.host !== host) return
             slot.host = null
-            slot.state = VideoSurfaceState()
+            slot.state = reset
             clientToNotify = slot.client
             if (slot.client == null && slot.surface == null) {
                 slots.remove(playerId)
             }
         }
-        clientToNotify?.onVideoSurfaceState(VideoSurfaceState())
+        clientToNotify?.onVideoSurfaceState(reset)
     }
 
     internal fun publishState(playerId: Long, state: VideoSurfaceState) {
@@ -68,6 +69,13 @@ object VideoSurfaceRegistry {
         }
         clientToNotify?.onVideoSurfaceState(state)
     }
+
+    // A queued UI update can outlive an attachment, including detach/reattach to the same ID.
+    internal fun isCurrent(playerId: Long, client: VideoSurfaceClient, state: VideoSurfaceState): Boolean =
+        synchronized(lock) {
+            val slot = slots[playerId] ?: return@synchronized false
+            slot.client === client && slot.state === state
+        }
 
     fun attachSurface(
         playerId: Long,
