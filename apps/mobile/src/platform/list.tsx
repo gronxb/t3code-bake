@@ -339,12 +339,15 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list's state outlives renders and answers outside of them
   useLayoutEffect(() => {
-    // At offset zero a non-sticky host holds the start, even when history arrives above the reader.
+    // While the header is visible the host holds it instead of the first message.
+    const offset = state.scroll;
+    const headerHeight = state.headerSize;
     const previousFirst =
       wanted &&
       !follows &&
       props.maintainVisibleContentPosition &&
-      state.isAtStart &&
+      (state.isAtStart || (offset > 0 && offset < headerHeight)) &&
+      state.dataKey === props.dataKey &&
       data.length > state.data.length
         ? state.rows.keyAt(0)
         : undefined;
@@ -352,7 +355,25 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (previousFirst !== undefined) {
       const added = state.positionByKey(previousFirst);
       if (added !== undefined && added > 0) {
-        programmaticScroll(() => list.current?.scrollToOffset({ offset: added, animated: false }));
+        const destination = offset + added;
+        programmaticScroll(() =>
+          list.current?.scrollToOffset({ offset: destination, animated: false }),
+        );
+        if (target === "web") {
+          // Newly mounted rows report their real heights after the first estimate.
+          const frame = requestAnimationFrame(() => {
+            const measured = state.positionByKey(previousFirst);
+            if (measured === undefined || gesture?.isActive) return;
+            const adjusted = offset + measured + state.headerSize - headerHeight;
+            if (Math.abs(adjusted - destination) < 1 || Math.abs(state.scroll - destination) > 1)
+              return;
+            programmaticScroll(() =>
+              list.current?.scrollToOffset({ offset: adjusted, animated: false }),
+            );
+          });
+          state.tell();
+          return () => cancelAnimationFrame(frame);
+        }
       }
     } else if (target === "web" && gesture?.hasContact && !gesture.isActive && portRef.current) {
       // Child List's useLayoutEffect syncs DOM scrollTop before this parent effect runs.

@@ -679,6 +679,93 @@ it("recognizes a real touch scroll before or without pointercancel without miscl
   expect(calls).toEqual(["begin 200", "end 280"]);
 });
 
+it("keeps a message below a partially visible header through estimated and measured prepends", () => {
+  const ref = createRef<React.ComponentRef<typeof LegendList>>();
+  const parent = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(parent);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    frames.set(++id, callback);
+    return id;
+  });
+  vi.stubGlobal("cancelAnimationFrame", (key: number) => frames.delete(key));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const fonts = Object.getOwnPropertyDescriptor(document, "fonts");
+  if (!document.fonts)
+    Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  const animations = Object.getOwnPropertyDescriptor(document, "getAnimations");
+  Object.defineProperty(document, "getAnimations", { configurable: true, value: () => [] });
+  const rows = Array.from({ length: 20 }, (_, index) => String(index));
+  const show = () =>
+    act(() =>
+      root.render(
+        <LegendList
+          ref={ref}
+          data={[...rows]}
+          keyExtractor={String}
+          renderItem={({ item }) => <Text>{String(item)}</Text>}
+          renderScrollComponent={ScrollView}
+          ListHeaderComponent={<View />}
+          maintainVisibleContentPosition
+          maintainScrollAtEnd
+          initialScrollAtEnd
+        />,
+      ),
+    );
+  try {
+    show();
+    const box = parent.querySelector<HTMLElement>('[role="list"]')!;
+    const state = ref.current!.getState();
+    state.partMeasured("headerSize", 100);
+    act(() => {
+      ref.current!.anchorVisibleContent();
+    });
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+    scroll(50);
+    rows.unshift("earliest", "older");
+    show();
+    expect(box.scrollTop).toBe(250);
+    scroll(250);
+    act(() => {
+      for (const node of parent.querySelectorAll<HTMLElement>("*")) {
+        const height = ["earliest", "older"].includes(node.textContent ?? "") ? 140 : 100;
+        Object.assign(node.style, {
+          boxSizing: "border-box",
+          width: "320px",
+          height: height + "px",
+        });
+        Object.defineProperty(node, "getClientRects", {
+          value: () => [node.getBoundingClientRect()],
+        });
+      }
+      const pending = Array.from(frames.values());
+      frames.clear();
+      for (const frame of pending) frame(16);
+    });
+    expect(box.scrollTop).toBe(330);
+  } finally {
+    act(() => root.unmount());
+    if (animations) Object.defineProperty(document, "getAnimations", animations);
+    else Reflect.deleteProperty(document, "getAnimations");
+    if (fonts) Object.defineProperty(document, "fonts", fonts);
+    else Reflect.deleteProperty(document, "fonts");
+    parent.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("keeps LegendList touch drags working across pre-active scrollToOffset, resting pen jumps, and touchstart-first pans", () => {
   const ref = createRef<React.ComponentRef<typeof LegendList>>();
   const events: string[] = [];
