@@ -52,6 +52,9 @@ export const materialFiles = {
     const base = NodePath.resolve(NodePath.dirname(from), source);
     // A host adapter requires its own platform, even when the screen uses the Material look.
     if (base.startsWith(NodePath.resolve(app, "src/platform") + NodePath.sep)) return;
+    // The browser needs the modal that embeds VideoView, even with the iOS look.
+    if (iosLook && base === NodePath.resolve(app, "src/components/ui/VideoPreviewModal"))
+      return `${app}/src/components/ui/VideoPreviewModal.android.tsx`;
     // The browser has no SwiftUI menu. Use the same drawn menu as a long press on iOS.
     if (iosLook && base === NodePath.resolve(app, "src/components/ui/Menu"))
       return `${app}/src/components/ui/Menu.android.tsx`;

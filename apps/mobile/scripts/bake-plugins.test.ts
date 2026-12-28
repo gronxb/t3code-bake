@@ -53,3 +53,21 @@ it("keeps Android native adapters out of Material builds on other hosts", () => 
     expect(result).toBeUndefined();
   }
 });
+
+it("uses the browser video player for fullscreen previews with either look", () => {
+  try {
+    for (const look of ["ios", "android"]) {
+      vi.stubEnv("APP_LOOK", look);
+      const importer = `${app}/src/components/ComposerContextSheet.tsx`;
+      const resolve = (target: string, source: string) =>
+        materialFiles.resolveId.call(bundle(target), source, importer);
+      expect(resolve("web", "./ui/VideoPreviewModal")).toBe(
+        `${app}/src/components/ui/VideoPreviewModal.android.tsx`,
+      );
+      expect(resolve("web", "../platform/absent/video")).toBeUndefined();
+      expect(resolve("ios", "./ui/VideoPreviewModal")).toBeUndefined();
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
