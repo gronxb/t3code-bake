@@ -91,6 +91,9 @@ class ActivityResultTest {
         assertTrue((firstDoc["uri"] as String).startsWith("file://${activity.cacheDir}/"))
         assertEquals(9.0, firstDoc["size"])
 
+        // Attach this test application's FileProvider before requesting its cache URI.
+        requireNotNull(activity.contentResolver.acquireContentProviderClient(activity.packageName + ".attachments")).close()
+        assertEquals("content://media/1", ((media["assets"] as List<*>).single() as Map<*, *>)["uri"])
         // Canceled picker returns canceled = true
         val cancelMod = ActivityResultModule(activity, launcher = { Pair(Activity.RESULT_CANCELED, null) }) { it() }
         @Suppress("UNCHECKED_CAST")

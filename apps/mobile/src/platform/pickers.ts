@@ -92,7 +92,7 @@ export async function captureFromCamera(kind: "photo" | "video"): Promise<ImageP
     const { FileSystem } = await import("../../native/file-system/FileSystem.native");
     for (const { uri } of assets) {
       if (uri.startsWith("blob:")) {
-        URL.revokeObjectURL(uri);
+        if (import.meta.env.BAKE_TARGET === "web") URL.revokeObjectURL(uri);
         continue;
       }
       const output = temporaryCapture(uri, FileSystem.cacheDirectory, FileSystem.tempDirectory);

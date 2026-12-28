@@ -1,11 +1,16 @@
 import { registerWebModule } from "@bake-native/core";
-import { expect, it } from "vite-plus/test";
+import { afterEach, expect, it, vi } from "vite-plus/test";
 import "../../native/file-system/FileSystem.web";
 import "../../native/crypto/Crypto.web";
 import { FileSystem } from "../../native/file-system/FileSystem.native";
 import { files } from "./files";
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 it("keeps camera bytes in the composer cache and releases only temporary capture sources", async () => {
+  vi.stubEnv("BAKE_TARGET", "web");
   const photo = "file:///cache/camera-output/capture-231.jpg";
   const movie = URL.createObjectURL(new Blob(["movie"], { type: "video/mp4" }));
   const seen: string[] = [];

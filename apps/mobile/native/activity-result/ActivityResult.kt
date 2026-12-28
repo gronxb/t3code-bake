@@ -263,9 +263,20 @@ class ActivityResultModule(
         }
     }
 
+    // Metadata is optional: some providers can open the content but reject type queries.
+    private fun mediaMimeType(uri: Uri): String? = try {
+        context.contentResolver.getType(uri)
+    } catch (_: IllegalStateException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+
     private fun inspectAsset(uri: Uri): PickedAsset {
         val (name, size) = queryDisplayMeta(uri)
-        val mime = context.contentResolver.getType(uri)
+        val mime = mediaMimeType(uri)
         return PickedAsset(
             uri = uri.toString(),
             name = name,
@@ -280,7 +291,7 @@ class ActivityResultModule(
     private fun inspectDocument(uri: Uri, copyToCache: Boolean): PickedDocument {
         val (displayName, size) = queryDisplayMeta(uri)
         val name = displayName ?: uri.lastPathSegment ?: "document"
-        val mime = context.contentResolver.getType(uri)
+        val mime = mediaMimeType(uri)
         var outUri = uri.toString()
         var outSize = size
         if (copyToCache) {

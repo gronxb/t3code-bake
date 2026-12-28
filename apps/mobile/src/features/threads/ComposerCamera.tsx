@@ -16,6 +16,8 @@ import { removeTemporaryCapture } from "../../lib/composerImages";
 import { TouchTrack } from "../../lib/touchTrack";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 
+const loadCameraPicker = () => import("../../platform/pickers");
+
 type Capture = {
   readonly maxVideoBytes: number;
   resolve: (result: ImagePickerResult | null) => boolean;
@@ -60,7 +62,7 @@ export function useComposerCamera() {
     pending.current = request;
     const open = async () => {
       if (systemMode) {
-        const { captureFromCamera } = await import("../../platform/pickers");
+        const { captureFromCamera } = await loadCameraPicker();
         if (pending.current !== request) return;
         void KeyboardController.dismiss();
         const result = await captureFromCamera(systemMode);
