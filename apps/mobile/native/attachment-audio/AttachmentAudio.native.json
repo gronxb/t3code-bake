@@ -6,6 +6,7 @@
         "features": [
           "Foundation",
           "Foundation_Collections",
+          "Graphics_Imaging",
           "Media_Core",
           "Media_Playback",
           "Media_SpeechSynthesis",

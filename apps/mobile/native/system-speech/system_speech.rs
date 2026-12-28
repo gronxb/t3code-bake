@@ -5,7 +5,7 @@ use bake_runtime::modules::{ModuleError, Subscription};
 use std::{
     collections::HashSet,
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, Sender},
     },
@@ -20,7 +20,7 @@ use windows::{
         },
         SpeechSynthesis::{SpeechSynthesisStream, SpeechSynthesizer},
     },
-    Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize, RoUninitialize},
+    Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize},
     core::{HSTRING, Interface, Result as WinResult},
 };
 
@@ -138,27 +138,39 @@ trait PlaybackHandle: Send {
     fn stop(&mut self);
 }
 
-trait SpeechBackend: Send + Sync + 'static {
-    fn all_voices(&self) -> Result<Vec<SystemSpeechVoice>, String>;
-    fn start_playback(
-        &self,
-        request: SpeakRequest,
+trait PreparedSpeech: Send {
+    fn play(
+        self: Box<Self>,
         notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
     ) -> Result<Box<dyn PlaybackHandle>, String>;
 }
 
-struct ComGuard(bool);
-impl ComGuard {
-    fn init_mta() -> Self {
-        Self(unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_ok())
-    }
+trait SpeechBackend: Send + Sync + 'static {
+    fn all_voices(&self) -> Result<Vec<SystemSpeechVoice>, String>;
+    fn synthesize(
+        &self,
+        request: SpeakRequest,
+        canceled: Arc<AtomicBool>,
+    ) -> Result<Option<Box<dyn PreparedSpeech>>, String>;
 }
-impl Drop for ComGuard {
-    fn drop(&mut self) {
-        if self.0 {
-            unsafe { RoUninitialize() };
+
+#[link(name = "ole32")]
+unsafe extern "system" {
+    fn CoIncrementMTAUsage(cookie: *mut *mut std::ffi::c_void) -> i32;
+}
+
+/// Keeps the process-wide WinRT MTA alive across worker threads so `windows-core`'s process-static
+/// activation factory cache (`FactoryCache`) is never invalidated by MTA teardown between calls.
+fn ensure_winrt_mta() {
+    static MTA_USAGE: OnceLock<usize> = OnceLock::new();
+    let _ = MTA_USAGE.get_or_init(|| {
+        let mut cookie: *mut std::ffi::c_void = std::ptr::null_mut();
+        let hr = unsafe { CoIncrementMTAUsage(&mut cookie) };
+        if hr < 0 {
+            let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
         }
-    }
+        cookie as usize
+    });
 }
 
 struct WinRtPlayback {
@@ -275,64 +287,24 @@ fn attach_speech_tracks(
     }
 }
 
-struct WinRtSpeechBackend;
+struct WinRtPreparedSpeech {
+    stream: Option<SpeechSynthesisStream>,
+}
 
-impl WinRtSpeechBackend {
-    fn enumerate_voices() -> WinResult<Vec<SystemSpeechVoice>> {
-        let all = SpeechSynthesizer::AllVoices()?;
-        let count = all.Size()?;
-        let mut voices = Vec::with_capacity(count as usize);
-        for index in 0..count {
-            let voice = all.GetAt(index)?;
-            voices.push(SystemSpeechVoice {
-                identifier: voice.Id()?.to_string(),
-                name: voice.DisplayName()?.to_string(),
-                language: voice.Language()?.to_string(),
-                quality: "Default".into(),
-            });
+impl Drop for WinRtPreparedSpeech {
+    fn drop(&mut self) {
+        if let Some(stream) = self.stream.take() {
+            let _ = stream.Close();
         }
-        Ok(dedupe_voices(voices))
     }
+}
 
-    fn start_winrt_playback(
-        request: SpeakRequest,
+impl WinRtPreparedSpeech {
+    fn play_winrt(
+        stream: SpeechSynthesisStream,
         notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
     ) -> WinResult<WinRtPlayback> {
-        let synth = SpeechSynthesizer::new()?;
-        if let Ok(all) = SpeechSynthesizer::AllVoices() {
-            let count = all.Size().unwrap_or(0);
-            let mut raw = Vec::with_capacity(count as usize);
-            let mut infos = Vec::with_capacity(count as usize);
-            for index in 0..count {
-                if let Ok(info) = all.GetAt(index) {
-                    let mapped = SystemSpeechVoice {
-                        identifier: info.Id().map(|s| s.to_string()).unwrap_or_default(),
-                        name: info.DisplayName().map(|s| s.to_string()).unwrap_or_default(),
-                        language: info.Language().map(|s| s.to_string()).unwrap_or_default(),
-                        quality: "Default".into(),
-                    };
-                    raw.push(mapped);
-                    infos.push(info);
-                }
-            }
-            if let Some(index) = select_voice_index(
-                &raw,
-                request.voice_id.as_deref(),
-                request.language.as_deref(),
-            ) {
-                let _ = synth.SetVoice(&infos[index]);
-            }
-        }
-        if let Ok(options) = synth.Options() {
-            let _ = options.SetIncludeWordBoundaryMetadata(true);
-            let _ = options.SetSpeakingRate(request.rate);
-        }
-
-        let stream = synth
-            .SynthesizeTextToStreamAsync(&HSTRING::from(&request.text))?
-            .join()?;
-        let _ = synth.Close();
-
+        ensure_winrt_mta();
         let content_type = stream.ContentType()?;
         let source = MediaSource::CreateFromStream(&stream, &content_type)?;
         let item = MediaPlaybackItem::Create(&source)?;
@@ -413,19 +385,110 @@ impl WinRtSpeechBackend {
     }
 }
 
+impl PreparedSpeech for WinRtPreparedSpeech {
+    fn play(
+        mut self: Box<Self>,
+        notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
+    ) -> Result<Box<dyn PlaybackHandle>, String> {
+        let Some(stream) = self.stream.take() else {
+            return Err("Speech synthesis stream was already consumed.".into());
+        };
+        let playback = Self::play_winrt(stream, notify).map_err(|e| e.to_string())?;
+        Ok(Box::new(playback))
+    }
+}
+
+struct WinRtSpeechBackend;
+
+impl WinRtSpeechBackend {
+    fn enumerate_voices() -> WinResult<Vec<SystemSpeechVoice>> {
+        let all = SpeechSynthesizer::AllVoices()?;
+        let count = all.Size()?;
+        let mut voices = Vec::with_capacity(count as usize);
+        for index in 0..count {
+            let voice = all.GetAt(index)?;
+            voices.push(SystemSpeechVoice {
+                identifier: voice.Id()?.to_string(),
+                name: voice.DisplayName()?.to_string(),
+                language: voice.Language()?.to_string(),
+                quality: "Default".into(),
+            });
+        }
+        Ok(dedupe_voices(voices))
+    }
+
+    fn synthesize_winrt(
+        request: SpeakRequest,
+        canceled: &AtomicBool,
+    ) -> WinResult<Option<WinRtPreparedSpeech>> {
+        if canceled.load(Ordering::Acquire) {
+            return Ok(None);
+        }
+        let synth = SpeechSynthesizer::new()?;
+        if let Ok(all) = SpeechSynthesizer::AllVoices() {
+            let count = all.Size().unwrap_or(0);
+            let mut raw = Vec::with_capacity(count as usize);
+            let mut infos = Vec::with_capacity(count as usize);
+            for index in 0..count {
+                if let Ok(info) = all.GetAt(index) {
+                    let mapped = SystemSpeechVoice {
+                        identifier: info.Id().map(|s| s.to_string()).unwrap_or_default(),
+                        name: info.DisplayName().map(|s| s.to_string()).unwrap_or_default(),
+                        language: info.Language().map(|s| s.to_string()).unwrap_or_default(),
+                        quality: "Default".into(),
+                    };
+                    raw.push(mapped);
+                    infos.push(info);
+                }
+            }
+            if let Some(index) = select_voice_index(
+                &raw,
+                request.voice_id.as_deref(),
+                request.language.as_deref(),
+            ) {
+                let _ = synth.SetVoice(&infos[index]);
+            }
+        }
+        if let Ok(options) = synth.Options() {
+            let _ = options.SetIncludeWordBoundaryMetadata(true);
+            let _ = options.SetSpeakingRate(request.rate);
+        }
+        if canceled.load(Ordering::Acquire) {
+            let _ = synth.Close();
+            return Ok(None);
+        }
+
+        let stream = synth
+            .SynthesizeTextToStreamAsync(&HSTRING::from(&request.text))?
+            .join()?;
+        let _ = synth.Close();
+
+        if canceled.load(Ordering::Acquire) {
+            let _ = stream.Close();
+            return Ok(None);
+        }
+
+        Ok(Some(WinRtPreparedSpeech {
+            stream: Some(stream),
+        }))
+    }
+}
+
 impl SpeechBackend for WinRtSpeechBackend {
     fn all_voices(&self) -> Result<Vec<SystemSpeechVoice>, String> {
-        let _com = ComGuard::init_mta();
+        ensure_winrt_mta();
         Self::enumerate_voices().map_err(|e| e.to_string())
     }
 
-    fn start_playback(
+    fn synthesize(
         &self,
         request: SpeakRequest,
-        notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
-    ) -> Result<Box<dyn PlaybackHandle>, String> {
-        let playback = Self::start_winrt_playback(request, notify).map_err(|e| e.to_string())?;
-        Ok(Box::new(playback))
+        canceled: Arc<AtomicBool>,
+    ) -> Result<Option<Box<dyn PreparedSpeech>>, String> {
+        ensure_winrt_mta();
+        Self::synthesize_winrt(request, &canceled)
+            .map(|opt| opt.map(|p| Box::new(p) as Box<dyn PreparedSpeech>))
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -433,6 +496,10 @@ enum Command {
     Speak {
         text: String,
         options: SystemSpeechSpeakOptions,
+    },
+    Synthesized {
+        session_id: u64,
+        result: Result<Option<Box<dyn PreparedSpeech>>, String>,
     },
     Pause,
     Resume,
@@ -447,6 +514,23 @@ struct ActiveUtterance {
     utf16_len: i64,
     paused: bool,
     handle: Box<dyn PlaybackHandle>,
+}
+
+enum UtteranceState {
+    Synthesizing {
+        session_id: u64,
+        utterance_id: String,
+        utf16_len: i64,
+        canceled: Arc<AtomicBool>,
+        paused: bool,
+    },
+    PausedReady {
+        session_id: u64,
+        utterance_id: String,
+        utf16_len: i64,
+        prepared: Box<dyn PreparedSpeech>,
+    },
+    Playing(ActiveUtterance),
 }
 
 struct Worker {
@@ -470,9 +554,11 @@ fn run_worker(
     listener: Arc<Mutex<Option<Arc<Emit>>>>,
     init_com: bool,
 ) {
-    let _com = init_com.then(ComGuard::init_mta);
+    if init_com {
+        ensure_winrt_mta();
+    }
     let mut next_session = 0u64;
-    let mut active: Option<ActiveUtterance> = None;
+    let mut current: Option<UtteranceState> = None;
 
     let emit = |event: SystemSpeechEvent| {
         let current = listener.lock().ok().and_then(|guard| guard.clone());
@@ -481,8 +567,35 @@ fn run_worker(
         }
     };
 
-    let cancel_active = |active: &mut Option<ActiveUtterance>| {
-        if let Some(mut old) = active.take() {
+    let cancel_current = |current: &mut Option<UtteranceState>| match current.take() {
+        None => {}
+        Some(UtteranceState::Synthesizing {
+            utterance_id,
+            canceled,
+            ..
+        }) => {
+            canceled.store(true, Ordering::Release);
+            emit(SystemSpeechEvent {
+                utteranceId: utterance_id,
+                kind: SystemSpeechEventKind::Stopped,
+                charIndex: None,
+                error: None,
+            });
+        }
+        Some(UtteranceState::PausedReady {
+            utterance_id,
+            prepared,
+            ..
+        }) => {
+            drop(prepared);
+            emit(SystemSpeechEvent {
+                utteranceId: utterance_id,
+                kind: SystemSpeechEventKind::Stopped,
+                charIndex: None,
+                error: None,
+            });
+        }
+        Some(UtteranceState::Playing(mut old)) => {
             old.handle.stop();
             let utterance_id = old.utterance_id;
             drop(old.handle);
@@ -495,59 +608,130 @@ fn run_worker(
         }
     };
 
+    let start_prepared = |current: &mut Option<UtteranceState>,
+                          session_id: u64,
+                          utterance_id: String,
+                          utf16_len: i64,
+                          prepared: Box<dyn PreparedSpeech>| {
+        let signal_tx = tx.clone();
+        let notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync> = Arc::new(move |signal| {
+            let _ = signal_tx.send(Command::Signal(session_id, signal));
+        });
+        match prepared.play(notify) {
+            Ok(handle) => {
+                *current = Some(UtteranceState::Playing(ActiveUtterance {
+                    session_id,
+                    utterance_id: utterance_id.clone(),
+                    utf16_len,
+                    paused: false,
+                    handle,
+                }));
+                emit(SystemSpeechEvent {
+                    utteranceId: utterance_id,
+                    kind: SystemSpeechEventKind::Start,
+                    charIndex: None,
+                    error: None,
+                });
+            }
+            Err(message) => {
+                emit(SystemSpeechEvent {
+                    utteranceId: utterance_id,
+                    kind: SystemSpeechEventKind::Error,
+                    charIndex: None,
+                    error: Some(message),
+                });
+            }
+        }
+    };
+
     while let Ok(command) = rx.recv() {
         match command {
             Command::Shutdown => {
-                if let Some(mut old) = active.take() {
-                    old.handle.stop();
+                match current.take() {
+                    Some(UtteranceState::Synthesizing { canceled, .. }) => {
+                        canceled.store(true, Ordering::Release);
+                    }
+                    Some(UtteranceState::PausedReady { prepared, .. }) => {
+                        drop(prepared);
+                    }
+                    Some(UtteranceState::Playing(mut old)) => {
+                        old.handle.stop();
+                    }
+                    None => {}
                 }
                 break;
             }
             Command::Stop => {
-                cancel_active(&mut active);
+                cancel_current(&mut current);
             }
-            Command::Pause => {
-                if let Some(current) = active.as_mut()
-                    && !current.paused
-                {
-                    match current.handle.pause() {
-                        Ok(()) => current.paused = true,
-                        Err(message) => {
-                            if let Some(mut failed) = active.take() {
-                                failed.handle.stop();
-                                emit(SystemSpeechEvent {
-                                    utteranceId: failed.utterance_id,
-                                    kind: SystemSpeechEventKind::Error,
-                                    charIndex: None,
-                                    error: Some(message),
-                                });
-                            }
+            Command::Pause => match current.as_mut() {
+                Some(UtteranceState::Synthesizing { paused, .. }) => {
+                    *paused = true;
+                }
+                Some(UtteranceState::PausedReady { .. }) | None => {}
+                Some(UtteranceState::Playing(active)) if !active.paused => {
+                    if let Err(message) = active.handle.pause() {
+                        if let Some(UtteranceState::Playing(mut failed)) = current.take() {
+                            failed.handle.stop();
+                            emit(SystemSpeechEvent {
+                                utteranceId: failed.utterance_id,
+                                kind: SystemSpeechEventKind::Error,
+                                charIndex: None,
+                                error: Some(message),
+                            });
                         }
+                    } else {
+                        active.paused = true;
                     }
                 }
-            }
-            Command::Resume => {
-                if let Some(current) = active.as_mut()
-                    && current.paused
-                {
-                    match current.handle.resume() {
-                        Ok(()) => current.paused = false,
-                        Err(message) => {
-                            if let Some(mut failed) = active.take() {
-                                failed.handle.stop();
-                                emit(SystemSpeechEvent {
-                                    utteranceId: failed.utterance_id,
-                                    kind: SystemSpeechEventKind::Error,
-                                    charIndex: None,
-                                    error: Some(message),
-                                });
-                            }
+                Some(UtteranceState::Playing(_)) => {}
+            },
+            Command::Resume => match current.take() {
+                Some(UtteranceState::Synthesizing {
+                    session_id,
+                    utterance_id,
+                    utf16_len,
+                    canceled,
+                    ..
+                }) => {
+                    current = Some(UtteranceState::Synthesizing {
+                        session_id,
+                        utterance_id,
+                        utf16_len,
+                        canceled,
+                        paused: false,
+                    });
+                }
+                Some(UtteranceState::PausedReady {
+                    session_id,
+                    utterance_id,
+                    utf16_len,
+                    prepared,
+                }) => {
+                    start_prepared(&mut current, session_id, utterance_id, utf16_len, prepared);
+                }
+                Some(UtteranceState::Playing(mut active)) => {
+                    if active.paused {
+                        if let Err(message) = active.handle.resume() {
+                            active.handle.stop();
+                            emit(SystemSpeechEvent {
+                                utteranceId: active.utterance_id,
+                                kind: SystemSpeechEventKind::Error,
+                                charIndex: None,
+                                error: Some(message),
+                            });
+                        } else {
+                            active.paused = false;
+                            current = Some(UtteranceState::Playing(active));
                         }
+                    } else {
+                        current = Some(UtteranceState::Playing(active));
                     }
                 }
-            }
+                None => {}
+            },
             Command::Speak { text, options } => {
-                cancel_active(&mut active);
+                cancel_current(&mut current);
                 if text.is_empty() {
                     emit(SystemSpeechEvent {
                         utteranceId: options.utteranceId,
@@ -560,37 +744,91 @@ fn run_worker(
                 next_session += 1;
                 let session_id = next_session;
                 let utf16_len = text.encode_utf16().count() as i64;
+                let utterance_id = options.utteranceId;
                 let request = SpeakRequest {
                     text,
                     voice_id: options.voice,
                     language: options.language,
                     rate: normalize_speaking_rate(options.rate),
                 };
-                let signal_tx = tx.clone();
-                let notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync> =
-                    Arc::new(move |signal| {
-                        let _ = signal_tx.send(Command::Signal(session_id, signal));
+                let canceled = Arc::new(AtomicBool::new(false));
+                current = Some(UtteranceState::Synthesizing {
+                    session_id,
+                    utterance_id: utterance_id.clone(),
+                    utf16_len,
+                    canceled: canceled.clone(),
+                    paused: false,
+                });
+
+                let synth_backend = backend.clone();
+                let synth_tx = tx.clone();
+                let spawn = std::thread::Builder::new()
+                    .name("SystemSpeech-Synth".into())
+                    .spawn(move || {
+                        let result = synth_backend.synthesize(request, canceled);
+                        let _ = synth_tx.send(Command::Synthesized { session_id, result });
                     });
-                match backend.start_playback(request, notify) {
-                    Ok(handle) => {
-                        let utterance_id = options.utteranceId;
-                        active = Some(ActiveUtterance {
-                            session_id,
-                            utterance_id: utterance_id.clone(),
-                            utf16_len,
-                            paused: false,
-                            handle,
-                        });
-                        emit(SystemSpeechEvent {
-                            utteranceId: utterance_id,
-                            kind: SystemSpeechEventKind::Start,
-                            charIndex: None,
-                            error: None,
-                        });
+                if let Err(err) = spawn {
+                    current = None;
+                    emit(SystemSpeechEvent {
+                        utteranceId: utterance_id,
+                        kind: SystemSpeechEventKind::Error,
+                        charIndex: None,
+                        error: Some(err.to_string()),
+                    });
+                }
+            }
+            Command::Synthesized { session_id, result } => {
+                let matches = matches!(
+                    current,
+                    Some(UtteranceState::Synthesizing {
+                        session_id: active_session,
+                        ..
+                    }) if active_session == session_id
+                );
+                if !matches {
+                    // Canceled or superseded while synthesizing: drop prepared speech without playing.
+                    drop(result);
+                    continue;
+                }
+                let Some(UtteranceState::Synthesizing {
+                    utterance_id,
+                    utf16_len,
+                    canceled,
+                    paused,
+                    ..
+                }) = current.take()
+                else {
+                    drop(result);
+                    continue;
+                };
+                if canceled.load(Ordering::Acquire) {
+                    drop(result);
+                    continue;
+                }
+                match result {
+                    Ok(Some(prepared)) => {
+                        if paused {
+                            current = Some(UtteranceState::PausedReady {
+                                session_id,
+                                utterance_id,
+                                utf16_len,
+                                prepared,
+                            });
+                        } else {
+                            start_prepared(
+                                &mut current,
+                                session_id,
+                                utterance_id,
+                                utf16_len,
+                                prepared,
+                            );
+                        }
                     }
+                    Ok(None) => {}
                     Err(message) => {
                         emit(SystemSpeechEvent {
-                            utteranceId: options.utteranceId,
+                            utteranceId: utterance_id,
                             kind: SystemSpeechEventKind::Error,
                             charIndex: None,
                             error: Some(message),
@@ -599,19 +837,22 @@ fn run_worker(
                 }
             }
             Command::Signal(session_id, signal) => {
-                let matches = active
-                    .as_ref()
-                    .is_some_and(|current| current.session_id == session_id);
+                let matches = matches!(
+                    current,
+                    Some(UtteranceState::Playing(ref active)) if active.session_id == session_id
+                );
                 if !matches {
                     continue;
                 }
                 match signal {
                     PlaybackSignal::Boundary(raw_offset) => {
-                        if let Some(current) = active.as_ref() {
-                            let clamped =
-                                clamp_char_index(raw_offset.clamp(0, i32::MAX as i64) as i32, current.utf16_len);
+                        if let Some(UtteranceState::Playing(ref active)) = current {
+                            let clamped = clamp_char_index(
+                                raw_offset.clamp(0, i32::MAX as i64) as i32,
+                                active.utf16_len,
+                            );
                             emit(SystemSpeechEvent {
-                                utteranceId: current.utterance_id.clone(),
+                                utteranceId: active.utterance_id.clone(),
                                 kind: SystemSpeechEventKind::Boundary,
                                 charIndex: Some(clamped),
                                 error: None,
@@ -619,7 +860,7 @@ fn run_worker(
                         }
                     }
                     PlaybackSignal::Ended => {
-                        if let Some(finished) = active.take() {
+                        if let Some(UtteranceState::Playing(finished)) = current.take() {
                             emit(SystemSpeechEvent {
                                 utteranceId: finished.utterance_id,
                                 kind: SystemSpeechEventKind::Done,
@@ -629,7 +870,7 @@ fn run_worker(
                         }
                     }
                     PlaybackSignal::Failed(message) => {
-                        if let Some(mut failed) = active.take() {
+                        if let Some(UtteranceState::Playing(mut failed)) = current.take() {
                             failed.handle.stop();
                             emit(SystemSpeechEvent {
                                 utteranceId: failed.utterance_id,
@@ -803,9 +1044,50 @@ mod tests {
         }
     }
 
+    struct FakePrepared {
+        request: SpeakRequest,
+        playbacks: Arc<Mutex<Vec<RecordedPlayback>>>,
+        calls: Arc<Mutex<Vec<String>>>,
+        pause_error: Option<String>,
+        dropped: Arc<AtomicBool>,
+    }
+
+    impl Drop for FakePrepared {
+        fn drop(&mut self) {
+            self.dropped.store(true, Ordering::Release);
+        }
+    }
+
+    impl PreparedSpeech for FakePrepared {
+        fn play(
+            self: Box<Self>,
+            notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
+        ) -> Result<Box<dyn PlaybackHandle>, String> {
+            let mut list = self.playbacks.lock().unwrap();
+            let id = list.len() + 1;
+            let dropped = Arc::new(AtomicBool::new(false));
+            self.calls
+                .lock()
+                .unwrap()
+                .push(format!("start:{id}:{}", self.request.text));
+            list.push(RecordedPlayback {
+                request: self.request.clone(),
+                notify,
+                dropped: dropped.clone(),
+            });
+            Ok(Box::new(FakeHandle {
+                id,
+                calls: self.calls.clone(),
+                dropped,
+                pause_error: self.pause_error.clone(),
+                resume_error: None,
+            }))
+        }
+    }
+
     struct FakeBackend {
         voices: Mutex<Result<Vec<SystemSpeechVoice>, String>>,
-        playbacks: Mutex<Vec<RecordedPlayback>>,
+        playbacks: Arc<Mutex<Vec<RecordedPlayback>>>,
         calls: Arc<Mutex<Vec<String>>>,
         start_error: Mutex<Option<String>>,
         pause_error: Mutex<Option<String>>,
@@ -815,7 +1097,7 @@ mod tests {
         fn new(voices: Vec<SystemSpeechVoice>) -> Arc<Self> {
             Arc::new(Self {
                 voices: Mutex::new(Ok(voices)),
-                playbacks: Mutex::new(Vec::new()),
+                playbacks: Arc::new(Mutex::new(Vec::new())),
                 calls: Arc::new(Mutex::new(Vec::new())),
                 start_error: Mutex::new(None),
                 pause_error: Mutex::new(None),
@@ -828,33 +1110,24 @@ mod tests {
             self.voices.lock().unwrap().clone().map(dedupe_voices)
         }
 
-        fn start_playback(
+        fn synthesize(
             &self,
             request: SpeakRequest,
-            notify: Arc<dyn Fn(PlaybackSignal) + Send + Sync>,
-        ) -> Result<Box<dyn PlaybackHandle>, String> {
+            canceled: Arc<AtomicBool>,
+        ) -> Result<Option<Box<dyn PreparedSpeech>>, String> {
+            if canceled.load(Ordering::Acquire) {
+                return Ok(None);
+            }
             if let Some(err) = self.start_error.lock().unwrap().clone() {
                 return Err(err);
             }
-            let mut list = self.playbacks.lock().unwrap();
-            let id = list.len() + 1;
-            let dropped = Arc::new(AtomicBool::new(false));
-            self.calls
-                .lock()
-                .unwrap()
-                .push(format!("start:{id}:{}", request.text));
-            list.push(RecordedPlayback {
+            Ok(Some(Box::new(FakePrepared {
                 request,
-                notify,
-                dropped: dropped.clone(),
-            });
-            Ok(Box::new(FakeHandle {
-                id,
+                playbacks: self.playbacks.clone(),
                 calls: self.calls.clone(),
-                dropped,
                 pause_error: self.pause_error.lock().unwrap().clone(),
-                resume_error: None,
-            }))
+                dropped: Arc::new(AtomicBool::new(false)),
+            })))
         }
     }
 
@@ -1166,5 +1439,207 @@ mod tests {
         assert_eq!(backend.playbacks.lock().unwrap()[0].request.rate, 1.25);
         plugin.invoke("stop", &[]).unwrap();
         wait_for(|| backend.playbacks.lock().unwrap()[0].dropped.load(Ordering::Acquire));
+    }
+
+    struct BlockingSynthBackend {
+        blocked_text: String,
+        entered_tx: Mutex<Option<Sender<()>>>,
+        release_rx: Mutex<Option<Receiver<()>>>,
+        observed_canceled_after_unblock: Arc<AtomicBool>,
+        blocked_prepared_dropped: Arc<AtomicBool>,
+        playbacks: Arc<Mutex<Vec<RecordedPlayback>>>,
+        calls: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl BlockingSynthBackend {
+        fn new(blocked_text: &str) -> (Arc<Self>, Receiver<()>, Sender<()>) {
+            let (entered_tx, entered_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let backend = Arc::new(Self {
+                blocked_text: blocked_text.into(),
+                entered_tx: Mutex::new(Some(entered_tx)),
+                release_rx: Mutex::new(Some(release_rx)),
+                observed_canceled_after_unblock: Arc::new(AtomicBool::new(false)),
+                blocked_prepared_dropped: Arc::new(AtomicBool::new(false)),
+                playbacks: Arc::new(Mutex::new(Vec::new())),
+                calls: Arc::new(Mutex::new(Vec::new())),
+            });
+            (backend, entered_rx, release_tx)
+        }
+    }
+
+    impl SpeechBackend for BlockingSynthBackend {
+        fn all_voices(&self) -> Result<Vec<SystemSpeechVoice>, String> {
+            Ok(sample_voices())
+        }
+
+        fn synthesize(
+            &self,
+            request: SpeakRequest,
+            canceled: Arc<AtomicBool>,
+        ) -> Result<Option<Box<dyn PreparedSpeech>>, String> {
+            let is_blocked = request.text == self.blocked_text;
+            if is_blocked {
+                if let Some(tx) = self.entered_tx.lock().unwrap().take() {
+                    let _ = tx.send(());
+                }
+                if let Some(rx) = self.release_rx.lock().unwrap().take() {
+                    let _ = rx.recv_timeout(Duration::from_secs(5));
+                }
+                self.observed_canceled_after_unblock
+                    .store(canceled.load(Ordering::Acquire), Ordering::Release);
+            }
+            // Deliberately return Some(PreparedSpeech) even when canceled to prove the worker
+            // drops late completions without ever invoking play().
+            Ok(Some(Box::new(FakePrepared {
+                request,
+                playbacks: self.playbacks.clone(),
+                calls: self.calls.clone(),
+                pause_error: None,
+                dropped: if is_blocked {
+                    self.blocked_prepared_dropped.clone()
+                } else {
+                    Arc::new(AtomicBool::new(false))
+                },
+            })))
+        }
+    }
+
+    fn plain_opts(id: &str) -> SystemSpeechSpeakOptions {
+        SystemSpeechSpeakOptions {
+            utteranceId: id.into(),
+            voice: None,
+            language: None,
+            rate: None,
+            useApplicationAudioSession: None,
+        }
+    }
+
+    #[test]
+    fn repeated_real_os_get_voices_survives_across_calls_and_worker_threads() {
+        let module = Arc::new(SystemSpeechModule::default());
+        let first = module.get_voices().expect("first OS get_voices");
+        let second = module.get_voices().expect("second OS get_voices");
+        assert_eq!(first, second);
+        for _ in 0..3 {
+            let m = module.clone();
+            let voices = std::thread::spawn(move || m.get_voices())
+                .join()
+                .unwrap()
+                .expect("worker OS get_voices");
+            assert_eq!(voices, first);
+        }
+        module.release_resources();
+        let after_release = module.get_voices().expect("OS get_voices after release_resources");
+        assert_eq!(after_release, first);
+    }
+
+    #[test]
+    fn stop_during_blocked_synthesis_cancels_immediately_and_never_plays_late_completion() {
+        let (backend, entered_rx, release_tx) = BlockingSynthBackend::new("slow");
+        let module = SystemSpeechModule::with_backend(backend.clone(), false);
+        let (unsub, rx) = subscribe(&module);
+
+        module.speak("slow".into(), plain_opts("s1")).unwrap();
+        entered_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("synthesis started");
+
+        module.stop().unwrap();
+        let stopped = recv(&rx);
+        assert_eq!(stopped.utteranceId, "s1");
+        assert_eq!(stopped.kind, SystemSpeechEventKind::Stopped);
+
+        // Unblock late synthesis completion: canceled utterance must never start playing.
+        release_tx.send(()).unwrap();
+        wait_for(|| backend.blocked_prepared_dropped.load(Ordering::Acquire));
+        assert!(backend.observed_canceled_after_unblock.load(Ordering::Acquire));
+        assert!(backend.playbacks.lock().unwrap().is_empty());
+        assert!(backend.calls.lock().unwrap().is_empty());
+        assert!(rx.recv_timeout(Duration::from_millis(80)).is_err());
+        unsub();
+    }
+
+    #[test]
+    fn replacement_during_blocked_synthesis_plays_only_newer_utterance() {
+        let (backend, entered_rx, release_tx) = BlockingSynthBackend::new("slow-first");
+        let module = SystemSpeechModule::with_backend(backend.clone(), false);
+        let (unsub, rx) = subscribe(&module);
+
+        module.speak("slow-first".into(), plain_opts("r1")).unwrap();
+        entered_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("first synthesis started");
+
+        // Replace while first synthesis is still blocked: r1 stops immediately and r2 plays.
+        module.speak("fast-second".into(), plain_opts("r2")).unwrap();
+        let stopped = recv(&rx);
+        assert_eq!(stopped.utteranceId, "r1");
+        assert_eq!(stopped.kind, SystemSpeechEventKind::Stopped);
+        let started = recv(&rx);
+        assert_eq!(started.utteranceId, "r2");
+        assert_eq!(started.kind, SystemSpeechEventKind::Start);
+
+        // Unblock first synthesis: its late PreparedSpeech must be dropped without disturbing r2.
+        release_tx.send(()).unwrap();
+        wait_for(|| backend.blocked_prepared_dropped.load(Ordering::Acquire));
+        assert_eq!(*backend.calls.lock().unwrap(), vec!["start:1:fast-second"]);
+
+        let notify_r2 = backend.playbacks.lock().unwrap()[0].notify.clone();
+        notify_r2(PlaybackSignal::Ended);
+        let done = recv(&rx);
+        assert_eq!(done.utteranceId, "r2");
+        assert_eq!(done.kind, SystemSpeechEventKind::Done);
+        unsub();
+    }
+
+    #[test]
+    fn release_resources_during_blocked_synthesis_tears_down_worker_without_deadlock_and_never_plays() {
+        let (backend, entered_rx, release_tx) = BlockingSynthBackend::new("blocked-teardown");
+        let module = SystemSpeechModule::with_backend(backend.clone(), false);
+
+        module.speak("blocked-teardown".into(), plain_opts("t1")).unwrap();
+        entered_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("synthesis started");
+
+        // release_resources must return immediately even while synthesis is blocked.
+        let started_release = Instant::now();
+        module.release_resources();
+        assert!(started_release.elapsed() < Duration::from_secs(1));
+        assert!(module.worker.lock().unwrap().is_none());
+
+        // When the detached synthesis eventually completes, it drops PreparedSpeech and never plays.
+        release_tx.send(()).unwrap();
+        wait_for(|| backend.blocked_prepared_dropped.load(Ordering::Acquire));
+        assert!(backend.observed_canceled_after_unblock.load(Ordering::Acquire));
+        assert!(backend.playbacks.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn pause_during_blocked_synthesis_holds_prepared_speech_until_resume() {
+        let (backend, entered_rx, release_tx) = BlockingSynthBackend::new("paused-synth");
+        let module = SystemSpeechModule::with_backend(backend.clone(), false);
+        let (unsub, rx) = subscribe(&module);
+
+        module.speak("paused-synth".into(), plain_opts("p1")).unwrap();
+        entered_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("synthesis started");
+
+        module.pause().unwrap();
+        release_tx.send(()).unwrap();
+
+        // While paused, prepared speech must not start playing.
+        assert!(rx.recv_timeout(Duration::from_millis(80)).is_err());
+        assert!(backend.playbacks.lock().unwrap().is_empty());
+
+        // Resuming plays the prepared speech and emits Start.
+        module.resume().unwrap();
+        let start = recv(&rx);
+        assert_eq!(start.utteranceId, "p1");
+        assert_eq!(start.kind, SystemSpeechEventKind::Start);
+        assert_eq!(*backend.calls.lock().unwrap(), vec!["start:1:paused-synth"]);
+        unsub();
     }
 }
