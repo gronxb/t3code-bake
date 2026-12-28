@@ -146,11 +146,7 @@ export class ListDrag {
     contact.along = along;
     contact.min = Math.min(contact.min, along);
     contact.max = Math.max(contact.max, along);
-    if (contact.axisLead <= 0) {
-      contact.delta = 0;
-    } else if (delta !== 0) {
-      contact.delta = delta;
-    }
+    if (delta !== 0) contact.delta = delta;
   }
   cancel = (event: Pick<Pointer, "pointerId">) => {
     const contact = this.contacts.get(event.pointerId);
@@ -160,7 +156,12 @@ export class ListDrag {
     else this.finishContact(event.pointerId, true);
   };
   programmaticScroll(run: () => void, readOffset: () => number | undefined, destination?: number) {
-    if (this.contacts.size === 0 || this.active) return run();
+    if (this.active) return run();
+    if (this.contacts.size === 0) {
+      // The next pointer may land between the request and its first animation frame.
+      this.smoothEnd = target === "web" ? destination : undefined;
+      return run();
+    }
     // Keep the contact so the same finger can still start a drag after the scroll.
     const beforeOffset = readOffset();
     this.resetContactMotion();
@@ -208,6 +209,7 @@ export class ListDrag {
     for (const pointerId of this.contacts.keys()) {
       this.finishContact(pointerId, false);
     }
+    this.smoothEnd = undefined;
     this.programmaticTarget = undefined;
     if (this.active) {
       this.active = false;
@@ -222,7 +224,6 @@ export class ListDrag {
     contact.release?.(endedByPointerUp);
     if (this.contacts.size === 0) {
       this.programmaticTarget = undefined;
-      this.smoothEnd = undefined;
     }
     if (this.active && this.activeContactId === pointerId) {
       this.active = false;
@@ -237,7 +238,7 @@ export class ListDrag {
     const offset = event.nativeEvent.contentOffset[axis];
     const programmatic = this.programmaticTarget;
     this.programmaticTarget = undefined;
-    if (this.active || this.contacts.size === 0 || !previous) return;
+    if (this.active || !previous) return;
     if (this.smoothEnd !== undefined) {
       const prior = previous.nativeEvent.contentOffset[axis];
       const size = this.horizontal ? "width" : "height";
@@ -263,6 +264,7 @@ export class ListDrag {
       }
       this.smoothEnd = undefined;
     }
+    if (this.contacts.size === 0) return;
     if (hostAdjustment) {
       this.resetContactMotion();
       return;
@@ -278,6 +280,8 @@ export class ListDrag {
     let sawDirectionMatch = false;
     for (const contact of this.contacts.values()) {
       if (contact.delta * delta >= 0) continue;
+      // Once the browser owns the pan, the moving scroll view decides the axis.
+      if (contact.touchPhase !== "panning" && contact.axisLead <= 0) continue;
       sawDirectionMatch = true;
       // Before the browser confirms a touch pan via pointercancel (and for pen or pointer-only
       // contacts), a 1:1 direct-manipulation scroll cannot exceed the pointer's own travel.

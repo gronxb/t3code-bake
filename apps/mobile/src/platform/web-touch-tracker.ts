@@ -367,7 +367,7 @@ export class WebTouchTracker {
         entry.clientY = touch.clientY;
         const type = event.type as TouchPhaseEvent;
         if (type !== "touchmove") entry.dispose();
-        for (const subscriber of Array.from(subscribers)) {
+        for (const subscriber of subscribers) {
           if (type === "touchmove") subscriber.onMove(touch.clientX, touch.clientY);
           else subscriber.onEnd();
         }

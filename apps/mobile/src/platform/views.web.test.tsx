@@ -445,6 +445,14 @@ it("ignores smooth scroll frames under a resting pen and accepts the next drag",
     scroll(540);
     pen("pointerup", 157);
     expect(events).toEqual(["begin 500", "end 540"]);
+    events.length = 0;
+    ref.current!.scrollTo({ y: 900, animated: true });
+    scroll(560);
+    pen("pointerdown", 200);
+    pen("pointermove", 196);
+    for (const offset of [564, 601, 730, 900]) scroll(offset);
+    pen("pointerup", 196);
+    expect(events).toEqual([]);
   } finally {
     act(() => root.unmount());
     parent.remove();
@@ -595,6 +603,18 @@ it("handles touchstart before pointerdown, non-element targets, and detached ori
     scroll(380);
     touch("touchend", 5, 180, other);
     expect(calls).toEqual(["begin 310", "end 380"]);
+
+    // The browser can take a vertical pan even with a larger horizontal component.
+    calls.length = 0;
+    point("pointerdown", 17, 200, other);
+    touch("touchstart", 7, 200, other);
+    const move = new MouseEvent("pointermove", { bubbles: true, clientX: 115, clientY: 188 });
+    Object.assign(move, { pointerType: "touch", pointerId: 17 });
+    act(() => void other.dispatchEvent(move));
+    point("pointercancel", 17, 188, other);
+    scroll(390);
+    touch("touchend", 7, 188, other);
+    expect(calls).toEqual(["begin 380", "end 390"]);
   } finally {
     act(() => root.unmount());
     vi.unstubAllGlobals();

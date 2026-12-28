@@ -379,7 +379,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         const hostIndex = index + (header ? 1 : 0);
         programmaticScroll(
           () => list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
-          animated && gesture?.hasContact
+          animated && gesture && target === "web"
             ? state.headerSize + state.positionAtIndex(index)
             : undefined,
         );
