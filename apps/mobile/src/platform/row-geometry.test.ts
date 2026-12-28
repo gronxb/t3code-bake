@@ -36,3 +36,30 @@ describe("RowGeometry", () => {
     expect(rows.total).toBe(40);
   });
 });
+
+it("tracks changes of geometry independently from the sum and ignores fresh copies of the same keys", () => {
+  const rows = new RowGeometry(100);
+  rows.setRows(["a", "b", "c"]);
+  const before = rows.revision;
+  rows.setRows(["a", "b", "c"]);
+  expect(rows.setSize("a", 100)).toBe(true);
+  expect(rows.sizes.has("a")).toBe(true);
+  expect(rows.revision).toBe(before);
+  rows.setSize("a", 120);
+  rows.setSize("b", 80);
+  expect(rows.total).toBe(300);
+  expect(rows.positionAt(1)).toBe(120);
+  expect(rows.revision).toBeGreaterThan(before);
+  const changed = rows.revision;
+  rows.setRows(["b", "a", "c"]);
+  expect(rows.total).toBe(300);
+  expect(rows.positionAt(1)).toBe(80);
+  expect(rows.revision).toBeGreaterThan(changed);
+  rows.setRows(["b", "a", "c"], 90);
+  expect(rows.total).toBe(290);
+  rows.clearSizes();
+  expect(rows.total).toBe(270);
+  rows.setRows(["b", "a"]);
+  expect(rows.indexOf("c")).toBeUndefined();
+  expect(rows.total).toBe(180);
+});

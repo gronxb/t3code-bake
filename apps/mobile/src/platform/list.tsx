@@ -223,7 +223,7 @@ export function useViewabilityAmount<_Item>(
     look();
     const stops = [
       row.state.listen("scroll", look),
-      row.state.listen("totalSize", look),
+      row.state.listenToPosition(row.key, look),
       row.state.listen("scrollLength", look),
       row.state.listen("headerSize", look),
     ];

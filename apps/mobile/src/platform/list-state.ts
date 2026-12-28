@@ -5,6 +5,7 @@ import type { RowGeometry } from "./row-geometry";
 type Channel =
   | "isAtEnd"
   | "isFollowingEnd"
+  | "rowRevision"
   | "totalSize"
   | "headerSize"
   | "footerSize"
@@ -38,6 +39,9 @@ export class ListState {
     this.following = following;
   }
 
+  get rowRevision(): number {
+    return this.rows.revision;
+  }
   get totalSize(): number {
     return this.rows.total;
   }
@@ -108,7 +112,7 @@ export class ListState {
   listen = (channel: Channel, notify: (value: any) => void): (() => void) =>
     this.on(channel, notify);
   listenToPosition = (_key: string, notify: () => void): (() => void) =>
-    this.on("totalSize", notify);
+    this.on("rowRevision", notify);
 
   /** Takes the rows of a render; `tell` passes on what they change. */
   show(content: {

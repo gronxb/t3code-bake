@@ -12,6 +12,12 @@ export class RowGeometry {
   private indexes = new Map<string, number>();
   private starts: number[] = [0];
   private stale = 0;
+  private changes = 0;
+
+  /** Row positions can change even when the sum of all heights stays the same. */
+  get revision(): number {
+    return this.changes;
+  }
 
   constructor(private estimate: number) {}
 
@@ -20,6 +26,8 @@ export class RowGeometry {
     let same = 0;
     if (estimate === this.estimate)
       while (same < keys.length && keys[same] === this.keys[same]) same += 1;
+    if (same === keys.length && same === this.keys.length && estimate === this.estimate) return;
+    this.changes += 1;
     this.keys = keys;
     this.estimate = estimate;
     this.indexes = new Map(keys.map((key, index) => [key, index]));
@@ -28,14 +36,20 @@ export class RowGeometry {
 
   /** True when the row's height is new. */
   setSize(key: string, size: number): boolean {
-    if (this.sizes.get(key) === size) return false;
+    const previous = this.sizes.get(key);
+    if (previous === size) return false;
     this.sizes.set(key, size);
     const index = this.indexes.get(key);
-    if (index !== undefined) this.stale = Math.min(this.stale, index);
+    if (index !== undefined && (previous ?? this.estimate) !== size) {
+      this.changes += 1;
+      this.stale = Math.min(this.stale, index);
+    }
     return true;
   }
 
   clearSizes(): void {
+    if (this.sizes.size === 0) return;
+    this.changes += 1;
     this.sizes.clear();
     this.stale = 0;
   }

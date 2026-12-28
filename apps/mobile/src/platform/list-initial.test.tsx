@@ -207,3 +207,33 @@ it("updates visible pull requests on mount, resize, replacement and measurement 
     expect(reports.at(-1)).toEqual(["new", "1", "2"]);
   });
 });
+
+it("moves media visibility with keyed rows even when their total height stays the same", async () => {
+  await withList(undefined, 0, false, async (list, ref, draw, layout, reports, sizes) => {
+    await layout(360);
+    const total = ref.current!.getState().totalSize;
+    expect(sizes.get("0")).toBe(100);
+    expect(sizes.get("3")).toBe(40);
+    const positions: number[] = [];
+    const state = ref.current!.getState();
+    const stop = state.listenToPosition("0", () => positions.push(state.positionByKey("0")!));
+    const swapped = [rows[3]!, rows[1]!, rows[2]!, rows[0]!, ...rows.slice(4)];
+    draw(swapped);
+    await layout();
+    expect(ref.current!.getState().totalSize).toBe(total);
+    expect(list.scrollTop).toBe(0);
+    expect(reports.at(-1)).toEqual(["3", "1", "2", "0"]);
+    expect.soft(positions).toEqual([320]);
+    draw([...swapped]);
+    await layout();
+    expect.soft(positions).toEqual([320]);
+    expect.soft(sizes.get("0")).toBe(40);
+    expect.soft(sizes.get("3")).toBe(100);
+    draw(rows);
+    await layout();
+    stop();
+    expect.soft(positions).toEqual([320, 0]);
+    expect(sizes.get("0")).toBe(100);
+    expect(sizes.get("3")).toBe(40);
+  });
+});
