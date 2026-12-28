@@ -20,7 +20,8 @@ import {
   type ViewStyle,
 } from "@bake-native/react";
 import { I18nManager } from "./react-native-gaps";
-import { AbsentPart } from "./absent/AbsentPart";
+import { InlineDateTimePicker } from "./date-time-picker";
+import { parseComposeInitialDate, toComposeSelectedDate } from "./date-time-picker-logic";
 import { KeyboardAvoidingView } from "./keyboard";
 import Animated, { springTiming, useAnimatedStyle, useSharedValue, withTiming } from "./reanimated";
 import { Modal, Pressable, ScrollView, Text as BaseText, TextInput, View } from "./views";
@@ -1148,8 +1149,8 @@ export function Slider(
 
 export { getMaterialColors, isDynamicColorAvailable } from "./material-colors";
 
-/** Not in this version: Material's calendar and clock. */
-export function DateTimePicker(_props: {
+/** Material calendar and clock adapter over the shared inline date/time picker. */
+export function DateTimePicker(props: {
   readonly initialDate: string | null;
   readonly displayedComponents: "date" | "hourAndMinute";
   readonly is24Hour?: boolean;
@@ -1157,5 +1158,32 @@ export function DateTimePicker(_props: {
   readonly elementColors?: Readonly<Record<string, string>>;
   readonly onDateSelected: (date: Date | null) => void;
 }) {
-  return <AbsentPart name="Choosing a date or time" />;
+  const mode = props.displayedComponents === "date" ? "date" : "time";
+  const [synced, setSynced] = useState(() => ({
+    initialDate: props.initialDate,
+    displayedComponents: props.displayedComponents,
+  }));
+  const [state, setState] = useState(() =>
+    parseComposeInitialDate(props.initialDate, props.displayedComponents),
+  );
+  if (
+    synced.initialDate !== props.initialDate ||
+    synced.displayedComponents !== props.displayedComponents
+  ) {
+    setSynced({ initialDate: props.initialDate, displayedComponents: props.displayedComponents });
+    setState(parseComposeInitialDate(props.initialDate, props.displayedComponents));
+  }
+  return (
+    <InlineDateTimePicker
+      mode={mode}
+      selected={state.selected}
+      viewDate={state.viewDate}
+      is24Hour={props.is24Hour}
+      elementColors={props.elementColors}
+      onSelect={(picked) => {
+        setState({ selected: picked, viewDate: picked });
+        props.onDateSelected(toComposeSelectedDate(picked, props.displayedComponents));
+      }}
+    />
+  );
 }

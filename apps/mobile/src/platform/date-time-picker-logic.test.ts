@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  calendarWeeks,
+  clampDate,
+  daysInMonth,
+  from24Hour,
+  isCalendarDayDisabled,
+  parseComposeInitialDate,
+  shiftMonth,
+  shiftYearClamped,
+  stepLocalHour,
+  stepLocalMinute,
+  to24Hour,
+  toComposeSelectedDate,
+  withCalendarDate,
+  withDayPeriod,
+  withLocalTime,
+} from "./date-time-picker-logic";
+
+describe("date-time-picker-logic", () => {
+  it("clamps month-end and leap-year days while preserving local time", () => {
+    expect(daysInMonth(2026, 1)).toBe(28);
+    expect(daysInMonth(2028, 1)).toBe(29);
+    expect(daysInMonth(2100, 1)).toBe(28);
+    expect(daysInMonth(2000, 1)).toBe(29);
+
+    const jan31 = new Date(2026, 0, 31, 14, 35, 12, 345);
+    const feb2026 = withCalendarDate(jan31, 2026, 1, 31);
+    expect([
+      feb2026.getFullYear(),
+      feb2026.getMonth(),
+      feb2026.getDate(),
+      feb2026.getHours(),
+      feb2026.getMinutes(),
+      feb2026.getSeconds(),
+      feb2026.getMilliseconds(),
+    ]).toEqual([2026, 1, 28, 14, 35, 12, 345]);
+
+    const feb2028 = withCalendarDate(jan31, 2028, 1, 31);
+    expect([feb2028.getFullYear(), feb2028.getMonth(), feb2028.getDate()]).toEqual([2028, 1, 29]);
+
+    const leapDayToNonLeap = withCalendarDate(new Date(2028, 1, 29, 9, 0), 2027, 1, 29);
+    expect([
+      leapDayToNonLeap.getFullYear(),
+      leapDayToNonLeap.getMonth(),
+      leapDayToNonLeap.getDate(),
+    ]).toEqual([2027, 1, 28]);
+
+    // Base Date is not mutated.
+    expect(jan31.getMonth()).toBe(0);
+    expect(jan31.getDate()).toBe(31);
+  });
+
+  it("shifts months across year boundaries and clamps year jumps into min/max bounds", () => {
+    expect(shiftMonth(2026, 11, 1)).toEqual({ year: 2027, month: 0 });
+    expect(shiftMonth(2026, 0, -1)).toEqual({ year: 2025, month: 11 });
+
+    const min = new Date(2026, 5, 10, 0, 0);
+    const max = new Date(2027, 2, 15, 23, 59);
+    expect(shiftYearClamped(2027, 1, -1, min, max)).toEqual({ year: 2026, month: 5 });
+    expect(shiftYearClamped(2026, 8, 1, min, max)).toEqual({ year: 2027, month: 2 });
+  });
+
+  it("round-trips 12-hour and 24-hour times and wraps without crossing calendar days", () => {
+    for (let h = 0; h < 24; h += 1) {
+      const { hour12, period } = from24Hour(h);
+      expect(to24Hour(hour12, period)).toBe(h);
+    }
+
+    const late = new Date(2026, 4, 10, 23, 59, 30, 500);
+    const wrappedHour = stepLocalHour(late, 1, true);
+    expect([
+      wrappedHour.getFullYear(),
+      wrappedHour.getMonth(),
+      wrappedHour.getDate(),
+      wrappedHour.getHours(),
+      wrappedHour.getMinutes(),
+      wrappedHour.getSeconds(),
+    ]).toEqual([2026, 4, 10, 0, 59, 30]);
+
+    const wrappedMinute = stepLocalMinute(late, 1);
+    expect([wrappedMinute.getDate(), wrappedMinute.getHours(), wrappedMinute.getMinutes()]).toEqual(
+      [10, 23, 0],
+    );
+
+    const midnight = withLocalTime(late, 0, 15);
+    expect(withDayPeriod(midnight, "pm").getHours()).toBe(12);
+    expect(withDayPeriod(withLocalTime(late, 12, 15), "am").getHours()).toBe(0);
+  });
+
+  it("evaluates day availability and clamps timestamps against minimumDate and maximumDate", () => {
+    const min = new Date(2026, 5, 10, 14, 0);
+    const max = new Date(2026, 5, 20, 16, 30);
+
+    expect(isCalendarDayDisabled(2026, 5, 9, min, max)).toBe(true);
+    expect(isCalendarDayDisabled(2026, 5, 10, min, max)).toBe(false);
+    expect(isCalendarDayDisabled(2026, 5, 20, min, max)).toBe(false);
+    expect(isCalendarDayDisabled(2026, 5, 21, min, max)).toBe(true);
+
+    expect(clampDate(new Date(2026, 5, 10, 9, 0), min, max).getTime()).toBe(min.getTime());
+    expect(clampDate(new Date(2026, 5, 20, 18, 0), min, max).getTime()).toBe(max.getTime());
+    // Inverted bounds do not crash or force an invalid timestamp.
+    const unchanged = new Date(2026, 5, 15, 12, 0);
+    expect(clampDate(unchanged, max, min).getTime()).toBe(unchanged.getTime());
+  });
+
+  it("builds 7-column calendar grids with exact month lengths", () => {
+    const feb2028 = calendarWeeks(2028, 1);
+    expect(feb2028.every((week) => week.length === 7)).toBe(true);
+    expect(feb2028.flat().filter((day) => day !== null)).toEqual(
+      Array.from({ length: 29 }, (_, index) => index + 1),
+    );
+  });
+
+  it("parses and emits Compose UTC-midnight calendar dates and local hourAndMinute instants", () => {
+    const now = () => new Date(2026, 3, 12, 10, 30);
+    expect(parseComposeInitialDate(null, "date", now)).toEqual({
+      selected: null,
+      viewDate: new Date(2026, 3, 12, 10, 30),
+    });
+    expect(parseComposeInitialDate("bad", "hourAndMinute", now)).toEqual({
+      selected: null,
+      viewDate: new Date(2026, 3, 12, 10, 30),
+    });
+
+    const parsedDate = parseComposeInitialDate("2026-09-16T00:00:00.000Z", "date", now);
+    expect(parsedDate.selected?.getFullYear()).toBe(2026);
+    expect(parsedDate.selected?.getMonth()).toBe(8);
+    expect(parsedDate.selected?.getDate()).toBe(16);
+    expect(toComposeSelectedDate(parsedDate.selected!, "date").toISOString()).toBe(
+      "2026-09-16T00:00:00.000Z",
+    );
+
+    const instant = new Date(2026, 8, 16, 21, 45, 0, 0);
+    const parsedTime = parseComposeInitialDate(instant.toISOString(), "hourAndMinute", now);
+    expect(parsedTime.selected?.getTime()).toBe(instant.getTime());
+    expect(toComposeSelectedDate(parsedTime.selected!, "hourAndMinute").getTime()).toBe(
+      instant.getTime(),
+    );
+  });
+});
