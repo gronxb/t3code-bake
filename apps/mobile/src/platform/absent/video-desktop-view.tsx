@@ -50,12 +50,15 @@ const NativeVideoSurface = defineCustomView<VideoSurfaceProps>(videoSurface);
  * frame bridge. Older hosts without it fail closed so playback never emits audio without video.
  */
 export function hasDesktopVideoSurface(): boolean {
-  return hasNative(DESKTOP_SURFACE_CAPABILITY);
+  return getDesktopNativeVideo() !== null;
 }
 
 function getDesktopNativeVideo(): NativeVideoPlayerModule | null {
-  if (!hasDesktopVideoSurface()) return null;
-  return NativeModuleRegistry.get<NativeVideoPlayerModule>("VideoPlayer");
+  if (!hasNative(DESKTOP_SURFACE_CAPABILITY)) return null;
+  const module = NativeModuleRegistry.get<NativeVideoPlayerModule & { surfaceViewName: string }>(
+    "VideoPlayer",
+  );
+  return module?.surfaceViewName === videoSurface.name ? module : null;
 }
 
 const desktopVideoAdapter = createNativeVideoAdapter(getDesktopNativeVideo);

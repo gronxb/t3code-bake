@@ -96,6 +96,20 @@ describe("desktop video platform glue", () => {
     }
   });
 
+  it("rejects a mismatched surface name before allocating an audio track", () => {
+    const { host } = createFakeHost({ surfaceViewName: "OtherSurface" });
+    registerDesktopHost(host as unknown as Record<string, unknown>);
+    const player = desktopView.createVideoPlayer(null);
+    try {
+      player.play();
+      expect(host.create).not.toHaveBeenCalled();
+      expect(host.play).not.toHaveBeenCalled();
+      expect(desktopView.hasDesktopVideoSurface()).toBe(false);
+    } finally {
+      player.release();
+    }
+  });
+
   it("fails closed on older hosts without VideoPlayer.surfaceViewName and never allocates or plays sound", async () => {
     const oldHost = createFakeHost();
     registerDesktopHost(oldHost.host as unknown as Record<string, unknown>);
