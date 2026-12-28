@@ -1,5 +1,4 @@
 import {
-  appleSystemSpeechRate,
   createEnvironmentReadAloud,
   createReadAloudController,
   type SpeechPlayback,
@@ -24,6 +23,7 @@ import { mobilePreferencesAtom } from "../../state/preferences";
 import { environmentSession } from "../../state/session";
 import { createAudioPlaybackSession, disposeAudioPlayer } from "../../lib/audioSession";
 import { uuidv4 } from "../../lib/uuid";
+import { systemSpeechRate } from "./systemSpeechRate";
 import { runSpeech } from "../voice-input/voiceDestination";
 
 function pauseInBackground(settings: ReadAloudSettings) {
@@ -63,7 +63,11 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
       Speech.speak(text.slice(start), {
         ...(settings.voice ? { voice: settings.voice } : {}),
         ...(settings.language !== "auto" ? { language: settings.language } : {}),
-        rate: Platform.OS === "ios" ? appleSystemSpeechRate(settings.speed) : settings.speed,
+        rate: systemSpeechRate(
+          settings.speed,
+          Platform.OS,
+          typeof document === "undefined" ? undefined : globalThis.navigator?.userAgent,
+        ),
         useApplicationAudioSession: true,
         onBoundary: (event: { charIndex: number }) => {
           if (current !== generation) return;
