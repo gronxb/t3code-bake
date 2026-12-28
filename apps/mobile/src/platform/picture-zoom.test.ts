@@ -96,6 +96,22 @@ describe("PictureZoom", () => {
     expect(zoom.up()).toEqual({ scale: 2, x: 800, y: 0, duration: 100 });
   });
 
+  it.each([
+    { width: 4000, height: 200 },
+    { width: 100, height: 4000 },
+  ])("centers panoramas and tall screenshots on axes that fit ($width x $height)", (picture) => {
+    const zoom = new PictureZoom(picture, screen);
+    expect(double(zoom, at(200, 400))).toMatchObject({ x: 0, y: 0, scale: 2 });
+  });
+
+  it("centers a panned photo when a pinch brings its height inside the screen", () => {
+    const zoom = new PictureZoom(photo, screen);
+    double(zoom, at(200, 300));
+    zoom.down([at(100, 400), at(300, 400)], 1000);
+    zoom.move([at(150, 400), at(250, 400)]);
+    expect(zoom.up()).toMatchObject({ scale: 1, y: 0 });
+  });
+
   it("holds the side that fits the screen", () => {
     // Fits at 0.1, and at twice its size it is only 400 px high.
     const zoom = new PictureZoom({ width: 4000, height: 200 }, screen);

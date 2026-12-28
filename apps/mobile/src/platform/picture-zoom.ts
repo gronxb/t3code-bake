@@ -28,6 +28,7 @@ export const fitScale = (picture: Size, screen: Size): number =>
 
 const inside = (value: number, first: number, last: number) =>
   value > first ? first : value < last ? last : value;
+const limitOffset = (offset: number, room: number) => (room <= 0 ? 0 : inside(offset, room, -room));
 const distance = ([a, b]: ReadonlyArray<Point>) => (a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0);
 
 export class PictureZoom {
@@ -83,8 +84,8 @@ export class PictureZoom {
       const by = SCALE_MAX / this.now.scale;
       this.now = {
         scale: SCALE_MAX,
-        x: inside((this.screen.width / 2 - touch!.x) * by, x, -x),
-        y: inside((this.screen.height / 2 - touch!.y) * by, y, -y),
+        x: limitOffset((this.screen.width / 2 - touch!.x) * by, x),
+        y: limitOffset((this.screen.height / 2 - touch!.y) * by, y),
       };
     }
     return this.go(this.now, 300);
@@ -137,8 +138,8 @@ export class PictureZoom {
       scale = scale < this.rest.scale ? this.rest.scale : Math.min(scale, SCALE_MAX);
     this.pinched = false;
     const room = this.room(scale);
-    if (room.x >= 0) x = inside(x, room.x, -room.x);
-    if (room.y >= 0) y = inside(y, room.y, -room.y);
+    x = limitOffset(x, room.x);
+    y = limitOffset(y, room.y);
     this.now = { scale, x, y };
     return this.go(this.now, 100);
   }
