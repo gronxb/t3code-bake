@@ -1,3 +1,4 @@
+import { useReviewImageQueue } from "./useReviewImageQueue";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/core";
 import { TextInputWrapper } from "../../platform/absent/paste-input";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -54,10 +55,10 @@ export function ReviewCommentComposerSheet(props: ReviewCommentComposerSheetProp
   const { codeSurface } = useAppearanceCodeSurface();
   const { environmentId, threadId } = props.route.params;
   const [commentText, setCommentText] = useState("");
-  const [pickingImages, setPickingImages] = useState(false);
   const [attachments, setAttachments] = useState<ReadonlyArray<DraftComposerImageAttachment>>([]);
   const attachmentsRef = useRef(attachments);
   const isMountedRef = useRef(true);
+  const { pickingImages, prepareImages, isPreparing } = useReviewImageQueue(isMountedRef);
   // Store file references before React commits, so closing the sheet can release them.
   const replaceAttachments = (next: ReadonlyArray<DraftComposerImageAttachment>) => {
     attachmentsRef.current = next;
@@ -125,44 +126,43 @@ export function ReviewCommentComposerSheet(props: ReviewCommentComposerSheetProp
     navigation.goBack();
   };
   const handleNativePaste = useNativePaste((uris) => {
-    void (async () => {
+    void prepareImages(async () => {
       const result = await convertPastedImagesToAttachments({
         uris,
         existingCount: attachmentsRef.current.length,
         resizeImages: await loadResizeImageAttachments(),
-      }).catch((error: unknown) => {
-        console.error("[review comment] error converting pasted images", error);
-        return null;
       });
-      if (result === null) return;
       appendImages(result.attachments);
       if (result.error && isMountedRef.current) {
         Dialog.alert(gt`Could not paste image`, result.error);
       }
-    })();
+    }).catch((error: unknown) => {
+      console.error("[review comment] error converting pasted images", error);
+      if (isMountedRef.current) Dialog.alert(gt`Could not paste image`);
+    });
   });
 
   function handlePickImages(source: ComposerMediaSource): Promise<void> {
-    setPickingImages(true);
-    return loadResizeImageAttachments()
-      .then((resizeImages) =>
-        pickComposerImages({
-          source,
-          existingCount: attachmentsRef.current.length,
-          resizeImages,
+    return prepareImages(() =>
+      loadResizeImageAttachments()
+        .then((resizeImages) =>
+          pickComposerImages({
+            source,
+            existingCount: attachmentsRef.current.length,
+            resizeImages,
+          }),
+        )
+        .then((result) => {
+          appendImages(result.images);
+          if (result.error && isMountedRef.current) {
+            setPendingConnectionError(result.error);
+          }
         }),
-      )
-      .then((result) => {
-        appendImages(result.images);
-        if (result.error && isMountedRef.current) {
-          setPendingConnectionError(result.error);
-        }
-      })
-      .finally(() => setPickingImages(false));
+    );
   }
 
   const commitReviewComment = (text: string) => {
-    if (!canQuote) {
+    if (!canQuote || isPreparing()) {
       return;
     }
 
