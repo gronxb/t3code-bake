@@ -565,23 +565,27 @@ function AdaptiveWorkspaceLayoutContent(
   ) => {
     const state = rootStackState(navigation);
     if (!state) return;
-    const { workspace, overlays } = workspaceTabRoutesOf(
+    const { workspace: routes, overlays } = workspaceTabRoutesOf(
       state.routes.slice(0, state.index + 1),
       options?.keepPages,
     );
     const next = workspaceTabNavigationState(
-      { ...state, routes: workspace },
+      { ...state, routes },
       tab,
       currentWorkspaceSelections(),
       {
         columns: workspaceTabColumns(Platform.OS, tab, options?.columns ?? layout.usesSplitView),
+        fromAnotherTab:
+          Platform.OS === "ios" &&
+          (workspace?.isTabActive("threads") !== true ||
+            routes.some((route) => route.name === "Settings")),
         check: workspaceSelectionCheck,
         overlays,
         seedPullRequest: withKnownPullRequestSummary,
       },
     );
     if (tab === "threads") {
-      const reopened = threadReopenedByTab(workspace, next.routes, currentWorkspaceSelections());
+      const reopened = threadReopenedByTab(routes, next.routes, currentWorkspaceSelections());
       if (reopened !== "unchanged") markWorkspaceThreadReopened(reopened);
     }
     if (layout.variant === "medium") {

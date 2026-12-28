@@ -297,6 +297,7 @@ export function workspaceTabNavigationState<
   tab: WorkspaceTab | "settings",
   selections: WorkspaceSelections,
   options: {
+    readonly fromAnotherTab?: boolean;
     readonly columns: boolean;
     readonly check: WorkspaceSelectionCheck;
     readonly overlays?: readonly RouteLike[];
@@ -321,8 +322,16 @@ export function workspaceTabNavigationState<
     return { ...settings, index: routes.length - 1, routes };
   }
   const home = state.routes.find((route) => route.name === "Home") ?? { name: "Home" };
+  // Only return to a chat shown this launch. Drafts are discarded on back.
+  const returnsToChat =
+    !options.columns &&
+    tab === "threads" &&
+    options.fromAnotherTab === true &&
+    selections.threadsDraft === undefined &&
+    selections.threads?.key !== undefined;
   const detail =
-    options.columns && (tab === "threads" || tab === "pullRequests" || tab === "issues")
+    (options.columns && (tab === "threads" || tab === "pullRequests" || tab === "issues")) ||
+    returnsToChat
       ? detailRoute(state, tab, selections, options.check, options.seedPullRequest)
       : undefined;
   const routes = [keyed(home), ...(detail ? [keyedPage(detail)] : []), ...overlays];

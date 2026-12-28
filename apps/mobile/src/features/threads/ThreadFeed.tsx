@@ -332,6 +332,7 @@ import {
 } from "@t3tools/client-runtime/state/threads";
 import type { ThreadContentPresentation } from "./threadContentPresentation";
 import {
+  resolveThreadWorkGroupInitialScroll,
   resolveThreadFeedReflowAnchor,
   type ThreadFeedReflowAnchor,
   type ThreadWorkGroupScrollPosition,
@@ -531,6 +532,7 @@ export interface ThreadFeedProps {
   readonly jumpToMessageId?: MessageId | null;
   readonly onJumpedToMessage?: () => void;
   /** Open at the last user message instead of the end. */
+  readonly resumePosition?: ThreadWorkGroupScrollPosition | undefined;
   readonly openAtLastUserMessage?: boolean;
   readonly contentInsetEndAdjustment: SharedValue<number>;
   readonly keyboardOffset: number;
@@ -4671,7 +4673,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const [openAnchorMessageId, setOpenAnchorMessageId] = useState<MessageId | null | undefined>();
   if (openAnchorMessageId === undefined && props.feed.length > 0) {
     const lastUserMessage =
-      props.openAtLastUserMessage && !props.jumpToMessageId
+      props.openAtLastUserMessage && !props.resumePosition && !props.jumpToMessageId
         ? props.feed.findLast((entry) => entry.type === "message" && entry.message.role === "user")
         : undefined;
     setOpenAnchorMessageId(lastUserMessage?.type === "message" ? lastUserMessage.message.id : null);
@@ -4750,6 +4752,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       props.feed,
       failedRunIds,
     ],
+  );
+  // The list includes the content inset in its header when saving and restoring a row.
+  const [resumeScroll] = useState(() =>
+    resolveThreadWorkGroupInitialScroll(groupedFeed, props.resumePosition),
   );
   const gapSeamsByRow = useMemo(
     () =>
@@ -5279,7 +5285,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       const nextKey = groupedFeed[groupedFeed.findIndex((item) => item.id === anchorKey) + 1]?.id;
       // Once the message top is scrolled away, collapse toward it like the web: what follows stays put.
       if (anchor && anchor.offset > 0 && nextKey) {
-        // Engine gap (#1170): the list cannot hold a given row. It holds this one, below the message,
+        // The list cannot hold a given row. It holds this one, below the message,
         // only as long as it goes along with its end.
         preserveDisclosurePosition(nextKey, false, false);
         toggleWorkRow(rowId);
@@ -5606,9 +5612,12 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             scrollToOverflowEnabled
             estimatedItemSize={240}
             alignItemsAtEnd
-            initialScrollAtEnd
+            {...(resumeScroll
+              ? { initialScrollIndex: resumeScroll }
+              : { initialScrollAtEnd: true })}
             onReady={() => {
               setLoadedListKey(feedThreadKey);
+              if (resumeScroll) setLandedListKey(feedThreadKey);
               reportMetrics(true);
               // Never leave the feed hidden if end following stalls short of the end.
               landingFallback.current = setTimeout(() => setLandedListKey(feedThreadKey), 1000);
