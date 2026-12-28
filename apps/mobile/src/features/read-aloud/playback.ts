@@ -23,6 +23,7 @@ import { mobilePreferencesAtom } from "../../state/preferences";
 import { environmentSession } from "../../state/session";
 import { createAudioPlaybackSession, disposeAudioPlayer } from "../../lib/audioSession";
 import { uuidv4 } from "../../lib/uuid";
+import { systemUtterance } from "./systemUtterance";
 import { systemSpeechRate } from "./systemSpeechRate";
 import { runSpeech } from "../voice-input/voiceDestination";
 
@@ -46,50 +47,33 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
     done = resolve;
     fail = reject;
   });
-  let started = false;
-  let offset = 0;
-  let generation = 0;
   const listeners = new Set<(word: SpokenWord | null) => void>();
+  const utterance = systemUtterance(
+    Speech,
+    text,
+    {
+      ...(settings.voice ? { voice: settings.voice } : {}),
+      ...(settings.language !== "auto" ? { language: settings.language } : {}),
+      rate: systemSpeechRate(
+        settings.speed,
+        Platform.OS,
+        typeof document === "undefined" ? undefined : globalThis.navigator?.userAgent,
+      ),
+      useApplicationAudioSession: true,
+    },
+    Platform.OS === "ios",
+    (offset) => {
+      const word = spokenWordAt(text, offset);
+      for (const listener of listeners) listener(word);
+    },
+    done,
+    fail,
+  );
   const player = {
     play() {
-      if (pauseInBackground(settings)) return;
-      if (started && Platform.OS === "ios") {
-        void Speech.resume().catch(fail);
-        return;
-      }
-      started = true;
-      const current = ++generation;
-      const start = offset;
-      Speech.speak(text.slice(start), {
-        ...(settings.voice ? { voice: settings.voice } : {}),
-        ...(settings.language !== "auto" ? { language: settings.language } : {}),
-        rate: systemSpeechRate(
-          settings.speed,
-          Platform.OS,
-          typeof document === "undefined" ? undefined : globalThis.navigator?.userAgent,
-        ),
-        useApplicationAudioSession: true,
-        onBoundary: (event: { charIndex: number }) => {
-          if (current !== generation) return;
-          offset = start + event.charIndex;
-          const word = spokenWordAt(text, offset);
-          for (const listener of listeners) listener(word);
-        },
-        onDone: () => {
-          if (current === generation) done();
-        },
-        onError: (error) => {
-          if (current === generation) fail(error);
-        },
-      });
+      if (!pauseInBackground(settings)) utterance.play();
     },
-    pause() {
-      if (Platform.OS === "ios") void Speech.pause().catch(fail);
-      else {
-        generation++;
-        void Speech.stop().catch(fail);
-      }
-    },
+    pause: utterance.pause,
   };
   const stopWatching = watchForeground(settings);
   const session = createAudioPlaybackSession(
@@ -109,9 +93,7 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
     stop: () => {
       stopWatching();
       session.pause();
-      generation++;
-      void Speech.stop().catch(() => {});
-      done();
+      utterance.stop();
     },
     finished,
     words: (listener) => {
