@@ -534,16 +534,26 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     );
   };
 
-  const viewable = useRef("");
+  const viewable = useRef<readonly string[] | null>(null);
   const tellViewable = () => {
     if (!props.onViewableItemsChanged) return;
-    const inView = data.filter((item, index) => state.sizeVisible(keyOf(item, index)) > 0);
-    const keys = JSON.stringify(inView.map((item) => keyOf(item, data.indexOf(item))));
-    if (keys === viewable.current) return;
-    viewable.current = keys;
-    props.onViewableItemsChanged({
-      viewableItems: inView.map((item) => ({ item, isViewable: true })),
-    });
+    const { start, end: last } = state.visible;
+    const visibleKeys: string[] = [];
+    const viewableItems: Array<{ item: Item; isViewable: boolean }> = [];
+    for (let index = start; index <= last; index++) {
+      const key = state.rows.keyAt(index);
+      if (key === undefined || state.sizeVisible(key) <= 0) continue;
+      visibleKeys.push(key);
+      viewableItems.push({ item: data[index]!, isViewable: true });
+    }
+    const previous = viewable.current;
+    if (
+      previous?.length === visibleKeys.length &&
+      visibleKeys.every((key, i) => key === previous[i])
+    )
+      return;
+    viewable.current = visibleKeys;
+    props.onViewableItemsChanged({ viewableItems });
   };
 
   const onScroll = (event: ListScrollEvent) => {

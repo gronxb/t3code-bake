@@ -63,16 +63,18 @@ export class RowGeometry {
   /** The first and last row that touch the span. An empty list gives an empty range (0 to -1). */
   between(top: number, bottom: number): RowBounds {
     if (this.keys.length === 0) return { start: 0, end: -1 };
-    return { start: this.rowAt(top), end: Math.max(this.rowAt(top), this.rowAt(bottom - 1)) };
+    const start = this.rowAt(top, true);
+    return { start, end: Math.max(start, this.rowAt(bottom, false)) };
   }
 
-  private rowAt(offset: number): number {
+  private rowAt(offset: number, inclusive: boolean): number {
     this.settle(this.keys.length);
     let low = 0;
     let high = this.keys.length - 1;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
-      if (this.starts[middle]! <= offset) low = middle;
+      const position = this.starts[middle]!;
+      if (position < offset || (inclusive && position === offset)) low = middle;
       else high = middle - 1;
     }
     return low;

@@ -91,3 +91,62 @@ it.each([
     }
   },
 );
+
+it("reports equal items at different indices and checks only the viewport on scroll", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  Object.assign(document, { fonts: new EventTarget(), getAnimations: () => [] });
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const ref = createRef<LegendListRef>();
+  const items = Array.from({ length: 10000 }, () => "same");
+  const changed = vi.fn();
+  try {
+    const draw = () =>
+      act(() => {
+        root.render(
+          <LegendList
+            ref={ref}
+            renderScrollComponent={NativeScrollView}
+            data={items}
+            renderItem={({ item }) => <Text>{item}</Text>}
+            onViewableItemsChanged={changed}
+          />,
+        );
+      });
+    draw();
+    const list = page.querySelector<HTMLElement>('[role="list"]')!;
+    Object.defineProperty(list, "clientHeight", { value: 100 });
+    draw();
+    const visible = vi.spyOn(ref.current!.getState(), "sizeVisible");
+    const scroll = (offset: number) =>
+      act(() => {
+        list.scrollTop = offset;
+        list.dispatchEvent(new Event("scroll"));
+      });
+    scroll(100);
+    expect(changed.mock.lastCall?.[0].viewableItems).toHaveLength(1);
+    changed.mockClear();
+    visible.mockClear();
+    scroll(200);
+    expect(visible).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalledTimes(1);
+    scroll(200);
+    expect(changed).toHaveBeenCalledTimes(1);
+    ref.current!.setItemSize("2", { width: 360, height: 99.75 });
+    scroll(200);
+    expect(changed.mock.lastCall?.[0].viewableItems).toHaveLength(2);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  }
+});

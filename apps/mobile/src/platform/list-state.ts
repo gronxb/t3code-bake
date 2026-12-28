@@ -60,7 +60,7 @@ export class ListState {
   get isFollowingEnd(): boolean {
     return this.following && this.isAtEnd;
   }
-  private get visible() {
+  get visible() {
     const top = this.scroll - this.headerSize;
     return this.rows.between(top, top + this.scrollLength);
   }
@@ -147,7 +147,9 @@ export class ListState {
       const value = this[channel];
       if (Object.is(this.last[channel], value)) continue;
       this.last[channel] = value;
-      for (const notify of [...this.listeners.get(channel)!]) notify(value);
+      // A listener can resubscribe while handling this value. Notify the original set once.
+      const subscribers = [...this.listeners.get(channel)!];
+      for (const notify of subscribers) notify(value);
     }
   }
 

@@ -29,6 +29,7 @@ describe("RowGeometry", () => {
     expect(rows.between(0, 100)).toEqual({ start: 0, end: -1 });
     rows.setRows(["a", "b", "c", "d"]);
     expect(rows.between(0, 10)).toEqual({ start: 0, end: 0 });
+    expect(rows.between(0, 10.25)).toEqual({ start: 0, end: 1 });
     expect(rows.between(15, 31)).toEqual({ start: 1, end: 3 });
     expect(rows.between(-50, -10)).toEqual({ start: 0, end: 0 });
     rows.clearSizes();
