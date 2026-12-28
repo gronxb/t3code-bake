@@ -3,6 +3,8 @@ import { act, createRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 
+import { TextInputWrapper } from "./absent/paste-input";
+import { useNativePaste } from "../lib/useNativePaste";
 import { TextInput, type TextInputRef } from "./views";
 
 it.each(["uncontrolled", "immediate blur", "rejected edit", "rejected without selection API"])(
@@ -556,3 +558,49 @@ it("keeps a single paste listener across edits and uses the latest draft callbac
     vi.unstubAllGlobals();
   }
 });
+
+it.each([true, false])(
+  "passes pasted images through an attachment wrapper (multiline %s)",
+  (multiline) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const attach = vi.fn();
+    const direct = vi.fn();
+    const png = new File(["pixels"], "answer.png", { type: "image/png" });
+    function Answer({ override = false, disabled = false }) {
+      const paste = useNativePaste(attach);
+      return (
+        <TextInputWrapper onPaste={paste}>
+          <TextInput
+            multiline={multiline}
+            editable={!disabled}
+            onBrowserImagePaste={override ? direct : undefined}
+          />
+        </TextInputWrapper>
+      );
+    }
+    const paste = (files: File[]) => {
+      const event = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "clipboardData", { value: { files, getData: () => "text" } });
+      page.querySelector("input,textarea")!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    try {
+      act(() => root.render(<Answer />));
+      expect(paste([])).toBe(false);
+      expect(paste([png])).toBe(true);
+      expect(attach.mock.calls[0]?.[0][0]).toBe(png);
+      act(() => root.render(<Answer override />));
+      expect(paste([png])).toBe(true);
+      expect(direct).toHaveBeenCalledTimes(1);
+      act(() => root.render(<Answer disabled />));
+      expect(paste([png])).toBe(false);
+      expect(attach).toHaveBeenCalledTimes(1);
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);

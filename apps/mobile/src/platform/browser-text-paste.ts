@@ -1,6 +1,11 @@
+import { createContext } from "react";
 import { pastedTextDisposition } from "@t3tools/client-runtime/text-paste";
 import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@t3tools/contracts/chatAttachment";
 import type { ComposerTextPaste } from "../native/T3ComposerEditor.types";
+
+export const BrowserImagePasteContext = createContext<
+  ((files: readonly Blob[]) => void) | undefined
+>(undefined);
 
 export function listenForTextPaste(
   field: HTMLInputElement | HTMLTextAreaElement,

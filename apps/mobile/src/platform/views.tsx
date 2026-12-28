@@ -1,7 +1,7 @@
 // BakeNative's primitives with the props that upstream's screens write. Only props with a meaning
 // here are read; what the engine cannot do is listed at `Ignored` and in the port's issue.
 import type { ComposerTextPaste } from "../native/T3ComposerEditor.types";
-import { listenForTextPaste } from "./browser-text-paste";
+import { BrowserImagePasteContext, listenForTextPaste } from "./browser-text-paste";
 import {
   KeyboardController,
   Modal as HostModal,
@@ -421,9 +421,10 @@ const browserInput = (input: unknown): BrowserInput | null =>
     : null;
 
 export function TextInput(props: TextInputProps) {
+  const inheritedImagePaste = useContext(BrowserImagePasteContext);
   const {
     ref,
-    onBrowserImagePaste,
+    onBrowserImagePaste = inheritedImagePaste,
     onBrowserTextPaste,
     onEndEditing,
     onContentSizeChange: _1,

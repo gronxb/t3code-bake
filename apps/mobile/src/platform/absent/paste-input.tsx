@@ -1,13 +1,20 @@
+import { BrowserImagePasteContext } from "../browser-text-paste";
 import { View, type ViewProps } from "../views";
 
 export type PasteEventPayload =
   | { readonly type: "text"; readonly value: string }
-  | { readonly type: "images"; readonly uris: Array<string> }
+  | { readonly type: "images"; readonly uris: ReadonlyArray<string | Blob> }
   | { readonly type: "unsupported" };
-/** Engine gap: a text input does not tell that a picture was pasted. Pasted text works. */
+/** Browser inputs expose clipboard images. Native inputs still handle text only. */
 export function TextInputWrapper({
-  onPaste: _onPaste,
+  onPaste,
   ...props
 }: ViewProps & { readonly onPaste?: (payload: PasteEventPayload) => void }) {
-  return <View {...props} />;
+  return (
+    <BrowserImagePasteContext.Provider
+      value={onPaste ? (uris) => onPaste({ type: "images", uris }) : undefined}
+    >
+      <View {...props} />
+    </BrowserImagePasteContext.Provider>
+  );
 }
