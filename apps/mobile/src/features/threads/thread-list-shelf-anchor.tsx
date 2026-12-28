@@ -1,6 +1,7 @@
 import type { LegendListRef } from "../../platform/list";
 import {
   memo,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -136,15 +137,22 @@ export function useThreadListShelfAnchor(input: {
   const { listRef, listMounted, estimatedItemSize, nativeTopInset, paddingBottom, hasShelves } =
     input;
 
-  const sync = () => {
-    syncThreadListShelfAnchor({
-      list: listRef.current,
-      store,
-      syncingRef,
-      estimatedItemSize,
-      nativeTopInset,
+  const frame = useRef<number | null>(null);
+  // The viewport and individual rows can report different estimates in the same layout pass.
+  // Read the final sizes together, outside the pass that measured the spacer itself.
+  const sync = useCallback(() => {
+    if (!listMounted || !hasShelves || syncingRef.current || frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      syncThreadListShelfAnchor({
+        list: listRef.current,
+        store,
+        syncingRef,
+        estimatedItemSize,
+        nativeTopInset,
+      });
     });
-  };
+  }, [listMounted, hasShelves, listRef, store, estimatedItemSize, nativeTopInset]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to LegendList size changes so the shelf spacer tracks viewport and content height without per-frame scroll work
   useLayoutEffect(() => {
@@ -153,27 +161,18 @@ export function useThreadListShelfAnchor(input: {
       return;
     }
     const state = listRef.current?.getState();
-    if (!state) return;
-    let pending = false;
-    let disposed = false;
-    // LegendList publishes size signals inside its layout batch. Resize after the batch completes.
-    const scheduleSync = () => {
-      if (pending || syncingRef.current) return;
-      pending = true;
-      queueMicrotask(() => {
-        pending = false;
-        if (!disposed) sync();
-      });
-    };
-    if (Number.isFinite(paddingBottom)) scheduleSync();
-    const stops = [
-      state.listen("totalSize", scheduleSync),
-      state.listen("headerSize", scheduleSync),
-      state.listen("footerSize", scheduleSync),
-    ];
+    if (Number.isFinite(paddingBottom)) sync();
+    const stops = state
+      ? [
+          state.listen("totalSize", sync),
+          state.listen("headerSize", sync),
+          state.listen("footerSize", sync),
+        ]
+      : [];
     return () => {
-      disposed = true;
       for (const stop of stops) stop();
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
     };
   }, [listMounted, hasShelves, listRef, paddingBottom, store, sync]);
 
