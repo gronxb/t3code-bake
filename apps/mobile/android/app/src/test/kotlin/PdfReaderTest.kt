@@ -1,5 +1,7 @@
 package dev.bakenative.threaddesk
 
+import com.bakenative.BakeNativeCustomViewRegistry
+import com.bakenative.generated.registerBakeViews
 import android.app.Activity
 import android.app.Application
 import android.graphics.Bitmap
@@ -49,11 +51,16 @@ class PdfGeometryTest {
 class PdfReaderTest {
     private val controller = Robolectric.buildActivity(Activity::class.java).setup()
     private val host = FrameLayout(controller.get()).also { controller.get().setContentView(it) }
-    private val reader = PdfReaderView(controller.get())
+    private val reader: PdfReaderView = run {
+        registerBakeViews()
+        val id = BakeNativeCustomViewRegistry.typeIdFor("PdfReader")
+        BakeNativeCustomViewRegistry.create(id, controller.get()) as PdfReaderView
+    }
     private val events = mutableListOf<String>()
 
     @org.junit.After fun closeHost() {
         controller.pause().stop().destroy()
+        BakeNativeCustomViewRegistry.unregister("PdfReader")
     }
 
     @Test fun tapMapsIntoPagePointsAndDoesNotCarryOverToARecycledPage() {
@@ -82,6 +89,15 @@ class PdfReaderTest {
         assertEquals(listOf("../manual"), events)
     }
 
+    private fun awaitSingleFailure() {
+        val deadline = System.nanoTime() + 3_000_000_000L
+        while (events.isEmpty() && System.nanoTime() < deadline) {
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertEquals(listOf("error"), events)
+    }
+
     @Test fun remoteSourceFailsOnceWithoutTryingToFetchOrPromptingForAPassword() {
         reader.setCustomEventEmitter { name, _ -> events.add(name) }
         val request = """{"uri":"https://invalid.example/report.pdf","password":"example"}"""
@@ -89,12 +105,7 @@ class PdfReaderTest {
         assertTrue(events.isEmpty())
         host.addView(reader)
         reader.applyCustomPayload(request)
-        val deadline = System.nanoTime() + 3_000_000_000L
-        while (events.isEmpty() && System.nanoTime() < deadline) {
-            Thread.sleep(10)
-            shadowOf(Looper.getMainLooper()).idle()
-        }
-        assertEquals(listOf("error"), events)
+        awaitSingleFailure()
         host.removeView(reader)
         assertNull(reader.adapter)
     }
@@ -104,10 +115,10 @@ class PdfReaderTest {
         host.addView(reader)
         reader.applyCustomPayload("""{"uri":"file:///does-not-exist.pdf"}""")
         host.removeView(reader)
-        reader.applyCustomPayload("{}")
+        // The second worker response is queued after any response from the detached reader.
+        reader.applyCustomPayload("""{"uri":"file:///second-missing.pdf"}""")
         host.addView(reader)
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf("error"), events)
+        awaitSingleFailure()
         host.removeView(reader)
     }
 }
