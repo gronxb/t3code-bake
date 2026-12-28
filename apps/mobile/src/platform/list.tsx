@@ -29,7 +29,7 @@ import {
 
 import { useDragDismiss, useScrollGesture } from "./drag-dismiss";
 import { useEndFollow } from "./list-follow";
-import { listRows, nearEnd, type ListRow } from "./list-rows";
+import { isListAdjustment, listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "./react-native-gaps";
 import { useSharedValue, type SharedValue } from "./reanimated";
@@ -488,19 +488,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       },
     };
     const prev = gesture?.lastEvent;
-    let hostAdjustment = false;
-    if (follows && event.isAtEnd && prev !== undefined) {
-      const prevMax = Math.max(
-        0,
-        prev.nativeEvent.contentSize.height - prev.nativeEvent.layoutMeasurement.height,
-      );
-      const nextMax = Math.max(0, event.contentHeight - event.viewportHeight);
-      const deltaMax = nextMax - prevMax;
-      const deltaOffset = event.scrollOffset - prev.nativeEvent.contentOffset.y;
-      if (deltaMax > 0 && deltaOffset > 0 && Math.abs(deltaOffset - deltaMax) <= 2) {
-        hostAdjustment = true;
-      }
-    }
+    const hostAdjustment =
+      gesture?.hasContact &&
+      !gesture.isActive &&
+      prev !== undefined &&
+      isListAdjustment(prev.nativeEvent, translated.nativeEvent, event.isAtEnd, follows);
     gesture?.scrolled(translated, props.onScrollBeginDrag, hostAdjustment);
     props.onScroll?.(translated);
     state.tell();
