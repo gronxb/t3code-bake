@@ -442,3 +442,53 @@ it.each([
     }
   },
 );
+
+it("routes large pastes with the live selection and preserves normal browser editing", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const received = vi.fn();
+  function paste(field: HTMLTextAreaElement, text: string, files = 0) {
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", {
+      value: {
+        files: { length: files },
+        getData: (type: string) => (type === "text/plain" ? text : ""),
+      },
+    });
+    field.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+  try {
+    act(() =>
+      root.render(<TextInput multiline value={"a\u{1f642}z"} onBrowserTextPaste={received} />),
+    );
+    const field = page.querySelector("textarea")!;
+    field.setSelectionRange(1, 3);
+    const text = "\uac00".repeat(10923);
+    expect(paste(field, "a".repeat(32767))).toBe(false);
+    expect(paste(field, text, 1)).toBe(false);
+    expect(paste(field, text)).toBe(true);
+    expect(received.mock.calls).toEqual([
+      [{ value: "a\u{1f642}z", text, selection: { start: 1, end: 3 }, eventCount: 1 }],
+    ]);
+    act(() =>
+      root.render(<TextInput multiline value={"a".repeat(120000)} onBrowserTextPaste={received} />),
+    );
+    field.setSelectionRange(2, 4);
+    expect(paste(field, "ab")).toBe(false);
+    expect(paste(field, "abc")).toBe(true);
+    expect(received.mock.calls[1]?.[0]).toMatchObject({ text: "abc", eventCount: 2 });
+    act(() =>
+      root.render(<TextInput multiline readOnly value="locked" onBrowserTextPaste={received} />),
+    );
+    expect(paste(field, text)).toBe(false);
+    act(() => root.render(<TextInput multiline value="plain" />));
+    expect(paste(field, text)).toBe(false);
+    expect(received).toHaveBeenCalledTimes(2);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});

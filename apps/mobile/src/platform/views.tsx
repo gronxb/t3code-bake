@@ -1,5 +1,6 @@
 // BakeNative's primitives with the props that upstream's screens write. Only props with a meaning
 // here are read; what the engine cannot do is listed at `Ignored` and in the port's issue.
+import { listenForTextPaste } from "./browser-text-paste";
 import {
   KeyboardController,
   Modal as HostModal,
@@ -371,6 +372,7 @@ export interface TextInputProps
     Omit<Shared, "style"> {
   readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
+  readonly onBrowserTextPaste?: Parameters<typeof listenForTextPaste>[1] | undefined;
   readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onEndEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onFocus?: (event?: any) => void;
@@ -419,6 +421,7 @@ const browserInput = (input: unknown): BrowserInput | null =>
 export function TextInput(props: TextInputProps) {
   const {
     ref,
+    onBrowserTextPaste,
     onEndEditing,
     onContentSizeChange: _1,
     placeholderTextColorClassName,
@@ -453,11 +456,17 @@ export function TextInput(props: TextInputProps) {
   const input = useRef<TextInputHandle>(null);
   const { keyboardType, returnKeyType } = props;
   const focused = useRef(false);
+  const pasteCount = useRef(0);
+  const detachPaste = useRef<(() => void) | undefined>(undefined);
   const attachBrowserField = useCallback(
     (handle: TextInputHandle | null) => {
+      detachPaste.current?.();
+      detachPaste.current = undefined;
       input.current = handle;
       const field = browserInput(handle);
       if (!field) return;
+      if (onBrowserTextPaste)
+        detachPaste.current = listenForTextPaste(field, onBrowserTextPaste, pasteCount);
       focused.current = field.ownerDocument.activeElement === field;
       applyBrowserInputHints(field, {
         keyboardType,
@@ -467,7 +476,7 @@ export function TextInput(props: TextInputProps) {
         spellCheck,
       });
     },
-    [keyboardType, returnKeyType, enterKeyHint, autoComplete, spellCheck],
+    [keyboardType, returnKeyType, enterKeyHint, autoComplete, spellCheck, onBrowserTextPaste],
   );
   const uncontrolled = rest.value === undefined;
   // A blur handler can restore focus in the same render. Count each selection request.

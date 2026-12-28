@@ -1,0 +1,37 @@
+import { pastedTextDisposition } from "@t3tools/client-runtime/text-paste";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@t3tools/contracts/chatAttachment";
+import type { ComposerTextPaste } from "../native/T3ComposerEditor.types";
+
+export function listenForTextPaste(
+  field: HTMLInputElement | HTMLTextAreaElement,
+  deliver: (paste: ComposerTextPaste) => void,
+  count: { current: number },
+) {
+  const element: HTMLElement = field;
+  const handle = (event: ClipboardEvent) => {
+    const data = event.clipboardData;
+    if (
+      !event.cancelable ||
+      event.defaultPrevented ||
+      !data ||
+      data.files.length ||
+      field.disabled ||
+      field.readOnly
+    )
+      return;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    if (start === null || end === null) return;
+    const text = data.getData("text/plain");
+    if (!text) return;
+    const value = field.value;
+    const wouldExceedInputLimit =
+      value.length - (end - start) + text.length > PROVIDER_SEND_TURN_MAX_INPUT_CHARS;
+    if (pastedTextDisposition({ text, wouldExceedInputLimit, canAttach: true }) !== "attachment")
+      return;
+    event.preventDefault();
+    deliver({ text, value, selection: { start, end }, eventCount: ++count.current });
+  };
+  element.addEventListener("paste", handle);
+  return () => element.removeEventListener("paste", handle);
+}

@@ -63,7 +63,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
   const shown = [placeholder, placeholderHint].filter(Boolean).join(", ");
   return (
     <View style={[{ minHeight: 0 }, style]}>
-      {/* Engine gap (#1170): an input does not tell the size of its text. The same text, unseen, does.
+      {/* Engine gap: an input does not tell the size of its text. The same text, unseen, does.
           While there is no text, this draws the placeholder: an input would wrap a long one, where
           upstream cuts it, except with a hint. */}
       <View
@@ -109,6 +109,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
         editable={editable}
         readOnly={readOnly}
         selection={selection}
+        onBrowserTextPaste={props.onPasteText}
         onChangeText={onChangeText}
         onSelectionChange={({ nativeEvent }) => {
           tellsSelection.current = true;
@@ -142,7 +143,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
 
 /**
  * A placeholder that can be taken, with the key that takes it in an outline after its last word.
- * Engine gap (#1170): a text holds no box, so the words are the items of a row that wraps.
+ * Engine gap: a text holds no box, so the words are the items of a row that wraps.
  */
 function HintedPlaceholder(props: {
   readonly text: string;
