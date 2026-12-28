@@ -40,7 +40,7 @@ export class ListDrag {
   constructor(private readonly horizontal = false) {}
   private contact?: { id: number; cross: number; along: number; delta: number; axisLead: number };
   private active = false;
-  private releaseTouch?: (() => void) | undefined;
+  private releaseContact?: (() => void) | undefined;
   private touching = false;
   private last?: Scroll;
   private end: ScrollHandler | undefined;
@@ -59,9 +59,19 @@ export class ListDrag {
       delta: 0,
       axisLead: 0,
     };
-    if (event.pointerType === "touch" && target === "web" && event.target instanceof Element) {
+    if (target !== "web" || !(event.target instanceof Element)) return;
+    if (event.pointerType === "touch") {
       this.followTouch(event.target, event.pointerId);
+      return;
     }
+    // A pen can lift outside the scroller without delivering pointerup to it.
+    const owner = event.target.ownerDocument;
+    owner.addEventListener("pointerup", this.finish, true);
+    owner.addEventListener("pointercancel", this.cancel, true);
+    this.releaseContact = () => {
+      owner.removeEventListener("pointerup", this.finish, true);
+      owner.removeEventListener("pointercancel", this.cancel, true);
+    };
   }
   // The browser cancels the pointer when it owns the pan. The original touch
   // target continues receiving the finger's movement and actual release.
@@ -86,7 +96,7 @@ export class ListDrag {
     element.addEventListener("touchmove", track, { passive: true });
     element.addEventListener("touchend", track);
     element.addEventListener("touchcancel", track);
-    this.releaseTouch = () => {
+    this.releaseContact = () => {
       element.removeEventListener("touchstart", start);
       element.removeEventListener("touchmove", track);
       element.removeEventListener("touchend", track);
@@ -111,8 +121,8 @@ export class ListDrag {
   };
   finish = (event?: Pick<Pointer, "pointerId">) => {
     if (event && event.pointerId !== this.contact?.id) return;
-    this.releaseTouch?.();
-    this.releaseTouch = undefined;
+    this.releaseContact?.();
+    this.releaseContact = undefined;
     this.touching = false;
     this.contact = undefined;
     if (this.active && this.last) {

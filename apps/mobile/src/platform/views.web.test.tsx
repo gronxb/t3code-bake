@@ -71,6 +71,39 @@ it.each([0, 64])("starts the first list drag at the existing scroll offset %i", 
   }
 });
 
+it.each(["mouse", "pen"])("accepts a touch drag after %s release outside the scroller", (kind) => {
+  const calls: string[] = [];
+  const at = render(
+    <ScrollView
+      testID="scroller"
+      onScrollBeginDrag={() => calls.push("begin")}
+      onScrollEndDrag={() => calls.push("end")}
+    >
+      <View testID="item" />
+    </ScrollView>,
+  );
+  const box = at("scroller");
+  const point = (type: string, pointerType: string, clientY: number, node = at("item")) => {
+    const event = new MouseEvent(type, { bubbles: true, clientY });
+    Object.assign(event, { pointerType, pointerId: pointerType === "touch" ? 8 : 7 });
+    act(() => void node.dispatchEvent(event));
+  };
+  const scroll = (offset: number) => {
+    box.scrollTop = offset;
+    act(() => void box.dispatchEvent(new Event("scroll")));
+  };
+  point("pointerdown", kind, 100);
+  point("pointermove", kind, 80);
+  point("pointerup", kind, 80, document.body);
+  scroll(10);
+  expect(calls).toEqual([]);
+  point("pointerdown", "touch", 100);
+  point("pointermove", "touch", 80);
+  scroll(30);
+  point("pointerup", "touch", 80);
+  expect(calls).toEqual(["begin", "end"]);
+});
+
 it.each(["touchend", "touchcancel"])(
   "follows a browser pan past pointercancel until %s",
   (finish) => {
