@@ -412,18 +412,22 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
-        const hostIndex = index + (header ? 1 : 0);
-        programmaticScroll(
-          () => list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
-          animated && gesture && target === "web"
-            ? state.headerSize + state.positionAtIndex(index)
-            : undefined,
-        );
-        if (viewOffset === 0 && viewPosition === 0) return;
-        // The host puts the row at the top and measures the rows it passed; then it moves back.
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        const room = (state.scrollLength - state.sizeAtIndex(index)) * viewPosition;
-        const offset = state.scroll - viewOffset - Math.max(0, room);
+        if (viewOffset === 0 && viewPosition === 0) {
+          const hostIndex = index + (header ? 1 : 0);
+          programmaticScroll(
+            () => list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
+            animated && gesture && target === "web"
+              ? state.headerSize + state.positionAtIndex(index)
+              : undefined,
+          );
+          return;
+        }
+        // The host may not report a scroll by the next frame. Align the row before
+        // the host clamps the destination, including rows near the end.
+        const rowTop = state.rows.positionAt(index);
+        if (rowTop === undefined) return;
+        const room = Math.max(0, state.scrollLength - state.sizeAtIndex(index));
+        const offset = Math.max(0, state.headerSize + rowTop - viewOffset - room * viewPosition);
         programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToEnd(options) {

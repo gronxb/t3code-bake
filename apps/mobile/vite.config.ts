@@ -11,6 +11,7 @@ const reactTests = [
   "src/platform/date-time-picker.test.tsx",
   "src/platform/gestures.test.tsx",
   "src/platform/list-follow.test.tsx",
+  "src/platform/list-navigation.test.tsx",
   "src/platform/markdown.test.tsx",
   "src/platform/native-stack.test.tsx",
   "src/platform/navigation.test.tsx",
