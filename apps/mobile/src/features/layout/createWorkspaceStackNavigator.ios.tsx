@@ -21,7 +21,7 @@ import {
 } from "../../platform/native-stack";
 import { View } from "../../platform/views";
 import { settingsOpenIn } from "../settings/settings-navigation";
-import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock";
+import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock.ios";
 import { WorkspaceTabsProvider } from "./workspace/WorkspaceTabsContext";
 import { WorkspaceSidebarFooterContext } from "./workspace-presentation-context";
 
