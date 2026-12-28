@@ -4,6 +4,7 @@
       "windows": {
         "version": "0.62.2",
         "features": [
+          "Data_Pdf",
           "Foundation",
           "Foundation_Collections",
           "Graphics_DirectX_Direct3D11",
@@ -12,6 +13,7 @@
           "Media_Playback",
           "Media_SpeechSynthesis",
           "Storage_Streams",
+          "UI",
           "Win32_Graphics_Direct3D",
           "Win32_Graphics_Direct3D11",
           "Win32_Graphics_Dxgi_Common",
