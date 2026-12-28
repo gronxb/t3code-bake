@@ -1,3 +1,5 @@
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { VideoPlayer as NativeVideo } from "../../native/video-player/VideoPlayer.native";
 import type { VideoThumbnail } from "../platform/absent/video";
 
 import type { AttachmentPreviewFile } from "./attachmentDownload";
@@ -10,20 +12,27 @@ export function cachedVideoThumbnail(key: string): VideoThumbnail | null {
   return thumbnails.get(key) ?? null;
 }
 
-async function extractFrame(uri: string) {
-  const { createVideoPlayer } = await import("../platform/absent/video");
-  const player = createVideoPlayer(null);
+async function extractFrame(uri: string): Promise<VideoThumbnail | null> {
+  const decoder = NativeModuleRegistry.get<NativeVideo>("VideoPlayer");
+  // The native decoder reads the URI directly. A player would open the video again.
+  const player = decoder
+    ? null
+    : (await import("../platform/absent/video")).createVideoPlayer(null);
   let disposed = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let attachedSubscription: { remove(): void } | undefined;
   try {
     // Never play or change audio settings: thumbnails must leave the shared audio session alone.
-    player.bufferOptions = { preferredForwardBufferDuration: 1 };
     const timedOut = new Promise<null>((resolve) => {
       timeout = setTimeout(() => resolve(null), 15_000);
     });
-    // iOS resolves replaceAsync before the main thread attaches the item, and until then
-    // generateThumbnailsAsync finds no asset and returns no frames.
+    if (decoder) {
+      const frame = await Promise.race([decoder.thumbnail(uri, 0, 480), timedOut]);
+      return frame && frame.width > 0 && frame.height > 0 ? frame : null;
+    }
+    if (!player) return null;
+    player.bufferOptions = { preferredForwardBufferDuration: 1 };
+    // A player may resolve replaceAsync before it attaches the item.
     const attached = new Promise<void>((resolve) => {
       attachedSubscription = player.addListener("sourceChange", ({ source }) => {
         if (source) resolve();
@@ -44,7 +53,7 @@ async function extractFrame(uri: string) {
     disposed = true;
     clearTimeout(timeout);
     attachedSubscription?.remove();
-    player.release();
+    player?.release();
   }
 }
 

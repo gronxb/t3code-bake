@@ -1,3 +1,5 @@
+import { registerWebModule } from "@bake-native/core";
+import { loadVideoThumbnail } from "../../lib/videoThumbnails";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type {
   VideoPlaybackOptions,
@@ -338,4 +340,25 @@ describe("videoSurface custom view spec", () => {
     expect(onControlAction).toHaveBeenNthCalledWith(2, { action: "fullscreenEnter" });
     expect(onControlAction).toHaveBeenCalledTimes(2);
   });
+});
+
+it("uses the native frame decoder without opening a second playback stream", async () => {
+  const host = new FakeNativeVideoPlayer();
+  registerWebModule("VideoPlayer", host);
+  const uri = "https://media.test/poster.mp4";
+  const dispose = vi.fn();
+  const read = () =>
+    loadVideoThumbnail("poster", async () => ({ uri, dispose }), new AbortController().signal);
+  const result = await read();
+  expect(result).toEqual({
+    uri: "file:///cache/video-thumbnails/frame.jpg",
+    width: 480,
+    height: 270,
+  });
+  expect(await read()).toBe(result);
+  expect(dispose).toHaveBeenCalledTimes(1);
+  expect(host.thumbnails).toEqual([{ uri, timeSec: 0, maxEdge: 480 }]);
+  expect(host.created).toEqual([]);
+  expect(host.loads).toEqual([]);
+  expect(host.eventListenerCount).toBe(0);
 });
