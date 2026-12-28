@@ -655,6 +655,7 @@ function MenuSurface(props: {
   const origin = menuOrigin(anchor, left, props.width);
   const scale = useSharedValue(0.8);
   const alpha = useSharedValue(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- start the host menu animation when its view mounts
   useLayoutEffect(() => {
     scale.set(withTiming(1, MENU_SCALE));
     alpha.set(withTiming(1, MENU_FADE));
@@ -938,6 +939,7 @@ export function LoadingIndicator(props: Common & { readonly color?: Color }) {
   const inherited = use(ContentColor);
   const { style } = applyModifiers(props.modifiers);
   const [shape, setShape] = useState(() => loadingPath(loadingFrame(0)));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribe to host frames for the lifetime of the indicator
   useEffect(() => {
     if (hostClock.reducedMotion()) return;
     const start = hostClock.now();
@@ -1159,18 +1161,14 @@ export function DateTimePicker(props: {
   readonly onDateSelected: (date: Date | null) => void;
 }) {
   const mode = props.displayedComponents === "date" ? "date" : "time";
-  const [synced, setSynced] = useState(() => ({
-    initialDate: props.initialDate,
-    displayedComponents: props.displayedComponents,
-  }));
+  const instant = props.initialDate === null ? NaN : Date.parse(props.initialDate);
+  const initial = mode === "date" ? Math.floor(instant / 86_400_000) : instant;
+  const [synced, setSynced] = useState({ initial, mode });
   const [state, setState] = useState(() =>
     parseComposeInitialDate(props.initialDate, props.displayedComponents),
   );
-  if (
-    synced.initialDate !== props.initialDate ||
-    synced.displayedComponents !== props.displayedComponents
-  ) {
-    setSynced({ initialDate: props.initialDate, displayedComponents: props.displayedComponents });
+  if (!Object.is(synced.initial, initial) || synced.mode !== mode) {
+    setSynced({ initial, mode });
     setState(parseComposeInitialDate(props.initialDate, props.displayedComponents));
   }
   return (

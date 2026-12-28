@@ -29,7 +29,8 @@ export function validDate(value: Date | null | undefined, fallback?: () => Date)
 }
 
 export function daysInMonth(year: number, month: number): number {
-  return new Date(year, month + 1, 0).getDate();
+  // A time zone can skip the month's last day. The calendar still has that cell.
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
 export function clampDate(value: Date, minimumDate?: Date, maximumDate?: Date): Date {
@@ -210,7 +211,7 @@ export function calendarWeeks(
   year: number,
   month: number,
 ): ReadonlyArray<ReadonlyArray<number | null>> {
-  const firstWeekday = new Date(year, month, 1).getDay();
+  const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
   const totalDays = daysInMonth(year, month);
   const cells: Array<number | null> = [];
   for (let index = 0; index < firstWeekday; index += 1) cells.push(null);
@@ -246,6 +247,12 @@ export function parseComposeInitialDate(
           0,
           0,
         );
+        if (localCalendarDate.getDate() !== parsed.getUTCDate()) {
+          return {
+            selected: null,
+            viewDate: new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), 1, 12),
+          };
+        }
         return { selected: localCalendarDate, viewDate: localCalendarDate };
       }
       return { selected: parsed, viewDate: parsed };

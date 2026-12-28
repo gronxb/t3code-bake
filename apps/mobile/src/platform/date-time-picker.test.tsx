@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -265,8 +264,7 @@ describe("DateTimePicker dialog workflows", () => {
 
 describe("DateTimePicker inline spinner workflows", () => {
   it("emits immediately without modal buttons and keeps fixed_time on a DST spring-forward day", () => {
-    const previousZone = process.env.TZ;
-    process.env.TZ = "America/New_York";
+    vi.stubEnv("TZ", "America/New_York");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-03-08T12:00:00-04:00"));
     try {
@@ -306,8 +304,7 @@ describe("DateTimePicker inline spinner workflows", () => {
       ]).toEqual([2000, 0, 1, 2, 30]);
     } finally {
       vi.useRealTimers();
-      if (previousZone === undefined) delete process.env.TZ;
-      else process.env.TZ = previousZone;
+      vi.unstubAllEnvs();
     }
   });
 });
@@ -521,9 +518,8 @@ describe("DateTimePicker boundaries", () => {
 
 describe("compose DateTimePicker adapter (CustomSnoozeSheet.android)", () => {
   it("shows the local calendar day from UTC-midnight initialDate and emits UTC midnight across timezones", () => {
-    const previousZone = process.env.TZ;
     for (const zone of ["America/Los_Angeles", "Asia/Seoul"]) {
-      process.env.TZ = zone;
+      vi.stubEnv("TZ", zone);
       try {
         const localDate = new Date(2026, 8, 16, 23, 45, 0, 0);
         const initialDate = snoozeDateToPickerDate(localDate);
@@ -577,8 +573,7 @@ describe("compose DateTimePicker adapter (CustomSnoozeSheet.android)", () => {
         act(() => root.unmount());
         root = createRoot(container);
       } finally {
-        if (previousZone === undefined) delete process.env.TZ;
-        else process.env.TZ = previousZone;
+        vi.unstubAllEnvs();
       }
     }
   });
@@ -637,7 +632,7 @@ describe("compose DateTimePicker adapter (CustomSnoozeSheet.android)", () => {
       click(byTestId("date-picker-day-2026-04-18"));
       expect(byTestId("date-picker-day-2026-04-18").getAttribute("aria-selected")).toBe("true");
       expect(onDateSelected).toHaveBeenCalledTimes(1);
-      expect((onDateSelected.mock.calls[0]?.[0] as Date).toISOString()).toBe(
+      expect((onDateSelected.mock.calls[0]![0] as Date).toISOString()).toBe(
         "2026-04-18T00:00:00.000Z",
       );
 
@@ -662,6 +657,23 @@ describe("compose DateTimePicker adapter (CustomSnoozeSheet.android)", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps the edited day when the initial UTC day is reformatted", () => {
+    const render = (initialDate: string) =>
+      act(() =>
+        root.render(
+          <ComposeDateTimePicker
+            initialDate={initialDate}
+            displayedComponents="date"
+            onDateSelected={vi.fn()}
+          />,
+        ),
+      );
+    render("2026-09-16T00:00:00Z");
+    click(byTestId("date-picker-day-2026-09-20"));
+    render("2026-09-16T00:00:00.000Z");
+    expect(byTestId("date-picker-day-2026-09-20").getAttribute("aria-selected")).toBe("true");
   });
 
   it("resets selection when initialDate changes and applies elementColors", () => {

@@ -66,6 +66,25 @@ describe("date-time-picker-logic", () => {
     expect(isCalendarDayDisabled(2011, 11, 31)).toBe(false);
   });
 
+  it("retains the rest of a month when the last local day was skipped", () => {
+    vi.stubEnv("TZ", "Pacific/Kiritimati");
+    const day = new Date(1994, 11, 30, 12);
+    expect(daysInMonth(1994, 11)).toBe(31);
+    expect(withCalendarDate(day, 1994, 11, 30)).toEqual(day);
+    expect(isCalendarDayDisabled(1994, 11, 31)).toBe(true);
+  });
+
+  it.each([
+    ["Pacific/Kiritimati", "1994-12-31"],
+    ["Pacific/Apia", "2011-12-30"],
+  ])("keeps a skipped initial day unselected in its month in %s", (zone, date) => {
+    vi.stubEnv("TZ", zone);
+    const { selected, viewDate } = parseComposeInitialDate(date + "T00:00:00Z", "date");
+    expect(selected).toBeNull();
+    expect(viewDate.getMonth()).toBe(11);
+    expect(viewDate.getFullYear()).toBe(Number(date.slice(0, 4)));
+  });
+
   it.each([
     ["02:00", "02:44", "+12:45"],
     ["03:45", "03:59", "+13:45"],
