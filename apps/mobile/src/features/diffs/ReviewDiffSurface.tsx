@@ -380,12 +380,25 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     if (item >= 0) toItem(item, animated);
   };
   const toTop = (animated: boolean) => list.current?.scrollToOffset({ offset: 0, animated });
+  const { contentResetKey = "" } = props;
+  const expanding = useRef<{ key: string; fileId: string; animated: boolean } | null>(null);
   useImperativeHandle(props.nativeViewRef, () => ({
-    scrollToFile: (fileId, animated = true) => toFile(fileId, animated),
-    scrollToTop: async (animated = true) => toTop(animated),
+    scrollToFile: async (fileId, animated = true) => {
+      // The navigator expands the file in this same turn. The folded list can clamp
+      // the jump to its old end before the new rows have reached the host.
+      expanding.current = null;
+      if (foldedFiles.has(fileId)) {
+        expanding.current = { key: contentResetKey, fileId, animated };
+        return;
+      }
+      await toFile(fileId, animated);
+    },
+    scrollToTop: async (animated = true) => {
+      expanding.current = null;
+      toTop(animated);
+    },
   }));
 
-  const { contentResetKey = "" } = props;
   const mounted = useEffectEvent(() => onDebug?.(eventOf({ message: "surface-content-mounted" })));
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the owner once that this view has no tokens yet
   useEffect(() => mounted(), []);
@@ -397,6 +410,14 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
 
   const placed = useRef<string | null>(null);
   const place = useEffectEvent((height: number, key: string) => {
+    const jump = expanding.current;
+    if (jump && jump.key !== key) expanding.current = null;
+    if (jump && jump.key === key && !foldedFiles.has(jump.fileId)) {
+      expanding.current = null;
+      placed.current = key;
+      void toFile(jump.fileId, jump.animated);
+      return;
+    }
     if (height === 0 || items.length === 0 || placed.current === key) return;
     const first = placed.current === null;
     placed.current = key;

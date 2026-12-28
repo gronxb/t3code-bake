@@ -25,9 +25,17 @@ const rows = ["a", "b"].flatMap((fileId) => [
   })),
 ]);
 
-it.each([true, false])(
-  "places the file below the toolbar without waiting for a scroll echo (animated %s)",
-  async (animated) => {
+it.each([
+  [true, false, "none"],
+  [false, false, "none"],
+  [true, true, "none"],
+  [false, true, "none"],
+  [false, true, "top"],
+  [true, true, "first file"],
+  [false, true, "new diff"],
+] as const)(
+  "places the file below the toolbar without waiting for a scroll echo (animated %s, expanding %s, replacement %s)",
+  async (animated, expanding, replacement) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.stubGlobal(
       "ResizeObserver",
@@ -42,26 +50,33 @@ it.each([true, false])(
     const root = createRoot(page);
     const handle = createRef<NativeReviewDiffViewHandle>();
     try {
-      act(() => {
+      const draw = (folded: boolean, key = "original") => {
         root.render(
           <ReviewDiffSurface
             appearanceScheme="light"
             contentWidth={0}
             rowHeight={22}
             contentInsetTop={80}
+            contentResetKey={key}
+            collapsedFileIdsJson={folded ? JSON.stringify(["b"]) : "[]"}
             rowsJson={JSON.stringify(rows)}
             themeJson="{}"
             nativeViewRef={handle}
           />,
         );
-      });
+      };
+      act(() => draw(expanding));
       const list = page.querySelector<HTMLElement>('[role="list"]')!;
       Object.defineProperty(list, "clientHeight", { value: 300 });
+      act(() => draw(expanding));
       await act(async () => {
+        if (expanding) draw(false, replacement === "new diff" ? "other" : "original");
         await handle.current!.scrollToFile("b", animated);
+        if (replacement === "top") await handle.current!.scrollToTop(false);
+        if (replacement === "first file") await handle.current!.scrollToFile("a", false);
       });
       // No measured rows in jsdom. The top spacer and the toolbar cancel each other out.
-      expect(list.scrollTop).toBe(31 * 22);
+      expect(list.scrollTop).toBe(replacement === "none" ? 31 * 22 : 0);
     } finally {
       act(() => root.unmount());
       page.remove();
