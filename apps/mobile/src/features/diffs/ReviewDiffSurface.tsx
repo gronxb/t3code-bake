@@ -292,6 +292,7 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     [rows, foldedFiles, foldedComments, style, font, room],
   );
   const { items, tops } = layout;
+  const rowIds = useMemo(() => items.map(({ row }) => row.id), [items]);
   const widest = useMemo(
     () => contentWidth(items, { codeStart, codePadding: style.codePadding }, font),
     [items, codeStart, style.codePadding, font],
@@ -396,20 +397,25 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     if (shortFile.current) shortFile.current.scrollTo({ y: 0, animated });
     else list.current?.scrollToOffset({ offset: 0, animated });
   };
-  const expanding = useRef<{ key: string; fileId: string; animated: boolean } | null>(null);
+  const [requested, setRequested] = useState<{
+    key: string;
+    fileId: string;
+    animated: boolean;
+  } | null>(null);
+  const applied = useRef<typeof requested>(null);
   useImperativeHandle(props.nativeViewRef, () => ({
     scrollToFile: async (fileId, animated = true) => {
       // The navigator expands the file in this same turn. The folded list can clamp
       // the jump to its old end before the new rows have reached the host.
-      expanding.current = null;
       if (foldedFiles.has(fileId)) {
-        expanding.current = { key: contentResetKey, fileId, animated };
+        setRequested({ key: contentResetKey, fileId, animated });
         return;
       }
+      setRequested(null);
       await toFile(fileId, animated);
     },
     scrollToTop: async (animated = true) => {
-      expanding.current = null;
+      setRequested(null);
       toTop(animated);
     },
   }));
@@ -425,57 +431,61 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
 
   const placed = useRef<{ key: string; line: number } | null>(null);
   const line = props.initialRowIndex ?? -1;
-  const place = useEffectEvent((height: number, key: string, targetLine: number) => {
-    const jump = expanding.current;
-    if (jump && jump.key !== key) expanding.current = null;
-    if (jump && jump.key === key && !foldedFiles.has(jump.fileId)) {
-      expanding.current = null;
-      placed.current = { key, line: targetLine };
-      void toFile(jump.fileId, jump.animated);
-      return;
-    }
-    // A single fold can remove every visible row. Restore its pinned header before
-    // reporting a range so the next file does not inherit the old scroll offset.
-    const previous = pinned.current;
-    if (
-      previous?.key === key &&
-      foldedFiles.has(previous.fileId) &&
-      foldedFiles.size === previous.folded.size + 1 &&
-      [...previous.folded].every((id) => foldedFiles.has(id))
-    ) {
-      const header = layout.headers.find(
-        (index) => fileIdOf(items[index]!.row) === previous.fileId,
-      );
-      if (header !== undefined) {
-        offset.current = geometry.positionAt(header) ?? 0;
-        list.current?.scrollToOffset({ offset: offset.current, animated: false });
+  const place = useEffectEvent(
+    (height: number, key: string, targetLine: number, jump: typeof requested) => {
+      // Consume the request in the next commit even if the file stayed folded.
+      // Opening it later must not replay this selection.
+      if (jump && applied.current !== jump) {
+        applied.current = jump;
+        if (jump.key === key) {
+          placed.current = { key, line: targetLine };
+          void toFile(jump.fileId, jump.animated);
+          return;
+        }
       }
-    }
-    if (height === 0 || items.length === 0) return;
-    const sameContent = placed.current?.key === key;
-    if (sameContent && placed.current?.line === targetLine) return;
-    const first = placed.current === null;
-    placed.current = { key, line: targetLine };
-    const { initialFileId } = props;
-    side.set(0);
-    if (initialFileId) void toFile(initialFileId, false);
-    else if (targetLine >= 0) {
-      const found = items.findIndex(({ index }) => index >= targetLine);
-      const item = found < 0 ? items.length - 1 : found;
-      // Leave context above the line, matching the source reader's initial placement.
-      const room = Math.max(0, height - insetTop - insetBottom - items[item]!.height);
-      const y = shortFile.current ? tops[item]! : (geometry.positionAt(item) ?? 0);
-      const target = Math.max(0, y - room * 0.3);
-      if (shortFile.current) shortFile.current.scrollTo({ y: target, animated: false });
-      else list.current?.scrollToOffset({ offset: target, animated: false });
-    } else if (!first && !sameContent) toTop(false);
-  });
+      // A single fold can remove every visible row. Restore its pinned header before
+      // reporting a range so the next file does not inherit the old scroll offset.
+      const previous = pinned.current;
+      if (
+        previous?.key === key &&
+        foldedFiles.has(previous.fileId) &&
+        foldedFiles.size === previous.folded.size + 1 &&
+        [...previous.folded].every((id) => foldedFiles.has(id))
+      ) {
+        const header = layout.headers.find(
+          (index) => fileIdOf(items[index]!.row) === previous.fileId,
+        );
+        if (header !== undefined) {
+          offset.current = geometry.positionAt(header) ?? 0;
+          list.current?.scrollToOffset({ offset: offset.current, animated: false });
+        }
+      }
+      if (height === 0 || items.length === 0) return;
+      const sameContent = placed.current?.key === key;
+      if (sameContent && placed.current?.line === targetLine) return;
+      const first = placed.current === null;
+      placed.current = { key, line: targetLine };
+      const { initialFileId } = props;
+      side.set(0);
+      if (initialFileId) void toFile(initialFileId, false);
+      else if (targetLine >= 0) {
+        const found = items.findIndex(({ index }) => index >= targetLine);
+        const item = found < 0 ? items.length - 1 : found;
+        // Leave context above the line, matching the source reader's initial placement.
+        const room = Math.max(0, height - insetTop - insetBottom - items[item]!.height);
+        const y = shortFile.current ? tops[item]! : (geometry.positionAt(item) ?? 0);
+        const target = Math.max(0, y - room * 0.3);
+        if (shortFile.current) shortFile.current.scrollTo({ y: target, animated: false });
+        else list.current?.scrollToOffset({ offset: target, animated: false });
+      } else if (!first && !sameContent) toTop(false);
+    },
+  );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the places of the rows live beside React, as the host's scroll offset does
   useLayoutEffect(() => {
-    geometry.setRows(items.map(({ row }) => row.id));
-    place(view.height, contentResetKey, line);
+    geometry.setRows(rowIds);
+    place(view.height, contentResetKey, line, requested);
     look(insetTop);
-  }, [geometry, items, view.height, insetTop, contentResetKey, line]);
+  }, [geometry, rowIds, view.height, insetTop, contentResetKey, line, requested]);
   const measured = useEffectEvent((contentHeight: number) =>
     onDebug?.(eventOf({ message: "metrics", contentHeight })),
   );

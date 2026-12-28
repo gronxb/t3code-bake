@@ -49,6 +49,7 @@ it.each([
   [false, true, "top"],
   [true, true, "first file"],
   [false, true, "new diff"],
+  [false, true, "stays folded"],
 ] as const)(
   "places the file below the toolbar without waiting for a scroll echo (animated %s, expanding %s, replacement %s)",
   async (animated, expanding, replacement) => {
@@ -75,11 +76,21 @@ it.each([
       Object.defineProperty(list, "clientHeight", { value: 300 });
       act(() => draw(expanding));
       await act(async () => {
-        if (expanding) draw(false, replacement === "new diff" ? "other" : "original");
+        if (expanding && replacement !== "stays folded")
+          draw(false, replacement === "new diff" ? "other" : "original");
         await handle.current!.scrollToFile("b", animated);
         if (replacement === "top") await handle.current!.scrollToTop(false);
         if (replacement === "first file") await handle.current!.scrollToFile("a", false);
       });
+      if (replacement === "stays folded") {
+        // Three spacer/header slots and 31 rows, clamped to the folded end.
+        expect(list.scrollTop).toBe(34 * 22 - 300);
+        act(() => {
+          list.scrollTop = 0;
+          list.dispatchEvent(new Event("scroll"));
+        });
+        act(() => draw(false));
+      }
       // No measured rows in jsdom. The top spacer and the toolbar cancel each other out.
       expect(list.scrollTop).toBe(replacement === "none" ? 31 * 22 : 0);
     } finally {
