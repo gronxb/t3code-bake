@@ -50,6 +50,9 @@ export const materialFiles = {
     const from = ownFile(importer);
     if (from === undefined) return;
     const base = NodePath.resolve(NodePath.dirname(from), source);
+    // The browser has no SwiftUI menu. Use the same drawn menu as a long press on iOS.
+    if (iosLook && base === NodePath.resolve(app, "src/components/ui/Menu"))
+      return `${app}/src/components/ui/Menu.android.tsx`;
     for (const suffix of iosLook ? [".ios.tsx", ".ios.ts"] : [".android.tsx", ".android.ts"])
       if (NodeFS.existsSync(base + suffix)) return (base + suffix).replaceAll("\\", "/");
     return;

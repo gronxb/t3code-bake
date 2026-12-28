@@ -1,6 +1,6 @@
 import * as NodePath from "node:path";
 
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 
 import { developmentFlag, materialFiles, targetOf } from "./bake-plugins.ts";
 
@@ -28,4 +28,17 @@ it("says ios only in an iOS bundle", () => {
 
 it("stops when the target is not known", () => {
   expect(() => targetOf({})).toThrow("which target");
+});
+
+it("uses the drawn menu only in the browser preview of iOS", () => {
+  vi.stubEnv("APP_LOOK", "ios");
+  try {
+    const resolve = (target: string, source: string) =>
+      materialFiles.resolveId.call(bundle(target), source, `${app}/src/components/ui/AppBar.tsx`);
+    expect(resolve("web", "./Menu")).toBe(`${app}/src/components/ui/Menu.android.tsx`);
+    expect(resolve("web", "./FilePreviewModal")).toBeUndefined();
+    expect(resolve("ios", "./Menu")).toBeUndefined();
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
