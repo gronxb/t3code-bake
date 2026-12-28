@@ -403,6 +403,12 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
 
   const requestedBeforeLayout = useRef(false);
   const pendingAlignment = useRef<(() => void) | null>(null);
+  const alignmentFrame = useRef<number | null>(null);
+  const cancelAlignment = () => {
+    pendingAlignment.current = null;
+    if (alignmentFrame.current !== null) cancelAnimationFrame(alignmentFrame.current);
+    alignmentFrame.current = null;
+  };
   const alignWhenSized = () => {
     if (state.scrollLength <= 0 || !pendingAlignment.current) return;
     const align = pendingAlignment.current;
@@ -418,12 +424,12 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
         if (!started.current) requestedBeforeLayout.current = true;
-        pendingAlignment.current = null;
+        cancelAlignment();
         programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
         if (!started.current) requestedBeforeLayout.current = true;
-        pendingAlignment.current = null;
+        cancelAlignment();
         if (viewOffset === 0 && viewPosition === 0) {
           const hostIndex = index + (header ? 1 : 0);
           programmaticScroll(
@@ -443,16 +449,33 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
           if (state.dataKey !== dataKey || state.rows.keyAt(index) !== key) return;
           const rowTop = state.rows.positionAt(index);
           if (rowTop === undefined) return;
-          const room = Math.max(0, state.scrollLength - state.sizeAtIndex(index));
+          const height = state.sizeAtIndex(index);
+          const room = Math.max(0, state.scrollLength - height);
           const offset = Math.max(0, state.headerSize + rowTop - viewOffset - room * viewPosition);
+          const estimated = !animated && viewPosition !== 0 && !state.sizes.has(key);
           programmaticScroll(() => toOffset(offset, animated), animated ? offset : undefined);
+          // A newly mounted target may take less of the viewport than its estimate.
+          // Only correct this jump during its first layout, never on later content edits.
+          if (estimated) {
+            alignmentFrame.current = requestAnimationFrame(() => {
+              alignmentFrame.current = null;
+              if (
+                state.scrollLength <= 0 ||
+                gesture?.hasContact ||
+                gesture?.isActive ||
+                !state.sizes.has(key)
+              )
+                return;
+              if (state.sizeAtIndex(index) !== height) align();
+            });
+          }
         };
         if (state.scrollLength <= 0 && viewPosition !== 0) pendingAlignment.current = align;
         else align();
       },
       async scrollToEnd(options) {
         if (!started.current) requestedBeforeLayout.current = true;
-        pendingAlignment.current = null;
+        cancelAlignment();
         const animated = options?.animated ?? false;
         end.toEnd(animated);
         programmaticScroll(
@@ -461,7 +484,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         );
       },
       cancelScroll() {
-        pendingAlignment.current = null;
+        cancelAlignment();
       },
       anchorVisibleContent(options) {
         if (options?.hold !== false) end.letGo();
@@ -591,6 +614,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancel the host frame before it reports a removed list as ready
   useLayoutEffect(
     () => () => {
+      if (alignmentFrame.current !== null) cancelAnimationFrame(alignmentFrame.current);
       if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current);
     },
     [],

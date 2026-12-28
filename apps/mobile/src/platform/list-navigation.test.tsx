@@ -19,6 +19,10 @@ it.each([
   [10, 0.5, 0, 75, false, "replaced"],
   [10, 0.5, 0, 0, false, "cancelled"],
   [10, 0.5, 0, 0, false, "changed"],
+  [10, 0.3, 0, 916, false, "short"],
+  [10, 0.3, 0, 1000, false, "tall"],
+  [10, 0.3, 0, 44, false, "superseded"],
+  [10, 0.3, 0, 940, false, "aborted"],
 ] as const)(
   "positions row %i at %s with inset %i before a scroll echo (target %i, animated %s, %s)",
   async (index, viewPosition, viewOffset, expected, animated, timing) => {
@@ -36,6 +40,16 @@ it.each([
     const root = createRoot(page);
     const ref = createRef<LegendListRef>();
     try {
+      const late = ["short", "tall", "superseded", "aborted"].includes(timing);
+      const frames = new Map<number, FrameRequestCallback>();
+      let frame = 0;
+      if (late) {
+        vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+          frames.set(++frame, run);
+          return frame;
+        });
+        vi.stubGlobal("cancelAnimationFrame", (id: number) => frames.delete(id));
+      }
       let items = data;
       const draw = () =>
         act(() => {
@@ -52,12 +66,20 @@ it.each([
         });
       draw();
       const list = page.querySelector<HTMLElement>('[role="list"]')!;
-      if (timing !== "ready") {
+      if (!late && timing !== "ready") {
         await act(async () => {
           await ref.current!.scrollToIndex({ index, viewPosition, viewOffset, animated });
           if (timing === "replaced")
             await ref.current!.scrollToOffset({ offset: 75, animated: false });
           if (timing === "cancelled") ref.current!.cancelScroll();
+        });
+      }
+      if (late) {
+        act(() => {
+          for (const [id, run] of Array.from(frames)) {
+            frames.delete(id);
+            run(16);
+          }
         });
       }
       if (timing === "changed") items = data.map((item) => "new-" + item);
@@ -67,7 +89,11 @@ it.each([
         list.dispatchEvent(new Event("scroll"));
       });
       expect(ref.current!.getState().scrollLength).toBe(300);
-      for (const key of data) ref.current!.setItemSize(key, { width: 360, height: 100 });
+      // jsdom reports zero-size boxes at mount. Supply the known rows and leave the target unmeasured.
+      if (late) ref.current!.clearCaches();
+      for (const key of data)
+        if (!late || key !== String(index))
+          ref.current!.setItemSize(key, { width: 360, height: 100 });
       const destinations: ScrollToOptions[] = [];
       if (animated) {
         Object.defineProperty(list, "scrollTo", {
@@ -77,16 +103,30 @@ it.each([
         ref.current!.setItemSize("2", { width: 360, height: 120 });
         ref.current!.setItemSize("10", { width: 360, height: 160 });
       }
-      if (timing === "ready")
+
+      if (late || timing === "ready")
         await act(async () => {
           await ref.current!.scrollToIndex({ index, viewPosition, viewOffset, animated });
         });
+      if (late) {
+        expect(list.scrollTop).toBe(940);
+        if (timing === "superseded") await ref.current!.scrollToOffset({ offset: 44 });
+        if (timing === "aborted") ref.current!.cancelScroll();
+        await act(async () => {
+          ref.current!.setItemSize(String(index), {
+            width: 360,
+            height: timing === "tall" ? 400 : 20,
+          });
+          for (const run of Array.from(frames.values())) run(32);
+        });
+      }
       // Animated case: 40px header + 1,020px of rows - 15px inset - half of 140px.
       if (animated) expect(destinations).toEqual([{ top: expected, behavior: "smooth" }]);
       else expect(list.scrollTop).toBe(expected);
     } finally {
       act(() => root.unmount());
       page.remove();
+      vi.restoreAllMocks();
       vi.unstubAllGlobals();
     }
   },
