@@ -3,6 +3,7 @@ import { AndroidHomeFabLayout } from "../home/AndroidHomeFab";
 import {
   WorkspaceColumnsRendererContext,
   WorkspacePresentationHostContext,
+  WorkspaceSidebarFooterContext,
   WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
@@ -282,6 +283,7 @@ function AdaptiveWorkspaceLayoutContent(
   const projectGroupingMode = props.projectGroupingMode;
   const nativeWorkspace = use(NativeWorkspaceModeContext);
   const usesPresentationHost = use(WorkspacePresentationHostContext);
+  const sidebarFooter = use(WorkspaceSidebarFooterContext);
   const windowDimensions = useWindowDimensions();
   const nativeMetrics = useNativeLayoutMetrics();
   const { width: viewportWidth, height } = nativeMetrics ?? windowDimensions;
@@ -1066,6 +1068,7 @@ function AdaptiveWorkspaceLayoutContent(
                 {sidebar ?? <WorkspaceThreadSidebar />}
               </RenderErrorBoundary>
             </PaneContext>
+            {sidebarFooter}
             {/* Keep the pill under the content throughout the sidebar's clipping animation. */}
             {floatingTabsEnabled && !workspacePage ? (
               <FloatingWorkspaceTabs

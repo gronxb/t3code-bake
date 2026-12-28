@@ -23,6 +23,7 @@ import { View } from "../../platform/views";
 import { settingsOpenIn } from "../settings/settings-navigation";
 import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock";
 import { WorkspaceTabsProvider } from "./workspace/WorkspaceTabsContext";
+import { WorkspaceSidebarFooterContext } from "./workspace-presentation-context";
 
 /**
  * The workspace of the iOS look: Home with the tabs on it, and every other page over Home.
@@ -75,19 +76,26 @@ function WorkspaceStackNavigator({
         },
       }
     : descriptors;
+  // The layout owns the sidebar, so it and Home must see the same tab selection.
+  const footer =
+    home && detail.length > 0 && overlays.length === 0 ? (
+      <WorkspaceTabDock placement="sidebar" />
+    ) : null;
   return (
-    <NavigationContent>
-      <WorkspaceTabsProvider
-        settingsOpen={settingsOpenIn(state.routes.filter((route) => !isOverlay(route)))}
-      >
-        <NativeStackView
-          state={{ ...state, routes, index: routes.length - 1 }}
-          describe={describe}
-          descriptors={drawn}
-          navigation={navigation}
-        />
-      </WorkspaceTabsProvider>
-    </NavigationContent>
+    <WorkspaceTabsProvider
+      settingsOpen={settingsOpenIn(state.routes.filter((route) => !isOverlay(route)))}
+    >
+      <WorkspaceSidebarFooterContext value={footer}>
+        <NavigationContent>
+          <NativeStackView
+            state={{ ...state, routes, index: routes.length - 1 }}
+            describe={describe}
+            descriptors={drawn}
+            navigation={navigation}
+          />
+        </NavigationContent>
+      </WorkspaceSidebarFooterContext>
+    </WorkspaceTabsProvider>
   );
 }
 

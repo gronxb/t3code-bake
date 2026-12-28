@@ -33,7 +33,11 @@ interface TabsProps {
 }
 
 /** The workspace tab bar: on iOS 26 it floats with compose beside it, before it is full width. */
-export function WorkspaceTabDock(_props: { readonly placement: "column" | "window" }) {
+export function WorkspaceTabDock({
+  placement,
+}: {
+  readonly placement: "column" | "window" | "sidebar";
+}) {
   const gt = useGT();
   const m = useMessages();
   const workspace = useWorkspaceTabs()!;
@@ -59,6 +63,7 @@ export function WorkspaceTabDock(_props: { readonly placement: "column" | "windo
     ),
     onSelect: selectTab,
   };
+  if (placement === "sidebar") return <FullWidthTabs {...tabs} inline />;
   return floating ? <FloatingTabs {...tabs} /> : <FullWidthTabs {...tabs} />;
 }
 
@@ -155,12 +160,21 @@ function FloatingTabs({ tabs, selected, onSelect }: TabsProps) {
   );
 }
 
-function FullWidthTabs({ tabs, selected, onSelect }: TabsProps) {
+function FullWidthTabs({
+  tabs,
+  selected,
+  onSelect,
+  inline,
+}: TabsProps & { readonly inline?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <View
       accessibilityRole="tablist"
-      className="absolute inset-x-0 bottom-0 flex-row border-t border-header-border bg-sheet-solid"
+      className={
+        inline
+          ? "shrink-0 flex-row border-t border-header-border bg-sheet-solid"
+          : "absolute inset-x-0 bottom-0 flex-row border-t border-header-border bg-sheet-solid"
+      }
       style={{ paddingBottom: insets.bottom }}
     >
       {tabs.map(({ id, label }) => {

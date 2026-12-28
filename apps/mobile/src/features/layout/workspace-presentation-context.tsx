@@ -2,6 +2,8 @@ import { createContext, type ReactElement, type ReactNode } from "react";
 
 /** Android's native presentation stack surrounds all workspace columns. */
 export const WorkspacePresentationHostContext = createContext(false);
+/** Persistent controls below the list when a detail covers the workspace's own tabs. */
+export const WorkspaceSidebarFooterContext = createContext<ReactNode>(null);
 /** Lays out the workspace columns around the navigator's content and its sidebar route. */
 export const WorkspaceColumnsRendererContext = createContext<
   ((content: ReactNode, sidebar: ReactNode) => ReactElement) | null
