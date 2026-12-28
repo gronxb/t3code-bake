@@ -25,7 +25,7 @@ import {
   type RefObject,
 } from "react";
 
-import { useDragDismiss } from "./drag-dismiss";
+import { ListDrag, useDragDismiss } from "./drag-dismiss";
 import { useEndFollow } from "./list-follow";
 import { listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
@@ -115,8 +115,6 @@ export interface UnusedListOptions {
   readonly testID?: string;
   readonly viewabilityConfig?: unknown;
   readonly waitForInitialLayout?: boolean;
-  readonly onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  readonly onScrollEndDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onMomentumScrollEnd?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
 
@@ -151,6 +149,8 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly contentContainerStyle?: StyleProp<ViewStyle>;
   readonly contentContainerClassName?: string;
   readonly keyboardDismissMode?: string;
+  readonly onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  readonly onScrollEndDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onViewableItemsChanged?: (change: {
     readonly viewableItems: Array<{ item: Item; isViewable: boolean }>;
@@ -280,6 +280,9 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const end = useEndFollow(state, wanted);
   const { follows } = end;
   const started = useRef(false);
+  const [gesture] = useState(() => new ListDrag());
+  const trackDrag = Boolean(props.onScrollBeginDrag || props.onScrollEndDrag);
+  useLayoutEffect(() => (trackDrag ? gesture.finish : undefined), [gesture, trackDrag]);
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);
   const top = content.top + (props.contentInset?.top ?? 0);
@@ -324,9 +327,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
+        gesture.finish();
         toOffset(offset, animated);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
+        gesture.finish();
         const hostIndex = index + (header ? 1 : 0);
         list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false });
         if (viewOffset === 0 && viewPosition === 0) return;
@@ -337,6 +342,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       },
       async scrollToEnd(options) {
         const animated = options?.animated ?? false;
+        gesture.finish();
         end.toEnd(animated);
         list.current?.scrollToEnd({ animated });
       },
@@ -356,7 +362,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         if (state.rows.setSize(key, height)) state.tell();
       },
     }),
-    [end, header, state],
+    [end, gesture, header, state],
   );
 
   const resized = () => {
@@ -430,13 +436,15 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     const moved = state.hostScrolled(event);
     end.scrolled(event, moved);
     tellViewable();
-    props.onScroll?.({
+    const translated = {
       nativeEvent: {
         contentOffset: { x: 0, y: event.scrollOffset },
         contentSize: { width: 0, height: event.contentHeight },
         layoutMeasurement: { width: 0, height: event.viewportHeight },
       },
-    });
+    };
+    if (trackDrag) gesture.scrolled(translated, props.onScrollBeginDrag, props.onScrollEndDrag);
+    props.onScroll?.(translated);
     state.tell();
     // Once for each length of the data, as upstream's list does.
     if (!props.onEndReached || askedAt.current === data.length) return;
@@ -486,6 +494,18 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, props.style]}
       onLayout={onLayout}
       {...drag?.pointer}
+      {...(trackDrag && {
+        onPointerDown: (event: React.PointerEvent) => {
+          drag?.pointer.onPointerDown();
+          gesture.down(event);
+        },
+        onPointerMove: (event: React.PointerEvent) => gesture.move(event),
+        onPointerUp: (event: React.PointerEvent) => {
+          drag?.pointer.onPointerUp();
+          gesture.finish(event);
+        },
+        onPointerCancel: gesture.finish,
+      })}
     >
       <List
         ref={list}

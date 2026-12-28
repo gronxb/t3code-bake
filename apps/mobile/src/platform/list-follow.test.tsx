@@ -14,6 +14,13 @@ const host = {
   scrollToEnd: vi.fn(),
 };
 
+vi.mock("../components/ui/AppSymbol", () => ({ SymbolView: () => null }));
+vi.mock("../components/ui/Menu", () => ({ Menu: () => null }));
+vi.mock("../components/ui/AppText", () => ({ AppText: () => null }));
+vi.mock("../features/settings/appearance/useScaledTextRole", () => ({
+  useScaledTextRole: vi.fn(),
+}));
+
 vi.mock("@bake-native/react", async (original) => {
   const { useImperativeHandle, useLayoutEffect } = await import("react");
   return {
@@ -22,12 +29,22 @@ vi.mock("@bake-native/react", async (original) => {
     View: ({
       children,
       onLayout,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
     }: {
       children?: ReactNode;
       onLayout?: (event: object) => void;
+      onPointerDown?: React.PointerEventHandler;
+      onPointerMove?: React.PointerEventHandler;
+      onPointerUp?: React.PointerEventHandler;
+      onPointerCancel?: React.PointerEventHandler;
     }) => {
       if (onLayout) host.onLayout = onLayout;
-      return children;
+      return (
+        <div {...{ onPointerDown, onPointerMove, onPointerUp, onPointerCancel }}>{children}</div>
+      );
     },
     List: (props: any) => {
       useImperativeHandle(props.ref, () => ({
@@ -52,6 +69,7 @@ type ListRef = import("./list").LegendListRef;
 
 const list = createRef<ListRef>();
 let root: Root;
+let place: HTMLElement;
 let setRows: (rows: ReadonlyArray<string>) => void;
 let setWanted: (wanted: boolean) => void;
 
@@ -90,7 +108,7 @@ const last = () => commits.at(-1)!;
 
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const place = document.createElement("div");
+  place = document.createElement("div");
   root = createRoot(place);
   await act(async () => root.render(<Feed />));
   await at(1000);
@@ -295,4 +313,119 @@ it("only reports readiness for the active thread after a switch before the first
   }
   for (const callback of frames.values()) callback(0);
   expect(ready).toEqual(["new"]);
+});
+
+function point(type: string, clientY: number, clientX = 0, pointerId = 1) {
+  const event = new MouseEvent(type, { bubbles: true, clientX, clientY });
+  Object.assign(event, { pointerId, pointerType: "touch" });
+  act(() => void place.firstElementChild!.dispatchEvent(event));
+}
+
+it.each(["pointerup", "pointercancel", "switch"])(
+  "reports a vertical drag once and releases it on %s",
+  async (finish) => {
+    const calls: string[] = [];
+    const render = (key: string) =>
+      act(async () =>
+        root.render(
+          <LegendList
+            dataKey={key}
+            data={["a"]}
+            renderItem={() => null}
+            onScrollBeginDrag={({ nativeEvent }) =>
+              calls.push("begin " + nativeEvent.contentOffset.y)
+            }
+            onScroll={({ nativeEvent }) => calls.push("scroll " + nativeEvent.contentOffset.y)}
+            onScrollEndDrag={({ nativeEvent }) => calls.push("end " + nativeEvent.contentOffset.y)}
+          />,
+        ),
+      );
+    await render("first");
+    await at(10);
+    point("pointerdown", 40);
+    point("pointermove", 60);
+    await at(-5);
+    await render("first");
+    point("pointerup", 60, 0, 2);
+    await at(-9);
+    if (finish === "switch") await render("second");
+    else point(finish, 64);
+    await at(0);
+    expect(calls).toEqual([
+      "scroll 10",
+      "begin 10",
+      "scroll -5",
+      "scroll -9",
+      "end -9",
+      "scroll 0",
+    ]);
+  },
+);
+
+it("ignores scrolls without a live vertical drag", async () => {
+  const begin = vi.fn();
+  const end = vi.fn();
+  await act(async () =>
+    root.render(
+      <LegendList
+        data={[]}
+        renderItem={() => null}
+        onScrollBeginDrag={begin}
+        onScrollEndDrag={end}
+      />,
+    ),
+  );
+  await at(100);
+  point("pointerdown", 0);
+  await at(80);
+  point("pointermove", 1, 70);
+  await at(60);
+  point("pointerup", 1);
+  point("pointerdown", 20);
+  point("pointermove", 40);
+  await at(60);
+  point("pointercancel", 40);
+  await at(0);
+  expect(begin).not.toHaveBeenCalled();
+  expect(end).not.toHaveBeenCalled();
+});
+
+it("closes swipe actions and gates swipes only during a reader's scroll and its settle period", async () => {
+  const { useSwipeableScrollGate } = await import("../features/home/thread-swipe-actions");
+  const { isListScrolling } = await import("../lib/list-scroll-activity");
+  const close = vi.fn();
+  function Sidebar() {
+    const { swipeEnabled, scrollGateHandlers } = useSwipeableScrollGate({
+      onScrollBeginDrag: close,
+    });
+    return (
+      <>
+        <LegendList ref={list} data={["thread"]} renderItem={() => null} {...scrollGateHandlers} />
+        <output>{String(swipeEnabled)}</output>
+      </>
+    );
+  }
+  await act(async () => root.render(<Sidebar />));
+  await at(0);
+  point("pointerdown", 100);
+  point("pointermove", 80);
+  await act(async () => list.current!.scrollToOffset({ offset: 20 }));
+  await at(20);
+  expect(close).not.toHaveBeenCalled();
+  point("pointerup", 80);
+  point("pointerdown", 90);
+  point("pointermove", 70);
+  await at(40);
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(isListScrolling()).toBe(true);
+  expect(place.querySelector("output")?.textContent).toBe("false");
+  vi.useFakeTimers();
+  try {
+    point("pointerup", 70);
+    act(() => vi.advanceTimersByTime(160));
+    expect(isListScrolling()).toBe(false);
+    expect(place.querySelector("output")?.textContent).toBe("true");
+  } finally {
+    vi.useRealTimers();
+  }
 });
