@@ -36,6 +36,11 @@ const palette = new Map<string, HardwareKeyboardCommand>([
   ["Escape", "paletteDismiss"],
 ]);
 
+export function jumpDigit(event: Key) {
+  if (/^[1-9]$/.test(event.key ?? "")) return event.key;
+  return /^Digit[1-9]$/.test(event.code ?? "") ? event.code?.slice(5) : undefined;
+}
+
 export function keyboardCommand(
   event: Key,
   enabled: readonly HardwareKeyboardCommand[],
@@ -62,11 +67,7 @@ export function keyboardCommand(
         : (event.key?.toLowerCase() ?? "");
     command = event.shiftKey ? shifted.get(key) : primary.get(key);
     if (!event.shiftKey && !command) {
-      const digit = /^[1-9]$/.test(key)
-        ? key
-        : /^Digit[1-9]$/.test(event.code ?? "")
-          ? event.code?.slice(5)
-          : undefined;
+      const digit = jumpDigit(event);
       if (digit) command = THREAD_JUMP_KEYBINDING_COMMANDS[Number(digit) - 1];
     }
   } else if (!event.shiftKey) {

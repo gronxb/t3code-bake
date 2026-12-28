@@ -8,6 +8,7 @@ import { T3KeyboardCommands } from "./T3KeyboardCommands";
 
 it("routes shortcuts once, prioritizes the palette and releases the window on unmount", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubEnv("BAKE_TARGET", "web");
   const page = document.body.appendChild(document.createElement("div"));
   const root = createRoot(page);
   const calls: string[] = [];
@@ -72,6 +73,7 @@ it("routes shortcuts once, prioritizes the palette and releases the window on un
     act(() => root.unmount());
     page.remove();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   }
   expect(press("k", { ctrlKey: true })).toBe(false);
 });
@@ -113,4 +115,71 @@ it("uses the host shortcut modifier and accepts top-row digits on alternate layo
       "windows",
     ),
   ).toBeUndefined();
+});
+
+it("keeps hints through jumps and releases them when the workspace loses the keyboard", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubEnv("BAKE_TARGET", "web");
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const calls: string[] = [];
+  const draw = (enabled = true, suspended = false) =>
+    act(() =>
+      root.render(
+        <T3KeyboardCommands
+          suspended={suspended}
+          enabledCommands={enabled ? ["thread.jump.1", "thread.jump.2"] : []}
+          onCommand={(command) => calls.push(command)}
+        />,
+      ),
+    );
+  const key = (name: string, type = "keydown", options: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent(type, {
+      key: name,
+      ctrlKey: type === "keydown",
+      cancelable: true,
+      ...options,
+    });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+    return event.defaultPrevented;
+  };
+  try {
+    draw(false);
+    key("Control");
+    draw();
+    key("Control", "keydown", { isComposing: true });
+    key("Control", "keydown", { shiftKey: true });
+    expect(calls).toEqual([]);
+    expect(key("Control")).toBe(false);
+    key("Control", "keydown", { repeat: true });
+    expect(key("&", "keydown", { code: "Digit1" })).toBe(true);
+    key("&", "keyup", { ctrlKey: true });
+    key("2");
+    expect(calls).toEqual(["threadJumpHold", "thread.jump.1", "thread.jump.2"]);
+    key("Control", "keyup");
+    key("Control");
+    key("c");
+    key("Control", "keyup");
+    key("Control");
+    window.dispatchEvent(new Event("blur"));
+    key("Control");
+    draw(true, true);
+    key("Control");
+    draw();
+    key("Control");
+    draw(false);
+    draw();
+    key("Control");
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+  expect(calls.slice(3)).toEqual([
+    "threadJumpRelease",
+    ...Array.from({ length: 5 }, () => ["threadJumpHold", "threadJumpRelease"]).flat(),
+  ]);
 });
