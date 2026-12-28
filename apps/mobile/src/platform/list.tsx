@@ -99,8 +99,6 @@ export interface UnusedListOptions {
   readonly keyboardOffset?: unknown;
   readonly keyboardShouldPersistTaps?: string | boolean;
   readonly maintainScrollAtEndThreshold?: number;
-  /** Always on: the host's list keeps the rows that are read in their place. */
-  readonly maintainVisibleContentPosition?: unknown;
   readonly nestedScrollEnabled?: boolean;
   readonly numColumns?: number;
   readonly refreshControl?: ReactElement;
@@ -138,6 +136,7 @@ export interface LegendListProps<Item> extends UnusedListOptions {
   readonly initialScrollIndex?: number | { index: number; viewOffset?: number };
   readonly initialScrollOffset?: number;
   readonly maintainScrollAtEnd?: unknown;
+  readonly maintainVisibleContentPosition?: unknown;
   /** Room that something over the list's end takes. */
   readonly contentInsetEndAdjustment?: SharedValue<number>;
   readonly contentInset?: { readonly top?: number; readonly bottom?: number };
@@ -299,7 +298,21 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list's state outlives renders and answers outside of them
   useLayoutEffect(() => {
+    // At offset zero a non-sticky host holds the start, even when history arrives above the reader.
+    const previousFirst =
+      wanted &&
+      !follows &&
+      props.maintainVisibleContentPosition &&
+      state.isAtStart &&
+      data.length > state.data.length
+        ? state.rows.keyAt(0)
+        : undefined;
     state.show({ dataKey: props.dataKey, data, keys, following: follows, estimate });
+    if (previousFirst !== undefined) {
+      const added = state.positionByKey(previousFirst);
+      if (added !== undefined && added > 0)
+        list.current?.scrollToOffset({ offset: added, animated: false });
+    }
     state.tell();
   });
 
@@ -414,8 +427,8 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const drag = useDragDismiss(props.keyboardDismissMode);
   const onScroll = (event: ListScrollEvent) => {
     drag?.scrolled();
-    state.hostScrolled(event);
-    end.scrolled(event);
+    const moved = state.hostScrolled(event);
+    end.scrolled(event, moved);
     tellViewable();
     props.onScroll?.({
       nativeEvent: {
@@ -434,6 +447,14 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     });
   };
 
+  const readyFrame = useRef<number | null>(null);
+  useLayoutEffect(
+    () => () => {
+      if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current);
+    },
+    [],
+  );
+
   const start = () => {
     if (started.current || state.scrollLength === 0) return;
     started.current = true;
@@ -446,7 +467,8 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     else if (props.initialScrollAtEnd && data.length > 0)
       list.current?.scrollToEnd({ animated: false });
     const startedAt = performance.now();
-    requestAnimationFrame(() => {
+    readyFrame.current = requestAnimationFrame(() => {
+      readyFrame.current = null;
       props.onReady?.();
       props.onLoad?.({ elapsedTimeInMs: performance.now() - startedAt });
     });

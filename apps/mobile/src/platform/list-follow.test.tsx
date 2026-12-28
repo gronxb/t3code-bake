@@ -1,20 +1,41 @@
+import { createTimelineLayout } from "@bake-native/core/host";
+import type { ListProps } from "@bake-native/react";
 import { act, createRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /** What the engine's list was given at each commit, in order. */
 const commits: Array<{ rows: number; follows: boolean }> = [];
-const host = { onScroll: (_event: object) => {}, scrollToEnd: vi.fn() };
+const host = {
+  scrollToOffset: (_options: { offset: number }) => {},
+  onLayout: (_event: object) => {},
+  sync: (_props: ListProps<unknown>) => {},
+  onScroll: (_event: object) => {},
+  scrollToEnd: vi.fn(),
+};
 
 vi.mock("@bake-native/react", async (original) => {
   const { useImperativeHandle, useLayoutEffect } = await import("react");
   return {
     ...(await original<object>()),
     // Without a size, which jsdom does not have.
-    View: ({ children }: { children?: ReactNode }) => children,
+    View: ({
+      children,
+      onLayout,
+    }: {
+      children?: ReactNode;
+      onLayout?: (event: object) => void;
+    }) => {
+      if (onLayout) host.onLayout = onLayout;
+      return children;
+    },
     List: (props: any) => {
-      useImperativeHandle(props.ref, () => ({ scrollToEnd: host.scrollToEnd }));
+      useImperativeHandle(props.ref, () => ({
+        scrollToEnd: host.scrollToEnd,
+        scrollToOffset: host.scrollToOffset,
+      }));
       useLayoutEffect(() => {
+        host.sync(props);
         host.onScroll = props.onScroll;
         commits.push({
           rows: props.data.filter((row: { kind: string }) => row.kind === "item").length,
@@ -77,6 +98,8 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await act(async () => root.unmount());
+  host.sync = () => {};
+  host.scrollToOffset = () => {};
   host.scrollToEnd.mockClear();
   vi.unstubAllGlobals();
 });
@@ -184,4 +207,92 @@ describe("a list that goes along with its end", () => {
     await at(1000);
     expect(last().follows).toBe(true);
   });
+});
+
+it.each([
+  { offset: 980, gradual: false },
+  { offset: 300, gradual: false },
+  { offset: 0, gradual: false },
+  { offset: 0, gradual: true },
+])(
+  "keeps the reader at $offset through streaming, appends and prepended history (gradual: $gradual)",
+  async ({ offset, gradual }) => {
+    const layout = createTimelineLayout();
+    host.scrollToOffset = ({ offset }) => layout.scrollToOffset(offset);
+    host.sync = (props) =>
+      layout.syncConfig({
+        data: props.data,
+        keyExtractor: props.keyExtractor,
+        estimatedHeight: props.estimatedItemHeight,
+        dynamic: true,
+        stickyToBottom: props.stickyToBottom,
+        alignToEnd: props.alignToEnd,
+      });
+    const rows = Array.from({ length: 13 }, (_, i) => String(i));
+    const render = () =>
+      act(async () =>
+        root.render(
+          <LegendList
+            ref={list}
+            dataKey="chat"
+            data={[...rows]}
+            keyExtractor={(row) => row}
+            renderItem={() => null}
+            ListHeaderComponent={<div />}
+            ListFooterComponent={<div />}
+            initialScrollAtEnd
+            alignItemsAtEnd
+            maintainVisibleContentPosition
+            maintainScrollAtEnd
+            maintainScrollAtEndThreshold={0}
+          />,
+        ),
+      );
+    await render();
+    layout.setViewport(VIEW);
+    const scroll = (y: number) => act(async () => host.onScroll(layout.onUserScroll(y)));
+    await scroll(1000);
+    if (gradual) await scroll(980);
+    await scroll(offset);
+    layout.measureRow(13, "item:12", 180);
+    await act(async () => list.current!.setItemSize("12", { width: 320, height: 180 }));
+    expect(list.current!.getState().isAtEnd).toBe(false);
+    expect(layout.scrollY).toBe(offset);
+    rows.push("incoming");
+    await render();
+    expect(layout.scrollY).toBe(offset);
+    rows.unshift("earliest", "older");
+    await render();
+    expect(layout.scrollY).toBe(offset + 200);
+    await scroll(layout.maxScroll());
+    rows.push("latest");
+    await render();
+    expect(layout.scrollY).toBe(layout.maxScroll());
+  },
+);
+
+it("only reports readiness for the active thread after a switch before the first frame", async () => {
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+    frames.set(++id, cb);
+    return id;
+  });
+  vi.stubGlobal("cancelAnimationFrame", (key: number) => frames.delete(key));
+  const ready: string[] = [];
+  for (const thread of ["old", "new"]) {
+    await act(async () =>
+      root.render(
+        <LegendList
+          dataKey={thread}
+          data={[thread]}
+          renderItem={() => null}
+          onReady={() => ready.push(thread)}
+        />,
+      ),
+    );
+    await act(async () => host.onLayout({ nativeEvent: { layout: { height: VIEW } } }));
+  }
+  for (const callback of frames.values()) callback(0);
+  expect(ready).toEqual(["new"]);
 });

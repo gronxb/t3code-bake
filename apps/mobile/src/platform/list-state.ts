@@ -130,13 +130,15 @@ export class ListState {
   }
 
   /** Takes what the host said; `tell` passes it on. */
-  hostScrolled(event: ListScrollEvent): void {
+  hostScrolled(event: ListScrollEvent): boolean {
+    const moved = this.seen && event.scrollOffset !== this.scroll;
     this.seen = true;
     this.scroll = event.scrollOffset;
     this.hostLength = event.contentHeight;
     this.scrollLength = event.viewportHeight;
     this.hostAtEnd = event.isAtEnd;
     this.lengthThen = this.contentLength;
+    return moved;
   }
 
   /** Tells each listener whose value is not what it was last told. */

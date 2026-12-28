@@ -62,7 +62,7 @@ export function useEndFollow(state: ListState, wanted: boolean) {
             : null;
         flushSync(() => setOn(false));
       },
-      scrolled(event: ListScrollEvent) {
+      scrolled(event: ListScrollEvent, moved: boolean) {
         if (held.current !== null) {
           // The host also reports without a scroll, for example before the new rows have come.
           if (Math.abs(event.scrollOffset - held.current.scroll) <= AT_END) return;
@@ -70,7 +70,11 @@ export function useEndFollow(state: ListState, wanted: boolean) {
         }
         const left = event.contentHeight - event.viewportHeight - event.scrollOffset;
         // An answer that grows on the way there leaves an animated scroll a little short.
-        if (left > AT_END && !(goingToEnd.current && event.isAtEnd)) return;
+        if (left > AT_END && !(goingToEnd.current && event.isAtEnd)) {
+          // The host still pins the last 24px. A reader who stops just short must stay there.
+          if (moved && event.isAtEnd && on) setOn(false);
+          return;
+        }
         goingToEnd.current = false;
         setOn(true);
       },
