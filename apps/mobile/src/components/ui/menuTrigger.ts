@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 import type { AccessibilityProps } from "../../platform/react-native-gaps";
 import type { PressableProps, ViewProps } from "../../platform/views";
@@ -21,7 +21,8 @@ export function stripTriggerAccessibility(node: ReactNode, depth = 0): ReactNode
   if (depth >= 3) return node;
   if (Array.isArray(node)) {
     let changed = false;
-    const next = node.map((child) => {
+    // React keeps explicit keys and gives cloned JSX siblings their original positions.
+    const next = Children.map(node, (child) => {
       const stripped = stripTriggerAccessibility(child, depth);
       if (stripped !== child) changed = true;
       return stripped;
