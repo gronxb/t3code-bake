@@ -40,6 +40,8 @@ export class ListDrag {
   constructor(private readonly horizontal = false) {}
   private contact?: { id: number; cross: number; along: number; delta: number; axisLead: number };
   private active = false;
+  private releaseTouch?: (() => void) | undefined;
+  private touching = false;
   private last?: Scroll;
   private end: ScrollHandler | undefined;
 
@@ -47,7 +49,7 @@ export class ListDrag {
     this.end = end;
   }
 
-  down(event: Pointer, readStart?: () => Scroll | undefined) {
+  down(event: React.PointerEvent, readStart?: () => Scroll | undefined) {
     if (this.contact || event.pointerType === "mouse") return;
     if (!this.last && readStart) this.last = readStart();
     this.contact = {
@@ -57,8 +59,41 @@ export class ListDrag {
       delta: 0,
       axisLead: 0,
     };
+    if (event.pointerType === "touch" && target === "web" && event.target instanceof Element) {
+      this.followTouch(event.target, event.pointerId);
+    }
   }
-  move(event: Pointer) {
+  // The browser cancels the pointer when it owns the pan. The original touch
+  // target continues receiving the finger's movement and actual release.
+  private followTouch(element: Element, pointerId: number) {
+    let identifier: number | undefined;
+    const start = (event: Event) => {
+      identifier = (event as TouchEvent).changedTouches[0]?.identifier;
+      this.touching = identifier !== undefined;
+    };
+    const track = (event: Event) => {
+      const { changedTouches } = event as TouchEvent;
+      for (let i = 0; i < changedTouches.length; i++) {
+        const touch = changedTouches[i]!;
+        if (touch.identifier !== identifier) continue;
+        if (event.type === "touchmove") {
+          this.move({ pointerId, clientX: touch.clientX, clientY: touch.clientY });
+        } else this.finish({ pointerId });
+        return;
+      }
+    };
+    element.addEventListener("touchstart", start, { once: true, passive: true });
+    element.addEventListener("touchmove", track, { passive: true });
+    element.addEventListener("touchend", track);
+    element.addEventListener("touchcancel", track);
+    this.releaseTouch = () => {
+      element.removeEventListener("touchstart", start);
+      element.removeEventListener("touchmove", track);
+      element.removeEventListener("touchend", track);
+      element.removeEventListener("touchcancel", track);
+    };
+  }
+  move(event: Pick<Pointer, "pointerId" | "clientX" | "clientY">) {
     const contact = this.contact;
     if (!contact || contact.id !== event.pointerId) return;
     const cross = this.horizontal ? event.clientY : event.clientX;
@@ -71,8 +106,14 @@ export class ListDrag {
     if (contact.axisLead <= 0) contact.delta = 0;
     else if (delta !== 0) contact.delta = delta;
   }
+  cancel = (event: Pick<Pointer, "pointerId">) => {
+    if (!this.touching) this.finish(event);
+  };
   finish = (event?: Pick<Pointer, "pointerId">) => {
     if (event && event.pointerId !== this.contact?.id) return;
+    this.releaseTouch?.();
+    this.releaseTouch = undefined;
+    this.touching = false;
     this.contact = undefined;
     if (this.active && this.last) {
       this.active = false;
@@ -121,7 +162,7 @@ export function useScrollGesture(
           dismiss?.pointer.onPointerUp();
           gesture.finish(event);
         },
-        onPointerCancel: gesture.finish,
+        onPointerCancel: gesture.cancel,
       }
     : dismiss?.pointer;
   return { gesture, pointer };

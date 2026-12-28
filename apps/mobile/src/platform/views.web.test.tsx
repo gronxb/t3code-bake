@@ -16,6 +16,47 @@ const render = (page: React.ReactNode) => {
     root.querySelector<HTMLElement>(`[data-testid="${name}"], [id="${name}"]`)!;
 };
 
+it.each(["touchend", "touchcancel"])(
+  "follows a browser pan past pointercancel until %s",
+  (finish) => {
+    const calls: string[] = [];
+    const at = render(
+      <ScrollView
+        testID="touch-list"
+        onScrollBeginDrag={() => calls.push("begin")}
+        onScrollEndDrag={() => calls.push("end")}
+      >
+        <View testID="touch-row" />
+      </ScrollView>,
+    );
+    const row = at("touch-row");
+    const box = at("touch-list");
+    const point = (type: string, y: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY: y });
+      Object.assign(event, { pointerId: 8, pointerType: "touch" });
+      act(() => void row.dispatchEvent(event));
+    };
+    const touch = (type: string, identifier: number, y: number) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { changedTouches: [{ identifier, clientX: 0, clientY: y }] });
+      act(() => void row.dispatchEvent(event));
+    };
+    point("pointerdown", 100);
+    touch("touchstart", 4, 100);
+    point("pointermove", 90);
+    point("pointercancel", 0);
+    touch("touchmove", 4, 70);
+    box.scrollTop = 25;
+    act(() => void box.dispatchEvent(new Event("scroll")));
+    touch("touchend", 5, 60);
+    expect(calls).toEqual(["begin"]);
+    touch(finish, 4, 60);
+    box.scrollTop = 40;
+    act(() => void box.dispatchEvent(new Event("scroll")));
+    expect(calls).toEqual(["begin", "end"]);
+  },
+);
+
 it.each(["first", "scrollTo", "scrollToEnd", "replace listener"] as const)(
   "distinguishes the reader from an app scroll (%s)",
   (scenario) => {
