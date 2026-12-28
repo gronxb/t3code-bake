@@ -136,6 +136,87 @@ struct VideoPlayerTest {
   }
 
   #if os(macOS)
+  static func verifyPacking() {
+    var image: CVPixelBuffer?
+    let attributes = [kCVPixelBufferBytesPerRowAlignmentKey as String: 64] as CFDictionary
+    precondition(CVPixelBufferCreate(nil, 2, 2, kCVPixelFormatType_32BGRA, attributes, &image) == kCVReturnSuccess)
+    let buffer = image!
+    let stride = CVPixelBufferGetBytesPerRow(buffer)
+    precondition(stride > 8)
+    precondition(CVPixelBufferLockBaseAddress(buffer, []) == kCVReturnSuccess)
+    let base = CVPixelBufferGetBaseAddress(buffer)!
+    for i in 0..<2 {
+      let row = base.advanced(by: i * stride).assumingMemoryBound(to: UInt8.self)
+      for x in 0..<8 { row[x] = UInt8(i * 8 + x) }
+    }
+    CVPixelBufferUnlockBaseAddress(buffer, [])
+    let packed = withPackedBGRA(buffer) { w, h, bytes, length in
+      precondition(w == 2 && h == 2 && length == 16)
+      precondition(Array(UnsafeBufferPointer(start: bytes, count: length)) ==
+        [0, 1, 2, 255, 4, 5, 6, 255, 8, 9, 10, 255, 12, 13, 14, 255])
+    }
+    precondition(packed)
+  }
+
+  private final class Sample {
+    var sequence: UInt64 = 0
+    var calls = 0
+    var blue = false
+  }
+
+  @MainActor
+  static func verifySurface(id: Int, track: VideoTrack) async throws {
+    verifyPacking()
+    precondition(String(cString: videoSurfaceName()) == "VideoSurface")
+    func open(_ json: String) -> UnsafeMutableRawPointer? {
+      Array(json.utf8).withUnsafeBufferPointer { videoSurfaceOpen($0.baseAddress, $0.count) }
+    }
+    let props = "{\"playerId\":\(id),\"contentFit\":\"contain\",\"extra\":true}"
+    precondition(open("{}") == nil && open(props.replacingOccurrences(of: "contain", with: "bad")) == nil)
+    precondition(open("{\"playerId\":true,\"contentFit\":\"cover\"}") == nil)
+    let first = open(props)!
+    let second = open(props)!
+    precondition(first != second && track.player.currentItem!.outputs.count == 1)
+    videoSurfaceClose(first)
+    let sample = Sample()
+    func read() -> UInt32 {
+      let before = sample.calls
+      let flags = videoSurfaceRead(second, sample.sequence, Unmanaged.passUnretained(sample).toOpaque()) {
+        context, sequence, w, h, bytes, length in
+        let result = Unmanaged<Sample>.fromOpaque(context!).takeUnretainedValue()
+        precondition(sequence > 0 && result.sequence != sequence)
+        precondition(w * h == 96 * 64 && length == Int(w * h) * 4 && bytes[3] == 255)
+        precondition((bytes[0] > 170 && bytes[2] < 50) || (bytes[2] > 170 && bytes[0] < 50))
+        result.blue = bytes[0] > 170
+        result.sequence = sequence
+        result.calls += 1
+      }
+      precondition(sample.calls <= before + 1)
+      return flags
+    }
+    for _ in 0..<100 {
+      let flags = read()
+      if sample.calls > 0 { break }
+      precondition(flags == 1)
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    precondition(sample.calls == 1 && !sample.blue)
+    precondition(read() == 0 && sample.calls == 1)
+    track.play()
+    var requested = false
+    for _ in 0..<150 {
+      if read() == 1 { requested = true }
+      if sample.blue { break }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    precondition(requested && sample.blue)
+    track.clear()
+    let calls = sample.calls
+    precondition(read() == 2 && sample.calls == calls)
+    videoSurfaceClose(second)
+    print("Surface packing, subscriptions, playback, sequences and clear passed")
+  }
+
   @MainActor
   static func verifyFrames(_ movie: URL, module: VideoPlayerModule) async throws {
     let id = try module.create()
@@ -195,6 +276,8 @@ struct VideoPlayerTest {
     let detached = updates
     try await module.load(playerId: id, uri: movie.absoluteString)
     precondition(track.player.currentItem!.outputs.isEmpty && updates == detached)
+    try await verifySurface(id: id, track: track)
+    try await module.load(playerId: id, uri: movie.absoluteString)
     let next = VideoTrack.attachFrames(playerId: id) {}!
     precondition(track.player.currentItem!.outputs.count == 1)
     module.releaseResources()

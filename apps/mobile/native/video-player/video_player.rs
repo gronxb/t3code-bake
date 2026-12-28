@@ -6,10 +6,11 @@ use bake_runtime::app_directories::AppDirectories;
 use bake_runtime::file_address::{file_address, file_path, is_file_address};
 use bake_runtime::modules::{ModuleError, Subscription};
 use std::collections::HashMap;
-use std::ffi::c_void;
+use std::ffi::{c_char, c_void};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::mem::ManuallyDrop;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -87,6 +88,12 @@ const MAX_SEEK_SECONDS: f64 = 1_000_000_000.0;
 const MAX_FRAME_EDGE: u32 = 4096;
 /// 4K UHD pixel cap (3840 * 2160 = 8,294,400 px; ~33.2 MiB BGRA8 max per retained frame).
 const MAX_FRAME_PIXELS: u64 = 8_294_400;
+const MAX_SURFACE_READ_PIXELS: u64 = 32_000_000;
+const MAX_SURFACE_PAYLOAD_BYTES: usize = 65_536;
+const SURFACE_FLAG_SCHEDULE_VSYNC: u32 = 1 << 0;
+const SURFACE_FLAG_CLEAR: u32 = 1 << 1;
+const INITIAL_FRAME_WINDOW: Duration = Duration::from_secs(1);
+const SEEK_FRAME_WINDOW: Duration = Duration::from_secs(2);
 
 static NEXT_PLAYER_ID: AtomicI64 = AtomicI64::new(1);
 static NEXT_LISTENER_ID: AtomicU64 = AtomicU64::new(1);
@@ -877,15 +884,44 @@ unsafe fn copy_mapped_bgra(
         let src_row = unsafe { std::slice::from_raw_parts(src.add(y * pitch), row_bytes) };
         let dst_row = &mut bgra[y * row_bytes..(y + 1) * row_bytes];
         dst_row.copy_from_slice(src_row);
+        for px in dst_row.chunks_exact_mut(4) {
+            px[3] = 255;
+        }
     }
     Ok(bgra)
 }
 
 struct FrameSlotState {
     retired: bool,
+    has_source: bool,
+    loading: bool,
+    playing_or_requested: bool,
+    seeking_until: Option<Instant>,
+    initial_frame_until: Option<Instant>,
     latest: Option<Arc<VideoFrameBuffer>>,
     next_seq: u64,
     consumers: HashMap<u64, Option<FrameReadyCallback>>,
+}
+
+impl FrameSlotState {
+    fn expecting_frames(&mut self, now: Instant) -> bool {
+        if self.retired || self.consumers.is_empty() {
+            return false;
+        }
+        if self.seeking_until.is_some_and(|deadline| now >= deadline) {
+            self.seeking_until = None;
+        }
+        if self
+            .initial_frame_until
+            .is_some_and(|deadline| now >= deadline)
+        {
+            self.initial_frame_until = None;
+        }
+        self.loading
+            || self.playing_or_requested
+            || self.seeking_until.is_some()
+            || self.initial_frame_until.is_some()
+    }
 }
 
 struct PlayerFrameSlot {
@@ -901,6 +937,11 @@ impl PlayerFrameSlot {
             worker_tx,
             state: Mutex::new(FrameSlotState {
                 retired: false,
+                has_source: false,
+                loading: false,
+                playing_or_requested: false,
+                seeking_until: None,
+                initial_frame_until: None,
                 latest: None,
                 next_seq: 1,
                 consumers: HashMap::new(),
@@ -911,6 +952,63 @@ impl PlayerFrameSlot {
     fn has_consumers(&self) -> bool {
         let guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
         !guard.retired && !guard.consumers.is_empty()
+    }
+
+    fn begin_load(&self) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired {
+            return;
+        }
+        guard.has_source = true;
+        guard.loading = true;
+        guard.playing_or_requested = false;
+        guard.seeking_until = None;
+        guard.initial_frame_until = None;
+        guard.latest = None;
+    }
+
+    fn mark_opened(&self, has_video: bool, now: Instant) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired {
+            return;
+        }
+        guard.loading = false;
+        if has_video && guard.latest.is_none() && !guard.consumers.is_empty() {
+            guard.initial_frame_until = Some(now + INITIAL_FRAME_WINDOW);
+        } else {
+            guard.initial_frame_until = None;
+        }
+    }
+
+    fn mark_invalidated(&self) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        guard.has_source = false;
+        guard.loading = false;
+        guard.playing_or_requested = false;
+        guard.seeking_until = None;
+        guard.initial_frame_until = None;
+        guard.latest = None;
+    }
+
+    fn set_playing(&self, playing: bool) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired {
+            return;
+        }
+        guard.playing_or_requested = playing && guard.has_source;
+    }
+
+    fn mark_seeking(&self, now: Instant) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired || !guard.has_source || guard.consumers.is_empty() {
+            return;
+        }
+        guard.seeking_until = Some(now + SEEK_FRAME_WINDOW);
+    }
+
+    fn clear_seeking(&self) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        guard.seeking_until = None;
     }
 
     fn publish(&self, width: u32, height: u32, bgra: Vec<u8>) -> Option<u64> {
@@ -935,6 +1033,8 @@ impl PlayerFrameSlot {
             }
             let seq = guard.next_seq;
             guard.next_seq = guard.next_seq.saturating_add(1).max(1);
+            guard.initial_frame_until = None;
+            guard.seeking_until = None;
             guard.latest = Some(Arc::new(VideoFrameBuffer {
                 width,
                 height,
@@ -957,11 +1057,18 @@ impl PlayerFrameSlot {
     fn clear_frame(&self) {
         let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
         guard.latest = None;
+        guard.initial_frame_until = None;
+        guard.seeking_until = None;
     }
 
     fn retire(&self) {
         let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
         guard.retired = true;
+        guard.has_source = false;
+        guard.loading = false;
+        guard.playing_or_requested = false;
+        guard.seeking_until = None;
+        guard.initial_frame_until = None;
         guard.latest = None;
         guard.consumers.clear();
     }
@@ -976,6 +1083,32 @@ impl PlayerFrameSlot {
             .as_ref()
             .filter(|frame| frame.sequence > after_seq)
             .cloned()
+    }
+
+    fn read_surface(
+        &self,
+        last_sequence: u64,
+        now: Instant,
+    ) -> (Option<Arc<VideoFrameBuffer>>, u32) {
+        let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.retired {
+            return (None, SURFACE_FLAG_CLEAR);
+        }
+        let mut flags = if guard.expecting_frames(now) {
+            SURFACE_FLAG_SCHEDULE_VSYNC
+        } else {
+            0
+        };
+        let Some(frame) = guard.latest.as_ref() else {
+            flags |= SURFACE_FLAG_CLEAR;
+            return (None, flags);
+        };
+        let emit_frame = if frame.sequence != 0 && frame.sequence > last_sequence {
+            Some(frame.clone())
+        } else {
+            None
+        };
+        (emit_frame, flags)
     }
 
     fn attach_consumer(
@@ -993,6 +1126,9 @@ impl PlayerFrameSlot {
             }
             let was_empty = guard.consumers.is_empty();
             guard.consumers.insert(token, on_frame);
+            if guard.has_source && !guard.loading && guard.latest.is_none() {
+                guard.initial_frame_until = Some(Instant::now() + INITIAL_FRAME_WINDOW);
+            }
             was_empty
         };
         if enable_server {
@@ -1015,6 +1151,8 @@ impl PlayerFrameSlot {
                 let removed = guard.consumers.remove(&token).is_some();
                 if removed && guard.consumers.is_empty() {
                     guard.latest = None;
+                    guard.initial_frame_until = None;
+                    guard.seeking_until = None;
                     !guard.retired
                 } else {
                     false
@@ -1080,6 +1218,166 @@ pub(crate) fn attach_player_frame_consumer(
 #[allow(dead_code)]
 pub(crate) fn latest_player_frame(player_id: i64, after_seq: u64) -> Option<Arc<VideoFrameBuffer>> {
     lookup_active_slot(player_id)?.latest_frame(after_seq)
+}
+
+// --- Desktop plugin frame surface C ABI (VideoPlayer v1, exactly 4 exported symbols) ---
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SurfaceContentFit {
+    Contain,
+    Cover,
+    Fill,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct SurfaceOpenProps {
+    player_id: i64,
+    content_fit: SurfaceContentFit,
+}
+
+fn parse_surface_open_payload(bytes: &[u8]) -> Option<SurfaceOpenProps> {
+    if bytes.is_empty() || bytes.len() > MAX_SURFACE_PAYLOAD_BYTES {
+        return None;
+    }
+    let text = std::str::from_utf8(bytes).ok()?;
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let obj = value.as_object()?;
+
+    let raw_id = obj.get("playerId")?;
+    let player_id = raw_id.as_i64().filter(|&id| id > 0).or_else(|| {
+        raw_id
+            .as_f64()
+            .filter(|&f| {
+                f.is_finite() && f >= 1.0 && f.fract() == 0.0 && f <= 9_007_199_254_740_991.0
+            })
+            .map(|f| f as i64)
+    })?;
+
+    let content_fit = match obj.get("contentFit") {
+        None | Some(serde_json::Value::Null) => SurfaceContentFit::Contain,
+        Some(serde_json::Value::String(s)) => match s.as_str() {
+            "contain" => SurfaceContentFit::Contain,
+            "cover" => SurfaceContentFit::Cover,
+            "fill" => SurfaceContentFit::Fill,
+            _ => return None,
+        },
+        Some(_) => return None,
+    };
+
+    Some(SurfaceOpenProps {
+        player_id,
+        content_fit,
+    })
+}
+
+struct SurfaceHandle {
+    slot: Weak<PlayerFrameSlot>,
+    _content_fit: SurfaceContentFit,
+    detach: Option<Subscription>,
+}
+
+pub type SurfaceFrameEmitFn = unsafe extern "C" fn(
+    context: *mut c_void,
+    sequence: u64,
+    width: u32,
+    height: u32,
+    bgra: *const u8,
+    length: usize,
+);
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "C" fn bake_surface_VideoPlayer_v1_name() -> *const c_char {
+    c"VideoSurface".as_ptr()
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bake_surface_VideoPlayer_v1_open(
+    payload: *const u8,
+    length: usize,
+) -> *mut c_void {
+    catch_unwind(AssertUnwindSafe(|| {
+        if payload.is_null() || length == 0 || length > MAX_SURFACE_PAYLOAD_BYTES {
+            return std::ptr::null_mut();
+        }
+        let bytes = unsafe { std::slice::from_raw_parts(payload, length) };
+        let Some(props) = parse_surface_open_payload(bytes) else {
+            return std::ptr::null_mut();
+        };
+        let Some(slot) = lookup_active_slot(props.player_id) else {
+            return std::ptr::null_mut();
+        };
+        let Ok(detach) = slot.attach_consumer(None) else {
+            return std::ptr::null_mut();
+        };
+        let handle = SurfaceHandle {
+            slot: Arc::downgrade(&slot),
+            _content_fit: props.content_fit,
+            detach: Some(detach),
+        };
+        Box::into_raw(Box::new(handle)).cast::<c_void>()
+    }))
+    .unwrap_or(std::ptr::null_mut())
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bake_surface_VideoPlayer_v1_read(
+    handle: *mut c_void,
+    last_sequence: u64,
+    context: *mut c_void,
+    emit: Option<SurfaceFrameEmitFn>,
+) -> u32 {
+    catch_unwind(AssertUnwindSafe(|| {
+        if handle.is_null() {
+            return 0;
+        }
+        let surface = unsafe { &*handle.cast::<SurfaceHandle>() };
+        let Some(slot) = surface.slot.upgrade() else {
+            return SURFACE_FLAG_CLEAR;
+        };
+        let (frame, flags) = slot.read_surface(last_sequence, Instant::now());
+        if let (Some(frame), Some(emit_fn)) = (frame, emit) {
+            let pixels = u64::from(frame.width) * u64::from(frame.height);
+            let expected = (frame.width as usize)
+                .checked_mul(frame.height as usize)
+                .and_then(|n| n.checked_mul(4));
+            if frame.sequence != 0
+                && frame.width > 0
+                && frame.height > 0
+                && pixels <= MAX_SURFACE_READ_PIXELS
+                && expected == Some(frame.bgra.len())
+            {
+                unsafe {
+                    emit_fn(
+                        context,
+                        frame.sequence,
+                        frame.width,
+                        frame.height,
+                        frame.bgra.as_ptr(),
+                        frame.bgra.len(),
+                    );
+                }
+            }
+        }
+        flags
+    }))
+    .unwrap_or(0)
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bake_surface_VideoPlayer_v1_close(handle: *mut c_void) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        if handle.is_null() {
+            return;
+        }
+        let mut surface = unsafe { Box::from_raw(handle.cast::<SurfaceHandle>()) };
+        if let Some(detach) = surface.detach.take() {
+            detach();
+        }
+    }));
 }
 
 // --- Backend abstractions (WinRT MediaPlayer & MF SourceReader in prod; injected fakes in tests) ---
@@ -2194,7 +2492,7 @@ impl TrackState {
     fn teardown_media(&mut self, cancel_reason: &str, emit: &dyn Fn(VideoPlayerEvent)) {
         self.generation = self.generation.wrapping_add(1);
         self.frame_pending.store(false, Ordering::Release);
-        self.slot.clear_frame();
+        self.slot.mark_invalidated();
         self.settle_pending_load(Err(ModuleError::new("E_CANCELLED", cancel_reason)));
         if let Some(mut media) = self.media.take() {
             media.close();
@@ -2292,6 +2590,7 @@ impl TrackState {
     ) {
         let resume_after_open = self.requested && self.media.is_none();
         self.teardown_media("Superseded by a newer video load.", emit);
+        self.slot.begin_load();
         let generation = self.generation;
         let frame_server = self.frame_server_wanted && self.slot.has_consumers();
         match backend.open(
@@ -2311,9 +2610,11 @@ impl TrackState {
                 emit(status_event(self.id, "loading"));
                 if resume_after_open {
                     self.set_requested(true, emit);
+                    self.slot.set_playing(true);
                 }
             }
             Err(err) => {
+                self.slot.mark_invalidated();
                 emit(status_event(self.id, "error"));
                 let _ = reply.send(Err(err));
             }
@@ -2332,14 +2633,24 @@ impl TrackState {
                 let _ = media.seek(clamp_position(target, dur));
             }
         }
+        let has_video = self
+            .media
+            .as_ref()
+            .and_then(|m| m.natural_video_size().ok())
+            .is_some_and(|(w, h)| w > 0 && h > 0);
+        self.slot.mark_opened(has_video, now);
         emit(status_event(self.id, "readyToPlay"));
         self.emit_size_if_known(emit);
         self.emit_progress(emit);
+        if self.frame_server_wanted {
+            self.capture_and_publish_frame();
+        }
         self.settle_pending_load(Ok(()));
         if self.requested && !self.paused_by_command {
             if let Some(media) = self.media.as_mut() {
                 let _ = media.set_rate(self.settings.playback_rate);
                 if media.play().is_ok() {
+                    self.slot.set_playing(true);
                     self.next_tick = Some(now + PROGRESS_INTERVAL);
                 }
             }
@@ -2352,7 +2663,7 @@ impl TrackState {
         }
         self.settle_pending_load(Err(ModuleError::new("E_FAILED", reason)));
         self.frame_pending.store(false, Ordering::Release);
-        self.slot.clear_frame();
+        self.slot.mark_invalidated();
         if let Some(mut media) = self.media.take() {
             media.close();
         }
@@ -2376,6 +2687,7 @@ impl TrackState {
                 let _ = media.seek(0.0);
                 let _ = media.set_rate(self.settings.playback_rate);
                 let _ = media.play();
+                self.slot.set_playing(true);
                 self.next_tick = Some(now + PROGRESS_INTERVAL);
             }
             return;
@@ -2383,6 +2695,7 @@ impl TrackState {
         if let Some(media) = self.media.as_mut() {
             let _ = media.pause();
         }
+        self.slot.set_playing(false);
         self.next_tick = None;
         self.set_playing(false, emit);
         self.set_requested(false, emit);
@@ -2399,6 +2712,8 @@ impl TrackState {
             .and_then(|m| m.playback_state().ok())
             .unwrap_or(NativePlaybackState::None);
         let is_playing = state == NativePlaybackState::Playing && self.requested;
+        self.slot
+            .set_playing(is_playing || (self.requested && state == NativePlaybackState::Buffering));
         self.set_playing(is_playing, emit);
         self.next_tick = is_playing.then_some(now + PROGRESS_INTERVAL);
         self.emit_progress(emit);
@@ -2408,6 +2723,9 @@ impl TrackState {
         self.paused_by_command = false;
         self.set_requested(true, emit);
         if !self.prepared {
+            if self.pending_load.is_some() {
+                self.slot.set_playing(true);
+            }
             return;
         }
         let should_seek_zero = self.ended;
@@ -2420,6 +2738,7 @@ impl TrackState {
         }
         let _ = media.set_rate(self.settings.playback_rate);
         if media.play().is_ok() {
+            self.slot.set_playing(true);
             self.next_tick = Some(now + PROGRESS_INTERVAL);
             if matches!(media.playback_state(), Ok(NativePlaybackState::Playing)) {
                 self.set_playing(true, emit);
@@ -2431,13 +2750,14 @@ impl TrackState {
         self.paused_by_command = true;
         self.set_requested(false, emit);
         self.set_playing(false, emit);
+        self.slot.set_playing(false);
         self.next_tick = None;
         if let Some(media) = self.media.as_mut() {
             let _ = media.pause();
         }
     }
 
-    fn seek(&mut self, seconds: f64, emit: &dyn Fn(VideoPlayerEvent)) {
+    fn seek(&mut self, seconds: f64, now: Instant, emit: &dyn Fn(VideoPlayerEvent)) {
         if !seconds.is_finite() {
             return;
         }
@@ -2447,6 +2767,7 @@ impl TrackState {
             return;
         }
         let target = clamp_position(seconds, self.duration);
+        self.slot.mark_seeking(now);
         if let Some(media) = self.media.as_mut() {
             let _ = media.seek(target);
         }
@@ -2589,7 +2910,7 @@ fn run_worker(
                 }
                 WorkerMsg::Seek { player_id, seconds } => {
                     if let Some(track) = tracks.get_mut(&player_id) {
-                        track.seek(seconds, &emit);
+                        track.seek(seconds, now, &emit);
                     }
                 }
                 WorkerMsg::Configure { player_id, options } => {
@@ -2656,6 +2977,10 @@ fn run_worker(
                     if let Some(track) = tracks.get_mut(&player_id) {
                         if track.generation == generation && track.prepared {
                             track.emit_progress(&emit);
+                            if track.frame_server_wanted {
+                                track.capture_and_publish_frame();
+                            }
+                            track.slot.clear_seeking();
                         }
                     }
                 }
@@ -2908,10 +3233,28 @@ impl VideoPlayerSpec for VideoPlayerModule {
         let source = match validate_video_source(&uri, &self.roots) {
             Ok(source) => source,
             Err(err) => {
+                if let Some(slot) = self
+                    .slots
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get(&player_id)
+                    .cloned()
+                {
+                    slot.mark_invalidated();
+                }
                 self.post_if_running(WorkerMsg::LoadInvalid { player_id });
                 return Err(err);
             }
         };
+        if let Some(slot) = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()
+        {
+            slot.begin_load();
+        }
         let tx = self.ensure_worker()?;
         let (reply_tx, reply_rx) = mpsc::channel();
         tx.send(WorkerMsg::Load {
@@ -2927,21 +3270,59 @@ impl VideoPlayerSpec for VideoPlayerModule {
     }
 
     fn clear(&self, player_id: i64) -> Result<(), ModuleError> {
+        if let Some(slot) = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()
+        {
+            slot.mark_invalidated();
+        }
         self.post_if_running(WorkerMsg::Clear { player_id });
         Ok(())
     }
 
     fn play(&self, player_id: i64) -> Result<(), ModuleError> {
+        if let Some(slot) = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()
+        {
+            slot.set_playing(true);
+        }
         self.post_if_running(WorkerMsg::Play { player_id });
         Ok(())
     }
 
     fn pause(&self, player_id: i64) -> Result<(), ModuleError> {
+        if let Some(slot) = self
+            .slots
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&player_id)
+            .cloned()
+        {
+            slot.set_playing(false);
+        }
         self.post_if_running(WorkerMsg::Pause { player_id });
         Ok(())
     }
 
     fn seek(&self, player_id: i64, seconds: f64) -> Result<(), ModuleError> {
+        if seconds.is_finite() {
+            if let Some(slot) = self
+                .slots
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&player_id)
+                .cloned()
+            {
+                slot.mark_seeking(Instant::now());
+            }
+        }
         self.post_if_running(WorkerMsg::Seek { player_id, seconds });
         Ok(())
     }
@@ -3591,14 +3972,18 @@ mod tests {
         let (wwide, hwide) = bounded_frame_size(8192, 100).unwrap();
         assert_eq!((wwide, hwide), (4096, 50));
 
-        // 3x2 BGRA frame with padded RowPitch = 16 (row width = 12 bytes, 4 bytes padding/row).
+        // 3x2 BGRA frame with padded RowPitch = 16 (row width = 12 bytes, 4 bytes padding/row)
+        // and zero alpha bytes that must be normalized to opaque 255.
         let mut padded = vec![0xAAu8; 32];
-        padded[0..12].copy_from_slice(&[1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255]);
-        padded[16..28].copy_from_slice(&[10, 11, 12, 255, 13, 14, 15, 255, 16, 17, 18, 255]);
+        padded[0..12].copy_from_slice(&[1, 2, 3, 0, 4, 5, 6, 255, 7, 8, 9, 128]);
+        padded[16..28].copy_from_slice(&[10, 11, 12, 255, 13, 14, 15, 0, 16, 17, 18, 255]);
         let tight = unsafe { copy_mapped_bgra(padded.as_ptr(), 3, 2, 16) }.unwrap();
         assert_eq!(tight.len(), 24);
-        assert_eq!(&tight[0..12], &padded[0..12]);
-        assert_eq!(&tight[12..24], &padded[16..28]);
+        assert_eq!(&tight[0..12], &[1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255]);
+        assert_eq!(
+            &tight[12..24],
+            &[10, 11, 12, 255, 13, 14, 15, 255, 16, 17, 18, 255]
+        );
 
         // Rejects invalid pointers, strides, and out-of-bounds dimensions.
         assert!(unsafe { copy_mapped_bgra(std::ptr::null(), 2, 2, 8) }.is_err());
@@ -3740,6 +4125,224 @@ mod tests {
             "E_NOT_FOUND"
         );
         stale_detach();
+        module.release_resources();
+    }
+
+    #[test]
+    fn surface_c_abi_name_and_payload_validation() {
+        let name = unsafe { std::ffi::CStr::from_ptr(bake_surface_VideoPlayer_v1_name()) };
+        assert_eq!(name.to_str().unwrap(), "VideoSurface");
+
+        // Null / empty / malformed / out-of-range payloads all return null safely.
+        assert!(unsafe { bake_surface_VideoPlayer_v1_open(std::ptr::null(), 0) }.is_null());
+        assert!(unsafe { bake_surface_VideoPlayer_v1_open(std::ptr::null(), 8) }.is_null());
+        for bad in [
+            b"".as_slice(),
+            b"\xff\xfe",
+            b"not json",
+            b"[]",
+            b"{}",
+            br#"{"playerId":0}"#,
+            br#"{"playerId":-5}"#,
+            br#"{"playerId":1.5}"#,
+            br#"{"playerId":"1"}"#,
+            br#"{"playerId":999999,"contentFit":"stretch"}"#,
+            br#"{"playerId":999999,"contentFit":42}"#,
+            br#"{"playerId":999999,"contentFit":"contain"}"#,
+        ] {
+            let ptr = if bad.is_empty() {
+                b"x".as_ptr()
+            } else {
+                bad.as_ptr()
+            };
+            assert!(
+                unsafe { bake_surface_VideoPlayer_v1_open(ptr, bad.len()) }.is_null(),
+                "expected null for payload {:?}",
+                String::from_utf8_lossy(bad)
+            );
+        }
+
+        assert_eq!(
+            unsafe {
+                bake_surface_VideoPlayer_v1_read(
+                    std::ptr::null_mut(),
+                    0,
+                    std::ptr::null_mut(),
+                    None,
+                )
+            },
+            0
+        );
+        unsafe { bake_surface_VideoPlayer_v1_close(std::ptr::null_mut()) };
+    }
+
+    #[test]
+    fn surface_c_abi_read_flags_emit_dedup_clear_and_lifecycle() {
+        struct EmitCapture {
+            calls: usize,
+            last_seq: u64,
+            last_size: (u32, u32),
+            last_bytes: Vec<u8>,
+        }
+
+        unsafe extern "C" fn record_frame(
+            ctx: *mut c_void,
+            sequence: u64,
+            width: u32,
+            height: u32,
+            bgra: *const u8,
+            length: usize,
+        ) {
+            let cap = unsafe { &mut *ctx.cast::<EmitCapture>() };
+            cap.calls += 1;
+            cap.last_seq = sequence;
+            cap.last_size = (width, height);
+            cap.last_bytes = unsafe { std::slice::from_raw_parts(bgra, length) }.to_vec();
+        }
+
+        let temp = TempAppRoots::new("surface-abi");
+        let media_log = FakeMediaLog::new(false); // manual open to inspect loading state
+        let module = Arc::new(VideoPlayerModule::with_backends(
+            temp.roots.clone(),
+            Arc::new(media_log.clone()),
+            Arc::new(FakeThumbnailer {
+                frame: DecodedFrame {
+                    frame: RgbaFrame {
+                        width: 4,
+                        height: 2,
+                        pixels: vec![255; 32],
+                    },
+                    rotation: VideoRotation::Deg0,
+                },
+                calls: Arc::new(AtomicUsize::new(0)),
+            }),
+        ));
+
+        let id = module.create().unwrap();
+        let payload = format!(r#"{{"playerId":{id},"contentFit":"cover","nativeControls":true}}"#);
+        let h1 = unsafe { bake_surface_VideoPlayer_v1_open(payload.as_ptr(), payload.len()) };
+        assert!(!h1.is_null());
+
+        let mut cap = EmitCapture {
+            calls: 0,
+            last_seq: 0,
+            last_size: (0, 0),
+            last_bytes: Vec::new(),
+        };
+        let cap_ptr = (&mut cap as *mut EmitCapture).cast::<c_void>();
+
+        // 1. Blank player: CLEAR only, bit 0 (vsync) MUST be 0 (no busy repaint).
+        let flags = unsafe { bake_surface_VideoPlayer_v1_read(h1, 0, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags, SURFACE_FLAG_CLEAR);
+        assert_eq!(cap.calls, 0);
+
+        // 2. Load in flight: SCHEDULE_VSYNC | CLEAR.
+        let m_load = module.clone();
+        let loader = thread::spawn(move || m_load.load(id, "https://example.com/clip.mp4".into()));
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while media_log.opens.load(Ordering::SeqCst) == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let flags_loading =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 0, cap_ptr, Some(record_frame)) };
+        assert_eq!(
+            flags_loading,
+            SURFACE_FLAG_SCHEDULE_VSYNC | SURFACE_FLAG_CLEAR
+        );
+        assert_eq!(cap.calls, 0);
+
+        // 3. Open completes with an opaque 2x2 BGRA frame (paused): emits once and stops vsync.
+        let frame1 = vec![
+            10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255, 100, 110, 120, 255,
+        ];
+        *media_log.next_frame.lock().unwrap() = Some((2, 2, frame1.clone()));
+        let (_, cur_gen, worker_tx) = media_log.last_tx.lock().unwrap().clone().unwrap();
+        worker_tx
+            .send(WorkerMsg::MediaOpened {
+                player_id: id,
+                generation: cur_gen,
+            })
+            .unwrap();
+        loader.join().unwrap().unwrap();
+
+        let flags_first =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 0, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_first, 0);
+        assert_eq!(cap.calls, 1);
+        assert_eq!(cap.last_seq, 1);
+        assert_eq!(cap.last_size, (2, 2));
+        assert_eq!(cap.last_bytes, frame1);
+
+        // 4. Re-reading same sequence while paused: no emit, no clear, no vsync.
+        let flags_same =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 1, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_same, 0);
+        assert_eq!(cap.calls, 1);
+
+        // 5. Seeking while paused schedules vsync while keeping old image; post-seek frame stops vsync.
+        let frame2 = vec![200u8, 100, 50, 255].repeat(4);
+        *media_log.next_frame.lock().unwrap() = Some((2, 2, frame2.clone()));
+        module.seek(id, 4.0).unwrap();
+        let flags_seeking =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 1, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_seeking, SURFACE_FLAG_SCHEDULE_VSYNC);
+        assert_eq!(cap.calls, 1);
+
+        worker_tx
+            .send(WorkerMsg::SeekCompleted {
+                player_id: id,
+                generation: cur_gen,
+            })
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while latest_player_frame(id, 1).is_none() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let flags_after_seek =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 1, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_after_seek, 0);
+        assert_eq!(cap.calls, 2);
+        assert_eq!(cap.last_seq, 2);
+        assert_eq!(cap.last_bytes, frame2);
+
+        // 6. Playing schedules vsync; pausing stops vsync immediately.
+        module.play(id).unwrap();
+        let flags_playing =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 2, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_playing, SURFACE_FLAG_SCHEDULE_VSYNC);
+        module.pause(id).unwrap();
+        let flags_paused =
+            unsafe { bake_surface_VideoPlayer_v1_read(h1, 2, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_paused, 0);
+
+        // 7. Two distinct open handles for same player: closing first leaves second alive.
+        let payload2 = format!(r#"{{"playerId":{id},"contentFit":"fill"}}"#);
+        let h2 = unsafe { bake_surface_VideoPlayer_v1_open(payload2.as_ptr(), payload2.len()) };
+        assert!(!h2.is_null());
+        assert_ne!(h1, h2);
+        unsafe { bake_surface_VideoPlayer_v1_close(h1) };
+        let flags_h2_keep =
+            unsafe { bake_surface_VideoPlayer_v1_read(h2, 2, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_h2_keep, 0);
+        assert_eq!(cap.calls, 2);
+
+        // 8. Clearing source sets CLEAR flag without vsync and emits nothing.
+        module.clear(id).unwrap();
+        let flags_cleared =
+            unsafe { bake_surface_VideoPlayer_v1_read(h2, 2, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_cleared, SURFACE_FLAG_CLEAR);
+        assert_eq!(cap.calls, 2);
+
+        // 9. Releasing player sets CLEAR flag without vsync; reopen returns null; close is clean.
+        module.release(id).unwrap();
+        let flags_released =
+            unsafe { bake_surface_VideoPlayer_v1_read(h2, 2, cap_ptr, Some(record_frame)) };
+        assert_eq!(flags_released, SURFACE_FLAG_CLEAR);
+        assert!(
+            unsafe { bake_surface_VideoPlayer_v1_open(payload2.as_ptr(), payload2.len()) }
+                .is_null()
+        );
+        unsafe { bake_surface_VideoPlayer_v1_close(h2) };
         module.release_resources();
     }
 }

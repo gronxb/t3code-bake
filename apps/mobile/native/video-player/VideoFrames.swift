@@ -1,7 +1,7 @@
 #if os(macOS)
 import AVFoundation
 
-// One native consumer per player. Painting borrows the latest buffer on the main actor.
+// One shared output per player. Painting borrows the latest buffer on the main actor.
 @MainActor
 final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
   private weak var player: AVPlayer?
@@ -11,6 +11,20 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
   private var jump: NSObjectProtocol?
   private var invalidate: (@MainActor () -> Void)?
   private(set) var latest: CVPixelBuffer?
+
+  private(set) var sequence: UInt64 = 0
+  private var pendingUntil: ContinuousClock.Instant?
+  var subscribers = 0
+
+  var expectsFrame: Bool {
+    guard let item, item.status != .failed else { return false }
+    return player?.timeControlStatus != .paused || (pendingUntil.map { .now < $0 } ?? false)
+  }
+
+  func unsubscribe() {
+    subscribers -= 1
+    if subscribers == 0 { detach() }
+  }
 
   init(player: AVPlayer, invalidate: @escaping @MainActor () -> Void) {
     self.player = player
@@ -30,6 +44,7 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
       output.setDelegate(nil, queue: nil)
       item?.remove(output)
     }
+    pendingUntil = nil
     output = nil
     item = nil
     updateClock()
@@ -82,6 +97,8 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
   }
 
   private func refresh(_ source: AVPlayerItemVideoOutput) {
+    // Allow a bounded redraw window for a paused initial frame or seek.
+    pendingUntil = .now + .seconds(1)
     source.requestNotificationOfMediaDataChange(withAdvanceInterval: 0)
     pull(source)
   }
@@ -90,6 +107,8 @@ final class VideoFrames: NSObject, AVPlayerItemOutputPullDelegate {
     guard let time = item?.currentTime(), time.isNumeric,
           source.hasNewPixelBuffer(forItemTime: time),
           let buffer = source.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return }
+    pendingUntil = nil
+    sequence = sequence == .max ? 1 : sequence + 1
     latest = buffer
     invalidate?()
   }

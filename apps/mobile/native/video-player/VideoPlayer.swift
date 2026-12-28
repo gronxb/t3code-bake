@@ -110,6 +110,17 @@ final class VideoTrack {
   #if os(macOS)
   private var frames: VideoFrames?
 
+  static func subscribe(playerId: Int) -> VideoFrames? {
+    guard let track = find(playerId) else { return nil }
+    if let frames = track.frames, frames.subscribers > 0 {
+      frames.subscribers += 1
+      return frames
+    }
+    let frames = attachFrames(playerId: playerId) {}
+    frames?.subscribers = 1
+    return frames
+  }
+
   static func attachFrames(playerId: Int, invalidate: @escaping @MainActor () -> Void) -> VideoFrames? {
     guard let track = find(playerId) else { return nil }
     track.frames?.detach()
