@@ -4,7 +4,24 @@ import type {
   PhotoPixels,
   PhotoSource,
 } from "../../native/photo-editor/PhotoEditor.native";
-import type { ImageManipulatorContext, ImageRef } from "./absent/pickers";
+export interface ImageRef {
+  readonly width: number;
+  readonly height: number;
+  release(): void;
+  saveAsync(options?: {
+    readonly format?: string;
+    readonly compress?: number;
+    readonly base64?: boolean;
+  }): Promise<{ uri: string; width: number; height: number; base64?: string }>;
+}
+export interface ImageManipulatorContext {
+  resize(size: { width?: number | null; height?: number | null }): ImageManipulatorContext;
+  rotate(degrees: number): ImageManipulatorContext;
+  flip(direction: string): ImageManipulatorContext;
+  crop(area: object): ImageManipulatorContext;
+  renderAsync(): Promise<ImageRef>;
+  release(): void;
+}
 
 type Bounds = Pick<PhotoSource, "maxWidth" | "maxHeight">;
 type Save = (
