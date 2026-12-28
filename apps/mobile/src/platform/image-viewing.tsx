@@ -10,6 +10,7 @@ import {
 import { useGT } from "gt-react";
 import { useLayoutEffect, useState, type ComponentType } from "react";
 
+import { target } from "./host-platform";
 import { Modal } from "./modal";
 import { velocityOf, type PointerSample } from "./pan-recognizer";
 import { fitScale, pageAfter, PictureZoom, type Size, type ZoomStep } from "./picture-zoom";
@@ -174,7 +175,11 @@ function Pictures(props: {
 
   return (
     <View
-      style={{ position: "absolute", inset: 0 }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        ...(target === "web" ? { touchAction: "none" } : {}),
+      }}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture?.(event.pointerId);
         const time = performance.now();
@@ -278,7 +283,7 @@ function Picture(props: {
           <Image
             source={{ uri: props.source.uri }}
             resizeMode="contain"
-            style={{ width: "100%", height: "100%" }}
+            style={{ width: "100%", height: "100%", pointerEvents: "none" }}
             onLoad={({ target }) =>
               // A drawing (SVG) may have no size of its own: it fills the screen.
               props.onSize(

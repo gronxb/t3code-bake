@@ -4,17 +4,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import ImageViewing from "./image-viewing";
 
-vi.mock("./modal", () => ({ Modal: ({ children }: { children: unknown }) => children }));
-vi.mock("@bake-native/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@bake-native/react")>()),
-  useWindowDimensions: () => ({ width: 400, height: 800 }),
-}));
-
 let root: Root;
 let host: HTMLElement;
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.useFakeTimers();
+  vi.stubGlobal("innerWidth", 400);
+  vi.stubGlobal("innerHeight", 800);
+  window.dispatchEvent(new Event("resize"));
   // Without motion every step is at its end at once.
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
@@ -30,10 +27,13 @@ beforeEach(() => {
     },
   );
   host = document.body.appendChild(document.createElement("div"));
+  // jsdom has no hit testing. The modal receives the same picture frame as the pointer event.
+  Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => frame() });
   root = createRoot(host);
 });
 afterEach(() => {
   act(() => root.unmount());
+  Reflect.deleteProperty(document, "elementFromPoint");
   host.remove();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -78,6 +78,16 @@ const swipe = (from: number, to: number) => {
   point("pointerup", to);
   act(() => void vi.advanceTimersByTime(1000));
 };
+
+it("leaves a swipe starting on a photo to the gallery instead of a browser image drag", () => {
+  draw();
+  load();
+  for (const image of host.querySelectorAll("img")) {
+    expect(image.style.pointerEvents).toBe("none");
+  }
+  swipe(350, 50);
+  expect(host.textContent).toContain("picture 1");
+});
 
 it("shows a picture once its size is known, and turns to the next one", () => {
   draw();
