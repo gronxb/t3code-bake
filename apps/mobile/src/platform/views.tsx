@@ -1,5 +1,6 @@
 // BakeNative's primitives with the props that upstream's screens write. Only props with a meaning
 // here are read; what the engine cannot do is listed at `Ignored` and in the port's issue.
+import type { ComposerTextPaste } from "../native/T3ComposerEditor.types";
 import { listenForTextPaste } from "./browser-text-paste";
 import {
   KeyboardController,
@@ -373,7 +374,7 @@ export interface TextInputProps
   readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
   readonly onBrowserImagePaste?: ((files: readonly Blob[]) => void) | undefined;
-  readonly onBrowserTextPaste?: Parameters<typeof listenForTextPaste>[1] | undefined;
+  readonly onBrowserTextPaste?: ((paste: ComposerTextPaste) => void) | undefined;
   readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onEndEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onFocus?: (event?: any) => void;
@@ -459,6 +460,8 @@ export function TextInput(props: TextInputProps) {
   const { keyboardType, returnKeyType } = props;
   const focused = useRef(false);
   const pasteCount = useRef(0);
+  const hasPaste = Boolean(onBrowserTextPaste || onBrowserImagePaste);
+  const pasteHandlers = useRef({ onBrowserTextPaste, onBrowserImagePaste });
   const detachPaste = useRef<(() => void) | undefined>(undefined);
   const attachBrowserField = useCallback(
     (handle: TextInputHandle | null) => {
@@ -467,13 +470,7 @@ export function TextInput(props: TextInputProps) {
       input.current = handle;
       const field = browserInput(handle);
       if (!field) return;
-      if (onBrowserTextPaste || onBrowserImagePaste)
-        detachPaste.current = listenForTextPaste(
-          field,
-          onBrowserTextPaste,
-          pasteCount,
-          onBrowserImagePaste,
-        );
+      if (hasPaste) detachPaste.current = listenForTextPaste(field, pasteHandlers, pasteCount);
       focused.current = field.ownerDocument.activeElement === field;
       applyBrowserInputHints(field, {
         keyboardType,
@@ -483,15 +480,7 @@ export function TextInput(props: TextInputProps) {
         spellCheck,
       });
     },
-    [
-      keyboardType,
-      returnKeyType,
-      enterKeyHint,
-      autoComplete,
-      spellCheck,
-      onBrowserTextPaste,
-      onBrowserImagePaste,
-    ],
+    [keyboardType, returnKeyType, enterKeyHint, autoComplete, spellCheck, hasPaste],
   );
   const uncontrolled = rest.value === undefined;
   // A blur handler can restore focus in the same render. Count each selection request.
@@ -554,7 +543,8 @@ export function TextInput(props: TextInputProps) {
     [rest.onChangeText, uncontrolled],
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- event handlers read the newest props
-  useEffect(() => {
+  useLayoutEffect(() => {
+    pasteHandlers.current = { onBrowserTextPaste, onBrowserImagePaste };
     latest.current = { value: rest.value ?? latest.current.value, onSelectionChange };
   });
   const start = selection?.start;

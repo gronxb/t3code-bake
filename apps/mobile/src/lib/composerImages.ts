@@ -777,6 +777,7 @@ export async function convertPastedFilesToAttachments(input: {
 /** Leave out existingCount when the draft store caps after its duplicate check. */
 export async function convertPastedImagesToAttachments(input: {
   readonly uris: ReadonlyArray<string | Blob>;
+  readonly signal?: AbortSignal;
   readonly existingCount?: number;
   readonly previewNames?: ReadonlyArray<string>;
   readonly resizeImages?: boolean;
@@ -800,12 +801,14 @@ export async function convertPastedImagesToAttachments(input: {
       if (index >= Math.max(0, remainingSlots)) {
         continue;
       }
+      if (input.signal?.aborted) continue;
       if (typeof source !== "string") {
         uri = await stageBrowserImage(source, uuidv4());
         temporaryUris.push(uri);
+        if (input.signal?.aborted) continue;
       }
       const file = new File(uri);
-      const reportedMimeType = file.type;
+      const reportedMimeType = imageMimeType({ name: uri, mimeType: file.type }) ?? file.type;
       const originalName = input.previewNames?.[index];
       const previewBase64 = originalName === undefined ? undefined : await file.base64();
       const sourceMimeType =

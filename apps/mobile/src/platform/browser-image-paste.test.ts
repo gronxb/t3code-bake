@@ -1,3 +1,4 @@
+import "../../native/crypto/Crypto.web";
 import { expect, it, vi } from "vite-plus/test";
 import { readPhotoBlob } from "../../native/file-system/FileSystem.web";
 import { files } from "./files";
@@ -27,6 +28,34 @@ it("stages only matching clipboard image bytes and never replaces an earlier pas
     expect(new File(uri).type).toBe("");
     expect(moved.type).toBe("image/gif");
     expect(moved.size).toBe(6);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("keeps the known media type during a queued copy", async () => {
+  const { File, Paths } = await files();
+  const source = new File(Paths.cache, "copy-source.gif");
+  await source.write("GIF89a");
+  const target = new File(Paths.cache, "copy-destination.gif");
+  const pending = source.copySync(target);
+  expect(target.type).toBe("image/gif");
+  await pending;
+  expect(target.type).toBe("image/gif");
+});
+
+it("never reads clipboard bytes for a discarded draft", async () => {
+  vi.stubEnv("BAKE_TARGET", "web");
+  try {
+    const { convertPastedImagesToAttachments } = await import("../lib/composerImages");
+    const blob = new Blob(["GIF89a"], { type: "image/gif" });
+    const read = vi.spyOn(blob, "slice");
+    const result = await convertPastedImagesToAttachments({
+      uris: [blob, blob],
+      signal: AbortSignal.abort(),
+    });
+    expect(read).not.toHaveBeenCalled();
+    expect(result.attachments).toEqual([]);
   } finally {
     vi.unstubAllEnvs();
   }

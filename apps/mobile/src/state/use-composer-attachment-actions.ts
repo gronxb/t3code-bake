@@ -171,6 +171,7 @@ export function useComposerAttachmentActions(props: {
       operation.startAttachmentImport();
       try {
         const images = await convertPastedImagesToAttachments({
+          signal,
           uris: uris.filter((uri) => typeof uri !== "string" || !isPastedFileUri(uri)),
           resizeImages: await loadResizeImageAttachments(),
         });

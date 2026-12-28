@@ -525,3 +525,34 @@ it("hands clipboard images to the draft synchronously without inserting alternat
     vi.unstubAllGlobals();
   }
 });
+
+it("keeps a single paste listener across edits and uses the latest draft callback", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const calls: number[] = [];
+  const render = (n: number) =>
+    act(() =>
+      root.render(
+        <TextInput multiline value={String(n)} onBrowserImagePaste={() => calls.push(n)} />,
+      ),
+    );
+  try {
+    render(0);
+    const field = page.querySelector("textarea")!;
+    const added = vi.spyOn(field, "addEventListener");
+    for (let n = 1; n <= 10; n++) render(n);
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", {
+      value: { files: [new File(["gif"], "a.gif", { type: "image/gif" })] },
+    });
+    field.dispatchEvent(event);
+    expect(calls).toEqual([10]);
+    expect(added.mock.calls.filter(([type]) => type === "paste")).toHaveLength(0);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  }
+});

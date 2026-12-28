@@ -287,7 +287,8 @@ export class File extends Entry {
     const target = placeIn(to, this.name);
     own(target.uri);
     pendingMoves.delete(target.uri);
-    index.set(target.uri, this.size ?? 0);
+    const source = index.get(this.uri);
+    index.set(target.uri, source === undefined || source === "directory" ? 0 : source);
     return enqueue(async () => {
       // Another app's file, or one that a person chose in a browser, has no place to copy from.
       if (/^(content|blob):/i.test(this.uri)) {

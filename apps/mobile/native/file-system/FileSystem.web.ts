@@ -142,6 +142,7 @@ function guessMime(uri: string): string | undefined {
     txt: "text/plain",
     json: "application/json",
     html: "text/html",
+    gif: "image/gif",
     png: "image/png",
     jpg: "image/jpeg",
     jpeg: "image/jpeg",
