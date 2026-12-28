@@ -34,7 +34,7 @@ import {
   type Ref,
 } from "react";
 
-import { useDragDismiss } from "./drag-dismiss";
+import { useDragDismiss, useScrollGesture } from "./drag-dismiss";
 import { target } from "./host-platform";
 import type {
   AccessibilityActionEvent,
@@ -240,6 +240,7 @@ export function ScrollView(props: ScrollViewProps) {
     onContentSizeChange,
     onScroll,
     onScrollBeginDrag,
+    onScrollEndDrag,
     onLayout,
     scrollEnabled,
     contentOffset,
@@ -262,16 +263,17 @@ export function ScrollView(props: ScrollViewProps) {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only the first place
   }, []);
   const drag = useDragDismiss(keyboardDismissMode);
-  // The host tells neither the start nor the end of a drag, so the first move of one stands for it.
-  const lastScroll = useRef(0);
+  const { gesture, pointer } = useScrollGesture(
+    Boolean(onScrollBeginDrag || onScrollEndDrag),
+    drag,
+    horizontal,
+  );
   const report =
-    onScroll || onScrollBeginDrag || drag
+    onScroll || gesture || drag
       ? (event: unknown) => {
           drag?.scrolled();
           const translated = scrollEventOf(event);
-          const now = performance.now();
-          if (now - lastScroll.current > 200) onScrollBeginDrag?.(translated);
-          lastScroll.current = now;
+          gesture?.scrolled(translated, onScrollBeginDrag, onScrollEndDrag);
           onScroll?.(translated);
         }
       : undefined;
@@ -300,7 +302,7 @@ export function ScrollView(props: ScrollViewProps) {
       testID={testID}
     >
       <Content
-        {...drag?.pointer}
+        {...pointer}
         className={contentContainerClassName}
         horizontal={horizontal}
         style={contentContainerStyle}
@@ -348,7 +350,7 @@ export interface TextInputProps
     event: NativeSyntheticEvent<{ readonly selection: TextSelection }>,
   ) => void;
   readonly selectTextOnFocus?: boolean;
-  // Engine gap (#1170): no colour for the caret, the selection and its handles.
+  // The host has no colour setting for the caret, selection or handles.
   readonly selectionColor?: string;
   readonly selectionColorClassName?: string;
   readonly selectionHandleColorClassName?: string;
@@ -416,12 +418,14 @@ export function TextInput(props: TextInputProps) {
   const focused = useRef(false);
   // A blur handler can restore focus in the same render. Count each selection request.
   const [selectionRequest, requestSelection] = useState(0);
-  // The address bar expands the host name to a full URL in onFocus. Select the committed text once.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- select the committed DOM text after onFocus expands a host name to a full URL
   useLayoutEffect(() => {
     if (selectionRequest && focused.current) browserInput(input.current)?.select();
   }, [selectionRequest]);
+  const selectionTarget = selectTextOnFocus ? (props.multiline ? "textarea" : "input") : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reattach mouse listeners when the host replaces an input with a textarea
   useLayoutEffect(() => {
-    const field = selectTextOnFocus && browserInput(input.current);
+    const field = selectionTarget && browserInput(input.current);
     if (!field) return;
     // WebKit collapses the focus selection on mouseup. Preserve it only for the
     // click that focused the field, and only if a drag hasn't changed the range.
@@ -440,13 +444,14 @@ export function TextInput(props: TextInputProps) {
         event.preventDefault();
       entering = false;
     };
-    field.addEventListener("mousedown", down);
-    field.addEventListener("mouseup", up);
+    const element: HTMLElement = field;
+    element.addEventListener("mousedown", down);
+    element.addEventListener("mouseup", up);
     return () => {
-      field.removeEventListener("mousedown", down);
-      field.removeEventListener("mouseup", up);
+      element.removeEventListener("mousedown", down);
+      element.removeEventListener("mouseup", up);
     };
-  }, [selectTextOnFocus, props.multiline]);
+  }, [selectionTarget]);
   const latest = useRef({ value: rest.value ?? rest.defaultValue ?? "", onSelectionChange });
   const placeholder = useResolveClassNames(placeholderTextColorClassName).accentColor;
 
@@ -558,7 +563,7 @@ export function Modal({
   ...props
 }: ModalProps) {
   const visible = props.visible !== false;
-  // Engine gap (#1170): on Android a keyboard that is open when the modal's window opens counts as
+  // On Android a keyboard that is open when the modal's window opens counts as
   // open for as long as the modal is there. So the modal waits until the keyboard is closed.
   const keyboardOpen = useKeyboardState().visible;
   const [opened, setOpened] = useState(false);

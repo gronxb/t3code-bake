@@ -12,12 +12,14 @@ import {
   createContext,
   isValidElement,
   use,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentType,
   type ReactElement,
   type ReactNode,
@@ -25,7 +27,7 @@ import {
   type RefObject,
 } from "react";
 
-import { ListDrag, useDragDismiss } from "./drag-dismiss";
+import { useDragDismiss, useScrollGesture } from "./drag-dismiss";
 import { useEndFollow } from "./list-follow";
 import { listRows, nearEnd, type ListRow } from "./list-rows";
 import { ListState } from "./list-state";
@@ -169,7 +171,7 @@ export interface LegendListProps<Item> extends UnusedListOptions {
 
 /**
  * The parts of the content's style: what surrounds the rows, and what the scrolling box takes. The
- * rows take the sides: the web list places them against its edge, whatever its padding (#1170).
+ * rows take the sides because the web list places them against its edge regardless of padding.
  */
 function splitContentStyle(style: StyleProp<ViewStyle>) {
   const {
@@ -226,13 +228,13 @@ export function useViewabilityAmount<_Item>(
 
 /** The room under the last row, as high as what lies over it: the composer, and the keyboard. */
 function EndSpace(props: { readonly value: SharedValue<number> }) {
-  const [height, setHeight] = useState(() => props.value.value);
+  const subscribe = useCallback(
+    (notify: () => void) => props.value.subscribe(notify),
+    [props.value],
+  );
+  const snapshot = () => props.value.value;
+  const height = useSyncExternalStore(subscribe, snapshot, snapshot);
   const keyboard = useKeyboardState();
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows a shared value, which changes outside React
-  useEffect(() => {
-    setHeight(props.value.value);
-    return props.value.subscribe(() => setHeight(props.value.value));
-  }, [props.value]);
   return (
     <View style={{ height: Math.max(0, height + (keyboard.visible ? keyboard.height : 0)) }} />
   );
@@ -269,7 +271,7 @@ function HorizontalRow<Item>(props: LegendListProps<Item>) {
 
 function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const list = useRef<ListHandle>(null);
-  // Engine gap (#1170): `List` takes only a number written in the source, so the caller's
+  // `List` takes only a number written in the source, so the caller's
   // `estimatedItemSize` cannot reach it, and both sides count with the same one.
   const estimate = 100;
   const { data, extraData, keyExtractor, renderItem } = props;
@@ -280,9 +282,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const end = useEndFollow(state, wanted);
   const { follows } = end;
   const started = useRef(false);
-  const [gesture] = useState(() => new ListDrag());
-  const trackDrag = Boolean(props.onScrollBeginDrag || props.onScrollEndDrag);
-  useLayoutEffect(() => (trackDrag ? gesture.finish : undefined), [gesture, trackDrag]);
+  const drag = useDragDismiss(props.keyboardDismissMode);
+  const { gesture, pointer } = useScrollGesture(
+    Boolean(props.onScrollBeginDrag || props.onScrollEndDrag),
+    drag,
+  );
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);
   const top = content.top + (props.contentInset?.top ?? 0);
@@ -327,11 +331,11 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
-        gesture.finish();
+        gesture?.finish();
         toOffset(offset, animated);
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
-        gesture.finish();
+        gesture?.finish();
         const hostIndex = index + (header ? 1 : 0);
         list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false });
         if (viewOffset === 0 && viewPosition === 0) return;
@@ -342,7 +346,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       },
       async scrollToEnd(options) {
         const animated = options?.animated ?? false;
-        gesture.finish();
+        gesture?.finish();
         end.toEnd(animated);
         list.current?.scrollToEnd({ animated });
       },
@@ -430,7 +434,6 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     });
   };
 
-  const drag = useDragDismiss(props.keyboardDismissMode);
   const onScroll = (event: ListScrollEvent) => {
     drag?.scrolled();
     const moved = state.hostScrolled(event);
@@ -443,7 +446,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         layoutMeasurement: { width: 0, height: event.viewportHeight },
       },
     };
-    if (trackDrag) gesture.scrolled(translated, props.onScrollBeginDrag, props.onScrollEndDrag);
+    gesture?.scrolled(translated, props.onScrollBeginDrag, props.onScrollEndDrag);
     props.onScroll?.(translated);
     state.tell();
     // Once for each length of the data, as upstream's list does.
@@ -456,6 +459,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   };
 
   const readyFrame = useRef<number | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancel the host frame before it reports a removed list as ready
   useLayoutEffect(
     () => () => {
       if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current);
@@ -493,19 +497,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       className={cn("min-h-0", props.className)}
       style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, props.style]}
       onLayout={onLayout}
-      {...drag?.pointer}
-      {...(trackDrag && {
-        onPointerDown: (event: React.PointerEvent) => {
-          drag?.pointer.onPointerDown();
-          gesture.down(event);
-        },
-        onPointerMove: (event: React.PointerEvent) => gesture.move(event),
-        onPointerUp: (event: React.PointerEvent) => {
-          drag?.pointer.onPointerUp();
-          gesture.finish(event);
-        },
-        onPointerCancel: gesture.finish,
-      })}
+      {...pointer}
     >
       <List
         ref={list}
@@ -560,13 +552,8 @@ function AnchorSpace(props: {
       0,
       state.scrollLength - anchorOffset - (state.totalSize - state.positionAtIndex(anchorIndex)),
     );
-  const [height, setHeight] = useState(room);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the rows' measured heights, which change outside React
-  useEffect(() => {
-    const update = () => setHeight(room());
-    update();
-    return state.listen("totalSize", update);
-  }, [anchorIndex, anchorOffset, state]);
+  const subscribe = useCallback((notify: () => void) => state.listen("totalSize", notify), [state]);
+  const height = useSyncExternalStore(subscribe, room, room);
   return <View style={{ height }} />;
 }
 

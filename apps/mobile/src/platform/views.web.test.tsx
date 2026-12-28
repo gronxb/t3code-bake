@@ -16,6 +16,49 @@ const render = (page: React.ReactNode) => {
     root.querySelector<HTMLElement>(`[data-testid="${name}"], [id="${name}"]`)!;
 };
 
+it.each([
+  ["pointerup", false],
+  ["pointercancel", false],
+  ["pointerup", true],
+] as const)(
+  "ends a drag on %s (horizontal %s) and ignores automatic scrolls",
+  (finish, horizontal) => {
+    const calls: string[] = [];
+    const at = render(
+      <ScrollView
+        testID="history"
+        horizontal={horizontal}
+        onScrollBeginDrag={() => calls.push("begin")}
+        onScrollEndDrag={() => calls.push("end")}
+        onScroll={({ nativeEvent }) =>
+          calls.push(String(nativeEvent.contentOffset[horizontal ? "x" : "y"]))
+        }
+      >
+        <View testID="row" />
+      </ScrollView>,
+    );
+    const scroll = (y: number) => {
+      at("history")[horizontal ? "scrollLeft" : "scrollTop"] = y;
+      act(() => void at("history").dispatchEvent(new Event("scroll")));
+    };
+    const point = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        ...(horizontal ? { clientX: clientY } : { clientY }),
+      });
+      Object.assign(event, { pointerId: 1, pointerType: "touch" });
+      act(() => void at("row").dispatchEvent(event));
+    };
+    scroll(80);
+    point("pointerdown", 10);
+    point("pointermove", 30);
+    scroll(60);
+    point(finish, 30);
+    scroll(40);
+    expect(calls).toEqual(["80", "begin", "60", "end", "40"]);
+  },
+);
+
 it("gives `pointerEvents` to the host as a style, over the style of the caller", () => {
   const at = render(
     <>
