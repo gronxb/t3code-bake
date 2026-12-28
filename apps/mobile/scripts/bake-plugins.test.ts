@@ -42,3 +42,14 @@ it("uses the drawn menu only in the browser preview of iOS", () => {
     vi.unstubAllEnvs();
   }
 });
+
+it("keeps Android native adapters out of Material builds on other hosts", () => {
+  for (const target of ["web", "mac", "windows"]) {
+    const result = materialFiles.resolveId.call(
+      bundle(target),
+      "../platform/absent/pdf",
+      `${app}/src/components/PdfPreview.android.tsx`,
+    );
+    expect(result).toBeUndefined();
+  }
+});

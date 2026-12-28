@@ -1,11 +1,7 @@
-import { defineCustomView } from "@bake-native/react";
-
-import { target } from "../host-platform";
+import type { PdfProps } from "../pdf-reader";
 import { AbsentPart } from "./AbsentPart";
 
-import { pdfReader, type PdfProps } from "../pdf-reader";
 export type { PdfProps } from "../pdf-reader";
-const Reader = defineCustomView<PdfProps>(pdfReader);
-export default function Pdf(props: PdfProps) {
-  return target === "android" ? <Reader {...props} /> : <AbsentPart name="PDF" />;
+export default function Pdf(_props: PdfProps) {
+  return <AbsentPart name="PDF" />;
 }
