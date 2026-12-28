@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioManager
+import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.net.Uri
@@ -54,8 +55,29 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowMediaMetadataRetriever
 import org.robolectric.shadows.ShadowMediaPlayer
 import org.robolectric.shadows.util.DataSource
+
+// A long GOP: the requested frame is between sync samples. The widths identify the frames.
+@Implements(MediaMetadataRetriever::class)
+class TimestampFrames : ShadowMediaMetadataRetriever() {
+    @Implementation
+    override fun getScaledFrameAtTime(timeUs: Long, option: Int, width: Int, height: Int): Bitmap? =
+        if (timeUs == 2_000_000L) null else getFrameAtTime(timeUs, option)
+
+    @Implementation
+    override fun getFrameAtTime(timeUs: Long, option: Int): Bitmap {
+        val width = when {
+            option == MediaMetadataRetriever.OPTION_CLOSEST && timeUs == 1_000_000L -> 120
+            option == MediaMetadataRetriever.OPTION_CLOSEST && timeUs == 2_000_000L -> 160
+            else -> 80
+        }
+        return Bitmap.createBitmap(width, 64, Bitmap.Config.ARGB_8888)
+    }
+}
 
 class VideoSurfaceGeometryTest {
     @Test
@@ -89,6 +111,15 @@ class VideoPlayerTest {
     private lateinit var media: MediaPlayer
     private lateinit var shadowMedia: ShadowMediaPlayer
     private val sampleUrl = "https://example.test/clip.mp4"
+
+    @Test
+    @Config(shadows = [TimestampFrames::class])
+    fun thumbnailsUseTheRequestedFrameBetweenKeyframesEvenWhenScalingFallsBack() {
+        val decoder = VideoThumbnailer(context, tempCache)
+        assertEquals(80L, decoder.extract(sampleUrl, 0.0, 480).width)
+        assertEquals(120L, decoder.extract(sampleUrl, 1.0, 480).width)
+        assertEquals(160L, decoder.extract(sampleUrl, 2.0, 480).width)
+    }
 
     @Before
     fun setUp() {

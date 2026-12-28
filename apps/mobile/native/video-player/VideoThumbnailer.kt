@@ -35,16 +35,19 @@ private class AndroidVideoFrameRetriever : VideoFrameRetriever {
     }
 
     override fun extractFrame(timeUs: Long, maxEdge: Int): Bitmap? {
+        // Keep the common poster path cheap. Later timestamps can fall between keyframes.
+        val option = if (timeUs == 0L) MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            else MediaMetadataRetriever.OPTION_CLOSEST
         val scaled = runCatching {
             retriever.getScaledFrameAtTime(
                 timeUs,
-                MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                option,
                 maxEdge,
                 maxEdge,
             )
         }.getOrNull()
         if (scaled != null) return scaled
-        return retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+        return retriever.getFrameAtTime(timeUs, option)
     }
 
     override fun close() {
