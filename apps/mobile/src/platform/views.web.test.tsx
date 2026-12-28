@@ -145,7 +145,7 @@ it.each(["touchend", "touchcancel"])(
   },
 );
 
-it.each(["first", "scrollTo", "scrollToEnd", "replace listener"] as const)(
+it.each(["first", "scrollTo", "scrollToEnd", "replace listener", "restore during drag"] as const)(
   "distinguishes the reader from an app scroll (%s)",
   (scenario) => {
     const ref = createRef<React.ComponentRef<typeof ScrollView>>();
@@ -181,13 +181,20 @@ it.each(["first", "scrollTo", "scrollToEnd", "replace listener"] as const)(
     if (scenario === "scrollTo") ref.current!.scrollTo({ y: 20 });
     if (scenario === "scrollToEnd") ref.current!.scrollToEnd();
     scroll(20);
+    if (scenario === "restore during drag") {
+      ref.current!.scrollTo({ y: 120, animated: false });
+      scroll(120);
+      expect(calls).toEqual(["begin 0"]);
+      point("pointermove", 70);
+      scroll(130);
+    }
     if (scenario === "replace listener") show("latest");
     point("pointerup", 80);
     act(() => root.unmount());
     expect(calls).toEqual(
       scenario.startsWith("scroll")
         ? []
-        : ["begin 0", scenario === "first" ? "original" : "latest"],
+        : ["begin 0", scenario === "replace listener" ? "latest" : "original"],
     );
   },
 );

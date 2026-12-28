@@ -1,6 +1,15 @@
 import { expect, it } from "vite-plus/test";
 import { LinkedHistoryPosition } from "./linkedHistoryPosition";
 
+it("keeps movement between a prepend and the layout callback when the app owns anchoring", () => {
+  const first = new LinkedHistoryPosition("thread", "A");
+  first.measured("A", 42);
+  first.scrolled(114);
+  const second = first.next("thread", "B");
+  second.scrolled(94);
+  expect(second.measured("A", 228, undefined, 0, 94)).toBe(280);
+});
+
 it("uses the actual position when a short page cannot scroll yet", () => {
   const initial = new LinkedHistoryPosition("thread", "A");
   initial.measured("A", 42);

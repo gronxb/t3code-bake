@@ -119,6 +119,10 @@ export class ListDrag {
   cancel = (event: Pick<Pointer, "pointerId">) => {
     if (!this.touching) this.finish(event);
   };
+  beforeScrollTo() {
+    // A page correction can move the content while the reader is still dragging.
+    if (!this.active) this.finish();
+  }
   finish = (event?: Pick<Pointer, "pointerId">) => {
     if (event && event.pointerId !== this.contact?.id) return;
     this.releaseContact?.();

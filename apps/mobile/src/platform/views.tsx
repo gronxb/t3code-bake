@@ -280,7 +280,7 @@ export function ScrollView(props: ScrollViewProps) {
     (): ScrollViewHandle => ({
       getScrollableNode: () => scroll.current?.getScrollableNode(),
       scrollTo(options) {
-        gesture?.finish();
+        gesture?.beforeScrollTo();
         scroll.current?.scrollTo(options);
       },
       scrollToEnd(options) {
