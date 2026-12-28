@@ -21,6 +21,7 @@ const reactTests = [
   "src/platform/reanimated.test.tsx",
   "src/platform/text-input.web.test.tsx",
   "src/platform/continuous-corner.web.test.tsx",
+  "src/platform/keyboard-animation.test.tsx",
   "src/platform/views.web.test.tsx",
   "src/features/browser/LocalPreviewRouteScreen.test.tsx",
   "src/features/settings/ReadAloudSection.test.tsx",

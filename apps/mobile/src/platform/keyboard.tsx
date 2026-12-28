@@ -57,18 +57,18 @@ export function KeyboardProvider(props: {
   return props.children;
 }
 
-/** Upstream's animated keyboard frame. BakeNative tells the end of the move, so the values step. */
+/** Match the host frame, with upward travel expressed as a negative translation. */
 export function useReanimatedKeyboardAnimation(): {
   readonly height: SharedValue<number>;
   readonly progress: SharedValue<number>;
 } {
-  const { visible, height: shown } = useHostKeyboardState();
+  const { height: shown, progress: fraction } = useHostKeyboardState();
   const height = useSharedValue(0);
   const progress = useSharedValue(0);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- passes the host's keyboard state to shared values
   useLayoutEffect(() => {
-    height.set(visible ? -shown : 0);
-    progress.set(visible ? 1 : 0);
-  }, [height, progress, shown, visible]);
+    height.set(shown ? -shown : 0);
+    progress.set(fraction);
+  }, [fraction, height, progress, shown]);
   return { height, progress };
 }
