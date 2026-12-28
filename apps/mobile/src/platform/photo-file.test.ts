@@ -38,3 +38,17 @@ it("stores encoded bytes without a string conversion and never overwrites a conc
   expect([...new Uint8Array(await readPhotoBlob(target.uri).arrayBuffer())]).toEqual([0, 255, 128]);
   target.delete();
 });
+
+it("keeps an open video blob readable when its cache entry is replaced", async () => {
+  const { File, Paths } = await files();
+  const target = new File(Paths.cache, "clip.webm");
+  const bytes = new Uint8Array([0, 128, 255, 64]);
+  await target.writeFromHost((uri) =>
+    writePhotoBlob(uri, new Blob([bytes], { type: "video/webm" })),
+  );
+  const video = readPhotoBlob(target.uri);
+  await FileSystem.writeAsString(target.uri, "replacement");
+  expect(video.type).toBe("video/webm");
+  expect(new Uint8Array(await video.arrayBuffer())).toEqual(bytes);
+  expect(await readPhotoBlob(target.uri).text()).toBe("replacement");
+});

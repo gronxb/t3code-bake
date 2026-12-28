@@ -9,7 +9,7 @@ function failure(code: string, message: string) {
 }
 
 interface Entry {
-  data: Uint8Array;
+  data: Uint8Array<ArrayBuffer>;
   mtime: number;
   mimeType?: string;
 }
@@ -125,7 +125,7 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-function base64ToBytes(b64: string): Uint8Array {
+function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   try {
     const bin = atob(b64.replace(/\s+/g, ""));
     const out = new Uint8Array(bin.length);
@@ -225,12 +225,12 @@ function copyTo(from: string, to: string) {
 
 let tempCounter = 0;
 
-/** Share encoded bytes with the browser image decoder without a base64 round trip. */
+/** Blob snapshots the bytes, so media readers need no intermediate copy. */
 export function readPhotoBlob(uri: string) {
   const key = normalizeUri(uri);
   const entry = files.get(key);
   if (!entry) throw failure("E_NOT_FOUND", "Missing photo.");
-  return new Blob([entry.data.slice()], { type: entry.mimeType ?? "" });
+  return new Blob([entry.data], { type: entry.mimeType ?? "" });
 }
 
 export function writePhotoBlob(uri: string, blob: Blob) {
@@ -275,7 +275,7 @@ const web: FileSystem = {
         );
       }
       if (!res.ok) throw failure("E_FAILED", `FileSystem.toTempFile: HTTP ${res.status}`);
-      let data: Uint8Array;
+      let data: Uint8Array<ArrayBuffer>;
       try {
         data = new Uint8Array(await res.arrayBuffer());
       } catch (err) {
@@ -424,7 +424,7 @@ const web: FileSystem = {
     if (!res.ok) {
       throw failure("E_FAILED", `FileSystem.downloadFile: HTTP ${res.status}`);
     }
-    let data: Uint8Array;
+    let data: Uint8Array<ArrayBuffer>;
     try {
       data = new Uint8Array(await res.arrayBuffer());
     } catch (err) {
