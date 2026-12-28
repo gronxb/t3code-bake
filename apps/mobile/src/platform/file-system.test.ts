@@ -56,6 +56,9 @@ vi.mock("../../native/file-system/FileSystem.native", () => {
       async move(from: string, to: string) {
         NodeFs.renameSync(path(from), path(to));
       },
+      async downloadFile() {
+        return { status: 503 };
+      },
     },
   };
 });
@@ -217,6 +220,24 @@ it("leaves the address of another app's content as it is", async () => {
   const address = "content://media/external/file/12?name=a%2Bb&x=1#p";
   expect(new File(address).uri).toBe(address);
 });
+
+it.each(["write", "move", "download"])(
+  "keeps a draft readable after an awaited %s fails",
+  async (operation) => {
+    write("saved", "Documents", APP_ID, "draft.json");
+    const { File, Paths } = await (await import("./files")).files();
+    const draft = new File(Paths.document, "draft.json");
+    const target = new File(Paths.cache, "missing", "attachment.pdf");
+    if (operation === "download") {
+      await expect(File.downloadFileAsync("https://example.com/a", target)).rejects.toThrow("503");
+    } else if (operation === "move") {
+      await expect(new File(Paths.cache, "absent.tmp").move(target)).rejects.toThrow("absent.tmp");
+    } else {
+      await expect(target.write("attachment")).rejects.toThrow("attachment.pdf");
+    }
+    expect(await draft.text()).toBe("saved");
+  },
+);
 
 it("reports an unawaited backup failure once even when a picked file also fails", async () => {
   write("saved", "Documents", APP_ID, "draft.json");

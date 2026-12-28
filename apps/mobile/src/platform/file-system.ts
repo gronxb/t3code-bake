@@ -26,10 +26,7 @@ const index: FileIndex = new Map();
 let work: Promise<void> = Promise.resolve();
 let failure: { readonly error: unknown } | null = null;
 
-function enqueue(
-  run: () => Promise<void>,
-  report: "caller" | "nextRead" = "nextRead",
-): Promise<void> {
+function enqueue(run: () => Promise<void>, report: "caller" | "nextRead"): Promise<void> {
   const step = work.then(run);
   work = step.catch((error) => {
     if (report === "nextRead") failure ??= { error };
@@ -37,7 +34,7 @@ function enqueue(
   return step;
 }
 /** For work that nobody waits for: `settled` gives its error. */
-const later = (run: () => Promise<void>) => void enqueue(run).catch(() => undefined);
+const later = (run: () => Promise<void>) => void enqueue(run, "nextRead").catch(() => undefined);
 
 async function settled(): Promise<void> {
   await work;
@@ -203,7 +200,7 @@ export class File extends Entry {
         encoding: binary ? "base64" : (options.encoding ?? "utf8"),
       });
       await this.refresh();
-    });
+    }, "caller");
   }
 
   private async refresh(): Promise<void> {
@@ -268,7 +265,7 @@ export class File extends Entry {
     if (target.exists && !options.overwrite) throw new Error(`${target.name} already exists.`);
     removeFromIndex(index, target.uri);
     moveInIndex(index, this.uri, target.uri);
-    return enqueue(() => FileSystem.move(this.uri, target.uri));
+    return enqueue(() => FileSystem.move(this.uri, target.uri), "caller");
   }
 
   /** The host sends a body from memory and tells no progress on the way, only the end. */
@@ -299,7 +296,7 @@ export class File extends Entry {
       const { status } = await FileSystem.downloadFile(url, target.uri);
       if (status < 200 || status >= 300) throw new Error(`The download failed (${status}).`);
       await target.refresh();
-    });
+    }, "caller");
     options.signal?.throwIfAborted();
     return target;
   }

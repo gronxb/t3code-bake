@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   deleted: vi.fn(),
   download: vi.fn(),
   copy: vi.fn(),
+  write: vi.fn(),
   share: vi.fn(),
   shareFromSource: vi.fn(),
   available: vi.fn(),
@@ -47,6 +48,7 @@ vi.mock("../platform/file-system", () => {
 
   class File {
     static downloadFileAsync = mocks.download;
+    write = mocks.write;
     readonly uri: string;
 
     constructor(source: Directory | string, name?: string) {
@@ -82,6 +84,7 @@ import {
   downloadAndShareAttachment,
   downloadAttachmentForPreview,
   shareLocalAttachment,
+  shareGeneratedAttachment,
 } from "./attachmentDownload";
 import { isForegroundHandoffActive } from "./foreground-handoff";
 
@@ -98,6 +101,7 @@ beforeEach(() => {
   mocks.deleted.mockReset();
   mocks.download.mockReset();
   mocks.copy.mockReset();
+  mocks.write.mockReset();
   mocks.share.mockReset();
   mocks.shareFromSource.mockReset();
   mocks.available.mockReset();
@@ -117,6 +121,52 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   expect(isForegroundHandoffActive()).toBe(false);
+});
+
+it("waits for generated file bytes before handing them to the share sheet", async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  mocks.write.mockReturnValue(pending);
+  const operation = shareGeneratedAttachment({
+    attachment: input.attachment,
+    bytes: new Uint8Array([1, 2]),
+    signal: new AbortController().signal,
+  });
+  await vi.waitFor(() => expect(mocks.write).toHaveBeenCalledOnce());
+  const early = mocks.share.mock.calls.length;
+  finish();
+  expect(await operation).toBe(true);
+  expect(early).toBe(0);
+  expect(mocks.share).toHaveBeenCalledOnce();
+});
+
+it("discards the generated file when sharing is canceled during the write", async () => {
+  const controller = new AbortController();
+  mocks.write.mockImplementation(async () => controller.abort());
+  expect(
+    await shareGeneratedAttachment({
+      attachment: input.attachment,
+      bytes: new Uint8Array([1]),
+      signal: controller.signal,
+    }),
+  ).toBe(false);
+  expect(mocks.share).not.toHaveBeenCalled();
+  expect(mocks.deleted).toHaveBeenCalledOnce();
+});
+
+it("reports a failed generated file write and cleans up without sharing", async () => {
+  mocks.write.mockRejectedValue(new Error("disk full"));
+  await expect(
+    shareGeneratedAttachment({
+      attachment: input.attachment,
+      bytes: new Uint8Array([1]),
+      signal: new AbortController().signal,
+    }),
+  ).rejects.toThrow("disk full");
+  expect(mocks.share).not.toHaveBeenCalled();
+  expect(mocks.deleted).toHaveBeenCalledOnce();
 });
 
 describe("downloadAndShareAttachment", () => {
