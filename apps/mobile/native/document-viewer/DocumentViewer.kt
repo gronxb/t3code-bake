@@ -1,0 +1,35 @@
+package bakenative.app.documentviewer
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import bakenative.app.activityresult.ActivityResultModule
+import com.bakenative.generated.DocumentViewerSpec
+import com.bakenative.modules.BakeNativeModuleError
+import java.io.File
+import java.net.URI
+import java.util.concurrent.atomic.AtomicBoolean
+
+class DocumentViewerModule(private val context: Context) : DocumentViewerSpec() {
+    private val results = ActivityResultModule(context)
+    private val showing = AtomicBoolean()
+
+    override suspend fun openFile(uri: String, mimeType: String) {
+        if (!showing.compareAndSet(false, true)) {
+            throw BakeNativeModuleError("E_BUSY", "A document viewer is already open.")
+        }
+        try {
+            val file = File(URI(uri)).canonicalFile
+            if (!file.isFile) throw BakeNativeModuleError("E_ARGUMENT", "The file is no longer available.")
+            // The provider exposes only the attachment staging directory, never a draft or workspace.
+            val content = FileProvider.getUriForFile(context, context.packageName + ".attachments", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(content, mimeType)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            results.launchForResult(intent, "document viewer")
+        } finally {
+            showing.set(false)
+        }
+    }
+}

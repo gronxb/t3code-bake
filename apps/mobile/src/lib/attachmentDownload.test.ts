@@ -1,3 +1,4 @@
+import { getMessages } from "gt-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +14,8 @@ const mocks = vi.hoisted(() => ({
   uuid: vi.fn(),
 }));
 
-vi.mock("../platform/file-system", () => {
+vi.mock("../platform/file-system", async () => {
+  const { fileUri } = await import("../platform/file-index");
   class Directory {
     readonly uri: string;
 
@@ -52,7 +54,7 @@ vi.mock("../platform/file-system", () => {
     readonly uri: string;
 
     constructor(source: Directory | string, name?: string) {
-      this.uri = typeof source === "string" ? source : `${source.uri}/${encodeURIComponent(name!)}`;
+      this.uri = typeof source === "string" ? source : fileUri(source.uri, name!);
     }
 
     async copy(destination: File): Promise<void> {
@@ -68,8 +70,10 @@ vi.mock("../platform/file-system", () => {
   };
 });
 
-vi.mock("../platform/native-modules", () => ({
-  requireNativeModule: () => ({ openFile: mocks.open }),
+vi.mock("@bake-native/core", () => ({
+  NativeModuleRegistry: {
+    get: (name: string) => (name === "DocumentViewer" ? { openFile: mocks.open } : null),
+  },
 }));
 
 vi.mock("../platform/absent/sharing", () => ({
@@ -82,6 +86,8 @@ vi.mock("./shareFileFromSource", () => ({ shareFileFromSource: mocks.shareFromSo
 
 import {
   downloadAndShareAttachment,
+  openAttachmentInViewer,
+  nativeViewerErrorMessage,
   downloadAttachmentForPreview,
   shareLocalAttachment,
   shareGeneratedAttachment,
@@ -233,4 +239,61 @@ describe("attachment preview files", () => {
     expect(mocks.download).not.toHaveBeenCalled();
     expect(mocks.deleted).not.toHaveBeenCalled();
   });
+});
+
+it("keeps the attachment handoff active until Android returns from the viewer", async () => {
+  const signal = new AbortController().signal;
+  let finish!: () => void;
+  mocks.open.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const opening = openAttachmentInViewer({
+    uri: "file:///draft/report.pdf",
+    attachment: { name: "report.pdf", mimeType: "application/pdf; charset=utf-8" },
+    signal,
+  });
+  await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledOnce());
+  const staged = mocks.copy.mock.calls[0]?.[1];
+  expect(staged).toMatch(/^file:\/\/\/cache\/t3-attachment-downloads\/[^/]+\/report\.pdf$/);
+  expect(mocks.open).toHaveBeenCalledWith(staged, "application/pdf");
+  expect(isForegroundHandoffActive()).toBe(true);
+  finish();
+  await opening;
+  expect(isForegroundHandoffActive()).toBe(false);
+  expect(mocks.deleted).not.toHaveBeenCalled();
+});
+
+it("releases the handoff and removes the copy when no viewer opens", async () => {
+  mocks.open.mockRejectedValueOnce(new Error("no viewer"));
+  await expect(
+    openAttachmentInViewer({
+      uri: input.url,
+      attachment: input.attachment,
+      signal: new AbortController().signal,
+    }),
+  ).rejects.toThrow("no viewer");
+  expect(isForegroundHandoffActive()).toBe(false);
+  expect(mocks.deleted).toHaveBeenCalledOnce();
+});
+
+it("preserves literal percent escapes in the file name handed to Android", async () => {
+  const name = "report%20#한.pdf";
+  await openAttachmentInViewer({
+    uri: input.url,
+    attachment: { ...input.attachment, name },
+    signal: new AbortController().signal,
+  });
+  expect(mocks.open.mock.calls[0]?.[0].split("/").at(-1)).toBe(encodeURIComponent(name));
+});
+
+it("distinguishes a missing Android viewer from a failed download", async () => {
+  const m = await getMessages();
+  const absent = nativeViewerErrorMessage(
+    new Error("no app available to handle document viewer"),
+    m,
+  );
+  expect(absent).toBe(nativeViewerErrorMessage(new Error("ActivityNotFoundException"), m));
+  expect(absent).not.toBe(nativeViewerErrorMessage(new Error("connection lost"), m));
 });

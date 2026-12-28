@@ -40,6 +40,11 @@ val copyBundle = tasks.register<Sync>("copyBakeNativeBundle") {
 android {
     namespace = "dev.bakenative.threaddesk"
     compileSdk = 37
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        // Robolectric closes the provider's ParcelFileDescriptor through java.io.FileDescriptor.
+        all { it.jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED") }
+    }
 
     defaultConfig {
         applicationId = appBranding.getProperty("appId", "dev.bakenative.threaddesk")
@@ -127,6 +132,8 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("release
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     providers.fileContents(layout.projectDirectory.file(registryDir.resolve("maven.txt").canonicalPath))
         .asText.orNull?.lineSequence()?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach { coord ->
             implementation(coord)

@@ -1,3 +1,4 @@
+import type { DocumentViewer } from "../../native/document-viewer/DocumentViewer.native";
 import { files } from "../platform/files";
 import type { ChatFileAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Schema from "effect/Schema";
@@ -121,7 +122,11 @@ async function createCachedAttachmentFile(attachment: AttachmentFileMetadata) {
   directory.create();
   let file: InstanceType<typeof File>;
   try {
-    file = new File(directory, downloadFileName(attachment.name, attachment.mimeType));
+    // File accepts URI segments. A literal %20 in an attachment name must stay three characters.
+    file = new File(
+      directory,
+      encodeURIComponent(downloadFileName(attachment.name, attachment.mimeType)),
+    );
   } catch (error) {
     removeDownloadDirectory(directory);
     throw error;
@@ -189,7 +194,9 @@ async function createCachedAttachmentFile(attachment: AttachmentFileMetadata) {
 
 export function nativeViewerErrorMessage(cause: unknown, m: M): string {
   const text = cause instanceof Error ? cause.message : String(cause);
-  return /ActivityNotFound|cannot be previewed/i.test(text)
+  return /ActivityNotFound|no app available to handle document viewer|cannot be previewed/i.test(
+    text,
+  )
     ? m(msg("No app on this device can show this format. Save or share it to open it elsewhere."))
     : m(msg("The file could not be opened. Check the connection and try again."));
 }
@@ -225,7 +232,7 @@ async function downloadWebLink(uri: string, file: ExpoFile, signal: AbortSignal)
     await response.body?.cancel();
     throw new FileResponseMismatchError({ message: "The link did not serve the file." });
   }
-  // Engine gap (#1170): native targets have no streams, so the file is whole in memory once.
+  // Native targets read the whole file into memory because they lack streams.
   await file.write(new Uint8Array(await response.arrayBuffer()));
   if (signal.aborted) throw signal.reason;
   if (mimeType !== "text/html" && mimeType !== "application/xhtml+xml") return;
@@ -249,7 +256,7 @@ export async function openAttachmentInViewer(input: {
   readonly webLink?: boolean;
 }): Promise<void> {
   const { File } = await files();
-  const { requireNativeModule } = await import("../platform/native-modules");
+  const { NativeModuleRegistry } = await import("@bake-native/core");
   if (input.signal.aborted) return;
   const cached = await createCachedAttachmentFile(input.attachment);
   try {
@@ -263,9 +270,9 @@ export async function openAttachmentInViewer(input: {
     if (input.signal.aborted) return;
     const endHandoff = beginForegroundHandoff();
     try {
-      await requireNativeModule<{ openFile(uri: string, mimeType: string): Promise<void> }>(
-        "T3NativeControls",
-      ).openFile(
+      const viewer = NativeModuleRegistry.get<DocumentViewer>("DocumentViewer");
+      if (!viewer) throw new Error("No document viewer is available.");
+      await viewer.openFile(
         cached.file.uri,
         input.attachment.mimeType.split(";", 1)[0]?.trim() || "application/octet-stream",
       );

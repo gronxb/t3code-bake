@@ -14,6 +14,13 @@
         android:label="${bakeNativeName}"
         android:icon="${bakeNativeIcon}"
         android:theme="${bakeNativeTheme}">
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.attachments"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/attachment_paths" />
+        </provider>
         <!-- The BakeNativeRootView follows dark mode, font scale, size and rotation itself: the Activity
              is not recreated for them (configChanges), so the screen never reloads. -->
         <activity

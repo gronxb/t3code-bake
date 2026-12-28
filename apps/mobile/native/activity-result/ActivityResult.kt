@@ -176,7 +176,7 @@ class ActivityResultModule(
             }
         }
 
-    private suspend fun launchForResult(intent: Intent, what: String): Pair<Int, Intent?> {
+    internal suspend fun launchForResult(intent: Intent, what: String): Pair<Int, Intent?> {
         val custom = launcher
         if (custom != null) return custom(intent)
         val activity = context.activity()
