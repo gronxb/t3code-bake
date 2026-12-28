@@ -11,6 +11,25 @@ it("keeps movement between a prepend and the layout callback when the app owns a
   expect(second.measured("A", 228, 94)).toBe(280);
 });
 
+it("keeps native movement before layout and reads the host only for the pending anchor", () => {
+  let reads = 0;
+  const node = {
+    get scrollTop() {
+      reads++;
+      return 94;
+    },
+  };
+  const first = new LinkedHistoryPosition("thread", "A");
+  first.measuredAt("A", 42, node);
+  first.scrolled(114);
+  const second = first.next("thread", "B");
+  second.measuredAt("B", 42, node);
+  expect(reads).toBe(0);
+  expect(second.measuredAt("A", 228, node)).toBe(280);
+  expect(second.measuredAt("A", 228, node)).toBeUndefined();
+  expect(reads).toBe(1);
+});
+
 it("uses the actual position when a short page cannot scroll yet", () => {
   const initial = new LinkedHistoryPosition("thread", "A");
   initial.measured("A", 42);

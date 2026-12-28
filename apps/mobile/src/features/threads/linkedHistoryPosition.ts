@@ -28,6 +28,12 @@ export function linkedHistoryRows(feed: readonly ThreadFeedEntry[]): LinkedRow[]
   return rows;
 }
 
+function scrollTopOf(node: unknown) {
+  if (!node || typeof node !== "object" || !("scrollTop" in node)) return;
+  const top = node.scrollTop;
+  return typeof top === "number" && Number.isFinite(top) ? top : undefined;
+}
+
 class Boundary {
   top?: number;
   constructor(readonly id: string | undefined) {}
@@ -85,14 +91,18 @@ export class LinkedHistoryPosition {
 
   restoredAt(node: unknown) {
     // A short page can clamp scrollTo to zero without emitting a scroll event.
-    if (
-      node &&
-      typeof node === "object" &&
-      "scrollTop" in node &&
-      typeof node.scrollTop === "number"
-    ) {
-      this.scrolled(node.scrollTop);
-    }
+    const top = scrollTopOf(node);
+    if (top !== undefined) this.scrolled(top);
+  }
+
+  measuredAt(id: string, top: number, node: unknown) {
+    // Native scrollTop reads host geometry. Only the surviving anchor needs it.
+    if (this.restored || this.previous?.id !== id) return this.measured(id, top);
+    const browserAnchors =
+      typeof HTMLElement !== "undefined" &&
+      node instanceof HTMLElement &&
+      node.style.overflowAnchor !== "none";
+    return this.measured(id, top, browserAnchors ? undefined : scrollTopOf(node));
   }
 
   measured(id: string, top: number, liveOffset?: number): number | undefined {
@@ -141,13 +151,7 @@ export function useLinkedHistoryPosition(
       return (event: LayoutChangeEvent) => {
         const layout = event.nativeEvent.layout;
         const node = scroll.current?.getScrollableNode?.();
-        const liveOffset =
-          typeof HTMLElement !== "undefined" &&
-          node instanceof HTMLElement &&
-          node.style.overflowAnchor === "none"
-            ? node.scrollTop
-            : undefined;
-        const y = next.measured(id, layout.y, liveOffset);
+        const y = next.measuredAt(id, layout.y, node);
         if (y === undefined || !scroll.current) return;
         scroll.current.scrollTo({ y, animated: false });
         next.restoredAt(node);
