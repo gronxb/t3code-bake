@@ -519,12 +519,15 @@ export async function pickComposerMedia(input: {
   // Android pickers report background state; guard against deferred restarts mid-pick.
   const endHandoff = beginForegroundHandoff();
   let result: ImagePickerResult | null;
+  let selection: AbortController | undefined;
   try {
     if (source !== "library") {
       result = await source.captureMedia(clampFileAttachmentUploadBytes(input.maxVideoBytes ?? 0));
     } else {
       const imagePicker = await loadImagePicker();
+      selection = new AbortController();
       result = await imagePicker.launchImageLibraryAsync({
+        selectionLifetime: selection.signal,
         mediaTypes: input.maxVideoBytes === undefined ? ["images"] : ["images", "videos"],
         allowsMultipleSelection: true,
         selectionLimit: remainingSlots,
@@ -535,6 +538,7 @@ export async function pickComposerMedia(input: {
       });
     }
   } catch (error) {
+    selection?.abort();
     return {
       attachments: [],
       error:
@@ -546,8 +550,8 @@ export async function pickComposerMedia(input: {
     endHandoff();
   }
 
-  if (!result || result.canceled) return { attachments: [], error: null };
   try {
+    if (!result || result.canceled) return { attachments: [], error: null };
     if (input.acceptSelection?.() === false) return { attachments: [], error: null };
     return await prepareComposerMedia(
       result.assets,
@@ -556,7 +560,8 @@ export async function pickComposerMedia(input: {
       input.resizeImages,
     );
   } finally {
-    if (source !== "library") {
+    selection?.abort();
+    if (source !== "library" && result && !result.canceled) {
       for (const asset of result.assets) await removeTemporaryCapture(asset.uri);
     }
   }

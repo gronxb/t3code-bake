@@ -4,6 +4,8 @@ export interface LibraryOptions {
   readonly mediaTypes: ReadonlyArray<"images" | "videos">;
   readonly allowsMultipleSelection?: boolean;
   readonly selectionLimit?: number;
+  /** Keep cache copies readable until the caller finishes importing the selection. */
+  readonly selectionLifetime?: AbortSignal;
   readonly [option: string]: unknown;
 }
 

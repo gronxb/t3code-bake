@@ -58,3 +58,54 @@ it.each(["LICENSE", "file.", "clip.mov:part", "x." + "a".repeat(255)])(
     expect(new TextEncoder().encode(leaf).length).toBeLessThanOrEqual(255);
   },
 );
+
+it("keeps browser files while a selection is being imported and retires them on the next pick", async () => {
+  await import("../../native/activity-result/ActivityResult.web");
+  const { launchImageLibraryAsync } = await import("./pickers");
+  const { File: LocalFile } = await files();
+  let choice: File[] = [];
+  vi.stubGlobal("document", {
+    createElement: () =>
+      Object.assign(new EventTarget(), {
+        files: choice,
+        style: {},
+        remove() {},
+        click(this: EventTarget) {
+          this.dispatchEvent(new Event(choice.length ? "change" : "cancel"));
+        },
+      }),
+  });
+  const pickPhoto = async (name: string, lifetime: AbortSignal) => {
+    choice = [new File([name], name, { type: "image/png" })];
+    const result = await launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      selectionLifetime: lifetime,
+    });
+    return new LocalFile(result.assets![0]!.uri);
+  };
+  const cancel = async () => {
+    choice = [];
+    await launchImageLibraryAsync({ mediaTypes: ["images"] });
+  };
+  const a = new AbortController();
+  const b = new AbortController();
+  try {
+    const first = await pickPhoto("one.png", a.signal);
+    const original = choice[0]!;
+    const second = await pickPhoto("two.png", b.signal);
+    expect(await first.text()).toBe("one.png");
+    expect(await second.text()).toBe("two.png");
+    b.abort();
+    await cancel();
+    expect(await first.text()).toBe("one.png");
+    a.abort();
+    await cancel();
+    expect(first.exists).toBe(false);
+    expect(second.exists).toBe(false);
+    expect(await original.text()).toBe("one.png");
+  } finally {
+    a.abort();
+    b.abort();
+    vi.unstubAllGlobals();
+  }
+});

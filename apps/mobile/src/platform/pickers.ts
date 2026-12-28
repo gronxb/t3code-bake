@@ -31,14 +31,21 @@ export type DocumentPickerResult =
     };
 
 const PHOTOS = "ImagePicker";
+const readingPhotos = new Set<AbortSignal>();
 
 export async function launchImageLibraryAsync(options: LibraryOptions): Promise<ImagePickerResult> {
-  // The copies of the last choice are in the draft's own folder by now. No system empties a desktop's cache.
   const { Directory, Paths } = await files();
-  const last = new Directory(Paths.cache, PHOTOS);
-  if (last.exists) last.delete();
+  // A different composer may still be copying a large selection into its draft.
+  for (const lifetime of readingPhotos) {
+    if (lifetime.aborted) readingPhotos.delete(lifetime);
+  }
+  if (readingPhotos.size === 0) {
+    const last = new Directory(Paths.cache, PHOTOS);
+    if (last.exists) last.delete();
+  }
 
   const { canceled, assets } = await ActivityResult.pickMedia(mediaPickerOptions(options));
+  if (!canceled && options.selectionLifetime) readingPhotos.add(options.selectionLifetime);
   return stageMedia(canceled, assets, PHOTOS);
 }
 
