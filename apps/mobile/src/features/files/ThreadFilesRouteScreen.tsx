@@ -78,6 +78,8 @@ import { useContentTopInset, useUnadjustedBottomInset } from "../../components/u
 import { WorkspaceFileImagePreview } from "./WorkspaceFileImagePreview";
 import { WorkspaceFilePreviewError } from "./WorkspaceFilePreviewError";
 import { WorkspaceFileVideoPreview } from "./WorkspaceFileVideoPreview";
+import { hasWebView } from "../../platform/absent/web-view";
+import { workspaceFileMode, type FileViewMode } from "./workspace-file-mode";
 import { WorkspaceFileWebPreview } from "./WorkspaceFileWebPreview";
 import {
   basename,
@@ -197,8 +199,6 @@ function FileHeader(props: {
 
 const isProjectReadFileError = Schema.is(ProjectReadFileError);
 
-type FileViewMode = "preview" | "source";
-
 function firstRouteParam(value: string | string[] | undefined): string | null {
   const first = Array.isArray(value) ? value[0] : value;
   return first === undefined || first.trim().length === 0 ? null : first;
@@ -218,18 +218,6 @@ function normalizeRouteLine(value: string | null): number | null {
   }
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
-function defaultViewMode(path: string | null): FileViewMode {
-  return path !== null &&
-    (isWorkspaceBrowserPreviewPath(path) ||
-      isWorkspaceImagePreviewPath(path) ||
-      isVideoPreviewFile(path) ||
-      isAudioPreviewFile(path) ||
-      filePreviewKind({ name: path }) === "epub" ||
-      filePreviewDelimiter({ name: path }) !== null)
-    ? "preview"
-    : "source";
 }
 
 function FileContent(props: {
@@ -716,30 +704,15 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   const [previewRevision, setPreviewRevision] = useState(0);
   const previewKey = JSON.stringify([environmentId, cwd, relativePath, previewRevision]);
   const [fullScreenPreview, setFullScreenPreview] = useState<FilePreviewSource | null>(null);
-  const isVideoFile = relativePath !== null && isVideoPreviewFile(relativePath);
-  const isAudioFile = relativePath !== null && !isVideoFile && isAudioPreviewFile(relativePath);
-  const isEpubFile = relativePath !== null && filePreviewKind({ name: relativePath }) === "epub";
-  const isBrowserFile =
-    relativePath !== null && !isVideoFile && isWorkspaceBrowserPreviewPath(relativePath);
-  const isImageFile =
-    relativePath !== null && !isVideoFile && isWorkspaceImagePreviewPath(relativePath);
-  const canPreview =
-    relativePath !== null &&
-    (isMarkdownPreviewFile(relativePath) ||
-      isBrowserFile ||
-      isImageFile ||
-      isVideoFile ||
-      isAudioFile ||
-      isEpubFile ||
-      filePreviewDelimiter({ name: relativePath }) !== null);
-  const activeMode =
-    relativePath !== null && modeOverride?.path === relativePath
-      ? modeOverride.mode
-      : targetLine !== null && filePreviewDelimiter({ name: relativePath ?? "" }) !== null
-        ? "source"
-        : defaultViewMode(relativePath);
-  const resolvedActiveMode =
-    isVideoFile || isAudioFile || isEpubFile ? "preview" : canPreview ? activeMode : "source";
+  const {
+    isVideoFile,
+    isAudioFile,
+    isEpubFile,
+    isBrowserFile,
+    isImageFile,
+    resolvedActiveMode,
+    canToggleMode,
+  } = workspaceFileMode(relativePath, targetLine, modeOverride, hasWebView);
   // Metadata is needed only to distinguish directories; file contents can load concurrently.
   const needsFileContents = needsWorkspaceFileContents({
     relativePath,
@@ -992,7 +965,6 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
 
   const fileMenuActions = (() => {
     if (relativePath === null) return [];
-    const canToggleMode = canPreview && !isImageFile && !isVideoFile && !isAudioFile && !isEpubFile;
     return [
       canToggleMode
         ? ({
