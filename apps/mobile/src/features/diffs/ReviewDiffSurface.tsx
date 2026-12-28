@@ -2,6 +2,7 @@ import {
   List,
   useWindowDimensions,
   type ListHandle,
+  type ScrollViewHandle,
   type ListScrollEvent,
 } from "@bake-native/react";
 import {
@@ -333,6 +334,7 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
   );
 
   const list = useRef<ListHandle>(null);
+  const shortFile = useRef<ScrollViewHandle>(null);
   const [geometry] = useState(() => new RowGeometry(ESTIMATE));
   const offset = useRef(0);
   const push = useSharedValue(0);
@@ -379,7 +381,10 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     const item = items.findIndex(({ row }) => row.kind === "file" && fileIdOf(row) === fileId);
     if (item >= 0) toItem(item, animated);
   };
-  const toTop = (animated: boolean) => list.current?.scrollToOffset({ offset: 0, animated });
+  const toTop = (animated: boolean) => {
+    if (shortFile.current) shortFile.current.scrollTo({ y: 0, animated });
+    else list.current?.scrollToOffset({ offset: 0, animated });
+  };
   const { contentResetKey = "" } = props;
   const expanding = useRef<{ key: string; fileId: string; animated: boolean } | null>(null);
   useImperativeHandle(props.nativeViewRef, () => ({
@@ -408,33 +413,42 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the owner waits for these rows before it jumps to one of them
   useEffect(() => decoded(contentResetKey, rows.length), [rows, contentResetKey]);
 
-  const placed = useRef<string | null>(null);
-  const place = useEffectEvent((height: number, key: string) => {
+  const placed = useRef<{ key: string; line: number } | null>(null);
+  const line = props.initialRowIndex ?? -1;
+  const place = useEffectEvent((height: number, key: string, targetLine: number) => {
     const jump = expanding.current;
     if (jump && jump.key !== key) expanding.current = null;
     if (jump && jump.key === key && !foldedFiles.has(jump.fileId)) {
       expanding.current = null;
-      placed.current = key;
+      placed.current = { key, line: targetLine };
       void toFile(jump.fileId, jump.animated);
       return;
     }
-    if (height === 0 || items.length === 0 || placed.current === key) return;
+    if (height === 0 || items.length === 0) return;
+    const sameContent = placed.current?.key === key;
+    if (sameContent && placed.current?.line === targetLine) return;
     const first = placed.current === null;
-    placed.current = key;
-    const { initialFileId, initialRowIndex = -1 } = props;
+    placed.current = { key, line: targetLine };
+    const { initialFileId } = props;
     side.set(0);
     if (initialFileId) void toFile(initialFileId, false);
-    else if (initialRowIndex >= 0) {
-      const item = items.findIndex(({ index }) => index >= initialRowIndex);
-      toItem(item < 0 ? items.length - 1 : item, false);
-    } else if (!first) toTop(false);
+    else if (targetLine >= 0) {
+      const found = items.findIndex(({ index }) => index >= targetLine);
+      const item = found < 0 ? items.length - 1 : found;
+      // Leave context above the line, matching the source reader's initial placement.
+      const room = Math.max(0, height - insetTop - insetBottom - items[item]!.height);
+      const y = shortFile.current ? tops[item]! : (geometry.positionAt(item) ?? 0);
+      const target = Math.max(0, y - room * 0.3);
+      if (shortFile.current) shortFile.current.scrollTo({ y: target, animated: false });
+      else list.current?.scrollToOffset({ offset: target, animated: false });
+    } else if (!first && !sameContent) toTop(false);
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the places of the rows live beside React, as the host's scroll offset does
   useLayoutEffect(() => {
     geometry.setRows(items.map(({ row }) => row.id));
-    place(view.height, contentResetKey);
+    place(view.height, contentResetKey, line);
     look(insetTop);
-  }, [geometry, items, view.height, insetTop, contentResetKey]);
+  }, [geometry, items, view.height, insetTop, contentResetKey, line]);
   const measured = useEffectEvent((contentHeight: number) =>
     onDebug?.(eventOf({ message: "metrics", contentHeight })),
   );
@@ -479,7 +493,7 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
       {ruler}
       {small ? (
         scrolls ? (
-          <ScrollView style={{ flex: 1 }}>
+          <ScrollView ref={shortFile} style={{ flex: 1 }}>
             <View style={{ paddingTop: insetTop, paddingBottom: insetBottom }}>
               {items.map(draw)}
             </View>
@@ -500,7 +514,8 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
             ) : (
               <View
                 onLayout={({ nativeEvent }) => {
-                  if (geometry.setSize(item.row.id, nativeEvent.layout.height)) look();
+                  const { height } = nativeEvent.layout;
+                  if (height > 0 && geometry.setSize(item.row.id, height)) look();
                 }}
               >
                 {draw(item)}

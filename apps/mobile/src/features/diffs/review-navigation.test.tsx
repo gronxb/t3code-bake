@@ -84,3 +84,76 @@ it.each([
     }
   },
 );
+
+it.each([60, 201])(
+  "reveals successive line links below the toolbar in a %i-line file",
+  async (count) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    Object.assign(document, { fonts: new EventTarget(), getAnimations: () => [] });
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const lines = Array.from({ length: count }, (_, index) => ({
+      kind: "line",
+      id: "line-" + index,
+      content: "text",
+      change: "context",
+      newLineNumber: index + 1,
+    }));
+    const calls: number[] = [];
+    const draw = (target: number) =>
+      act(() => {
+        root.render(
+          <ReviewDiffSurface
+            appearanceScheme="light"
+            contentWidth={0}
+            rowHeight={22}
+            contentInsetTop={60}
+            contentInsetBottom={18}
+            contentResetKey="source.ts"
+            initialRowIndex={target}
+            rowsJson={JSON.stringify(lines)}
+            themeJson="{}"
+            style={{ width: 360, height: 300 }}
+          />,
+        );
+      });
+    try {
+      draw(20);
+      const surface = page.firstElementChild as HTMLElement;
+      surface.style.boxSizing = "border-box";
+      Object.defineProperty(surface, "getClientRects", {
+        value: () => [new DOMRect(0, 0, 360, 300)],
+      });
+      const scroller = surface.lastElementChild as HTMLElement;
+      const list = surface.querySelector<HTMLElement>('[role="list"]');
+      if (list) Object.defineProperty(list, "clientHeight", { value: 300 });
+      Object.defineProperty(scroller, "scrollTo", {
+        value: ({ top }: ScrollToOptions) => calls.push(top ?? 0),
+      });
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      // 300 - 60 - 18 - 22 = 200 available pixels around the selected line.
+      if (list) expect(list.scrollTop).toBe(380);
+      else expect(calls).toEqual([20 * 22 - 60]);
+      draw(30);
+      if (list) expect(list.scrollTop).toBe(600);
+      else expect(calls).toEqual([380, 30 * 22 - 60]);
+      draw(30);
+      if (list) expect(list.scrollTop).toBe(600);
+      else expect(calls).toEqual([380, 600]);
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);
