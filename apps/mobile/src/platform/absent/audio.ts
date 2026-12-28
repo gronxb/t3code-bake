@@ -1,5 +1,10 @@
-// Sound and recording are not in this version: a recorder refuses, a player reports an error.
+import { useSyncExternalStore } from "react";
+import type { AudioPlayer } from "../audio-output";
+import type { AudioStatus } from "../audio-status";
 import { absent, DENIED, NO_SUBSCRIPTION, NotInThisVersionError } from "./errors";
+
+export { AudioPlayer, createAudioPlayer } from "../audio-output";
+export type { AudioStatus } from "../audio-status";
 
 export interface RecordingOptions {
   readonly extension: string;
@@ -29,31 +34,6 @@ export interface RecordingInput {
   readonly name: string;
   readonly type: string;
 }
-export interface AudioStatus {
-  readonly playing: boolean;
-  readonly isLoaded: boolean;
-  readonly currentTime: number;
-  readonly duration: number;
-  readonly didJustFinish: boolean;
-  readonly playbackState: string;
-  readonly isBuffering: boolean;
-  readonly reasonForWaitingToPlay: string;
-  readonly timeControlStatus: string;
-  readonly error: string | null;
-}
-const SILENT: AudioStatus = {
-  playing: false,
-  isLoaded: false,
-  currentTime: 0,
-  duration: 0,
-  didJustFinish: false,
-  playbackState: "failed",
-  isBuffering: false,
-  reasonForWaitingToPlay: "",
-  timeControlStatus: "paused",
-  error: new NotInThisVersionError("Sound").message,
-};
-
 class AudioRecorder {
   readonly id = 0;
   readonly uri: string | null = null;
@@ -91,38 +71,13 @@ export const AudioModule = {
   setAudioSessionOwner: undefined as ((owned: boolean) => void) | undefined,
 };
 
-export class AudioPlayer {
-  readonly id = 0;
-  currentTime = 0;
-  readonly duration = 0;
-  readonly playing = false;
-  readonly isLoaded = false;
-  readonly playbackRate: number = 1;
-  readonly currentStatus = SILENT;
-  play(): void {}
-  pause(_deactivateSession?: boolean): void {}
-  remove(): void {}
-  release(): void {}
-  replace(_source: unknown): void {}
-  seekTo = async (_seconds: number): Promise<void> => {};
-  setPlaybackRate(_rate: number, _pitch?: string): void {}
-  setActiveForLockScreen(..._arguments: ReadonlyArray<unknown>): void {}
-  clearLockScreenControls(): void {}
-  /** Tells the error once, so nobody waits for the end of a sound that never starts. */
-  addListener(_name: "playbackStatusUpdate", listener: (status: AudioStatus) => void) {
-    let subscribed = true;
-    queueMicrotask(() => {
-      if (subscribed) listener(SILENT);
-    });
-    return {
-      remove() {
-        subscribed = false;
-      },
-    };
-  }
+export function useAudioPlayerStatus(player: AudioPlayer): AudioStatus {
+  return useSyncExternalStore(
+    (notify) => player.addListener("playbackStatusUpdate", notify).remove,
+    () => player.currentStatus,
+    () => player.currentStatus,
+  );
 }
-export const createAudioPlayer = (_source?: unknown, _options?: unknown) => new AudioPlayer();
-export const useAudioPlayerStatus = (_player: AudioPlayer): AudioStatus => SILENT;
 export const setAudioModeAsync = async (_mode: object): Promise<void> => {};
 export const setIsAudioActiveAsync = async (_active: boolean): Promise<void> => {};
 export const getRecordingPermissionsAsync = async () => DENIED;

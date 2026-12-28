@@ -18,6 +18,8 @@ const reactTests = [
   "src/platform/leaving.web.test.tsx",
   "src/platform/modal.web.test.tsx",
   "src/platform/page-leave.web.test.tsx",
+  "src/platform/audio-output.web.test.ts",
+  "src/platform/audio-lifecycle.web.test.tsx",
   "src/platform/reanimated.test.tsx",
   "src/platform/text-input.web.test.tsx",
   "src/platform/continuous-corner.web.test.tsx",

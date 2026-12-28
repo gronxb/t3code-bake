@@ -1,6 +1,6 @@
 // What upstream reaches through Expo's module registry: its own Swift and Kotlin modules. The few
 // parts that an app on any host needs are here in TypeScript; the rest is absent, and says so.
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 import { AbsentPart } from "./absent/AbsentPart";
 import { View, type ViewProps } from "./views";
@@ -67,17 +67,34 @@ export function useEvent<Event>(emitter: unknown, name: string, initial: Event):
 }
 
 export function useReleasingSharedObjectWithLifecycle<Shared extends { release?(): void }>(
-  { factory }: { factory: () => Shared; [option: string]: unknown },
+  {
+    factory,
+    release,
+  }: { factory: () => Shared; release?: (value: Shared) => void; [option: string]: unknown },
   dependencies: ReadonlyArray<unknown> = [],
 ): Shared {
-  const [held, setHeld] = useState(() => ({ value: factory(), dependencies }));
+  const [held, setHeld] = useState(() => ({ value: factory(), dependencies, release }));
   let current = held;
-  if (dependencies.some((value, index) => value !== held.dependencies[index])) {
-    current = { value: factory(), dependencies };
+  if (
+    dependencies.length !== held.dependencies.length ||
+    dependencies.some((value, index) => !Object.is(value, held.dependencies[index]))
+  ) {
+    current = { value: factory(), dependencies, release };
     setHeld(current);
   }
-  const { value } = current;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- frees the native object with its owner
-  useEffect(() => () => value.release?.(), [value]);
-  return value;
+  const mounted = useRef<typeof current | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- this effect owns the shared object's lifetime
+  useEffect(() => {
+    mounted.current = current;
+    return () => {
+      mounted.current = null;
+      // StrictMode may immediately reconnect the same object before this turn ends.
+      queueMicrotask(() => {
+        if (mounted.current === current) return;
+        if (current.release) current.release(current.value);
+        else current.value.release?.();
+      });
+    };
+  }, [current]);
+  return current.value;
 }
