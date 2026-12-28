@@ -201,7 +201,7 @@ export function useMediaActions(
         }, SAVED_CONFIRMATION_MS);
       }
       // The menu or viewer stays as it was, so Android says where the file went.
-      if (Platform.OS === "android") {
+      if (import.meta.env.BAKE_TARGET !== "web" && Platform.OS === "android") {
         const folder = libraryKind === "video" ? `Movies/${APP_NAME}` : `Pictures/${APP_NAME}`;
         ToastAndroid.show(gt`Saved to ${{ folder }}`, ToastAndroid.SHORT);
       } else if (Platform.OS === "ios") {

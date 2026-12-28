@@ -24,7 +24,16 @@ export function mediaLibraryKind(mimeType: string): "image" | "video" | null {
 }
 
 /** Adds a local image or video to Photos on iOS, or to Pictures or Movies on Android, in a folder with the name of the app. */
-export function saveToMediaLibrary(uri: string, mimeType: string, name: string): Promise<void> {
+export async function saveToMediaLibrary(
+  uri: string,
+  mimeType: string,
+  name: string,
+): Promise<void> {
+  if (import.meta.env.BAKE_TARGET === "web") {
+    if (!mediaLibraryKind(mimeType)) throw new Error("Unsupported media type.");
+    const { downloadMedia } = await import("../platform/browser-media-save");
+    return downloadMedia(uri, baseMimeType(mimeType), name);
+  }
   return requireNativeModule<{
     saveToMediaLibrary(uri: string, mimeType: string, name: string): Promise<void>;
   }>("T3NativeControls").saveToMediaLibrary(uri, baseMimeType(mimeType), name);
