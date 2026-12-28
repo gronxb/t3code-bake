@@ -1,6 +1,5 @@
 import {
   BaseNavigationContainer,
-  createComponentForStaticNavigation,
   createPathConfigForStaticNavigation,
   getActionFromState,
   getStateFromPath,
@@ -8,6 +7,7 @@ import {
   type InitialState,
   type NavigationContainerRef,
   type NavigationState,
+  type StaticNavigation,
   type Theme,
 } from "@react-navigation/core";
 import { use, useEffect, useState, type ComponentProps, type ReactNode, type Ref } from "react";
@@ -139,10 +139,10 @@ function ArrivingLinks({
   return null;
 }
 
-export function createStaticNavigation(
-  tree: Parameters<typeof createComponentForStaticNavigation>[0],
+export function createStaticNavigation<NavigatorProps, GroupProps, ScreenProps>(
+  tree: StaticNavigation<NavigatorProps, GroupProps, ScreenProps>,
 ) {
-  const Root = createComponentForStaticNavigation(tree);
+  const Root = tree.getComponent();
   const pathConfig = (linking: Linking): PathConfig => {
     const screens = createPathConfigForStaticNavigation(tree, linking.config);
     return screens && ({ ...linking.config, screens } as PathConfig);
