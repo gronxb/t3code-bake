@@ -25,6 +25,32 @@ function removeDownloadDirectory(directory: Directory): void {
   }
 }
 
+function hexDigit(byte: number): number {
+  if (byte >= 48 && byte <= 57) return byte - 48;
+  if (byte >= 65 && byte <= 70) return byte - 55;
+  if (byte >= 97 && byte <= 102) return byte - 87;
+  return -1;
+}
+
+// Decode octets in place: arbitrary media bytes need not form valid UTF-8.
+function decodeMediaBytes(payload: string): Uint8Array {
+  const bytes = new TextEncoder().encode(payload);
+  let written = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] === 37 && i + 2 < bytes.length) {
+      const high = hexDigit(bytes[i + 1]!);
+      const low = hexDigit(bytes[i + 2]!);
+      if (high >= 0 && low >= 0) {
+        bytes[written++] = high * 16 + low;
+        i += 2;
+        continue;
+      }
+    }
+    bytes[written++] = bytes[i]!;
+  }
+  return bytes.subarray(0, written);
+}
+
 type AttachmentFileMetadata = Pick<ChatFileAttachment, "name" | "mimeType">;
 
 export interface AttachmentPreviewFile {
@@ -239,7 +265,7 @@ export async function downloadAttachmentForPreview(input: {
   readonly url: string;
   readonly attachment: AttachmentFileMetadata;
   readonly signal: AbortSignal;
-  readonly allowInlineImage?: boolean;
+  readonly allowInlineMedia?: boolean;
 }): Promise<AttachmentPreviewFile | null> {
   if (input.signal.aborted) return null;
   const { File } = await files();
@@ -249,22 +275,20 @@ export async function downloadAttachmentForPreview(input: {
       cached.preview.dispose();
       return null;
     }
-    const inline = input.allowInlineImage && /^data:image\/([^,]+),([^#]*)/i.exec(input.url);
+    const inline =
+      input.allowInlineMedia && /^data:((?:image|video)\/[^,]+),([^#]*)/i.exec(input.url);
     if (inline) {
       const [, header = "", payload = ""] = inline;
+      const declared = header.split(";", 1)[0]?.trim().toLowerCase();
+      const expected = input.attachment.mimeType.split(";", 1)[0]?.trim().toLowerCase();
+      if (declared !== expected && expected !== declared?.split("/")[0] + "/*") {
+        throw new Error("The embedded media type does not match the attachment.");
+      }
       cached.file.create();
       if (/;\s*base64\s*$/i.test(header)) {
         await cached.file.write(decodeURIComponent(payload), { encoding: "base64" });
       } else {
-        const encoder = new TextEncoder();
-        const bytes = payload
-          .split(/(%[\da-f]{2})/i)
-          .flatMap((part) =>
-            /^%[\da-f]{2}$/i.test(part)
-              ? [Number.parseInt(part.slice(1), 16)]
-              : [...encoder.encode(part)],
-          );
-        await cached.file.write(Uint8Array.from(bytes));
+        await cached.file.write(decodeMediaBytes(payload));
       }
     } else {
       await File.downloadFileAsync(input.url, cached.file, { signal: input.signal });

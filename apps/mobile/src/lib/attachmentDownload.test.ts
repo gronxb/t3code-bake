@@ -198,6 +198,10 @@ describe("downloadAndShareAttachment", () => {
   it.each([
     ["../../résumé.pdf", "application/pdf", "résumé.pdf"],
     ["Generated clip", "video/mp4", "Generated clip.mp4"],
+    ["clip: 12?*|.mp4", "video/mp4", "clip_ 12___.mp4"],
+    ["dir/CON.jpg", "image/jpeg", "_CON.jpg"],
+    ["nested/aux .MP4 ", "video/mp4", "_aux .MP4"],
+    ["folder/clip... ", "video/mp4", "clip.mp4"],
   ])("uses a safe basename for %j (%s)", async (name, mimeType, expected) => {
     await downloadAndShareAttachment({
       ...input,

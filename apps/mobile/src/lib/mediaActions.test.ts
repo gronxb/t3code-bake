@@ -195,3 +195,19 @@ it("disposes the preview without announcing a save after cancellation", async ()
   expect(state.saveImage).toHaveBeenCalledOnce();
   expect(state.toast).not.toHaveBeenCalled();
 });
+
+it("requests local decoding when saving an embedded movie", async () => {
+  const uri = "data:video/mp4;base64,AAAA";
+  const disposed = Promise.withResolvers<void>();
+  state.downloadPreview.mockResolvedValue({
+    uri: "file:///cache/inline.mp4",
+    dispose: disposed.resolve,
+  });
+  useMediaActions({ uri, name: "inline", mimeType: "video/mp4" })
+    .actions.find(({ id }) => id === "save-to-library")!
+    .run();
+  await disposed.promise;
+  expect(state.downloadPreview).toHaveBeenCalledWith(
+    expect.objectContaining({ url: uri, allowInlineMedia: true }),
+  );
+});

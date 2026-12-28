@@ -18,15 +18,18 @@ export function downloadFileName(name: string, mimeType?: string): string {
   const basename = name.split(/[\\/]/).at(-1) ?? "";
   const sanitized = Array.from(basename, (character) => {
     const codePoint = character.codePointAt(0)!;
-    return codePoint < 32 ||
+    return /[<>:"|?*]/.test(character) ||
+      codePoint < 32 ||
       (codePoint >= 127 && codePoint <= 159) ||
       (codePoint >= 0xd800 && codePoint <= 0xdfff)
       ? "_"
       : character;
   })
     .join("")
-    .trim();
-  const baseName = !sanitized || /^\.+$/.test(sanitized) ? "attachment" : sanitized;
+    .trim()
+    .replace(/[. ]+$/, "");
+  const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9]) *(?:\.|$)/i.test(sanitized);
+  const baseName = reserved ? "_" + sanitized : sanitized || "attachment";
   const extensionMatch = /\.[a-z0-9]{1,16}$/i.exec(baseName);
   const hasExtension = extensionMatch !== null && extensionMatch.index > 0;
   const baseMimeType = mimeType?.split(";", 1)[0]?.trim().toLowerCase() ?? "";

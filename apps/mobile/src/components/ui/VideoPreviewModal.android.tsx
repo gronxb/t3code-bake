@@ -74,7 +74,7 @@ function useLocalPlayback(source: LocalVideoPreviewSource): PlaybackState {
     uri,
     unavailable: error !== null,
     error,
-    actionsSource: uri === null ? undefined : { name: attachment.name, mimeType, uri },
+    actionsSource: uri === null ? undefined : { name: attachment.name, mimeType, attachment },
   };
 }
 

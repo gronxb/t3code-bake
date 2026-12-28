@@ -8,7 +8,9 @@ const LIBRARY_IMAGE_MIME_TYPE = /^image\/(png|jpe?g|gif|webp|heic|heif)$/i;
 const LIBRARY_VIDEO_MIME_TYPE =
   Platform.OS === "ios"
     ? /^video\/(mp4|quicktime|x-m4v)$/i
-    : /^video\/(mp4|quicktime|3gpp|webm|x-matroska)$/i;
+    : import.meta.env.BAKE_TARGET === "android"
+      ? /^video\/(mp4|quicktime|3gpp|webm|x-matroska)$/i
+      : /^video\/(mp4|quicktime|x-m4v|3gpp|webm|x-matroska)$/i;
 
 // MIME types are case-insensitive; the native modules pick video or image by prefix.
 function baseMimeType(mimeType: string): string {
