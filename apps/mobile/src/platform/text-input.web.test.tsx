@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { act, createRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";

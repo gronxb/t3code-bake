@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, type ReactNode } from "react";

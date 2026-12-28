@@ -24,11 +24,9 @@ it("asks the next resolver for an image the previous one could not resolve", asy
 
   let source: unknown = "pending";
   const answered = askedOnce({
-    id: "img:0:0",
     url: "assets/shot.png",
     altText: "",
     title: "",
-    placement: "inline",
   }).then((value) => {
     source = value;
   });

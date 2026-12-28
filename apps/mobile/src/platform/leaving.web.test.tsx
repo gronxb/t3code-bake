@@ -1,11 +1,19 @@
+/** @jsxImportSource react */
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import { Leaving } from "./leaving";
 import Animated, { FadeOut } from "./reanimated";
 
-const later = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+const later = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 const views = () => [...document.querySelectorAll<HTMLElement>("[data-name]")];
 const names = () => views().map((view) => view.dataset.name);
 const label = (name: string, fades = true) => (
@@ -18,6 +26,7 @@ const label = (name: string, fades = true) => (
 
 let show: (child: ReturnType<typeof label> | null) => Promise<void>;
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   document.body.replaceChildren();
   const root = createRoot(document.body.appendChild(document.createElement("div")));

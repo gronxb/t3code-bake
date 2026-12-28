@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { EnvironmentId, GuestShareId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadGuestShare } from "@t3tools/contracts/guestShare";
 import * as DateTime from "effect/DateTime";

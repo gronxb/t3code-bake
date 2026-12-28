@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, onTestFinished, vi } from "vite-plus/test";

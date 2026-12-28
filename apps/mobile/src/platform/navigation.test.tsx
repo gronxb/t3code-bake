@@ -5,7 +5,7 @@ import {
   useNavigationBuilder,
   useTheme,
 } from "@react-navigation/core";
-import { act } from "react";
+import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vite-plus/test";
 
@@ -16,7 +16,10 @@ import { createStaticNavigation, DarkTheme, NavigationContainer } from "./naviga
 it("gives its theme to every page", async () => {
   let seen: unknown;
   function Page() {
-    seen = useTheme();
+    const theme = useTheme();
+    useLayoutEffect(() => {
+      seen = theme;
+    }, [theme]);
     return null;
   }
   const root = createRoot(document.createElement("div"));
@@ -63,7 +66,11 @@ async function openApp(first: string | null) {
   await act(async () => root.render(<Navigation ref={navigation} linking={linking} />));
   return {
     link: (url: string) => act(async () => tell(url)),
-    pages: () => navigation.getRootState().routes.map(({ name, params }) => [name, params]),
+    pages: () => {
+      const state = navigation.getRootState();
+      if (!state) throw new Error("Expected navigation root state");
+      return state.routes.map(({ name, params }) => [name, params]);
+    },
     close: () => act(async () => root.unmount()),
   };
 }

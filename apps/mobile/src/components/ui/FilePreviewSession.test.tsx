@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import type { DocumentPreview } from "../../../native/document-preview/DocumentPreview.native";
 import { act, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";

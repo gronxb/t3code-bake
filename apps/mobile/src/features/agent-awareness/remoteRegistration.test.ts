@@ -4,7 +4,6 @@ import * as NodeCrypto from "node:crypto";
 
 import { beforeEach, vi } from "vite-plus/test";
 import { describe, expect, it } from "@effect/vitest";
-import Constants from "../../platform/constants";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Exit from "effect/Exit";
@@ -83,14 +82,8 @@ const registrationRecordStore = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock("../../platform/constants", () => ({
-  default: {
-    expoConfig: {
-      version: "1.0.0",
-      extra: {},
-    },
-  },
-}));
+const expoConfig = vi.hoisted(() => ({ version: "1.0.0", extra: {} }));
+vi.mock("../../platform/constants", () => ({ default: { expoConfig } }));
 
 vi.mock("../../platform/absent/widgets", () => ({
   addPushToStartTokenListener: vi.fn(() => ({ remove: vi.fn() })),
@@ -346,7 +339,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     vi.stubGlobal("__DEV__", false);
     secureStore.clear();
     backgroundRuntime.pending.length = 0;
-    Constants.expoConfig!.extra = {};
+    expoConfig.extra = {};
     __resetAgentAwarenessRemoteRegistrationForTest();
     appStateMock.listeners.length = 0;
     registrationRecordStore.current = null;
@@ -384,7 +377,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       }
       return Response.json({ ok: true });
     });
-    Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test/" } };
+    expoConfig.extra = { relay: { url: "https://relay.example.test/" } };
     setAgentAwarenessRelayTokenProvider(() => Promise.resolve("clerk-token-user-a"));
     let tokenListener: ((event: { readonly pushToken: string }) => void) | undefined;
     const activity = {
@@ -443,7 +436,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       }
       return Promise.resolve(Response.json({ ok: true }));
     });
-    Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test/" } };
+    expoConfig.extra = { relay: { url: "https://relay.example.test/" } };
     setAgentAwarenessRelayTokenProvider(() => Promise.resolve("clerk-token-user-a"));
     const activity = {
       getId: () => "activity-1",
@@ -502,7 +495,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
 
   it.effect("registers the APNs device when cloud auth becomes available", () => {
     const fetchMock = stubRelayFetch();
-    Constants.expoConfig!.extra = {
+    expoConfig.extra = {
       relay: {
         url: "https://relay.example.test/",
       },
@@ -546,7 +539,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
 
   it.effect("keeps a registered status when a later refresh fails", () => {
     stubRelayFetch();
-    Constants.expoConfig!.extra = {
+    expoConfig.extra = {
       relay: {
         url: "https://relay.example.test/",
       },
@@ -567,7 +560,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
 
   it.effect("does not re-register the same account when nothing has changed", () => {
     stubRelayFetch();
-    Constants.expoConfig!.extra = {
+    expoConfig.extra = {
       relay: {
         url: "https://relay.example.test/",
       },
@@ -588,7 +581,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
   });
 
   it.effect("continues queued device registration after a failed auth lookup", () => {
-    Constants.expoConfig!.extra = {
+    expoConfig.extra = {
       relay: {
         url: "https://relay.example.test/",
       },
@@ -636,7 +629,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       }
       return Response.json({ ok: true });
     });
-    Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test" } };
+    expoConfig.extra = { relay: { url: "https://relay.example.test" } };
     return registrations;
   };
 
@@ -727,7 +720,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
         registrations.push(await request.json());
         return Response.json({ ok: true });
       });
-      Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test" } };
+      expoConfig.extra = { relay: { url: "https://relay.example.test" } };
       setAgentAwarenessRelayTokenProvider(() => Promise.resolve("clerk"), "user-a");
       return Effect.gen(function* () {
         yield* runBackgroundOperations();
@@ -792,7 +785,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
         ManagedRelay.ManagedRelayRequestFailedError
       >,
     ) {
-      Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test/" } };
+      expoConfig.extra = { relay: { url: "https://relay.example.test/" } };
       const unexpected = () => Effect.die("Unexpected relay request");
       return Layer.succeed(
         ManagedRelay.ManagedRelayClient,

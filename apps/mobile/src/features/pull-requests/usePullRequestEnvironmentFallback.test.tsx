@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";

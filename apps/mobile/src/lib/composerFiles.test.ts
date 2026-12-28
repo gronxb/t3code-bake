@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
-import type { ImagePickerAsset } from "../platform/pickers";
+import type { ImagePickerResult } from "../platform/pickers";
+
+type PickedImageAsset = Extract<ImagePickerResult, { readonly canceled: false }>["assets"][number];
 
 // Bytes of image files the tests create, so stored attachments can be read back and measured.
 const imageFiles = new Map<string, string>();
@@ -155,7 +157,7 @@ describe("composer file attachments", () => {
 
   describe("photo library image conversion", () => {
     const rendered = { uri: "file:///cache/ImageManipulator/photo.jpg", base64: "/9j/2Q==" };
-    const photo: ImagePickerAsset = {
+    const photo: PickedImageAsset = {
       uri: "file:///picker/photo.heic",
       type: "image",
       fileName: "photo.HEIC",
@@ -268,7 +270,7 @@ describe("composer file attachments", () => {
   });
 
   describe("composer videos", () => {
-    const image: ImagePickerAsset = {
+    const image: PickedImageAsset = {
       uri: "file:///picker/photo.png",
       type: "image",
       fileName: "photo.png",
@@ -281,7 +283,7 @@ describe("composer file attachments", () => {
     beforeEach(() => {
       mocks.readBase64.mockResolvedValue(ONE_PIXEL_PNG);
     });
-    const video: ImagePickerAsset = {
+    const video: PickedImageAsset = {
       uri: "file:///picker/clip.mov",
       type: "video",
       fileName: "clip.mov",

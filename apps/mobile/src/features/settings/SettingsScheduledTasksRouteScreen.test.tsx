@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { RegistryContext } from "@effect/atom-react";
 import { EnvironmentId, ProjectId, ScheduledTaskId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";

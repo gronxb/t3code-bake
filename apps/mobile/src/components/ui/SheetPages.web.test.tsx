@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
@@ -5,7 +6,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { pageOffset, SheetPages } from "./SheetPages";
 
 const WIDTH = 400;
-const later = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+const later = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 const page = (key: string) => ({
   key,
   title: key,
@@ -27,6 +35,7 @@ const movedBy = (name: string) =>
 let close: () => void;
 let show: (...keys: ReadonlyArray<string>) => Promise<void>;
 beforeEach(async () => {
+  vi.useFakeTimers();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   // What jsdom has not: a layout. Every box is as wide as a phone's sheet.
   vi.stubGlobal(

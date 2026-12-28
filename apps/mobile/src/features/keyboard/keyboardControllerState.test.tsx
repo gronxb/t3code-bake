@@ -1,14 +1,35 @@
+/** @jsxImportSource react */
 import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import { Keyboard } from "@bake-native/react";
+import {
+  Keyboard,
+  type KeyboardState as HostKeyboardState,
+  type KeyboardStatic,
+} from "@bake-native/react";
 import { expect, it } from "vite-plus/test";
 
 import { KeyboardController, useKeyboardState } from "../../platform/keyboard";
 import { useSoftKeyboardShowing } from "./useSoftKeyboardShowing";
 
+type KeyboardHostPayload = Pick<HostKeyboardState, "state" | "height" | "visible" | "duration">;
+
+interface KeyboardTestBridge {
+  readonly _dispatch: (payload: KeyboardHostPayload) => void;
+}
+
+function hasKeyboardDispatch(
+  keyboard: KeyboardStatic,
+): keyboard is KeyboardStatic & KeyboardTestBridge {
+  return "_dispatch" in keyboard && typeof keyboard._dispatch === "function";
+}
+
 // What the host sends: BakeNative's own keyboard state and events run on it.
 function emit(state: "willShow" | "didShow" | "didHide", height: number) {
-  act(() => Keyboard._dispatch({ state, height, visible: height > 0, duration: 0 }));
+  const keyboard: KeyboardStatic = Keyboard;
+  if (!hasKeyboardDispatch(keyboard)) {
+    throw new Error("Expected Keyboard._dispatch test bridge");
+  }
+  act(() => keyboard._dispatch({ state, height, visible: height > 0, duration: 0 }));
 }
 
 function KeyboardState() {

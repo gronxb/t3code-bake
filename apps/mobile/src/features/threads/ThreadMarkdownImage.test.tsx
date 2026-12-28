@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -103,7 +104,7 @@ vi.mock("../../components/ui/NativePresentation", () => ({
 vi.mock("../../state/mediaActions", () => ({ useMediaActions: () => ({ actions: [] }) }));
 vi.mock("../../state/assets", () => ({ useImageAssetUrlState: vi.fn() }));
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { parse, type JsxAST, type XmlAST } from "../../platform/svg";
+import { parse, type JsxAST } from "../../platform/svg";
 
 import { FilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { filePreviewSourceIdentifier } from "../../lib/filePreviewGallery";
@@ -182,23 +183,17 @@ it("still renders an SVG whose stylesheet the CSS middleware cannot apply", asyn
   const css = '@namespace svg "http://www.w3.org/2000/svg"; svg|rect { stroke: red }';
   const xml = `<svg width="100" height="50"><style>${css}</style><rect width="100"/></svg>`;
   vi.mocked(parse).mockImplementation((_source, middleware) => {
-    const Tag = () => null;
-    const svg: XmlAST = {
-      tag: "svg",
-      Tag,
-      props: { width: "100", height: "50" },
-      children: [],
-      parent: null,
-    };
-    const element = (tag: string, children: string[]): XmlAST => ({
+    const element = (tag: string, children: Array<JsxAST | string>): JsxAST => ({
       tag,
-      Tag,
       props: {},
       children,
-      parent: svg,
     });
-    svg.children = [element("style", [css]), element("rect", [])];
-    return (middleware ? middleware(svg) : svg) as unknown as JsxAST;
+    const svg: JsxAST = {
+      tag: "svg",
+      props: { width: "100", height: "50" },
+      children: [element("style", [css]), element("rect", [])],
+    };
+    return middleware ? middleware(svg) : svg;
   });
   const container = document.createElement("div");
   const root = createRoot(container);
@@ -280,12 +275,12 @@ it("does not open the preview when a touch on the inline image pinches or pans i
     await release();
     expect(onPressPreview).toHaveBeenCalledOnce();
 
+    const clock = vi.spyOn(performance, "now").mockReturnValue(10_000);
     // VoiceOver activation has no touch, so an earlier pinch must not swallow it.
     await touch(1);
     await touch(2);
     await act(async () => lift());
-    const later = performance.now() + 1_000;
-    vi.spyOn(performance, "now").mockReturnValue(later);
+    clock.mockReturnValue(11_000);
     await act(async () => press());
     expect(onPressPreview).toHaveBeenCalledTimes(2);
   } finally {

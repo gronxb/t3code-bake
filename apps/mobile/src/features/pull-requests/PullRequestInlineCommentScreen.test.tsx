@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { RegistryContext } from "@effect/atom-react";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";

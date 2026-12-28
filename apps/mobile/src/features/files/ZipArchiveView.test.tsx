@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, type ComponentProps, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -219,7 +220,6 @@ function setup() {
   };
 }
 
-// The archive view itself waits for the engine (#1170); this test showed its first file.
 it("names what is missing for a ZIP chat attachment", async () => {
   const screen = setup();
   server.capabilities = {

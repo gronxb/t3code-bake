@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_READ_ALOUD_SETTINGS,
