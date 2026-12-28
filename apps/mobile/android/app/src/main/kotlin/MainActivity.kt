@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import bakenative.app.activityresult.ActivityResultModule
+import bakenative.app.incomingshare.IncomingShareModule
 import bakenative.app.voicecapture.VoiceCaptureModule
 import com.bakenative.BakeNativeScreen
 import com.bakenative.BakeNativeRootView
@@ -33,6 +34,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        IncomingShareModule.onActivityCreate(this, intent, savedInstanceState)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
             window.attributes = window.attributes.apply {
@@ -92,13 +94,20 @@ class MainActivity : FragmentActivity() {
         ActivityResultModule.onActivityResult(requestCode, resultCode, data)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        IncomingShareModule.onSaveInstanceState(this, outState)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (IncomingShareModule.onNewIntent(this, intent)) return
         intent.dataString?.let { rootView.sendEvent("url", it) }
     }
 
     override fun onDestroy() {
+        IncomingShareModule.onActivityDestroy(this)
         rootView.destroy()
         super.onDestroy()
     }
