@@ -42,6 +42,7 @@ targets:
         # ProMotion: without it an iPhone caps the display link at 60 Hz.
         CADisableMinimumFrameDurationOnPhone: true
         CFBundleDisplayName: $(BAKENATIVE_DISPLAY_NAME)
+        UIBackgroundModes: [audio]
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

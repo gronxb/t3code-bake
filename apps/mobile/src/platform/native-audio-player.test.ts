@@ -3,11 +3,13 @@ import { expect, it, vi } from "vite-plus/test";
 import type {
   AttachmentAudio,
   PlaybackUpdate,
+  RemotePlaybackCommand,
 } from "../../native/attachment-audio/AttachmentAudio.native";
 import { AudioPlayer } from "./native-audio-player";
 
 function playback() {
   const listeners = new Set<(event: PlaybackUpdate) => void>();
+  const remotes = new Set<(command: RemotePlaybackCommand) => void>();
   const sources: number[] = [];
   const host = {
     load: vi.fn(() => {
@@ -18,6 +20,13 @@ function playback() {
     play: vi.fn(),
     pause: vi.fn(),
     rate: vi.fn(),
+    lockScreen: vi.fn(),
+    onRemote(listener: (command: RemotePlaybackCommand) => void) {
+      remotes.add(listener);
+      return () => {
+        remotes.delete(listener);
+      };
+    },
     dispose: vi.fn(),
     seek: vi.fn(),
     onStatus(listener: (event: PlaybackUpdate) => void) {
@@ -49,7 +58,7 @@ function playback() {
         ...fields,
       });
   };
-  return { host, sources, send, listeners };
+  return { host, sources, send, listeners, remotes };
 }
 
 it("does not open an inline attachment until resolved and ignores a prior revision at the same URL", () => {
@@ -200,4 +209,50 @@ it("shares the BakeNative event source until the last native player releases it"
     desktop.release();
   }
   expect(listeners.size).toBe(0);
+});
+
+it("only lets the current lock screen owner control the current source", () => {
+  const { host, remotes, send } = playback();
+  const a = new AudioPlayer(host, "one");
+  const b = new AudioPlayer(host, "two");
+  a.play();
+  expect(remotes.size).toBe(0);
+  a.setActiveForLockScreen(true, { title: "Speech", artist: "Reader" });
+  expect(host.lockScreen).toHaveBeenCalledWith(1, true, { title: "Speech", artist: "Reader" });
+  const stale = [...remotes][0]!;
+  stale({ sourceId: 1, playing: false });
+  expect(host.pause).toHaveBeenCalledWith(1, 2);
+  stale({ sourceId: 1, playing: true });
+  expect(host.play).toHaveBeenLastCalledWith(1, 1, 3);
+  b.play();
+  b.setActiveForLockScreen(true);
+  a.release();
+  stale({ sourceId: 1, playing: false });
+  expect(host.pause).toHaveBeenCalledTimes(1);
+  expect(remotes.size).toBe(1);
+  const current = [...remotes][0]!;
+  current({ sourceId: 1, playing: false });
+  expect(host.pause).toHaveBeenCalledTimes(1);
+  current({ sourceId: 2, playing: false });
+  expect(host.pause).toHaveBeenLastCalledWith(2, 2);
+  send(2, { failed: true });
+  expect(remotes.size).toBe(0);
+  expect(host.lockScreen).toHaveBeenLastCalledWith(2, false, { title: "", artist: "" });
+  b.release();
+});
+
+it("rejects queued commands after revocation, replacement or release", () => {
+  const { host, remotes } = playback();
+  const a = new AudioPlayer(host, "one");
+  a.setActiveForLockScreen(true);
+  const stale = [...remotes][0]!;
+  a.clearLockScreenControls();
+  a.setActiveForLockScreen(true);
+  stale({ sourceId: 1, playing: true });
+  a.replace("two");
+  expect(remotes.size).toBe(0);
+  a.release();
+  a.setActiveForLockScreen(true);
+  expect(remotes.size).toBe(0);
+  expect(host.play).not.toHaveBeenCalled();
 });

@@ -39,6 +39,9 @@ internal class AttachmentTrack(
     private var completedSeek = 0.0
     private data class Seek(val seconds: Double, val ticket: Double)
 
+    internal val isClosed: Boolean get() = closed
+    internal val currentSpeed: Float get() = speed
+
     // Unsupported streams and interrupted network requests may omit the completion callback.
     private val timeout = Runnable { fail() }
     private val tick = Runnable { guard { report() } }

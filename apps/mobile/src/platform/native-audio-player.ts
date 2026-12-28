@@ -17,6 +17,7 @@ const idle: AudioStatus = {
   error: null,
 };
 const playbackError = "E_PLAYBACK";
+const owners = new WeakMap<AttachmentAudio, AudioPlayer>();
 let sequence = 0;
 const uriOf = (source: AudioSource) => (typeof source === "string" ? source : source?.uri);
 
@@ -30,6 +31,7 @@ export class AudioPlayer {
   private status = idle;
   private listeners = new Set<PlaybackListener>();
   private unsubscribe?: () => void;
+  private removeRemote?: () => void;
   private revision = 0;
   private seeks = new Map<number, { resolve: () => void; reject: (error: Error) => void }>();
 
@@ -81,6 +83,7 @@ export class AudioPlayer {
       }
     }
     if (event.failed || event.finished) this.cancelSeeks();
+    if (event.failed) this.clearLockScreenControls();
     const waiting = this.requested && (!event.playing || event.buffering);
     const playing = this.requested && !waiting;
     this.publish({
@@ -165,6 +168,7 @@ export class AudioPlayer {
   }
 
   private clear() {
+    this.clearLockScreenControls();
     const old = this.sourceId;
     this.sourceId = 0;
     this.requested = false;
@@ -194,6 +198,32 @@ export class AudioPlayer {
   remove() {
     this.release();
   }
-  setActiveForLockScreen(..._args: ReadonlyArray<unknown>) {}
-  clearLockScreenControls() {}
+  setActiveForLockScreen(active: boolean, metadata?: { title?: string; artist?: string }) {
+    if (!active) return this.clearLockScreenControls();
+    if (this.status.error || !this.prepare()) return;
+    const previous = owners.get(this.host);
+    if (previous !== this) {
+      previous?.clearLockScreenControls();
+      owners.set(this.host, this);
+      const remove = this.host.onRemote(({ sourceId, playing }) => {
+        if (this.removeRemote !== remove || this.sourceId !== sourceId) return;
+        if (playing) this.play();
+        else this.pause();
+      });
+      this.removeRemote = remove;
+    }
+    this.host.lockScreen(this.sourceId, true, {
+      title: metadata?.title ?? "",
+      artist: metadata?.artist ?? "",
+    });
+  }
+
+  clearLockScreenControls() {
+    if (owners.get(this.host) !== this) return;
+    owners.delete(this.host);
+    const remove = this.removeRemote;
+    this.removeRemote = undefined;
+    remove?.();
+    this.host.lockScreen(this.sourceId, false, { title: "", artist: "" });
+  }
 }

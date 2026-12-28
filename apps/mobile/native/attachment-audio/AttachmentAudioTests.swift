@@ -1,4 +1,5 @@
 import AVFoundation
+import MediaPlayer
 import XCTest
 #if canImport(BakeNativeApple)
 import BakeNativeApple
@@ -12,9 +13,122 @@ import BakeNativeAppKit
 final class AttachmentAudioTests: XCTestCase {
   private final class Events: @unchecked Sendable {
     private let lock = NSLock()
+    private var received: [RemotePlaybackCommand] = []
+    func command(_ value: RemotePlaybackCommand) { lock.withLock { received.append(value) } }
+    var commands: [RemotePlaybackCommand] { lock.withLock { received } }
     private var updates: [PlaybackUpdate] = []
     func append(_ update: PlaybackUpdate) { lock.withLock { updates.append(update) } }
     var values: [PlaybackUpdate] { lock.withLock { updates } }
+  }
+
+  @MainActor private final class Controls {
+    var info: [String: Any]?
+    var handler: AttachmentNowPlaying.Handler?
+    var removals = 0
+    lazy var center = AttachmentNowPlaying(publish: { [weak self] in self?.info = $0 }, listen: { [weak self] handler in
+      self?.handler = handler
+      return { [weak self] in
+        self?.handler = nil
+        self?.removals += 1
+      }
+    })
+  }
+
+  @MainActor private func drain() async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.main.async { continuation.resume() }
+    }
+  }
+
+  @MainActor func testRemoteOwnershipAndListenerReplacement() async throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).wav")
+    defer { try? FileManager.default.removeItem(at: url) }
+    try silence(url)
+    let controls = Controls()
+    let module = AttachmentAudioModule(center: controls.center)
+    let events = Events()
+    let remote = module.onRemote { events.command($0) }
+    let status = module.onStatus { events.append($0) }
+    defer { status.cancel(); remote.cancel(); module.releaseResources() }
+    let first = module.load(uri: url.absoluteString, intervalMs: 100)
+    let second = module.load(uri: url.absoluteString, intervalMs: 100)
+    module.lockScreen(sourceId: first, active: true, metadata: .init(title: "First", artist: "One"))
+    await drain()
+    let stale = try XCTUnwrap(controls.handler)
+    let metadata = LockScreenMetadata(title: "Second", artist: "Two")
+    module.lockScreen(sourceId: second, active: true, metadata: metadata)
+    module.dispose(sourceId: first)
+    await drain()
+    XCTAssertEqual(controls.removals, 1)
+    XCTAssertEqual(controls.info?[MPMediaItemPropertyTitle] as? String, "Second")
+    XCTAssertEqual(controls.info?[MPMediaItemPropertyArtist] as? String, "Two")
+    let current = try XCTUnwrap(controls.handler)
+    _ = stale(true)
+    XCTAssertTrue(current(true))
+    XCTAssertTrue(current(false))
+    await drain()
+    XCTAssertEqual(events.commands, [.init(sourceId: second, playing: true), .init(sourceId: second, playing: false)])
+    XCTAssertFalse(events.values.contains { $0.playing })
+    _ = current(true)
+    let replacement = Events()
+    let listener = module.onRemote { replacement.command($0) }
+    remote.cancel()
+    await drain()
+    XCTAssertEqual(events.commands.count, 2)
+    XCTAssertTrue(replacement.commands.isEmpty)
+    _ = current(nil)
+    await drain()
+    XCTAssertEqual(replacement.commands, [.init(sourceId: second, playing: true)])
+    listener.cancel()
+    XCTAssertFalse(current(true))
+    module.lockScreen(sourceId: second, active: false, metadata: metadata)
+    await drain()
+    XCTAssertNil(controls.info)
+    XCTAssertNil(controls.handler)
+    XCTAssertEqual(controls.removals, 2)
+  }
+
+  @MainActor func testNowPlayingProgressFailureAndRelease() async throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).wav")
+    defer { try? FileManager.default.removeItem(at: url) }
+    try silence(url)
+    let controls = Controls()
+    let module = AttachmentAudioModule(center: controls.center)
+    let events = Events()
+    let status = module.onStatus { events.append($0) }
+    let remote = module.onRemote { events.command($0) }
+    defer { status.cancel(); remote.cancel(); module.releaseResources() }
+    let metadata = LockScreenMetadata(title: "Story", artist: "Reader")
+    let id = module.load(uri: url.absoluteString, intervalMs: 100)
+    module.lockScreen(sourceId: id, active: true, metadata: metadata)
+    module.play(sourceId: id, speed: 1.5, revision: 1)
+    _ = try await waitFor(events) { $0.playing && $0.position > 0 }
+    XCTAssertEqual(controls.info?[MPMediaItemPropertyPlaybackDuration] as? Double, 2)
+    XCTAssertEqual(controls.info?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 1.5)
+    let toggle = try XCTUnwrap(controls.handler)
+    _ = toggle(nil)
+    await drain()
+    XCTAssertEqual(events.commands, [.init(sourceId: id, playing: false)])
+    module.pause(sourceId: id, revision: 2)
+    await drain()
+    XCTAssertEqual(controls.info?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
+    XCTAssertGreaterThan(try XCTUnwrap(controls.info?[MPNowPlayingInfoPropertyElapsedPlaybackTime] as? Double), 0)
+    module.play(sourceId: id, speed: 0, revision: 3)
+    module.lockScreen(sourceId: id, active: true, metadata: metadata)
+    await drain()
+    XCTAssertTrue(events.values.last?.failed == true)
+    XCTAssertNil(controls.info)
+    XCTAssertNil(controls.handler)
+    let next = module.load(uri: url.absoluteString, intervalMs: 100)
+    module.lockScreen(sourceId: next, active: true, metadata: metadata)
+    await drain()
+    let handler = try XCTUnwrap(controls.handler)
+    _ = handler(true)
+    module.releaseResources()
+    await drain()
+    XCTAssertNil(controls.info)
+    XCTAssertNil(controls.handler)
+    XCTAssertEqual(events.commands.count, 1)
   }
 
   private func silence(_ url: URL) throws {

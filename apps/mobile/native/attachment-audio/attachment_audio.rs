@@ -13,7 +13,10 @@ use windows::{
     Foundation::{TimeSpan, TypedEventHandler, Uri},
     Media::{
         Core::MediaSource,
+        MediaPlaybackStatus, MediaPlaybackType,
         Playback::{MediaPlaybackSession, MediaPlaybackState, MediaPlayer},
+        SystemMediaTransportControls as Controls, SystemMediaTransportControlsButton as Button,
+        SystemMediaTransportControlsButtonPressedEventArgs as ButtonArgs,
     },
     Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize, RoUninitialize},
     core::{HSTRING, Result as WinResult},
@@ -21,6 +24,7 @@ use windows::{
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 type Emit = Box<dyn Fn(PlaybackUpdate) + Send + Sync>;
+type Remote = dyn Fn(RemotePlaybackCommand) + Send + Sync;
 type Message = (u64, Action);
 enum Action {
     Open(String, f64),
@@ -28,6 +32,7 @@ enum Action {
     Pause(f64),
     Rate(f64),
     Seek(f64, f64),
+    Controls(Option<(LockScreenMetadata, std::sync::Weak<Remote>)>),
     Dispose,
     Ready,
     Changed,
@@ -51,6 +56,7 @@ impl Drop for Session {
 #[derive(Default)]
 pub struct AttachmentAudioModule {
     session: Arc<Mutex<Option<Session>>>,
+    remote: Arc<Mutex<Option<Arc<Remote>>>>,
 }
 
 impl AttachmentAudioModule {
@@ -92,6 +98,33 @@ impl AttachmentAudioSpec for AttachmentAudioModule {
         }))
     }
 
+    fn on_remote(&self, emit: Box<Remote>) -> Result<Subscription, ModuleError> {
+        let emit: Arc<Remote> = emit.into();
+        let token = Arc::downgrade(&emit);
+        let channel = self.remote.clone();
+        *channel.lock().unwrap() = Some(emit);
+        Ok(Box::new(move || {
+            let mut current = channel.lock().unwrap();
+            if current
+                .as_ref()
+                .is_some_and(|e| Arc::downgrade(e).ptr_eq(&token))
+            {
+                *current = None;
+            }
+        }))
+    }
+    fn lock_screen(
+        &self,
+        id: f64,
+        active: bool,
+        metadata: LockScreenMetadata,
+    ) -> Result<(), ModuleError> {
+        let listener = self.remote.lock().unwrap().as_ref().map(Arc::downgrade);
+        self.post(
+            id,
+            Action::Controls(listener.filter(|_| active).map(|emit| (metadata, emit))),
+        )
+    }
     fn load(&self, uri: String, interval_ms: f64) -> Result<f64, ModuleError> {
         let id = NEXT.fetch_add(1, Ordering::Relaxed) as f64;
         self.post(id, Action::Open(uri, interval_ms))?;
@@ -199,7 +232,66 @@ fn initial(id: u64, failed: bool) -> PlaybackUpdate {
     }
 }
 
+struct Transport {
+    controls: Controls,
+    published: Option<bool>,
+    token: i64,
+}
+impl Drop for Transport {
+    fn drop(&mut self) {
+        let _ = self.controls.RemoveButtonPressed(self.token);
+        let _ = self.controls.SetIsEnabled(false);
+    }
+}
+
+impl Transport {
+    fn attach(
+        player: &MediaPlayer,
+        id: f64,
+        metadata: LockScreenMetadata,
+        emit: std::sync::Weak<Remote>,
+    ) -> WinResult<Self> {
+        // Leave ordinary attachment players untouched. Only a lock screen owner routes
+        // transport buttons back through the app's revision queue.
+        player.CommandManager()?.SetIsEnabled(false)?;
+        let controls = player.SystemMediaTransportControls()?;
+        let updater = controls.DisplayUpdater()?;
+        updater.SetType(MediaPlaybackType::Music)?;
+        let music = updater.MusicProperties()?;
+        music.SetTitle(&HSTRING::from(metadata.title))?;
+        music.SetArtist(&HSTRING::from(metadata.artist))?;
+        updater.Update()?;
+        controls.SetIsPlayEnabled(true)?;
+        controls.SetIsPauseEnabled(true)?;
+        let token = controls.ButtonPressed(&TypedEventHandler::<Controls, ButtonArgs>::new(
+            move |_, args| {
+                let Some(emit) = emit.upgrade() else {
+                    return Ok(());
+                };
+                let playing = match args.ok()?.Button()? {
+                    Button::Play => true,
+                    Button::Pause => false,
+                    _ => return Ok(()),
+                };
+                emit(RemotePlaybackCommand {
+                    sourceId: id,
+                    playing,
+                });
+                Ok(())
+            },
+        ))?;
+        let transport = Self {
+            controls,
+            token,
+            published: None,
+        };
+        transport.controls.SetIsEnabled(true)?;
+        Ok(transport)
+    }
+}
+
 struct Track {
+    transport: Option<Transport>,
     player: MediaPlayer,
     source: MediaSource,
     session: MediaPlaybackSession,
@@ -216,6 +308,7 @@ struct Track {
 
 impl Drop for Track {
     fn drop(&mut self) {
+        self.transport = None;
         let _ = self.player.Close();
         let _ = self.source.Close();
     }
@@ -240,6 +333,7 @@ impl Track {
         let player = MediaPlayer::new()?;
         let session = player.PlaybackSession()?;
         let track = Self {
+            transport: None,
             player,
             session,
             source,
@@ -293,6 +387,15 @@ impl Track {
                     self.update.finished = false;
                     self.pending = Some((0., revision));
                 }
+            }
+            Action::Controls(request) => {
+                self.transport = None;
+                // System media integration is optional on Windows editions without SMTC.
+                if let Some((metadata, emit)) = request {
+                    self.transport =
+                        Transport::attach(&self.player, self.update.sourceId, metadata, emit).ok();
+                }
+                return Ok(());
             }
             Action::Rate(speed) => {
                 self.speed = speed;
@@ -372,6 +475,18 @@ impl Track {
             self.update.position = self.session.Position()?.Duration.max(0) as f64 / UNITS;
             self.update.duration = self.session.NaturalDuration()?.Duration.max(0) as f64 / UNITS;
         }
+        if let Some(transport) = &mut self.transport
+            && transport.published != Some(self.update.playing)
+        {
+            let state = if self.update.playing {
+                MediaPlaybackStatus::Playing
+            } else {
+                MediaPlaybackStatus::Paused
+            };
+            if transport.controls.SetPlaybackStatus(state).is_ok() {
+                transport.published = Some(self.update.playing);
+            }
+        }
         self.tick = (ready && self.requested).then_some(now + self.interval);
         Ok(())
     }
@@ -445,6 +560,65 @@ mod tests {
             assert!(!update.failed, "{update:?}");
             last = Some(update);
         }
+    }
+
+    #[test]
+    fn remote_subscription_does_not_revive_or_cancel_another_owner() {
+        let module = AttachmentAudioModule::default();
+        let (tx, rx) = mpsc::channel();
+        let first = module
+            .on_remote(Box::new(|_| panic!("old remote")))
+            .unwrap();
+        let stale = Arc::downgrade(module.remote.lock().unwrap().as_ref().unwrap());
+        let second = module
+            .on_remote(Box::new(move |event| tx.send(event).unwrap()))
+            .unwrap();
+        first();
+        assert!(stale.upgrade().is_none());
+        let current = Arc::downgrade(module.remote.lock().unwrap().as_ref().unwrap());
+        current.upgrade().unwrap()(RemotePlaybackCommand {
+            sourceId: 3.,
+            playing: true,
+        });
+        assert_eq!(rx.try_recv().unwrap().sourceId, 3.);
+        second();
+        assert!(current.upgrade().is_none());
+    }
+
+    #[test]
+    fn a_windows_player_exposes_and_revokes_its_transport_controls() {
+        let file = Silence::new();
+        unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.unwrap();
+        {
+            let (tx, _rx) = mpsc::channel();
+            let mut track = Track::open(3, &file.uri(), 100., &tx).unwrap();
+            let emit: Arc<Remote> = Arc::new(|_| {});
+            let metadata = LockScreenMetadata {
+                title: "Chapter".into(),
+                artist: "Reader".into(),
+            };
+            track
+                .accept(Action::Controls(Some((metadata, Arc::downgrade(&emit)))))
+                .unwrap();
+            let controls = track
+                .transport
+                .as_ref()
+                .expect("transport registration")
+                .controls
+                .clone();
+            assert!(controls.IsEnabled().unwrap());
+            assert!(controls.IsPlayEnabled().unwrap() && controls.IsPauseEnabled().unwrap());
+            let music = controls
+                .DisplayUpdater()
+                .unwrap()
+                .MusicProperties()
+                .unwrap();
+            assert_eq!(music.Title().unwrap().to_string(), "Chapter");
+            assert_eq!(music.Artist().unwrap().to_string(), "Reader");
+            track.accept(Action::Controls(None)).unwrap();
+            assert!(!controls.IsEnabled().unwrap());
+        }
+        unsafe { RoUninitialize() };
     }
 
     #[test]

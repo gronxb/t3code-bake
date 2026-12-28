@@ -22,10 +22,14 @@ public final class AttachmentAudioModule: AttachmentAudioSpec, @unchecked Sendab
   private static let ids = IDs()
   private let lock = NSLock()
   private var subscription: UUID?
+  private var remote: (id: UUID, emit: @Sendable (RemotePlaybackCommand) -> Void)?
+  private let injectedCenter: AttachmentNowPlaying?
+  @MainActor private var center: AttachmentNowPlaying { injectedCenter ?? .shared }
   @MainActor private var tracks: [Double: AttachmentTrack] = [:]
   @MainActor private var send: (@Sendable (PlaybackUpdate) -> Void)?
 
-  public init() {}
+  public init() { injectedCenter = nil }
+  init(center: AttachmentNowPlaying) { injectedCenter = center }
 
   private func current() -> UUID? {
     lock.lock()
@@ -48,6 +52,7 @@ public final class AttachmentAudioModule: AttachmentAudioSpec, @unchecked Sendab
   }
 
   @MainActor public func releaseResources() {
+    lock.withLock { remote = nil }
     invalidate(nil)
     clear()
   }
@@ -83,7 +88,7 @@ public final class AttachmentAudioModule: AttachmentAudioSpec, @unchecked Sendab
     let source = Self.ids.next()
     enqueue { module in
       guard let emit = module.send else { return }
-      let track = AttachmentTrack(source, intervalMs: intervalMs, emit: emit)
+      let track = AttachmentTrack(source, intervalMs: intervalMs, nowPlaying: module.center, emit: emit)
       module.tracks[source] = track
       track.open(uri)
     }
@@ -104,6 +109,34 @@ public final class AttachmentAudioModule: AttachmentAudioSpec, @unchecked Sendab
 
   public func seek(sourceId: Double, seconds: Double, revision: Double) {
     enqueue { $0.tracks[sourceId]?.seek(seconds, revision) }
+  }
+
+  public func onRemote(emit: @escaping @Sendable (RemotePlaybackCommand) -> Void) -> BakeNativeSubscription {
+    let id = UUID()
+    lock.withLock { remote = (id, emit) }
+    return BakeNativeSubscription { [weak self] in
+      guard let self else { return }
+      self.lock.withLock {
+        if self.remote?.id == id { self.remote = nil }
+      }
+    }
+  }
+
+  public func lockScreen(sourceId: Double, active: Bool, metadata: LockScreenMetadata) {
+    enqueue { module in
+      guard let status = module.current() else { return }
+      module.tracks[sourceId]?.lockScreen(active: active, metadata: metadata) { [weak module] token, playing in
+        guard let module, let listener = module.lock.withLock({ module.remote?.id }) else { return false }
+        DispatchQueue.main.async {
+          guard module.center.token == token, let track = module.tracks[sourceId],
+                let emit = module.lock.withLock({
+                  module.subscription == status && module.remote?.id == listener ? module.remote?.emit : nil
+                }) else { return }
+          emit(RemotePlaybackCommand(sourceId: sourceId, playing: playing ?? !track.requested))
+        }
+        return true
+      }
+    }
   }
 
   public func dispose(sourceId: Double) {

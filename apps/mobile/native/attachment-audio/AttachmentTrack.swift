@@ -6,6 +6,7 @@ import Foundation
   private let interval: Double
   private let emit: @Sendable (PlaybackUpdate) -> Void
   private let player = AVPlayer()
+  private let nowPlaying: AttachmentNowPlaying
   private var observers: [NSObjectProtocol] = []
   private var endObserver: NSObjectProtocol?
   private var status: NSKeyValueObservation?
@@ -15,7 +16,7 @@ import Foundation
   private var revision = 0.0
   private var completed = 0.0
   private var speed: Float = 1
-  private var requested = false
+  private(set) var requested = false
   private var finished = false
   private var closed = false
   private var ready = false
@@ -25,8 +26,9 @@ import Foundation
   private static var active = Set<Double>()
   #endif
 
-  init(_ id: Double, intervalMs: Double, emit: @escaping @Sendable (PlaybackUpdate) -> Void) {
+  init(_ id: Double, intervalMs: Double, nowPlaying: AttachmentNowPlaying, emit: @escaping @Sendable (PlaybackUpdate) -> Void) {
     self.id = id
+    self.nowPlaying = nowPlaying
     interval = intervalMs.isFinite ? min(5, max(0.1, intervalMs / 1000)) : 0.5
     self.emit = emit
   }
@@ -95,6 +97,7 @@ import Foundation
     guard !closed, Float(value).isFinite, Float(value) > 0 else { return }
     speed = Float(value)
     if requested && ready && pending == nil { player.rate = speed }
+    report()
   }
 
   func pause(_ ticket: Double) {
@@ -198,14 +201,24 @@ import Foundation
     #endif
   }
 
+  func lockScreen(active: Bool, metadata: LockScreenMetadata,
+                  handle: @escaping @Sendable (UUID, Bool?) -> Bool) {
+    guard !closed else { return }
+    guard active else { nowPlaying.clear(id); return }
+    nowPlaying.claim(id, metadata, handle: handle)
+    report()
+  }
+
   private func report(failed: Bool = false, interrupted: Bool = false) {
     guard !closed else { return }
     let time = player.currentTime().seconds
     let playing = requested && pending == nil && player.timeControlStatus == .playing
-    emit(PlaybackUpdate(sourceId: id, revision: revision, playing: playing,
+    let update = PlaybackUpdate(sourceId: id, revision: revision, playing: playing,
       prepared: ready, buffering: requested && !playing, finished: finished, failed: failed,
       interrupted: interrupted, position: time.isFinite ? max(0, time) : 0,
-      duration: duration, completedSeek: completed))
+      duration: duration, completedSeek: completed)
+    if !failed { nowPlaying.update(update, speed: Double(speed)) }
+    emit(update)
   }
 
   private func fail() {
@@ -217,6 +230,7 @@ import Foundation
   func close() {
     guard !closed else { return }
     closed = true
+    nowPlaying.clear(id)
     deadline?.cancel()
     status?.invalidate()
     control?.invalidate()
