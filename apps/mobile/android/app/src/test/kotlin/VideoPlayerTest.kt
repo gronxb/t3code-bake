@@ -173,6 +173,30 @@ class VideoPlayerTest {
     }
 
     @Test
+    fun bufferingLongerThanOneTickResumesProgressOnceAndPauseStopsIt() {
+        val events = mutableListOf<VideoPlayerEvent>()
+        val track = VideoTrack(context, Handler(Looper.getMainLooper()), 43L, emit = { events.add(it) })
+        fun ticks() = events.count { it.kind == VideoPlayerEventKind.PROGRESS }
+        try {
+            track.load(Uri.parse(sampleUrl))
+            track.play()
+            main.idleFor(60, TimeUnit.MILLISECONDS)
+            assertTrue(media.isPlaying)
+            shadowMedia.invokeInfoListener(MediaPlayer.MEDIA_INFO_BUFFERING_START, 0)
+            main.idleFor(600, TimeUnit.MILLISECONDS)
+            assertEquals(0, ticks())
+            repeat(2) { shadowMedia.invokeInfoListener(MediaPlayer.MEDIA_INFO_BUFFERING_END, 0) }
+            main.idleFor(510, TimeUnit.MILLISECONDS)
+            assertEquals(2, ticks())
+            track.pause()
+            main.idleFor(510, TimeUnit.MILLISECONDS)
+            assertEquals(2, ticks())
+        } finally {
+            track.close()
+        }
+    }
+
+    @Test
     fun thumbnailerScalesFrameIntoCacheWithoutTouchingAudioFocus() = runBlocking {
         val sourceFile = File(tempCache, "source.mp4").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         val audioBefore = shadowOf(context.getSystemService(AudioManager::class.java)).lastAudioFocusRequest

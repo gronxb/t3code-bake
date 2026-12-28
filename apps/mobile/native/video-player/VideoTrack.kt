@@ -234,14 +234,8 @@ internal class VideoTrack(
                 handler.post {
                     if (closed || generation != currentGen || mediaPlayer !== mp) return@post
                     when (what) {
-                        MediaPlayer.MEDIA_INFO_BUFFERING_START -> {
-                            buffering = true
-                            emitPlaying(false)
-                        }
-                        MediaPlayer.MEDIA_INFO_BUFFERING_END -> {
-                            buffering = false
-                            if (started) emitPlaying(true)
-                        }
+                        MediaPlayer.MEDIA_INFO_BUFFERING_START -> setBuffering(true)
+                        MediaPlayer.MEDIA_INFO_BUFFERING_END -> setBuffering(false)
                     }
                 }
                 false
@@ -357,6 +351,16 @@ internal class VideoTrack(
         teardownMediaPlayer()
         VideoSurfaceRegistry.unregisterTrack(id, this)
         surface = null
+    }
+
+    private fun setBuffering(value: Boolean) {
+        if (buffering == value) return
+        buffering = value
+        if (!started) return
+        handler.removeCallbacks(progressTick)
+        if (!buffering) handler.postDelayed(progressTick, PROGRESS_INTERVAL_MS)
+        emitPlaying(!buffering)
+        publishSurfaceState()
     }
 
     private fun startPlayback(mp: MediaPlayer) {
