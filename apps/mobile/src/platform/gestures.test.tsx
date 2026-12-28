@@ -1,5 +1,6 @@
+/** @jsxImportSource react */
 import { View } from "@bake-native/react";
-import { act, useLayoutEffect, type ReactElement, type ReactNode, type Ref } from "react";
+import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -7,27 +8,27 @@ import { Gesture, GestureDetector } from "./gestures";
 import { Pressable } from "./views";
 import Swipeable, { type SwipeableMethods } from "./swipeable";
 
-interface ViewProps {
-  readonly testID?: string;
-  readonly ref?: Ref<HTMLDivElement>;
-  readonly children?: ReactNode;
-  readonly style?: unknown;
-  readonly onLayout?: (event: unknown) => void;
-}
-// jsdom has no layout, so every view that asks is 80 wide.
-vi.mock("@bake-native/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@bake-native/react")>()),
-  View: ({ testID, style: _style, onLayout, ...rest }: ViewProps) => {
-    useLayoutEffect(() => onLayout?.({ nativeEvent: { layout: { width: 80, height: 40 } } }), []);
-    return <div data-testid={testID} {...rest} />;
-  },
-}));
-
 let root: Root;
 let host: HTMLElement;
 let calls: Array<string>;
+let fontsDescriptor: PropertyDescriptor | undefined;
+let animationsDescriptor: PropertyDescriptor | undefined;
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // jsdom has neither ResizeObserver nor document.fonts/getAnimations that View's onLayout observes.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  fontsDescriptor = Object.getOwnPropertyDescriptor(document, "fonts");
+  if (!document.fonts)
+    Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  animationsDescriptor = Object.getOwnPropertyDescriptor(document, "getAnimations");
+  Object.defineProperty(document, "getAnimations", { configurable: true, value: () => [] });
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   calls = [];
@@ -35,7 +36,32 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  if (animationsDescriptor) Object.defineProperty(document, "getAnimations", animationsDescriptor);
+  else Reflect.deleteProperty(document, "getAnimations");
+  if (fontsDescriptor) Object.defineProperty(document, "fonts", fontsDescriptor);
+  else Reflect.deleteProperty(document, "fonts");
+  vi.unstubAllGlobals();
 });
+
+// Supply jsdom layout geometry for Swipeable's action container so real View.onLayout measures it.
+async function measureActions(testId: string, width = 80, height = 40) {
+  const box = host.querySelector<HTMLElement>(`[data-testid=${testId}]`)!.parentElement!;
+  Object.assign(box.style, {
+    boxSizing: "border-box",
+    width: `${width}px`,
+    height: `${height}px`,
+  });
+  Object.defineProperty(box, "getClientRects", {
+    configurable: true,
+    value: () => [box.getBoundingClientRect()],
+  });
+  await act(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      }),
+  );
+}
 
 const log = (name: string) => () => void calls.push(name);
 const draw = (element: ReactElement) => act(() => root.render(element));
@@ -75,9 +101,16 @@ describe("GestureDetector", () => {
     point("pointermove", 40, 2);
     point("pointerup", 20);
     expect(calls).toEqual([
-      ...["own down", "begin", "own down"],
-      ...["own move", "start", "update 0", "own move"],
-      ...["own up", "end true", "finalize true"],
+      "own down",
+      "begin",
+      "own down",
+      "own move",
+      "start",
+      "update 0",
+      "own move",
+      "own up",
+      "end true",
+      "finalize true",
     ]);
   });
 
@@ -91,8 +124,12 @@ describe("GestureDetector", () => {
     point("pointermove", 20);
     point("pointercancel", 20);
     expect(calls).toEqual([
-      ...["own move", "start", "update 0"],
-      ...["own cancel", "end false", "finalize false"],
+      "own move",
+      "start",
+      "update 0",
+      "own cancel",
+      "end false",
+      "finalize false",
     ]);
   });
 
@@ -109,9 +146,15 @@ describe("GestureDetector", () => {
     point("pointerup", 3);
     point("pointerout");
     expect(calls).toEqual([
-      ...["own enter", "hover"],
-      ...["own down", "begin", "own up", "finalize false", "tap"],
-      ...["own leave", "hover over"],
+      "own enter",
+      "hover",
+      "own down",
+      "begin",
+      "own up",
+      "finalize false",
+      "tap",
+      "own leave",
+      "hover over",
     ]);
   });
 
@@ -209,7 +252,7 @@ describe("Pinch", () => {
 });
 
 describe("Swipeable", () => {
-  it("opens to the width of its actions, from a drag and from its methods", () => {
+  it("opens to the width of its actions, from a drag and from its methods", async () => {
     const methods: { current: SwipeableMethods | null } = { current: null };
     const offsets: Array<number> = [];
     draw(
@@ -228,6 +271,7 @@ describe("Swipeable", () => {
         <View testID="target" />
       </Swipeable>,
     );
+    await measureActions("actions");
 
     point("pointerdown");
     point("pointermove", -30);
@@ -240,7 +284,7 @@ describe("Swipeable", () => {
     act(() => methods.current!.openRight());
     expect(calls.at(-1)).toBe("open left");
   });
-  it("closes an open row by a tap on it, and leaves a tap on its actions alone", () => {
+  it("closes an open row by a tap on it, and leaves a tap on its actions alone", async () => {
     const methods: { current: SwipeableMethods | null } = { current: null };
     draw(
       <Swipeable
@@ -251,6 +295,7 @@ describe("Swipeable", () => {
         <View testID="target" />
       </Swipeable>,
     );
+    await measureActions("action");
     const tap = (element: Element) => {
       for (const type of ["pointerdown", "pointerup"]) {
         const event = new MouseEvent(type, { bubbles: true });
