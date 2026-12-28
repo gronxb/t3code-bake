@@ -232,11 +232,22 @@ export function readPhotoBlob(uri: string) {
   return new Blob([entry.data.slice()], { type: entry.mimeType ?? "" });
 }
 
-export async function writePhotoBlob(uri: string, blob: Blob) {
+export function writePhotoBlob(uri: string, blob: Blob) {
+  return writeCacheBlob(uri, blob, "Photo");
+}
+
+export async function writeRecordingBlob(uri: string, blob: Blob) {
+  if (!/\.m4a$/i.test(uri) || !/^audio\/mp4(?:;|$)/i.test(blob.type) || !blob.size) {
+    throw failure("E_ARGUMENT", "Expected a nonempty M4A recording.");
+  }
+  await writeCacheBlob(uri, blob, "Recording");
+}
+
+async function writeCacheBlob(uri: string, blob: Blob, kind: "Photo" | "Recording") {
   const key = normalizeUri(uri);
   if (!key.startsWith(CACHE_DIR)) throw failure("E_ARGUMENT", "Expected a cache file.");
   const data = new Uint8Array(await blob.arrayBuffer());
-  if (files.has(key) || dirs.has(key + "/")) throw failure("E_EXISTS", "Photo already exists.");
+  if (files.has(key) || dirs.has(key + "/")) throw failure("E_EXISTS", kind + " already exists.");
   ensureParents(key);
   files.set(key, { data, mtime: Date.now() / 1000, mimeType: blob.type });
 }
