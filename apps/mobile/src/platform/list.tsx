@@ -221,7 +221,12 @@ export function useViewabilityAmount<_Item>(
       onChange({ sizeVisible });
     };
     look();
-    const stops = [row.state.listen("scroll", look), row.state.listen("totalSize", look)];
+    const stops = [
+      row.state.listen("scroll", look),
+      row.state.listen("totalSize", look),
+      row.state.listen("scrollLength", look),
+      row.state.listen("headerSize", look),
+    ];
     return () => {
       for (const stop of stops) stop();
     };
@@ -341,6 +346,39 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const rows = listRows(data, { header, footer, empty, extraData });
   const keys = data.map(keyOf);
 
+  const viewable = useRef<readonly string[] | null>(null);
+  const tellViewable = () => {
+    if (!props.onViewableItemsChanged || (state.scrollLength <= 0 && viewable.current === null))
+      return;
+    const { start, end: last } = state.visible;
+    const visibleKeys: string[] = [];
+    const viewableItems: Array<{ item: Item; isViewable: boolean }> = [];
+    for (let index = start; index <= last; index++) {
+      const key = state.rows.keyAt(index);
+      if (key === undefined || state.sizeVisible(key) <= 0) continue;
+      visibleKeys.push(key);
+      viewableItems.push({ item: data[index]!, isViewable: true });
+    }
+    const previous = viewable.current;
+    if (
+      previous?.length === visibleKeys.length &&
+      visibleKeys.every((key, i) => key === previous[i])
+    )
+      return;
+    viewable.current = visibleKeys;
+    props.onViewableItemsChanged({ viewableItems });
+  };
+
+  const visibilityFrame = useRef<number | null>(null);
+  const latestReport = useRef<(() => void) | null>(null);
+  const reportAfterMeasurement = useCallback(() => {
+    if (!latestReport.current || visibilityFrame.current !== null) return;
+    visibilityFrame.current = requestAnimationFrame(() => {
+      visibilityFrame.current = null;
+      latestReport.current?.();
+    });
+  }, []);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list's state outlives renders and answers outside of them
   useLayoutEffect(() => {
     // While the header is visible the host holds it instead of the first message.
@@ -356,6 +394,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         ? state.rows.keyAt(0)
         : undefined;
     state.show({ dataKey: props.dataKey, data, keys, following: follows, estimate });
+    if (visibilityFrame.current !== null) {
+      cancelAnimationFrame(visibilityFrame.current);
+      visibilityFrame.current = null;
+    }
+    latestReport.current = props.onViewableItemsChanged ? tellViewable : null;
+    if (props.onViewableItemsChanged) tellViewable();
+    else viewable.current = null;
     if (previousFirst !== undefined) {
       const added = state.positionByKey(previousFirst);
       if (added !== undefined && added > 0) {
@@ -514,10 +559,13 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       },
       reportContentInset() {},
       setItemSize(key, { height }) {
-        if (state.rows.setSize(key, height)) state.tell();
+        if (state.rows.setSize(key, height)) {
+          state.tell();
+          reportAfterMeasurement();
+        }
       },
     }),
-    [end, gesture, header, state],
+    [end, gesture, header, state, reportAfterMeasurement],
   );
 
   const resized = () => {
@@ -526,7 +574,10 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   };
   const measure = (kind: "headerSize" | "footerSize") => (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
-    if (state.partMeasured(kind, height)) resized();
+    if (state.partMeasured(kind, height)) {
+      resized();
+      reportAfterMeasurement();
+    }
   };
 
   const drawRow = ({ item: row }: { item: ListRow<Item> }) => {
@@ -541,6 +592,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
           sides={content.sides}
           onSize={(size) => {
             if (!state.rows.setSize(key, size)) return;
+            reportAfterMeasurement();
             props.onItemSizeChanged?.({ itemKey: key, size, index: row.index });
             state.tell();
           }}
@@ -571,28 +623,6 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         {contentInsetEndAdjustment ? <EndSpace value={contentInsetEndAdjustment} /> : null}
       </View>
     );
-  };
-
-  const viewable = useRef<readonly string[] | null>(null);
-  const tellViewable = () => {
-    if (!props.onViewableItemsChanged) return;
-    const { start, end: last } = state.visible;
-    const visibleKeys: string[] = [];
-    const viewableItems: Array<{ item: Item; isViewable: boolean }> = [];
-    for (let index = start; index <= last; index++) {
-      const key = state.rows.keyAt(index);
-      if (key === undefined || state.sizeVisible(key) <= 0) continue;
-      visibleKeys.push(key);
-      viewableItems.push({ item: data[index]!, isViewable: true });
-    }
-    const previous = viewable.current;
-    if (
-      previous?.length === visibleKeys.length &&
-      visibleKeys.every((key, i) => key === previous[i])
-    )
-      return;
-    viewable.current = visibleKeys;
-    props.onViewableItemsChanged({ viewableItems });
   };
 
   const onScroll = (event: ListScrollEvent) => {
@@ -631,6 +661,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   useLayoutEffect(
     () => () => {
       if (alignmentFrame.current !== null) cancelAnimationFrame(alignmentFrame.current);
+      if (visibilityFrame.current !== null) cancelAnimationFrame(visibilityFrame.current);
       if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current);
     },
     [],
@@ -664,6 +695,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     state.tell();
     start();
     alignWhenSized();
+    tellViewable();
   };
 
   return (

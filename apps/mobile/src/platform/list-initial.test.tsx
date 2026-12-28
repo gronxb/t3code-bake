@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Text } from "@bake-native/react";
-import { act, createRef } from "react";
+import { act, createRef, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
 import {
@@ -8,7 +8,7 @@ import {
   resolveThreadWorkGroupInitialScroll,
 } from "../features/threads/thread-feed-scroll-position";
 import { NativeScrollView } from "../native/NativeScrollViewMarker";
-import { LegendList, type LegendListRef } from "./list";
+import { LegendList, useViewabilityAmount, type LegendListRef } from "./list";
 
 const rows = Array.from({ length: 30 }, (_, i) => ({ id: String(i) }));
 const work = resolveThreadWorkGroupInitialScroll(rows, {
@@ -16,16 +16,33 @@ const work = resolveThreadWorkGroupInitialScroll(rows, {
   offsetWithinRow: 27,
   scrollOffset: 927,
 })!;
-it.each([
-  [work, 0, 1047, false],
-  [{ index: 10, viewOffset: 12 }, 16, 1024, false],
-  [{ index: 0, viewOffset: 16 }, 16, 0, false],
-  [{ index: 10, viewOffset: 0 }, 16, 1036, false],
-  [10, 16, 1036, false],
-  [work, 0, 1027, true],
-  [work, 16, 1043, true],
-  [{ index: 26, viewOffset: -80 }, 0, 2680, true],
-] as const)("restores %j once with header %i", async (initial, header, expected, follow) => {
+function MediaRow({ id, sizes }: { id: string; sizes: Map<string, number> }) {
+  useViewabilityAmount(
+    useCallback(
+      ({ sizeVisible }) => {
+        sizes.set(id, sizeVisible);
+      },
+      [id, sizes],
+    ),
+  );
+  return <Text>{id}</Text>;
+}
+
+async function withList(
+  initial: number | { index: number; viewOffset?: number } | undefined,
+  header: number,
+  follow: boolean,
+  check: (
+    list: HTMLElement,
+    ref: React.RefObject<LegendListRef | null>,
+    draw: (data: typeof rows) => void,
+    layout: (nextHeight?: number) => Promise<void>,
+    reports: string[][],
+    sizes: Map<string, number>,
+  ) => Promise<void>,
+) {
+  const reports: string[][] = [];
+  const sizes = new Map<string, number>();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
     "ResizeObserver",
@@ -78,14 +95,25 @@ it.each([
     const draw = (data: typeof rows) =>
       act(() =>
         root.render(
-          <LegendList
+          <LegendList<{ id: string }>
             ref={ref}
             renderScrollComponent={NativeScrollView}
             maintainScrollAtEnd={follow}
             data={data}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <Text>{item.id}</Text>}
-            initialScrollIndex={initial}
+            renderItem={({ item }) =>
+              initial === undefined ? (
+                <MediaRow id={item.id} sizes={sizes} />
+              ) : (
+                <Text>{item.id}</Text>
+              )
+            }
+            {...(initial === undefined
+              ? {
+                  onViewableItemsChanged: ({ viewableItems }) =>
+                    reports.push(viewableItems.map(({ item }) => item.id)),
+                }
+              : { initialScrollIndex: initial })}
             contentContainerStyle={{ paddingTop: header }}
           />,
         ),
@@ -93,12 +121,33 @@ it.each([
     draw(rows);
     const list = page.querySelector<HTMLElement>('[role="list"]')!;
     Object.defineProperty(list, "clientHeight", { get: () => height });
-    const layout = async () =>
+    const layout = async (nextHeight = height) =>
       act(async () => {
+        height = nextHeight;
         window.dispatchEvent(new Event("resize"));
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       });
     await layout();
+    await check(list, ref, draw, layout, reports, sizes);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  }
+}
+
+it.each([
+  [work, 0, 1047, false],
+  [{ index: 10, viewOffset: 12 }, 16, 1024, false],
+  [{ index: 0, viewOffset: 16 }, 16, 0, false],
+  [{ index: 10, viewOffset: 0 }, 16, 1036, false],
+  [10, 16, 1036, false],
+  [work, 0, 1027, true],
+  [work, 16, 1043, true],
+  [{ index: 26, viewOffset: -80 }, 0, 2680, true],
+] as const)("restores %j once with header %i", async (initial, header, expected, follow) => {
+  await withList(initial, header, follow, async (list, ref, draw, layout) => {
     expect(ref.current!.getState().scrollLength).toBe(300);
     expect(list.scrollTop).toBe(expected);
     if (follow) {
@@ -128,13 +177,33 @@ it.each([
       list.scrollTop = 70;
       list.dispatchEvent(new Event("scroll"));
     });
-    height = 360;
-    await layout();
+    await layout(360);
     expect(list.scrollTop).toBe(70);
-  } finally {
-    act(() => root.unmount());
-    page.remove();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  }
+  });
+});
+
+it("updates visible pull requests on mount, resize, replacement and measurement without a scroll", async () => {
+  await withList(undefined, 0, false, async (list, ref, draw, layout, reports, sizes) => {
+    expect.soft(reports.at(-1)).toEqual(["0", "1", "2"]);
+    await layout(360);
+    expect.soft(sizes.get("3")).toBe(40);
+    expect.soft(reports.at(-1)).toEqual(["0", "1", "2", "3"]);
+    const next = [{ id: "new" }, ...rows.slice(1)];
+    draw(next);
+    await layout();
+    expect.soft(reports.at(-1)).toEqual(["new", "1", "2", "3"]);
+    ref.current!.setItemSize("new", { width: 360, height: 250 });
+    await layout();
+    expect.soft(reports.at(-1)).toEqual(["new", "1", "2"]);
+    const count = reports.length;
+    draw([...next]);
+    await layout();
+    expect(reports).toHaveLength(count);
+    expect(list.scrollTop).toBe(0);
+    await layout(0);
+    expect(reports.at(-1)).toEqual([]);
+    expect(sizes.get("1")).toBe(0);
+    await layout(360);
+    expect(reports.at(-1)).toEqual(["new", "1", "2"]);
+  });
 });

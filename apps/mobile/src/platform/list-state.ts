@@ -2,7 +2,14 @@ import type { ListScrollEvent } from "@bake-native/react";
 
 import type { RowGeometry } from "./row-geometry";
 
-type Channel = "isAtEnd" | "isFollowingEnd" | "totalSize" | "headerSize" | "footerSize" | "scroll";
+type Channel =
+  | "isAtEnd"
+  | "isFollowingEnd"
+  | "totalSize"
+  | "headerSize"
+  | "footerSize"
+  | "scroll"
+  | "scrollLength";
 
 /** How near its end the host calls a list "at its end". */
 const NEAR_END = 24;
