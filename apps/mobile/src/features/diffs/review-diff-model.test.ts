@@ -1,3 +1,4 @@
+import { RowGeometry } from "../../platform/row-geometry";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { NativeReviewDiffRow } from "./nativeReviewDiffSurface";
@@ -8,6 +9,7 @@ import {
   layoutDiff,
   pathText,
   stickyHeader,
+  visibleDiffRows,
 } from "./review-diff-model";
 
 const font = { letter: 6, wide: 10, lineHeight: 14 };
@@ -167,4 +169,14 @@ it("names both paths of a moved file", () => {
   expect(pathText({ kind: "file", id: "a", filePath: "b", previousPath: "a" })).toBe("a -> b");
   expect(pathText({ kind: "file", id: "a", filePath: "b", previousPath: "b" })).toBe("b");
   expect(pathText({ kind: "file", id: "a", filePath: "b", previousPath: null })).toBe("b");
+});
+
+it("reports the file at the sticky header under the review toolbar", () => {
+  const { items } = layout();
+  const geometry = new RowGeometry(22);
+  geometry.setRows(items.map(({ row }) => row.id));
+  for (const { row, height } of items) geometry.setSize(row.id, height);
+  expect(visibleDiffRows(geometry, 223, 64, 100)).toEqual({ start: 3, end: 4 });
+  expect(visibleDiffRows(geometry, 224, 64, 100)).toEqual({ start: 4, end: 4 });
+  expect(visibleDiffRows(geometry, 224, 0, 100)).toEqual({ start: 4, end: 5 });
 });

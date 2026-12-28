@@ -1,5 +1,6 @@
 // Where the rows of a diff stand and what a line of code is made of, without a renderer. The sizes
 // and the order of the layers are those of the native drawing in `modules/t3-review-diff`.
+import type { RowGeometry } from "../../platform/row-geometry";
 import type {
   NativeReviewDiffRow as Row,
   NativeReviewDiffStyle,
@@ -227,4 +228,14 @@ export function codeLines(
     });
     return { pieces, marks };
   });
+}
+
+export function visibleDiffRows(
+  geometry: Pick<RowGeometry, "between">,
+  top: number,
+  insetTop: number,
+  height: number,
+) {
+  // The leading spacer and the toolbar have the same height. Their offsets cancel at the top.
+  return geometry.between(top, top + height - insetTop);
 }

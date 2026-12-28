@@ -38,6 +38,7 @@ import {
   fileIdOf,
   layoutDiff,
   stickyHeader,
+  visibleDiffRows,
   type CodeFont,
   type DiffItem,
 } from "./review-diff-model";
@@ -109,23 +110,34 @@ const useIds = (json: string | undefined): ReadonlySet<string> => {
 function useTokens(props: NativeReviewDiffViewProps) {
   const { tokensJson, tokensPatchJson, tokensResetKey = "", onDebug } = props;
   const all = useParsed(tokensJson, NO_TOKENS);
-  const [patched, setPatched] = useState({ key: tokensResetKey, tokens: NO_TOKENS });
-  const take = useEffectEvent((json: string) => {
-    const { resetKey = "", chunkIndex, tokensByRowId = {} } = JSON.parse(json) as TokenPatch;
-    const accepted = resetKey === tokensResetKey;
-    if (accepted)
-      setPatched((current) => ({
-        key: resetKey,
-        tokens: { ...(current.key === resetKey ? current.tokens : null), ...tokensByRowId },
-      }));
+  const patch = useMemo(
+    () => (tokensPatchJson === undefined ? null : (JSON.parse(tokensPatchJson) as TokenPatch)),
+    [tokensPatchJson],
+  );
+  const [patched, setPatched] = useState({
+    key: tokensResetKey,
+    tokens: NO_TOKENS,
+    json: undefined as string | undefined,
+  });
+  if (patched.json !== tokensPatchJson || patched.key !== tokensResetKey) {
+    const previous = patched.key === tokensResetKey ? patched.tokens : NO_TOKENS;
+    const accepted = patch && (patch.resetKey ?? "") === tokensResetKey;
+    setPatched({
+      key: tokensResetKey,
+      json: tokensPatchJson,
+      tokens: accepted ? { ...previous, ...patch.tokensByRowId } : previous,
+    });
+  }
+  const acknowledge = useEffectEvent((value: TokenPatch) => {
+    const { resetKey = "", chunkIndex } = value;
     if (chunkIndex === undefined) return;
-    const message = accepted ? "tokens-patch-delivered" : "tokens-patch-failed";
+    const message = resetKey === tokensResetKey ? "tokens-patch-delivered" : "tokens-patch-failed";
     onDebug?.(eventOf({ message, resetKey, chunkIndex }));
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- each patch is a message: it is merged once and answered, and the next one is sent then
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sender waits for a reply to each committed patch
   useEffect(() => {
-    if (tokensPatchJson !== undefined) take(tokensPatchJson);
-  }, [tokensPatchJson]);
+    if (patch) acknowledge(patch);
+  }, [patch]);
   const rows = patched.key === tokensResetKey ? patched.tokens : NO_TOKENS;
   return (id: string) => rows[id] ?? all[id];
 }
@@ -193,7 +205,8 @@ function useSideways(farthest: number) {
   const sideways = useSharedValue(false);
   const pan = useMemo(() => {
     const within = (to: number) => Math.min(Math.max(to, 0), limit.value);
-    return Gesture.Pan()
+    const createPan = Gesture.Pan;
+    return createPan()
       .activeOffsetX([-10, 10])
       .failOffsetY([-10, 10])
       .onBegin(() => {
@@ -330,14 +343,14 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
     file: null,
   });
 
-  const look = useEffectEvent(() => {
+  const look = useEffectEvent((toolbar = insetTop) => {
     const top = offset.current;
     const sticky = stickyHeader(layout, (item) => geometry.positionAt(item) ?? 0, top);
     push.set(sticky?.push ?? 0);
     setStuck(sticky?.item ?? null);
     if (items.length === 0 || view.height === 0) return;
     if (seen.current.rows !== rows) seen.current = { rows, range: "", file: null };
-    const { start, end } = geometry.between(top - insetTop, top - insetTop + view.height);
+    const { start, end } = visibleDiffRows(geometry, top, toolbar, view.height);
     const [firstRowIndex, lastRowIndex] = [items[start]!.index, items[end]!.index];
     const range = `${firstRowIndex}:${lastRowIndex}`;
     if (range !== seen.current.range) {
@@ -373,17 +386,17 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
   const mounted = useEffectEvent(() => onDebug?.(eventOf({ message: "surface-content-mounted" })));
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the owner once that this view has no tokens yet
   useEffect(() => mounted(), []);
-  const decoded = useEffectEvent(() =>
-    onDebug?.(eventOf({ message: "rows-decoded", contentResetKey, rows: rows.length })),
+  const decoded = useEffectEvent((key: string, count: number) =>
+    onDebug?.(eventOf({ message: "rows-decoded", contentResetKey: key, rows: count })),
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the owner waits for these rows before it jumps to one of them
-  useEffect(() => decoded(), [rows, contentResetKey]);
+  useEffect(() => decoded(contentResetKey, rows.length), [rows, contentResetKey]);
 
   const placed = useRef<string | null>(null);
-  const place = useEffectEvent(() => {
-    if (view.height === 0 || items.length === 0 || placed.current === contentResetKey) return;
+  const place = useEffectEvent((height: number, key: string) => {
+    if (height === 0 || items.length === 0 || placed.current === key) return;
     const first = placed.current === null;
-    placed.current = contentResetKey;
+    placed.current = key;
     const { initialFileId, initialRowIndex = -1 } = props;
     side.set(0);
     if (initialFileId) void toFile(initialFileId, false);
@@ -395,9 +408,9 @@ export function ReviewDiffSurface(props: NativeReviewDiffViewProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the places of the rows live beside React, as the host's scroll offset does
   useLayoutEffect(() => {
     geometry.setRows(items.map(({ row }) => row.id));
-    place();
-    look();
-  }, [geometry, items, view.height, contentResetKey, rows]);
+    place(view.height, contentResetKey);
+    look(insetTop);
+  }, [geometry, items, view.height, insetTop, contentResetKey]);
   const measured = useEffectEvent((contentHeight: number) =>
     onDebug?.(eventOf({ message: "metrics", contentHeight })),
   );
