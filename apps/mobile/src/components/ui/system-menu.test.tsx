@@ -76,6 +76,14 @@ it("is as wide as its trigger, or as its box with `fill`", async () => {
   expect(row.all("view")[0]?.style).not.toHaveProperty("alignSelf");
 });
 
+it("passes the merged trigger styles to the system host in caller order", async () => {
+  const row = await menu({
+    fill: true,
+    style: [{ flex: 1, padding: 2 }, [false, { padding: 8, alignSelf: "center" }]],
+  });
+  expect(row.all("host")[0]?.style).toEqual({ flex: 1, padding: 8, alignSelf: "center" });
+});
+
 it("shows marks, second lines, submenus and colors, and tells the picked line", async () => {
   const { all, picked } = await menu({
     actions: [
