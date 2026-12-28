@@ -6,6 +6,7 @@ import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit.t
 import { compiler } from "./scripts/bake-plugins.ts";
 
 const reactTests = [
+  "src/native/keyboard-command.web.test.tsx",
   "src/features/threads/thread-list-shelf-anchor.test.tsx",
   "src/platform/date-time-picker.test.tsx",
   "src/platform/gestures.test.tsx",

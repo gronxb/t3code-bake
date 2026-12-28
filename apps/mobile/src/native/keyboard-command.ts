@@ -1,0 +1,61 @@
+import { THREAD_JUMP_KEYBINDING_COMMANDS } from "@t3tools/contracts/keybindings";
+import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
+
+type Key = Partial<
+  Pick<
+    KeyboardEvent,
+    | "key"
+    | "code"
+    | "ctrlKey"
+    | "metaKey"
+    | "altKey"
+    | "shiftKey"
+    | "repeat"
+    | "isComposing"
+    | "defaultPrevented"
+  >
+>;
+
+const primary = new Map<string, HardwareKeyboardCommand>([
+  ["k", "commandPalette"],
+  ["n", "newTask"],
+  ["f", "focusSearch"],
+  ["[", "back"],
+  ["\\", "toggleSidebar"],
+]);
+const shifted = new Map<string, HardwareKeyboardCommand>([
+  ["f", "files"],
+  ["t", "terminal"],
+  ["r", "review"],
+  ["c", "copyThreadReference"],
+  ["h", "cycleHost"],
+]);
+const palette = new Map<string, HardwareKeyboardCommand>([
+  ["ArrowDown", "paletteNext"],
+  ["ArrowUp", "palettePrevious"],
+  ["Escape", "paletteDismiss"],
+]);
+
+export function keyboardCommand(event: Key, enabled: readonly HardwareKeyboardCommand[]) {
+  if (
+    event.isComposing ||
+    event.defaultPrevented ||
+    event.altKey ||
+    (event.ctrlKey && event.metaKey)
+  )
+    return;
+  let command: HardwareKeyboardCommand | undefined;
+  if (event.ctrlKey || event.metaKey) {
+    if (event.repeat) return;
+    const key =
+      !/^[a-z]$/i.test(event.key ?? "") && event.code && /^Key[A-Z]$/.test(event.code)
+        ? event.code.slice(3).toLowerCase()
+        : (event.key?.toLowerCase() ?? "");
+    command = event.shiftKey ? shifted.get(key) : primary.get(key);
+    if (!event.shiftKey && /^[1-9]$/.test(key))
+      command = THREAD_JUMP_KEYBINDING_COMMANDS[Number(key) - 1];
+  } else if (!event.shiftKey) {
+    command = palette.get(event.key ?? "");
+  }
+  return command && enabled.includes(command) ? command : undefined;
+}
