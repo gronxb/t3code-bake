@@ -1,5 +1,6 @@
 import * as Dialog from "./Dialog";
-import { requireNativeModule } from "../../platform/native-modules";
+import { NativeModuleRegistry } from "@bake-native/core";
+import type { DocumentPreview } from "../../../native/document-preview/DocumentPreview.native";
 import { useMessages, msg, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 
@@ -16,18 +17,6 @@ export type {
   FilePreviewSource,
   ResolvedFilePreviewSource,
 } from "./FilePreviewModal.types";
-
-const NativeControls = requireNativeModule<{
-  presentFile(
-    uri: string,
-    name: string,
-    sourceIdentifier: string,
-    identifier: string,
-    webLink: boolean,
-  ): Promise<void>;
-  dismissFile(identifier: string): Promise<void>;
-  isFilePreviewFinished(identifier: string): boolean;
-}>("T3NativeControls");
 
 function FilePreview(props: FilePreviewViewerProps) {
   if (props.source.kind === "image") {
@@ -61,15 +50,20 @@ function NativeFilePreview(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- presents the native file preview and dismisses it on cleanup
   useEffect(() => {
     let canceled = false;
-    const { uri, name, sourceIdentifier, webLink } = presented;
-    const presentation = NativeControls.presentFile(
+    const { uri, name, webLink } = presented;
+    const viewer = NativeModuleRegistry.get<DocumentPreview>("DocumentPreview");
+    if (!viewer) {
+      onOpenError(new Error("Document preview is unavailable on this platform."));
+      onRequestClose();
+      return;
+    }
+    const presentation = viewer.presentFile({
       uri,
-      name ?? readMessages()(msg({ context: "noun, preview window title" })`Preview`),
-      sourceIdentifier ?? "",
+      title: name ?? readMessages()(msg({ context: "noun, preview window title" })`Preview`),
       identifier,
-      webLink ?? false,
-    );
-    onPresent(() => NativeControls.isFilePreviewFinished(identifier));
+      webLink: webLink ?? false,
+    });
+    onPresent(() => viewer.isFilePreviewFinished(identifier));
     void presentation
       .catch((error: unknown) => {
         if (!canceled) onOpenError(error);
@@ -79,7 +73,7 @@ function NativeFilePreview(
       });
     return () => {
       canceled = true;
-      void NativeControls.dismissFile(identifier).catch(() => undefined);
+      void viewer.dismissFile(identifier).catch(() => undefined);
     };
   }, [presented, identifier]);
 

@@ -1,3 +1,4 @@
+import type { DocumentPreview } from "../../../native/document-preview/DocumentPreview.native";
 import { act, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
@@ -18,6 +19,8 @@ const harness = vi.hoisted(() => ({
   previews: [] as unknown[],
   mounts: 0,
   presentationFinished: false,
+  presentFile: vi.fn<DocumentPreview["presentFile"]>(),
+  dismissFile: vi.fn(async (_id: string) => {}),
 }));
 
 vi.mock("../../state/assets", () => ({
@@ -86,6 +89,18 @@ vi.mock("../../state/query", () => ({
 }));
 vi.mock("../../state/atom-registry", () => ({
   appAtomRegistry: { get: () => AsyncResult.success(grant) },
+}));
+vi.mock("@bake-native/core", () => ({
+  NativeModuleRegistry: {
+    get: (name: string) =>
+      name === "DocumentPreview"
+        ? {
+            presentFile: harness.presentFile,
+            dismissFile: harness.dismissFile,
+            isFilePreviewFinished: () => harness.presentationFinished,
+          }
+        : null,
+  },
 }));
 vi.mock("../../platform/native-modules", () => ({ requireNativeModule: vi.fn() }));
 vi.mock("../../platform/clipboard", () => ({ setStringAsync: vi.fn() }));
@@ -334,3 +349,47 @@ it.each([null, "https://signed.test/slow.png"])(
     expect(preview.onRequestClose).not.toHaveBeenCalled();
   },
 );
+
+it("keeps a document open until Quick Look closes and dismisses only its own presentation", async () => {
+  const file = {
+    kind: "pdf",
+    uri: "https://example.com/one.pdf",
+    name: "one.pdf",
+    webLink: true,
+  } as const;
+  const closed = pendingUrl();
+  harness.presentFile.mockReturnValueOnce(closed.promise.then(() => undefined));
+  {
+    await using preview = await openGallery(file, [file], "ios");
+    expect(harness.presentFile).toHaveBeenCalledWith({
+      uri: file.uri,
+      title: file.name,
+      identifier: expect.any(String),
+      webLink: true,
+    });
+    expect(preview.onRequestClose).not.toHaveBeenCalled();
+    await act(async () => closed.resolve(null));
+    expect(preview.onRequestClose).toHaveBeenCalledTimes(1);
+  }
+  expect(harness.dismissFile).toHaveBeenCalledWith(
+    harness.presentFile.mock.calls[0]?.[0].identifier,
+  );
+});
+
+it("dismisses a document on unmount and ignores its late close", async () => {
+  const file = { kind: "document", uri: "file:///draft/one.docx", name: "one.docx" } as const;
+  const closed = pendingUrl();
+  harness.presentFile.mockReturnValueOnce(closed.promise.then(() => undefined));
+  const preview = await openGallery(file, [file], "ios");
+  const id = harness.presentFile.mock.calls.at(-1)?.[0].identifier;
+  expect(harness.presentFile).toHaveBeenLastCalledWith({
+    uri: file.uri,
+    title: file.name,
+    identifier: expect.any(String),
+    webLink: false,
+  });
+  await preview[Symbol.asyncDispose]();
+  expect(harness.dismissFile).toHaveBeenLastCalledWith(id);
+  await act(async () => closed.resolve(null));
+  expect(preview.onRequestClose).not.toHaveBeenCalled();
+});
