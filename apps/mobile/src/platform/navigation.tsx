@@ -31,13 +31,16 @@ const fonts: Theme["fonts"] = {
   heavy: { fontFamily: "sans-serif", fontWeight: "700" },
 };
 
+const lightTextColor = "rgb(28, 28, 30)";
+const darkTextColor = "rgb(229, 229, 231)";
+
 export const DefaultTheme: Theme = {
   dark: false,
   colors: {
     primary: "rgb(0, 122, 255)",
     background: "rgb(242, 242, 242)",
     card: "rgb(255, 255, 255)",
-    text: "rgb(28, 28, 30)",
+    text: lightTextColor,
     border: "rgb(216, 216, 216)",
     notification: "rgb(255, 59, 48)",
   },
@@ -50,7 +53,7 @@ export const DarkTheme: Theme = {
     primary: "rgb(10, 132, 255)",
     background: "rgb(1, 1, 1)",
     card: "rgb(18, 18, 18)",
-    text: "rgb(229, 229, 231)",
+    text: darkTextColor,
     border: "rgb(39, 39, 41)",
     notification: "rgb(255, 69, 58)",
   },
@@ -95,7 +98,13 @@ type PathConfig = Parameters<typeof getStateFromPath>[1];
 
 /** The path of `url` below one of the app's `prefixes`, or null when the link is not the app's. */
 export function pathOfLink(url: string, prefixes: ReadonlyArray<string>): string | null {
-  const prefix = prefixes.find((candidate) => url.startsWith(candidate));
+  const prefix = prefixes.find(
+    (candidate) =>
+      url.startsWith(candidate) &&
+      (candidate.endsWith("/") ||
+        url.length === candidate.length ||
+        "/?#".includes(url.charAt(candidate.length))),
+  );
   return prefix === undefined ? null : `/${url.slice(prefix.length).replace(/^\/+/, "")}`;
 }
 
@@ -106,11 +115,34 @@ function stateOfLink(linking: Linking, config: PathConfig, url: string | null | 
   return path === null ? undefined : (linking.getStateFromPath ?? getStateFromPath)(path, config);
 }
 
+/** Subscribe before launch lookup. The navigator attaches once it can dispatch. */
+function createLinkInbox() {
+  const pending: string[] = [];
+  let open: ((url: string) => void) | undefined;
+  return {
+    receive(url: string) {
+      if (open) open(url);
+      else pending.push(url);
+    },
+    attach(listener: (url: string) => void) {
+      // A link received during dispatch belongs after every earlier arrival.
+      for (const url of pending) listener(url);
+      pending.length = 0;
+      open = listener;
+      return () => {
+        open = undefined;
+      };
+    },
+  };
+}
+
 /** Opens the page of each link that arrives while the app runs. */
 function ArrivingLinks({
+  inbox,
   linking,
   config,
 }: {
+  readonly inbox: ReturnType<typeof createLinkInbox>;
   readonly linking: Linking;
   readonly config: PathConfig;
 }) {
@@ -119,13 +151,6 @@ function ArrivingLinks({
   useEffect(() => {
     if (!navigation) return;
     const open = (url: string) => {
-      if (!navigation.isReady()) {
-        const ready = navigation.addListener("ready", () => {
-          ready();
-          open(url);
-        });
-        return;
-      }
       const state = stateOfLink(linking, config, url);
       if (!state) return;
       const known = navigation.getRootState()?.routeNames ?? [];
@@ -134,8 +159,17 @@ function ArrivingLinks({
       if (action) navigation.dispatch(action);
       else navigation.resetRoot(state);
     };
-    return linking.subscribe?.(open);
-  }, [navigation, linking, config]);
+    if (navigation.isReady()) return inbox.attach(open);
+    let detach: (() => void) | undefined;
+    const stop = navigation.addListener("ready", () => {
+      stop();
+      detach = inbox.attach(open);
+    });
+    return () => {
+      stop();
+      detach?.();
+    };
+  }, [navigation, linking, config, inbox]);
   return null;
 }
 
@@ -151,6 +185,9 @@ export function createStaticNavigation<NavigatorProps, GroupProps, ScreenProps>(
     linking,
     ...props
   }: Omit<NavigationContainerProps, "children" | "initialState"> & { readonly linking?: Linking }) {
+    const [inbox] = useState(createLinkInbox);
+    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the host subscription active while the initial URL resolves
+    useEffect(() => linking?.subscribe?.(inbox.receive), [linking, inbox]);
     const [config] = useState(() => linking && pathConfig(linking));
     const [start, setStart] = useState<{ readonly state?: InitialState } | null>(
       linking?.getInitialURL ? null : {},
@@ -166,7 +203,7 @@ export function createStaticNavigation<NavigatorProps, GroupProps, ScreenProps>(
     return (
       <NavigationContainer {...props} initialState={start.state}>
         <Root />
-        {linking ? <ArrivingLinks linking={linking} config={config} /> : null}
+        {linking ? <ArrivingLinks inbox={inbox} linking={linking} config={config} /> : null}
       </NavigationContainer>
     );
   };

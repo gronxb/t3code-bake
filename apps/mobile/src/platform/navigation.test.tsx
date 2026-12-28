@@ -9,7 +9,7 @@ import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vite-plus/test";
 
-import { createStaticNavigation, DarkTheme, NavigationContainer } from "./navigation";
+import { createStaticNavigation, DarkTheme, NavigationContainer, pathOfLink } from "./navigation";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -94,4 +94,60 @@ it("opens the page of a link that arrives while the app runs", async () => {
   await app.link("app://threads/two");
   expect(app.pages().at(-1)).toEqual(["Thread", expect.objectContaining({ id: "two" })]);
   await app.close();
+});
+
+it.each(["resolved", "rejected"])(
+  "delivers links received during a %s launch in order",
+  async (outcome) => {
+    const first = Promise.withResolvers<string | null>();
+    const navigation = createNavigationContainerRef();
+    const root = createRoot(document.createElement("div"));
+    const listeners = new Set<(url: string) => void>();
+    const opened: string[] = [];
+    const linking = {
+      prefixes: ["threaddesk://"],
+      getInitialURL: () => first.promise,
+      subscribe(listener: (url: string) => void) {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+      getActionFromState(state: { routes: readonly { params?: object }[] }) {
+        opened.push(String((state.routes.at(-1)?.params as { id?: string })?.id));
+        if (opened.length === 1) send("during-dispatch");
+        return undefined;
+      },
+    };
+    const send = (id: string) => {
+      for (const listener of listeners) listener("threaddesk://threads/" + id);
+    };
+    try {
+      await act(async () => root.render(<Navigation ref={navigation} linking={linking} />));
+      send("one");
+      send("two");
+      expect(opened).toEqual([]);
+      await act(async () => {
+        if (outcome === "resolved") first.resolve("threaddesk://threads/launch");
+        else first.reject(new Error("launch unavailable"));
+      });
+      expect(opened).toEqual(["one", "two", "during-dispatch"]);
+      expect(navigation.getCurrentRoute()?.params).toMatchObject({ id: "during-dispatch" });
+      await act(async () => send("three"));
+      expect(opened).toEqual(["one", "two", "during-dispatch", "three"]);
+      expect(listeners.size).toBe(1);
+    } finally {
+      await act(async () => root.unmount());
+    }
+    expect(listeners.size).toBe(0);
+  },
+);
+
+it("uses a complete hosted prefix and keeps the query of a thread link", () => {
+  const prefixes = ["https://app.t3.codes", "threaddesk://"];
+  expect(pathOfLink("https://app.t3.codes.example/threads/one", prefixes)).toBeNull();
+  expect(pathOfLink("https://app.t3.codes/threads/one?prompt=x", prefixes)).toBe(
+    "/threads/one?prompt=x",
+  );
+  expect(pathOfLink("threaddesk://threads/two", prefixes)).toBe("/threads/two");
 });
