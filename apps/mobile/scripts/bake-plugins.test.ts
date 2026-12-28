@@ -71,3 +71,25 @@ it("uses the browser video player for fullscreen previews with either look", () 
     vi.unstubAllEnvs();
   }
 });
+
+it("uses drawn alternatives for SwiftUI controls in the browser without switching the whole app", () => {
+  vi.stubEnv("APP_LOOK", "ios");
+  try {
+    const importer = app + "/src/App.tsx";
+    for (const name of [
+      "components/ui/AppSymbol",
+      "components/ui/NumberField",
+      "components/ui/Progress",
+      "components/ui/SliderRow",
+      "features/threads/CustomSnoozeSheet",
+    ]) {
+      expect(materialFiles.resolveId.call(bundle("web"), "./" + name, importer), name).toBe(
+        app + "/src/" + name + ".android.tsx",
+      );
+      expect(materialFiles.resolveId.call(bundle("ios"), "./" + name, importer)).toBeUndefined();
+    }
+    expect(toolbar("web")).not.toBe(app + "/src/components/ui/Toolbar.android.tsx");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

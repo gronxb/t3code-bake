@@ -33,6 +33,20 @@ export function targetOf(context: unknown): string {
 const hasIosLook = (target: string) =>
   target === "ios" || (target === "web" && process.env.APP_LOOK === "ios");
 
+// Keep the iOS layout in browser previews, but choose real controls for surfaces
+// that would need SwiftUI or a native fullscreen video player.
+const browserControls = new Set(
+  [
+    "components/ui/AppSymbol",
+    "components/ui/Menu",
+    "components/ui/NumberField",
+    "components/ui/Progress",
+    "components/ui/SliderRow",
+    "components/ui/VideoPreviewModal",
+    "features/threads/CustomSnoozeSheet",
+  ].map((name) => NodePath.resolve(app, "src", name)),
+);
+
 /**
  * The app has two looks: iOS, and Android's Material one. Desktop and the browser take Android's,
  * whose controls and icons this app draws itself. bake gives Android and iOS their own files.
@@ -52,12 +66,7 @@ export const materialFiles = {
     const base = NodePath.resolve(NodePath.dirname(from), source);
     // A host adapter requires its own platform, even when the screen uses the Material look.
     if (base.startsWith(NodePath.resolve(app, "src/platform") + NodePath.sep)) return;
-    // The browser needs the modal that embeds VideoView, even with the iOS look.
-    if (iosLook && base === NodePath.resolve(app, "src/components/ui/VideoPreviewModal"))
-      return `${app}/src/components/ui/VideoPreviewModal.android.tsx`;
-    // The browser has no SwiftUI menu. Use the same drawn menu as a long press on iOS.
-    if (iosLook && base === NodePath.resolve(app, "src/components/ui/Menu"))
-      return `${app}/src/components/ui/Menu.android.tsx`;
+    if (iosLook && browserControls.has(base)) return (base + ".android.tsx").replaceAll("\\", "/");
     for (const suffix of iosLook ? [".ios.tsx", ".ios.ts"] : [".android.tsx", ".android.ts"])
       if (NodeFS.existsSync(base + suffix)) return (base + suffix).replaceAll("\\", "/");
     return;
