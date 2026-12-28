@@ -1,4 +1,9 @@
 import type { AudioSource, AudioStatus, PlaybackListener } from "./audio-status";
+import {
+  webMediaSession,
+  type LockScreenMetadata,
+  type WebMediaSessionController,
+} from "./media-session.web";
 
 const empty: AudioStatus = {
   playing: false,
@@ -27,10 +32,12 @@ export class AudioPlayer {
   private rate = 1;
   private status = empty;
   private detach?: () => void;
+  private lockScreenActive = false;
 
   constructor(
     source?: AudioSource,
     private readonly create: () => HTMLAudioElement = () => new Audio(),
+    private readonly mediaSession: WebMediaSessionController = webMediaSession,
   ) {
     this.uri = uriOf(source);
   }
@@ -56,7 +63,17 @@ export class AudioPlayer {
 
   private publish(next: AudioStatus) {
     this.status = next;
+    this.syncLockScreen(next);
     for (const listener of this.listeners) listener(next);
+  }
+
+  private syncLockScreen(next: AudioStatus) {
+    if (!this.lockScreenActive) return;
+    if (next.error) {
+      this.clearLockScreenControls();
+      return;
+    }
+    this.mediaSession.setPlaybackState(this, next.playing ? "playing" : "paused");
   }
 
   private report(kind: string) {
@@ -195,12 +212,33 @@ export class AudioPlayer {
   release() {
     this.disposed = true;
     this.listeners.clear();
+    this.clearLockScreenControls();
     this.clear();
     this.status = empty;
   }
 
-  setActiveForLockScreen(..._args: ReadonlyArray<unknown>) {}
-  clearLockScreenControls() {}
+  setActiveForLockScreen(active: boolean, metadata?: LockScreenMetadata, _options?: unknown) {
+    if (!active) {
+      this.clearLockScreenControls();
+      return;
+    }
+    if (this.disposed || this.status.error) return;
+    this.lockScreenActive = true;
+    this.mediaSession.activate(
+      this,
+      {
+        onPlay: () => this.play(),
+        onPause: () => this.pause(),
+      },
+      metadata,
+      this.status.playing ? "playing" : "paused",
+    );
+  }
+
+  clearLockScreenControls() {
+    this.lockScreenActive = false;
+    this.mediaSession.clear(this);
+  }
 }
 
 export const createAudioPlayer = (source?: AudioSource, _options?: unknown) =>
