@@ -38,6 +38,8 @@ interface Capture {
   readonly id: string;
   readonly host: VoiceCapture;
   readonly file: Output;
+  startedAt: number;
+  elapsed: number;
   unsubscribe?: () => void;
   phase: "preparing" | "ready" | "recording" | "paused" | "finishing";
 }
@@ -59,10 +61,18 @@ export class AudioRecorder {
     readonly options: RecordingOptions,
     private readonly lookup = voiceCapture,
     private readonly destination: () => Promise<Output> = recordingFile,
+    private readonly now = () => performance.now(),
   ) {}
 
   get currentTime() {
-    return this.duration / 1000;
+    return this.durationMillis / 1000;
+  }
+  // A short clip may be submitted before the first native meter tick.
+  private get durationMillis() {
+    const capture = this.current;
+    if (this.duration > 0 || !capture) return this.duration;
+    const active = capture.phase === "recording" ? Math.max(0, this.now() - capture.startedAt) : 0;
+    return Math.round(capture.elapsed + active);
   }
   get isRecording() {
     return this.current?.phase === "recording";
@@ -100,7 +110,7 @@ export class AudioRecorder {
     const file = await this.destination();
     if (this.released || id !== this.id + "-" + this.sequence)
       throw new Error("Recording was canceled.");
-    const capture: Capture = { id, host, file, phase: "preparing" };
+    const capture: Capture = { id, host, file, phase: "preparing", startedAt: 0, elapsed: 0 };
     this.current = capture;
     try {
       capture.unsubscribe = host.onProgress((event) => {
@@ -137,6 +147,7 @@ export class AudioRecorder {
       throw new Error("Prepare the recorder first.");
     }
     if (capture.phase !== "ready" && capture.phase !== "paused") return;
+    capture.startedAt = this.now();
     capture.phase = "recording";
     try {
       capture.host.start(capture.id);
@@ -150,6 +161,7 @@ export class AudioRecorder {
     const capture = this.current;
     if (capture?.phase !== "recording") return;
     capture.host.pause(capture.id);
+    capture.elapsed += Math.max(0, this.now() - capture.startedAt);
     capture.phase = "paused";
   }
 
@@ -162,6 +174,7 @@ export class AudioRecorder {
       this.uri = null;
       return Promise.resolve();
     }
+    this.duration = this.durationMillis;
     capture.phase = "finishing";
     this.stopped = this.finish(capture);
     return this.stopped;
@@ -191,7 +204,7 @@ export class AudioRecorder {
       canRecord:
         this.current?.phase === "ready" || this.current?.phase === "paused" || this.isRecording,
       isRecording: this.isRecording,
-      durationMillis: this.duration,
+      durationMillis: this.durationMillis,
       mediaServicesDidReset: false,
       ...(this.level !== undefined ? { metering: this.level } : {}),
       url: this.uri,

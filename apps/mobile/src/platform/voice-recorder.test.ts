@@ -2,7 +2,7 @@ import { expect, it } from "vite-plus/test";
 import type { VoiceCapture, VoiceProgress } from "../../native/voice-capture/VoiceCapture.native";
 import { AudioRecorder, type RecordingStatus } from "./voice-recorder";
 
-function fixture() {
+function fixture(now = () => 0) {
   const calls: string[] = [];
   let id = "";
   let send: (e: VoiceProgress) => void = () => {};
@@ -55,6 +55,7 @@ function fixture() {
         calls.push("index");
       },
     }),
+    now,
   );
   const events: RecordingStatus[] = [];
   recorder.addListener("recordingStatusUpdate", (e) => events.push(e));
@@ -181,4 +182,30 @@ it("never presents a discarded preparation as an exported recording", async () =
   f.recorder.release();
   expect(f.recorder.uri).toBeNull();
   expect(f.calls).not.toContain("index");
+});
+
+it("times short attachments before the first host sample, excluding preparation and pauses", async () => {
+  let time = 0;
+  const f = fixture(() => time);
+  await f.recorder.prepareToRecordAsync();
+  time = 500;
+  f.recorder.record();
+  time += 32;
+  expect(f.recorder.getStatus().durationMillis).toBe(32);
+  f.recorder.pause();
+  time += 3000;
+  expect(f.recorder.getStatus().durationMillis).toBe(32);
+  f.recorder.record();
+  time += 14;
+  expect(f.recorder.getStatus().durationMillis).toBe(46);
+  await f.recorder.stop();
+  time += 150;
+  expect(f.recorder.currentTime).toBe(0.046);
+  await f.recorder.prepareToRecordAsync();
+  expect(f.recorder.getStatus().durationMillis).toBe(0);
+  f.recorder.record();
+  time += 200;
+  f.emit({ durationMillis: 112 });
+  expect(f.recorder.getStatus().durationMillis).toBe(112);
+  f.recorder.release();
 });
