@@ -20,7 +20,7 @@ import { ControlPill } from "../../components/ui/ControlPill";
 import { useHardwareBack } from "../../lib/backHandler";
 import { tryOpenWebLink } from "../../lib/openExternalUrl";
 import { useCutWebViewLoad } from "../../lib/useCutWebViewLoad";
-import { isPdfPreviewUri } from "../../lib/pdfPreview";
+import { isPdfPreviewUri } from "../../lib/pdfNavigation";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
 import { useContentTopInset } from "../../components/ui/useBarInset";
 
@@ -42,7 +42,7 @@ export function WorkspaceFileWebPreview(props: LoadHandlers & { readonly uri: st
     return <FilePreviewLoading message={gt`Preparing preview...`} background="card" />;
   }
   // WKWebView reads a local page that declares no encoding as Windows-1252; Android assumes UTF-8.
-  if (Platform.OS === "ios" && props.uri.startsWith("file:")) {
+  if (Platform.OS === "ios" && props.uri.startsWith("file:") && !isPdfPreviewUri(props.uri)) {
     return <LocalHtmlPreview key={props.uri} {...props} uri={props.uri} />;
   }
   return <DocumentWebPreview key={props.uri} {...props} uri={props.uri} />;

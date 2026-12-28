@@ -44,7 +44,9 @@ vi.mock("../../components/ui/AppText", () => ({
 }));
 vi.mock("../../components/ui/LoadingStrip", () => ({ LoadingStrip: () => null }));
 vi.mock("../../components/ui/ControlPill", () => ({ ControlPill: () => null }));
-vi.mock("../../components/PdfPreview", () => ({ PdfPreview: () => null }));
+vi.mock("../../components/PdfPreview", () => ({
+  PdfPreview: ({ uri }: { uri: string }) => <span>{uri}</span>,
+}));
 vi.mock("../../components/ui/useBarInset", () => ({ useContentTopInset: () => 0 }));
 vi.mock("../../lib/backHandler", () => ({ useHardwareBack: () => {} }));
 vi.mock("../../lib/attachmentDownload", () => ({ downloadAttachmentForPreview: vi.fn() }));
@@ -110,4 +112,23 @@ it("reports a page that iOS cut while it loaded, but no page that finished", asy
   });
   act(() => vi.advanceTimersByTime(5_000));
   expect(onLoadError).toHaveBeenCalledTimes(1);
+});
+
+it("opens a local iOS PDF at its page without reading it as HTML", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  platform.OS = "ios";
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const { File } = await import("../../platform/file-system");
+  vi.mocked(File).mockClear();
+  const uri = "file:///cache/report.PDF#page=8";
+  try {
+    await act(async () => root.render(<WorkspaceFileWebPreview uri={uri} />));
+    expect(File).not.toHaveBeenCalled();
+    expect(container.textContent).toBe(uri);
+  } finally {
+    await act(async () => root.unmount());
+    platform.OS = "android";
+    vi.unstubAllGlobals();
+  }
 });
