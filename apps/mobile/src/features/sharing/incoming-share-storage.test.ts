@@ -39,7 +39,7 @@ const fileSystemMocks = vi.hoisted(() => {
       record();
     }
 
-    copySync(destination: File): void {
+    async copy(destination: File): Promise<void> {
       files.delete(destination.name);
       record();
       files.set(destination.name, files.get(this.name)!.slice(0, 1));

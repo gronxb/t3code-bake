@@ -94,7 +94,7 @@ export async function writeIncomingShareDraft(draft: IncomingShareDraft): Promis
     // Expo can remove or partially copy the destination before a move fails.
     if (file.exists) {
       const saved = await readSavedDraft(file).catch(() => undefined);
-      if (!saved || saved.file === file) file.copySync(backup, { overwrite: true });
+      if (!saved || saved.file === file) await file.copy(backup, { overwrite: true });
     }
     await temp.moveSync(file, { overwrite: true });
     try {
