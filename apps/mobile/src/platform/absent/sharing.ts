@@ -1,13 +1,9 @@
 // Sharing a file out of the app, and text or files that another app shares into it. Text and
 // links go out through the host's share sheet (platform/share.ts).
-import { absent } from "./errors";
+import { fileSharing } from "../file-sharing";
+import { target } from "../host-platform";
 
-export interface SharingOptions {
-  readonly mimeType?: string;
-  readonly UTI?: string;
-  readonly dialogTitle?: string;
-  readonly anchor?: { x?: number; y?: number; width?: number; height?: number };
-}
+export type { SharingOptions } from "../file-sharing";
 export interface SharePayload {
   readonly shareType: string;
   readonly value: string;
@@ -21,9 +17,10 @@ export type ResolvedSharePayload = SharePayload & {
   readonly contentSize: number | null;
   readonly originalName: string | null;
 };
-export const isAvailableAsync = async (): Promise<boolean> => false;
-export const shareAsync: (uri: string, options?: SharingOptions) => Promise<void> =
-  absent("Sharing a file");
+export const { isAvailableAsync, shareAsync } = fileSharing(target, async (item) => {
+  const { Share } = await import("../share");
+  return Share.share(item);
+});
 export const getSharedPayloads = (): Array<SharePayload> => [];
 export const getResolvedSharedPayloadsAsync = async (): Promise<Array<ResolvedSharePayload>> => [];
 export const clearSharedPayloads = (): void => {};

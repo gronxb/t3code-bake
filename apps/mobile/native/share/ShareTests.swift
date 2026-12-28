@@ -33,6 +33,25 @@ final class ShareTests: XCTestCase {
     }
   }
 
+  #if canImport(UIKit)
+  func testAttachmentIsAReadableCacheFileAndKeepsItsName() throws {
+    let cache = try XCTUnwrap(FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first)
+    let folder = cache.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let file = folder.appendingPathComponent("서울 #1?.pdf")
+    let bytes = Data([0, 1, 2, 255])
+    try bytes.write(to: file)
+    let parsed = try XCTUnwrap(URL(string: file.absoluteString))
+    let item = try ShareModule.attachmentURL(parsed)
+    XCTAssertEqual(item.lastPathComponent, file.lastPathComponent)
+    XCTAssertEqual(try Data(contentsOf: item), bytes)
+    XCTAssertThrowsError(try ShareModule.attachmentURL(folder))
+    XCTAssertThrowsError(try ShareModule.attachmentURL(folder.appendingPathComponent("missing")))
+    XCTAssertThrowsError(try ShareModule.attachmentURL(URL(fileURLWithPath: "/outside.pdf")))
+  }
+  #endif
+
   func testShareResolvesSharedAndAppliesSubjectOrTitle() async throws {
     let m = ShareModule()
     #if os(macOS)

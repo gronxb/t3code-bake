@@ -36,20 +36,43 @@ public final class ShareModule: ShareSpec, BakeNativeAnchoredModule, @unchecked 
     return url
   }
 
+  // Only a prepared copy in the cache may become a file attachment.
+  static func attachmentURL(_ url: URL) throws -> URL {
+    let manager = FileManager.default
+    let file = url.standardizedFileURL.resolvingSymlinksInPath()
+    guard url.isFileURL, (url.host ?? "").isEmpty, url.query == nil, url.fragment == nil,
+          let cache = manager.urls(for: .cachesDirectory, in: .userDomainMask).first,
+          file.path.hasPrefix(cache.standardizedFileURL.resolvingSymlinksInPath().path + "/"),
+          manager.isReadableFile(atPath: file.path),
+          try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+      throw BakeNativeModuleError(code: "E_ARGUMENT", "Expected a readable cached attachment")
+    }
+    return file
+  }
+
   @MainActor public func share(data: ShareContent) async throws -> ShareOutcome {
     var items: [any NSItemProviderWriting] = []
+    var attachment: URL?
     if let text = data.text, !text.isEmpty { items.append(text as NSString) }
     if let rawUrl = data.url, !rawUrl.isEmpty {
       let url = try Self.parseAbsoluteURL(rawUrl)
+      if url.isFileURL { attachment = try Self.attachmentURL(url) }
       items.append(url as NSURL)
     }
     guard !items.isEmpty else { throw BakeNativeModuleError(code: "E_ARGUMENT", "nothing to share (give text or url)") }
-    // The title is the items' metadata (the sheet's header), through a closure: no item source
-    // object (an NSObject subclass) to write.
-    let configuration = UIActivityItemsConfiguration(objects: items)
-    let title = data.title
-    configuration.metadataProvider = { key in key == .title ? title : nil }
-    let sheet = UIActivityViewController(activityItemsConfiguration: configuration)
+    let sheet: UIActivityViewController
+    if let attachment {
+      // A file item lets the receiver copy its bytes instead of sharing the URL as a link.
+      var files: [Any] = [attachment]
+      if let text = data.text, !text.isEmpty { files.append(text) }
+      sheet = UIActivityViewController(activityItems: files, applicationActivities: nil)
+      sheet.title = data.title
+    } else {
+      let configuration = UIActivityItemsConfiguration(objects: items)
+      let title = data.title
+      configuration.metadataProvider = { key in key == .title ? title : nil }
+      sheet = UIActivityViewController(activityItemsConfiguration: configuration)
+    }
     return try await withCheckedThrowingContinuation { (done: CheckedContinuation<ShareOutcome, Error>) in
       // UIKit can call the handler more than once (an activity that finishes after the sheet
       // closed): the promise settles on the first call only.
