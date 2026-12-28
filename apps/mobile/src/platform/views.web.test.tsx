@@ -347,3 +347,468 @@ it("cuts a text of one line after a letter, and one of two lines by the line cla
   expect([at("one").className, clamp("one")]).toEqual([expect.stringContaining("one-line"), ""]);
   expect([at("two").classList.contains("one-line"), clamp("two")]).toEqual([false, "2"]);
 });
+
+it("keeps a live touch drag working after a programmatic scrollTo before the drag becomes active", () => {
+  const ref = createRef<React.ComponentRef<typeof ScrollView>>();
+  const calls: string[] = [];
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  try {
+    act(() =>
+      root.render(
+        <ScrollView
+          ref={ref}
+          onScrollBeginDrag={(e) => calls.push("begin " + e.nativeEvent.contentOffset.y)}
+          onScrollEndDrag={(e) => calls.push("end " + e.nativeEvent.contentOffset.y)}
+        >
+          <View testID="row" />
+        </ScrollView>,
+      ),
+    );
+    const box = ref.current!.getScrollableNode() as HTMLElement;
+    const row = box.querySelector('[data-testid="row"]')!;
+    const point = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(event, { pointerType: "touch", pointerId: 21 });
+      act(() => void row.dispatchEvent(event));
+    };
+    const touch = (type: string, clientY: number) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, {
+        changedTouches: [{ identifier: 9, clientX: 0, clientY, target: row }],
+      });
+      act(() => void row.dispatchEvent(event));
+    };
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+    scroll(50);
+    point("pointerdown", 200);
+    touch("touchstart", 200);
+    point("pointermove", 197);
+    ref.current!.scrollTo({ y: 250, animated: false });
+    scroll(250);
+    expect(calls).toEqual([]);
+    // Same finger continues dragging without lifting.
+    point("pointermove", 180);
+    point("pointercancel", 180);
+    touch("touchmove", 140);
+    scroll(290);
+    touch("touchend", 140);
+    expect(calls).toEqual(["begin 250", "end 290"]);
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+it("ignores programmatic scrolls under a resting pen while allowing a real pen drag", () => {
+  const ref = createRef<React.ComponentRef<typeof ScrollView>>();
+  const calls: string[] = [];
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  try {
+    act(() =>
+      root.render(
+        <ScrollView
+          ref={ref}
+          onScrollBeginDrag={(e) => calls.push("begin " + e.nativeEvent.contentOffset.y)}
+          onScrollEndDrag={(e) => calls.push("end " + e.nativeEvent.contentOffset.y)}
+        >
+          <View testID="pen-row" />
+        </ScrollView>,
+      ),
+    );
+    const box = ref.current!.getScrollableNode() as HTMLElement;
+    const row = box.querySelector('[data-testid="pen-row"]')!;
+    const pen = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(event, { pointerType: "pen", pointerId: 31 });
+      act(() => void row.dispatchEvent(event));
+    };
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+    scroll(960);
+    pen("pointerdown", 150);
+    pen("pointermove", 147);
+    // Direct host/programmatic jump (e.g. sticky-to-bottom or anchor adjustment) under resting pen.
+    scroll(1160);
+    expect(calls).toEqual([]);
+    pen("pointerup", 147);
+    expect(calls).toEqual([]);
+    // A real pen drag with matching pointer displacement still fires begin/end.
+    pen("pointerdown", 200);
+    pen("pointermove", 150);
+    scroll(1210);
+    pen("pointerup", 150);
+    expect(calls).toEqual(["begin 1160", "end 1210"]);
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+it("handles touchstart before pointerdown, non-element targets, and detached original touch targets", () => {
+  const calls: string[] = [];
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const renderRows = (showRow: boolean) =>
+    act(() =>
+      root.render(
+        <ScrollView
+          testID="wk-scroller"
+          onScrollBeginDrag={(e) => calls.push("begin " + e.nativeEvent.contentOffset.y)}
+          onScrollEndDrag={(e) => calls.push("end " + e.nativeEvent.contentOffset.y)}
+        >
+          {showRow ? <View testID="wk-row">label</View> : null}
+          <View testID="wk-other" />
+        </ScrollView>,
+      ),
+    );
+  try {
+    renderRows(true);
+    const box = document.querySelector<HTMLElement>('[data-testid="wk-scroller"]')!;
+    const row = document.querySelector<HTMLElement>('[data-testid="wk-row"]')!;
+    const textNode = row.firstChild!;
+    const touch = (type: string, id: number, clientY: number, target: EventTarget = row) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { changedTouches: [{ identifier: id, clientX: 100, clientY, target }] });
+      act(() => void target.dispatchEvent(event));
+    };
+    const point = (type: string, id: number, clientY: number, target: EventTarget = row) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX: 100, clientY });
+      Object.assign(event, { pointerType: "touch", pointerId: id });
+      act(() => void target.dispatchEvent(event));
+    };
+    const scroll = (offset: number) => {
+      box.scrollTop = offset;
+      act(() => void box.dispatchEvent(new Event("scroll")));
+    };
+
+    // WebKit order: touchstart BEFORE pointerdown, real pan past pointercancel.
+    scroll(100);
+    touch("touchstart", 1, 200, textNode);
+    point("pointerdown", 11, 200, row);
+    touch("touchmove", 1, 190, textNode);
+    point("pointermove", 11, 190, row);
+    point("pointercancel", 11, 190, row);
+    touch("touchmove", 1, 150, textNode);
+    scroll(140);
+    // Detach the original touch target mid-drag: touchend only fires on the detached node.
+    renderRows(false);
+    touch("touchmove", 1, 120, textNode);
+    scroll(170);
+    touch("touchend", 1, 120, textNode);
+    expect(calls).toEqual(["begin 100", "end 170"]);
+
+    // WebKit order: programmatic scroll under resting finger does not trigger a drag.
+    calls.length = 0;
+    const other = document.querySelector<HTMLElement>('[data-testid="wk-other"]')!;
+    touch("touchstart", 2, 200, other);
+    point("pointerdown", 12, 200, other);
+    touch("touchmove", 2, 197, other);
+    point("pointermove", 12, 197, other);
+    scroll(270);
+    point("pointerup", 12, 197, document.body);
+    touch("touchend", 2, 197, other);
+    expect(calls).toEqual([]);
+
+    // Next touch drag works after outside release.
+    point("pointerdown", 13, 200, other);
+    touch("touchstart", 3, 200, other);
+    point("pointermove", 13, 170, other);
+    point("pointercancel", 13, 170, other);
+    touch("touchmove", 3, 140, other);
+    scroll(310);
+    touch("touchend", 3, 140, other);
+    expect(calls).toEqual(["begin 270", "end 310"]);
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+it("recognizes a real touch scroll before or without pointercancel without misclassifying a resting jump", () => {
+  const calls: string[] = [];
+  const at = render(
+    <ScrollView
+      testID="no-cancel-scroller"
+      onScrollBeginDrag={(e) => calls.push("begin " + e.nativeEvent.contentOffset.y)}
+      onScrollEndDrag={(e) => calls.push("end " + e.nativeEvent.contentOffset.y)}
+    >
+      <View testID="no-cancel-row" />
+    </ScrollView>,
+  );
+  const box = at("no-cancel-scroller");
+  const row = at("no-cancel-row");
+  const touch = (type: string, id: number, clientY: number) => {
+    const event = new Event(type, { bubbles: true });
+    Object.assign(event, {
+      changedTouches: [{ identifier: id, clientX: 100, clientY, target: row }],
+    });
+    act(() => void row.dispatchEvent(event));
+  };
+  const point = (type: string, id: number, clientY: number) => {
+    const event = new MouseEvent(type, { bubbles: true, clientX: 100, clientY });
+    Object.assign(event, { pointerType: "touch", pointerId: id });
+    act(() => void row.dispatchEvent(event));
+  };
+  const scroll = (offset: number) => {
+    box.scrollTop = offset;
+    act(() => void box.dispatchEvent(new Event("scroll")));
+  };
+
+  // Real touch scroll without pointercancel.
+  scroll(100);
+  point("pointerdown", 41, 200);
+  touch("touchstart", 5, 200);
+  point("pointermove", 41, 150);
+  touch("touchmove", 5, 150);
+  scroll(150);
+  point("pointermove", 41, 100);
+  touch("touchmove", 5, 100);
+  scroll(200);
+  point("pointerup", 41, 100);
+  touch("touchend", 5, 100);
+  expect(calls).toEqual(["begin 100", "end 200"]);
+
+  // Real touch scroll BEFORE pointercancel: pointercancel must not prematurely end the drag.
+  calls.length = 0;
+  point("pointerdown", 42, 200);
+  touch("touchstart", 6, 200);
+  point("pointermove", 42, 160);
+  touch("touchmove", 6, 160);
+  scroll(230);
+  point("pointercancel", 42, 160);
+  touch("touchmove", 6, 110);
+  scroll(280);
+  touch("touchend", 6, 110);
+  expect(calls).toEqual(["begin 200", "end 280"]);
+});
+
+it("keeps LegendList touch drags working across pre-active scrollToOffset, resting pen jumps, and touchstart-first pans", () => {
+  const ref = createRef<React.ComponentRef<typeof LegendList>>();
+  const events: string[] = [];
+  const parent = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(parent);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const fonts = Object.getOwnPropertyDescriptor(document, "fonts");
+  if (!document.fonts)
+    Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  try {
+    act(() =>
+      root.render(
+        <LegendList
+          ref={ref}
+          renderScrollComponent={ScrollView}
+          data={["a", "b", "c", "d", "e"]}
+          renderItem={({ item }) => <Text>{item}</Text>}
+          onScrollBeginDrag={({ nativeEvent }) =>
+            events.push("begin " + nativeEvent.contentOffset.y)
+          }
+          onScrollEndDrag={({ nativeEvent }) => events.push("end " + nativeEvent.contentOffset.y)}
+        />,
+      ),
+    );
+    const list = parent.querySelector<HTMLElement>('[role="list"]')!;
+    const point = (type: string, pointerType: string, id: number, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX: 50, clientY });
+      Object.assign(event, { pointerId: id, pointerType });
+      act(() => void list.dispatchEvent(event));
+    };
+    const touch = (type: string, id: number, clientY: number) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, {
+        changedTouches: [{ identifier: id, clientX: 50, clientY, target: list }],
+      });
+      act(() => void list.dispatchEvent(event));
+    };
+    const scroll = (offset: number) => {
+      list.scrollTop = offset;
+      act(() => void list.dispatchEvent(new Event("scroll")));
+    };
+
+    // 1. Pre-active scrollToOffset keeps the same finger's subsequent drag working.
+    scroll(40);
+    point("pointerdown", "touch", 51, 200);
+    touch("touchstart", 11, 200);
+    point("pointermove", "touch", 51, 197);
+    act(() => void ref.current!.scrollToOffset({ offset: 140, animated: false }));
+    scroll(140);
+    expect(events).toEqual([]);
+    point("pointermove", "touch", 51, 170);
+    point("pointercancel", "touch", 51, 170);
+    touch("touchmove", 11, 130);
+    scroll(180);
+    touch("touchend", 11, 130);
+    expect(events).toEqual(["begin 140", "end 180"]);
+
+    // 2. Resting pen with 3px jitter + programmatic scrollToOffset / jump does not fire drag.
+    events.length = 0;
+    point("pointerdown", "pen", 52, 150);
+    point("pointermove", "pen", 52, 147);
+    act(() => void ref.current!.scrollToOffset({ offset: 142, animated: false }));
+    scroll(142);
+    scroll(342);
+    point("pointerup", "pen", 52, 147);
+    expect(events).toEqual([]);
+
+    // 3. WebKit order (touchstart BEFORE pointerdown) on LegendList works end-to-end.
+    touch("touchstart", 12, 200);
+    point("pointerdown", "touch", 53, 200);
+    touch("touchmove", 12, 185);
+    point("pointermove", "touch", 53, 185);
+    point("pointercancel", "touch", 53, 185);
+    touch("touchmove", 12, 145);
+    scroll(382);
+    touch("touchend", 12, 145);
+    expect(events).toEqual(["begin 342", "end 382"]);
+  } finally {
+    act(() => root.unmount());
+    parent.remove();
+    if (fonts) Object.defineProperty(document, "fonts", fonts);
+    else Reflect.deleteProperty(document, "fonts");
+    vi.unstubAllGlobals();
+  }
+});
+
+it("does not read host scroll offsets during programmatic scrollTo/scrollToEnd without a live pre-active contact", () => {
+  const plainRef = createRef<React.ComponentRef<typeof ScrollView>>();
+  const trackedRef = createRef<React.ComponentRef<typeof ScrollView>>();
+  const plainListRef = createRef<React.ComponentRef<typeof LegendList>>();
+  const trackedListRef = createRef<React.ComponentRef<typeof LegendList>>();
+  const parent = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(parent);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const fonts = Object.getOwnPropertyDescriptor(document, "fonts");
+  if (!document.fonts)
+    Object.defineProperty(document, "fonts", { configurable: true, value: new EventTarget() });
+  const watchScrollTop = (node: HTMLElement) => {
+    let value = 0;
+    let reads = 0;
+    Object.defineProperty(node, "scrollTop", {
+      configurable: true,
+      get() {
+        reads += 1;
+        return value;
+      },
+      set(next: number) {
+        value = next;
+      },
+    });
+    return {
+      get reads() {
+        return reads;
+      },
+      reset() {
+        reads = 0;
+      },
+      set(next: number) {
+        value = next;
+      },
+    };
+  };
+  try {
+    act(() =>
+      root.render(
+        <>
+          <ScrollView ref={plainRef}>
+            <View testID="plain-row" />
+          </ScrollView>
+          <ScrollView ref={trackedRef} onScrollBeginDrag={() => {}} onScrollEndDrag={() => {}}>
+            <View testID="tracked-row" />
+          </ScrollView>
+          <LegendList
+            ref={plainListRef}
+            renderScrollComponent={ScrollView}
+            data={["a", "b", "c"]}
+            renderItem={({ item }) => <Text>{item}</Text>}
+          />
+          <LegendList
+            ref={trackedListRef}
+            renderScrollComponent={ScrollView}
+            data={["a", "b", "c"]}
+            renderItem={({ item }) => <Text>{item}</Text>}
+            onScrollBeginDrag={() => {}}
+            onScrollEndDrag={() => {}}
+          />
+        </>,
+      ),
+    );
+
+    const plainBox = plainRef.current!.getScrollableNode() as HTMLElement;
+    const trackedBox = trackedRef.current!.getScrollableNode() as HTMLElement;
+    plainBox.scrollTo = () => {};
+    trackedBox.scrollTo = () => {};
+    const plainSpy = watchScrollTop(plainBox);
+    const trackedSpy = watchScrollTop(trackedBox);
+
+    // 1. ScrollView without begin/end callbacks: zero reads.
+    plainRef.current!.scrollTo({ y: 80, animated: false });
+    plainRef.current!.scrollToEnd({ animated: false });
+    expect(plainSpy.reads).toBe(0);
+
+    // 2. ScrollView with callbacks, idle (no live contact): zero reads.
+    trackedRef.current!.scrollTo({ y: 80, animated: false });
+    trackedRef.current!.scrollToEnd({ animated: false });
+    expect(trackedSpy.reads).toBe(0);
+
+    // 3. ScrollView with callbacks, already-active drag: zero reads on scrollTo.
+    const trackedRow = trackedBox.querySelector('[data-testid="tracked-row"]')!;
+    const point = (type: string, clientY: number) => {
+      const ev = new MouseEvent(type, { bubbles: true, clientY });
+      Object.assign(ev, { pointerType: "touch", pointerId: 61 });
+      act(() => void trackedRow.dispatchEvent(ev));
+    };
+    point("pointerdown", 100);
+    point("pointermove", 80);
+    trackedSpy.set(20);
+    act(() => void trackedBox.dispatchEvent(new Event("scroll")));
+    trackedSpy.reset();
+    trackedRef.current!.scrollTo({ y: 120, animated: false });
+    expect(trackedSpy.reads).toBe(0);
+    point("pointerup", 80);
+
+    // 4. LegendList after a released contact (portRef cached, no live contact):
+    // programmaticScroll adds zero host scrollTop reads beyond a callback-free LegendList.
+    const lists = parent.querySelectorAll<HTMLElement>('[role="list"]');
+    const plainListNode = lists[0]!;
+    const trackedListNode = lists[1]!;
+    const down = new MouseEvent("pointerdown", { bubbles: true, clientY: 100 });
+    Object.assign(down, { pointerType: "touch", pointerId: 62 });
+    const up = new MouseEvent("pointerup", { bubbles: true, clientY: 100 });
+    Object.assign(up, { pointerType: "touch", pointerId: 62 });
+    act(() => void trackedListNode.dispatchEvent(down));
+    act(() => void trackedListNode.dispatchEvent(up));
+    const plainListSpy = watchScrollTop(plainListNode);
+    const trackedListSpy = watchScrollTop(trackedListNode);
+    act(() => void plainListRef.current!.scrollToOffset({ offset: 60, animated: false }));
+    act(() => void trackedListRef.current!.scrollToOffset({ offset: 60, animated: false }));
+    expect(trackedListSpy.reads).toBe(plainListSpy.reads);
+  } finally {
+    act(() => root.unmount());
+    parent.remove();
+    if (fonts) Object.defineProperty(document, "fonts", fonts);
+    else Reflect.deleteProperty(document, "fonts");
+    vi.unstubAllGlobals();
+  }
+});

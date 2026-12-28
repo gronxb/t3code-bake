@@ -284,6 +284,14 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
   const end = useEndFollow(state, wanted);
   const { follows } = end;
   const started = useRef(false);
+  const portRef = useRef<HTMLElement | null>(null);
+  const capturePort = (container: EventTarget | null) => {
+    if (target !== "web" || !(container instanceof Element)) return undefined;
+    const port = container.firstElementChild;
+    if (!(port instanceof HTMLElement) || port.getAttribute("role") !== "list") return undefined;
+    portRef.current = port;
+    return port;
+  };
   const drag = useDragDismiss(props.keyboardDismissMode);
   const { gesture, pointer } = useScrollGesture(
     props.onScrollBeginDrag,
@@ -291,12 +299,22 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     drag,
     false,
     (event) => {
-      if (target !== "web") return undefined;
-      const port = event.currentTarget?.firstElementChild;
-      if (port?.getAttribute("role") !== "list") return undefined;
-      return scrollEventOf({ currentTarget: port });
+      const port = capturePort(event.currentTarget);
+      return port ? scrollEventOf({ currentTarget: port }) : undefined;
     },
   );
+  const listPointer = pointer
+    ? {
+        ...pointer,
+        onPointerDown(event: React.PointerEvent) {
+          capturePort(event.currentTarget);
+          (pointer.onPointerDown as (e: React.PointerEvent) => void)(event);
+        },
+      }
+    : undefined;
+  const readOffset = () => (target === "web" ? portRef.current?.scrollTop : undefined);
+  const programmaticScroll = (run: () => void) =>
+    gesture ? gesture.programmaticScroll(run, readOffset) : run();
   const askedAt = useRef(-1);
   const content = splitContentStyle(props.contentContainerStyle);
   const top = content.top + (props.contentInset?.top ?? 0);
@@ -327,8 +345,16 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     state.show({ dataKey: props.dataKey, data, keys, following: follows, estimate });
     if (previousFirst !== undefined) {
       const added = state.positionByKey(previousFirst);
-      if (added !== undefined && added > 0)
-        list.current?.scrollToOffset({ offset: added, animated: false });
+      if (added !== undefined && added > 0) {
+        programmaticScroll(() => list.current?.scrollToOffset({ offset: added, animated: false }));
+      }
+    } else if (target === "web" && gesture?.hasContact && !gesture.isActive && portRef.current) {
+      // Child List's useLayoutEffect syncs DOM scrollTop before this parent effect runs.
+      const currentTop = portRef.current.scrollTop;
+      const lastTop = gesture.lastOffset;
+      if (lastTop !== undefined && Math.abs(currentTop - lastTop) > 0.5) {
+        gesture.noteHostScroll(currentTop);
+      }
     }
     state.tell();
   });
@@ -341,24 +367,23 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     (): LegendListRef => ({
       getState: () => state,
       async scrollToOffset({ offset, animated }) {
-        gesture?.beforeScrollTo();
-        toOffset(offset, animated);
+        programmaticScroll(() => toOffset(offset, animated));
       },
       async scrollToIndex({ index, animated, viewOffset = 0, viewPosition = 0 }) {
-        gesture?.beforeScrollTo();
         const hostIndex = index + (header ? 1 : 0);
-        list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false });
+        programmaticScroll(() =>
+          list.current?.scrollToIndex({ index: hostIndex, animated: animated ?? false }),
+        );
         if (viewOffset === 0 && viewPosition === 0) return;
         // The host puts the row at the top and measures the rows it passed; then it moves back.
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const room = (state.scrollLength - state.sizeAtIndex(index)) * viewPosition;
-        toOffset(state.scroll - viewOffset - Math.max(0, room), animated);
+        programmaticScroll(() => toOffset(state.scroll - viewOffset - Math.max(0, room), animated));
       },
       async scrollToEnd(options) {
         const animated = options?.animated ?? false;
-        gesture?.beforeScrollTo();
         end.toEnd(animated);
-        list.current?.scrollToEnd({ animated });
+        programmaticScroll(() => list.current?.scrollToEnd({ animated }));
       },
       cancelScroll() {},
       anchorVisibleContent(options) {
@@ -456,7 +481,21 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
         layoutMeasurement: { width: 0, height: event.viewportHeight },
       },
     };
-    gesture?.scrolled(translated, props.onScrollBeginDrag);
+    const prev = gesture?.lastEvent;
+    let hostAdjustment = false;
+    if (follows && event.isAtEnd && prev !== undefined) {
+      const prevMax = Math.max(
+        0,
+        prev.nativeEvent.contentSize.height - prev.nativeEvent.layoutMeasurement.height,
+      );
+      const nextMax = Math.max(0, event.contentHeight - event.viewportHeight);
+      const deltaMax = nextMax - prevMax;
+      const deltaOffset = event.scrollOffset - prev.nativeEvent.contentOffset.y;
+      if (deltaMax > 0 && deltaOffset > 0 && Math.abs(deltaOffset - deltaMax) <= 2) {
+        hostAdjustment = true;
+      }
+    }
+    gesture?.scrolled(translated, props.onScrollBeginDrag, hostAdjustment);
     props.onScroll?.(translated);
     state.tell();
     // Once for each length of the data, as upstream's list does.
@@ -484,10 +523,12 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
     if (initialScrollIndex !== undefined) {
       const index =
         typeof initialScrollIndex === "number" ? initialScrollIndex : initialScrollIndex.index;
-      list.current?.scrollToIndex({ index: index + (header ? 1 : 0), animated: false });
-    } else if (initialScrollOffset) toOffset(initialScrollOffset);
+      programmaticScroll(() =>
+        list.current?.scrollToIndex({ index: index + (header ? 1 : 0), animated: false }),
+      );
+    } else if (initialScrollOffset) programmaticScroll(() => toOffset(initialScrollOffset));
     else if (props.initialScrollAtEnd && data.length > 0)
-      list.current?.scrollToEnd({ animated: false });
+      programmaticScroll(() => list.current?.scrollToEnd({ animated: false }));
     const startedAt = performance.now();
     readyFrame.current = requestAnimationFrame(() => {
       readyFrame.current = null;
@@ -507,7 +548,7 @@ function VerticalList<Item>({ ref, ...props }: LegendListProps<Item>) {
       className={cn("min-h-0", props.className)}
       style={[{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }, props.style]}
       onLayout={onLayout}
-      {...pointer}
+      {...listPointer}
     >
       <List
         ref={list}

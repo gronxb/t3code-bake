@@ -275,21 +275,27 @@ export function ScrollView(props: ScrollViewProps) {
       return scrollEventOf({ currentTarget: node });
     },
   );
-  useImperativeHandle(
-    ref,
-    (): ScrollViewHandle => ({
+  useImperativeHandle(ref, (): ScrollViewHandle => {
+    const readOffset = () => {
+      if (target !== "web") return undefined;
+      const node = scroll.current?.getScrollableNode() as
+        | { scrollTop?: number; scrollLeft?: number }
+        | undefined;
+      const value = horizontal ? node?.scrollLeft : node?.scrollTop;
+      return typeof value === "number" ? value : undefined;
+    };
+    const programmaticScroll = (run: () => void) =>
+      gesture ? gesture.programmaticScroll(run, readOffset) : run();
+    return {
       getScrollableNode: () => scroll.current?.getScrollableNode(),
       scrollTo(options) {
-        gesture?.beforeScrollTo();
-        scroll.current?.scrollTo(options);
+        programmaticScroll(() => scroll.current?.scrollTo(options));
       },
       scrollToEnd(options) {
-        gesture?.finish();
-        scroll.current?.scrollToEnd(options);
+        programmaticScroll(() => scroll.current?.scrollToEnd(options));
       },
-    }),
-    [gesture],
-  );
+    };
+  }, [gesture, horizontal]);
   const report =
     onScroll || gesture || drag
       ? (event: unknown) => {
