@@ -55,6 +55,7 @@ vi.mock("../../native/file-system/FileSystem.native", () => {
 });
 
 import { isDocumentPickerCacheFile } from "../lib/composerAttachmentFiles";
+import { files } from "./files";
 import { getDocumentAsync, launchImageLibraryAsync } from "./pickers";
 
 beforeEach(() => {
@@ -120,4 +121,35 @@ it("says no more than that nothing was chosen", async () => {
     assets: null,
   });
   expect(host.files.size).toBe(0);
+});
+
+it("rolls back only the failed selection and stages the next pick", async () => {
+  const { Directory, File, Paths } = await files();
+  const folder = new Directory(Paths.cache, "DocumentPicker");
+  const first = { uri: "file:///C:/Users/me/first.txt", name: "first.txt" };
+  const last = { uri: "file:///C:/Users/me/last.txt", name: "last.txt" };
+  host.files.set(first.uri, "first");
+  host.files.set(last.uri, "last");
+  const draft = new File(Paths.document, "draft.txt");
+  await new File(first.uri).copy(draft);
+  const pick = () => getDocumentAsync({ multiple: true, copyToCacheDirectory: true });
+  host.chosen.assets = [first];
+  const previous = await pick();
+  const before = new Map(host.files);
+  const indexed = () =>
+    folder
+      .list()
+      .map((file) => file.uri)
+      .sort();
+  const previousIndex = indexed();
+
+  host.chosen.assets = [first, { uri: "file:///missing.txt", name: "missing.txt" }, last];
+  await expect(pick()).rejects.toThrow("not there: file:///missing.txt");
+
+  host.chosen.assets = [last];
+  const retry = await pick();
+  const retryUri = retry.assets![0]!.uri;
+  expect(retryUri).not.toBe(previous.assets![0]!.uri);
+  expect(host.files).toEqual(new Map(before).set(retryUri, "last"));
+  expect(indexed()).toEqual([...previousIndex, retryUri].sort());
 });

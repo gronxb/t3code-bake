@@ -3,6 +3,7 @@ import {
   type PickedAsset,
   type PickedDocument,
 } from "../../native/activity-result/ActivityResult.native";
+import type { File } from "./file-system";
 import { files } from "./files";
 import { randomUUID } from "./crypto";
 
@@ -32,13 +33,20 @@ export type DocumentPickerResult =
  * Copies what a person chose into the app's cache, as upstream's pickers do: the host gives another
  * app's address on Android and the person's own file on a desktop, which the app must never delete.
  */
-async function stage(directoryName: string, picked: PickedAsset | PickedDocument) {
+async function stage(
+  directoryName: string,
+  picked: PickedAsset | PickedDocument,
+  destinations?: File[],
+) {
   const { Directory, File, Paths } = await files();
   const directory = new Directory(Paths.cache, directoryName);
   directory.create({ intermediates: true, idempotent: true });
   const name = picked.name ?? "";
   const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
   const copy = new File(directory, encodeURIComponent(`${randomUUID()}.${extension}`));
+  if (copy.exists) throw new Error("Picker cache destination already exists.");
+  // File.copy indexes its destination before the host can reject the copy.
+  destinations?.push(copy);
   await new File(picked.uri).copy(copy);
   return { uri: copy.uri, size: copy.size ?? picked.size };
 }
@@ -89,13 +97,18 @@ export async function getDocumentAsync(options: {
 }): Promise<DocumentPickerResult> {
   const { canceled, assets } = await ActivityResult.pickDocument({ multiple: options.multiple });
   if (canceled) return { canceled: true, assets: null };
-  return {
-    canceled: false,
-    assets: await Promise.all(
-      assets.map(async (asset) => {
-        const { uri, size } = await stage("DocumentPicker", asset);
-        return { uri, name: asset.name, size, mimeType: asset.mimeType };
-      }),
-    ),
-  };
+  const destinations: File[] = [];
+  const staged = [];
+  try {
+    for (const asset of assets) {
+      const { uri, size } = await stage("DocumentPicker", asset, destinations);
+      staged.push({ uri, name: asset.name, size, mimeType: asset.mimeType });
+    }
+    return { canceled: false, assets: staged };
+  } catch (error) {
+    for (const copy of destinations) {
+      if (copy.exists) copy.delete();
+    }
+    throw error;
+  }
 }
