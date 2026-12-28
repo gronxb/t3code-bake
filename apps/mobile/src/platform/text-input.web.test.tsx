@@ -492,3 +492,36 @@ it("routes large pastes with the live selection and preserves normal browser edi
     vi.unstubAllGlobals();
   }
 });
+
+it("hands clipboard images to the draft synchronously without inserting alternate text", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const images = vi.fn();
+  const text = vi.fn();
+  const png = new File(["pixels"], "screenshot.png", { type: "image/png" });
+  const gif = new File(["animation"], "animation.gif", { type: "image/gif" });
+  const paste = (files: File[]) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: { files, getData: () => "alternate" } });
+    page.querySelector("textarea")!.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  try {
+    act(() =>
+      root.render(<TextInput multiline onBrowserTextPaste={text} onBrowserImagePaste={images} />),
+    );
+    expect(paste([png, gif])).toBe(true);
+    expect(images.mock.calls[0]?.[0][0]).toBe(png);
+    expect(images.mock.calls[0]?.[0][1]).toBe(gif);
+    expect(paste([png, new File(["unknown"], "memo.txt", { type: "text/plain" })])).toBe(false);
+    act(() => root.render(<TextInput multiline readOnly onBrowserImagePaste={images} />));
+    expect(paste([png])).toBe(false);
+    expect(images).toHaveBeenCalledTimes(1);
+    expect(text).not.toHaveBeenCalled();
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});

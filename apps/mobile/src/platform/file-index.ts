@@ -1,5 +1,10 @@
-/** What is known of the app's own files: bytes for a file, "directory" for a directory. */
-export type FileIndex = Map<string, number | "directory">;
+/** What is known of the app's own files: bytes and optional host media type for a file, "directory" for a directory. */
+export type FileIndex = Map<string, number | { size: number; mimeType: string } | "directory">;
+
+export function fileEntry(info: { size?: number | undefined; mimeType?: string | undefined }) {
+  const size = info.size ?? 0;
+  return info.mimeType ? { size, mimeType: info.mimeType } : size;
+}
 
 /**
  * `a/b`, without a slash at the end; `..` cannot leave the root. Android names its folders
@@ -69,7 +74,7 @@ export function removeFromIndex(index: FileIndex, uri: string): void {
   const directory = index.get(uri) === "directory";
   index.delete(uri);
   if (!directory) return;
-  for (const known of [...index.keys()]) if (known.startsWith(`${uri}/`)) index.delete(known);
+  for (const known of index.keys()) if (known.startsWith(`${uri}/`)) index.delete(known);
 }
 
 export function moveInIndex(index: FileIndex, from: string, to: string): void {
@@ -79,11 +84,13 @@ export function moveInIndex(index: FileIndex, from: string, to: string): void {
     if (file !== undefined) index.set(to, file);
     return;
   }
-  for (const [uri, entry] of [...index]) {
+  const moved: FileIndex = new Map();
+  for (const [uri, entry] of index) {
     if (uri !== from && !uri.startsWith(`${from}/`)) continue;
     index.delete(uri);
-    index.set(to + uri.slice(from.length), entry);
+    moved.set(to + uri.slice(from.length), entry);
   }
+  for (const [uri, entry] of moved) index.set(uri, entry);
 }
 
 /** Notes `uri` as a directory, with every directory above it down to one that is known. */

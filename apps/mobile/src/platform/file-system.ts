@@ -3,6 +3,7 @@ import { APP_ID } from "./app-id";
 import {
   addDirectory,
   childrenOf,
+  fileEntry,
   fileUri,
   isInside,
   moveInIndex,
@@ -50,7 +51,7 @@ async function readTree(directory: string, depth = 1): Promise<void> {
       const uri = fileUri(directory, encodeURIComponent(name));
       const info = await FileSystem.getInfo(uri);
       if (!info.isDirectory) {
-        if (info.exists) index.set(uri, info.size ?? 0);
+        if (info.exists) index.set(uri, fileEntry(info));
       } else if (depth < DEEPEST) await readTree(uri, depth + 1);
     }),
   );
@@ -103,7 +104,7 @@ function trackMove(uri: string) {
       let entry = previous;
       try {
         const info = await FileSystem.getInfo(uri);
-        entry = !info.exists ? undefined : info.isDirectory ? "directory" : (info.size ?? 0);
+        entry = !info.exists ? undefined : info.isDirectory ? "directory" : fileEntry(info);
       } catch {
         // If metadata is unavailable, keep the last known entry and report the move error.
       }
@@ -195,10 +196,11 @@ export class File extends Entry {
   /** Known for the app's own files; a file from elsewhere (a picker's) is known once it is read. */
   get size(): number | null {
     const entry = index.get(this.uri);
-    return typeof entry === "number" ? entry : null;
+    return typeof entry === "object" ? entry.size : typeof entry === "number" ? entry : null;
   }
   get type(): string {
-    return "";
+    const entry = index.get(this.uri);
+    return typeof entry === "object" ? entry.mimeType : "";
   }
 
   create(options: CreateOptions = {}): void {
@@ -245,7 +247,7 @@ export class File extends Entry {
 
   private async refresh(): Promise<void> {
     const info = await FileSystem.getInfo(this.uri);
-    if (info.exists) index.set(this.uri, info.size ?? 0);
+    if (info.exists) index.set(this.uri, fileEntry(info));
     else index.delete(this.uri);
   }
 

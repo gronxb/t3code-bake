@@ -4,21 +4,24 @@ import type { ComposerTextPaste } from "../native/T3ComposerEditor.types";
 
 export function listenForTextPaste(
   field: HTMLInputElement | HTMLTextAreaElement,
-  deliver: (paste: ComposerTextPaste) => void,
+  deliver: ((paste: ComposerTextPaste) => void) | undefined,
   count: { current: number },
+  images: ((files: readonly Blob[]) => void) | undefined,
 ) {
   const element: HTMLElement = field;
   const handle = (event: ClipboardEvent) => {
     const data = event.clipboardData;
-    if (
-      !event.cancelable ||
-      event.defaultPrevented ||
-      !data ||
-      data.files.length ||
-      field.disabled ||
-      field.readOnly
-    )
+    if (!event.cancelable || event.defaultPrevented || !data || field.disabled || field.readOnly)
       return;
+    if (data.files.length) {
+      if (!images) return;
+      const files = Array.from(data.files);
+      if (!files.every((file) => /^(image\/(png|jpeg|gif|webp))$/i.test(file.type))) return;
+      event.preventDefault();
+      images(files);
+      return;
+    }
+    if (!deliver) return;
     const start = field.selectionStart;
     const end = field.selectionEnd;
     if (start === null || end === null) return;

@@ -1,3 +1,4 @@
+import { stageBrowserImage } from "../platform/browser-image-paste";
 import { files } from "../platform/files";
 import {
   clampFileAttachmentUploadBytes,
@@ -653,7 +654,7 @@ async function prepareComposerMedia(
         };
       }
     } catch (cause) {
-      // Engine gap (#1170): no module makes a picture smaller or writes it in another format.
+      // Keep the original failure message when the host cannot resize or convert this picture.
       error =
         cause instanceof NotInThisVersionError
           ? `${name}: ${cause.message}`
@@ -775,7 +776,7 @@ export async function convertPastedFilesToAttachments(input: {
 
 /** Leave out existingCount when the draft store caps after its duplicate check. */
 export async function convertPastedImagesToAttachments(input: {
-  readonly uris: ReadonlyArray<string>;
+  readonly uris: ReadonlyArray<string | Blob>;
   readonly existingCount?: number;
   readonly previewNames?: ReadonlyArray<string>;
   readonly resizeImages?: boolean;
@@ -792,11 +793,16 @@ export async function convertPastedImagesToAttachments(input: {
   const attachments: DraftComposerImageAttachment[] = [];
   let error: string | null = null;
 
-  for (const [index, uri] of input.uris.entries()) {
+  for (const [index, source] of input.uris.entries()) {
+    let uri = typeof source === "string" ? source : "";
     const temporaryUris = isOwnedPastedImageUri(uri) ? [uri] : [];
     try {
       if (index >= Math.max(0, remainingSlots)) {
         continue;
+      }
+      if (typeof source !== "string") {
+        uri = await stageBrowserImage(source, uuidv4());
+        temporaryUris.push(uri);
       }
       const file = new File(uri);
       const reportedMimeType = file.type;

@@ -372,6 +372,7 @@ export interface TextInputProps
     Omit<Shared, "style"> {
   readonly style?: StyleProp<TextStyle>;
   readonly ref?: Ref<TextInputRef>;
+  readonly onBrowserImagePaste?: ((files: readonly Blob[]) => void) | undefined;
   readonly onBrowserTextPaste?: Parameters<typeof listenForTextPaste>[1] | undefined;
   readonly onSubmitEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
   readonly onEndEditing?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
@@ -421,6 +422,7 @@ const browserInput = (input: unknown): BrowserInput | null =>
 export function TextInput(props: TextInputProps) {
   const {
     ref,
+    onBrowserImagePaste,
     onBrowserTextPaste,
     onEndEditing,
     onContentSizeChange: _1,
@@ -465,8 +467,13 @@ export function TextInput(props: TextInputProps) {
       input.current = handle;
       const field = browserInput(handle);
       if (!field) return;
-      if (onBrowserTextPaste)
-        detachPaste.current = listenForTextPaste(field, onBrowserTextPaste, pasteCount);
+      if (onBrowserTextPaste || onBrowserImagePaste)
+        detachPaste.current = listenForTextPaste(
+          field,
+          onBrowserTextPaste,
+          pasteCount,
+          onBrowserImagePaste,
+        );
       focused.current = field.ownerDocument.activeElement === field;
       applyBrowserInputHints(field, {
         keyboardType,
@@ -476,7 +483,15 @@ export function TextInput(props: TextInputProps) {
         spellCheck,
       });
     },
-    [keyboardType, returnKeyType, enterKeyHint, autoComplete, spellCheck, onBrowserTextPaste],
+    [
+      keyboardType,
+      returnKeyType,
+      enterKeyHint,
+      autoComplete,
+      spellCheck,
+      onBrowserTextPaste,
+      onBrowserImagePaste,
+    ],
   );
   const uncontrolled = rest.value === undefined;
   // A blur handler can restore focus in the same render. Count each selection request.

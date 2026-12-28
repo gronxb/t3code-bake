@@ -109,6 +109,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
         editable={editable}
         readOnly={readOnly}
         selection={selection}
+        onBrowserImagePaste={props.onPasteImages}
         onBrowserTextPaste={props.onPasteText}
         onChangeText={onChangeText}
         onSelectionChange={({ nativeEvent }) => {

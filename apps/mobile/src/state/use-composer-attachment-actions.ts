@@ -155,11 +155,13 @@ export function useComposerAttachmentActions(props: {
       );
     });
   };
-  const onNativePasteImages = async (uris: ReadonlyArray<string>) => {
+  const onNativePasteImages = async (uris: ReadonlyArray<string | Blob>) => {
     const key = props.draftKey;
     if (!key || props.locked || !uris.length) return false;
     const insertion = captureComposerDraftInsertion(key);
-    const fileUris = uris.filter(isPastedFileUri);
+    const fileUris = uris.filter(
+      (uri): uri is string => typeof uri === "string" && isPastedFileUri(uri),
+    );
     const failureTitle = fileUris.length
       ? m(msg("Could not attach file"))
       : m(msg("Could not paste images"));
@@ -169,7 +171,7 @@ export function useComposerAttachmentActions(props: {
       operation.startAttachmentImport();
       try {
         const images = await convertPastedImagesToAttachments({
-          uris: uris.filter((uri) => !isPastedFileUri(uri)),
+          uris: uris.filter((uri) => typeof uri !== "string" || !isPastedFileUri(uri)),
           resizeImages: await loadResizeImageAttachments(),
         });
         const files = await convertPastedFilesToAttachments({

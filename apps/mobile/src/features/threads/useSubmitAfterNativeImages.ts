@@ -102,7 +102,7 @@ export function useSubmitAfterNativeImages(props: {
   readonly draftKey: string;
   readonly readResetGeneration: () => number;
   readonly blocked: boolean;
-  readonly onPasteImages: (uris: ReadonlyArray<string>) => Promise<boolean>;
+  readonly onPasteImages: (uris: ReadonlyArray<string | Blob>) => Promise<boolean>;
   readonly onSubmit: (followUp?: ActiveTurnComposerAction) => void;
 }) {
   const { draftKey } = props;
@@ -127,7 +127,7 @@ export function useSubmitAfterNativeImages(props: {
     ...queue,
     pendingImages,
     pendingText,
-    pasteImages: (uris: ReadonlyArray<string>) => {
+    pasteImages: (uris: ReadonlyArray<string | Blob>) => {
       const finish = queue.beginImages(uris.length);
       return props.onPasteImages(uris).then(finish, () => finish(false));
     },
