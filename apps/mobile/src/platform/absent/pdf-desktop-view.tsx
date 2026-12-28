@@ -1,6 +1,6 @@
 import { NativeModuleRegistry, hasNative } from "@bake-native/core";
 import { useGT } from "gt-react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import type {
   PdfOpenResult,
   PdfPages,
@@ -31,24 +31,26 @@ function Document({
   onError,
   style,
 }: PdfProps & { host: PdfPages }) {
-  const [document, setDocument] = useState<PdfOpenResult | null>(null);
+  const uri = source.uri;
+  const open = useCallback(() => host.open(uri, password ?? ""), [host, uri, password]);
+  const [opened, setOpened] = useState<{ open: typeof open; result: PdfOpenResult } | null>(null);
+  const document = opened?.open === open ? opened.result : null;
   const challenge = useEffectEvent(() =>
     onPasswordRequired?.({ incorrect: password !== undefined }),
   );
   const fail = useEffectEvent(() => onError?.());
-  const uri = source.uri;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- own the native document until the viewer closes, including late opens
   useEffect(() => {
     let closed = false;
     let handle = 0;
-    void host.open(uri, password ?? "").then(
+    void open().then(
       (result) => {
         handle = result.documentId;
         if (closed) {
           if (handle > 0) host.close(handle);
         } else if (result.passwordRequired) challenge();
         else if (handle <= 0 || result.pages <= 0) fail();
-        else setDocument(result);
+        else setOpened({ open, result });
       },
       () => {
         if (!closed) fail();
@@ -58,7 +60,7 @@ function Document({
       closed = true;
       if (handle > 0) host.close(handle);
     };
-  }, [host, uri, password]);
+  }, [host, open]);
 
   return (
     <View style={style}>

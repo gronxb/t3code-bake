@@ -107,3 +107,27 @@ it("reports a failed page once and closes its document", async () => {
   }
   expect(host.close).toHaveBeenCalledExactlyOnceWith(14);
 });
+
+it("retires the displayed page while reopening the same file with another password", async () => {
+  const { host, root, container } = viewer();
+  const pending = Promise.withResolvers<PdfOpenResult>();
+  const challenge = vi.fn();
+  try {
+    await act(async () => root.render(<Pdf source={source} password="first" />));
+    expect(container.textContent).toContain("1 / 3");
+    host.open.mockReturnValueOnce(pending.promise);
+    await act(async () =>
+      root.render(<Pdf source={source} password="next" onPasswordRequired={challenge} />),
+    );
+    expect(host.close).toHaveBeenCalledExactlyOnceWith(14);
+    expect(container.textContent).not.toContain("1 / 3");
+    expect(container.querySelector('[aria-label="Next page"]')).toBeNull();
+    await act(async () => pending.resolve({ documentId: 0, pages: 0, passwordRequired: true }));
+    expect(challenge).toHaveBeenCalledExactlyOnceWith({ incorrect: true });
+    expect(container.textContent).not.toContain("1 / 3");
+    expect(host.render).toHaveBeenCalledTimes(1);
+  } finally {
+    await act(async () => root.unmount());
+  }
+  expect(host.close).toHaveBeenCalledExactlyOnceWith(14);
+});
