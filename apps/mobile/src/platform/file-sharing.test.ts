@@ -58,3 +58,34 @@ it("propagates a failed handoff", async () => {
   });
   await expect(sharing.shareAsync("file:///tmp/file.pdf")).rejects.toBe(error);
 });
+
+it("waits for the Android attachment chooser without sending a local path as text", async () => {
+  let close!: () => void;
+  const sheet = vi.fn(
+    () =>
+      new Promise<void>((done) => {
+        close = done;
+      }),
+  );
+  const present = vi.fn(async () => {});
+  const sharing = fileSharing("android", present, { shareFile: sheet });
+  expect(await sharing.isAvailableAsync()).toBe(true);
+  const uri = "file:///cache/report%23one.pdf";
+  const finished = vi.fn();
+  const result = sharing
+    .shareAsync(uri, { mimeType: "application/pdf; charset=utf-8", dialogTitle: "Report" })
+    .then(finished);
+  expect(sheet).toHaveBeenCalledWith(uri, "application/pdf", "Report");
+  expect(present).not.toHaveBeenCalled();
+  expect(finished).not.toHaveBeenCalled();
+  close();
+  await result;
+  expect(finished).toHaveBeenCalledOnce();
+});
+
+it("rejects an incomplete Android attachment before opening a chooser", async () => {
+  const sheet = vi.fn(async () => {});
+  const sharing = fileSharing("android", async () => {}, { shareFile: sheet });
+  await expect(sharing.shareAsync("file:///cache/name#part.pdf")).rejects.toThrow();
+  expect(sheet).not.toHaveBeenCalled();
+});

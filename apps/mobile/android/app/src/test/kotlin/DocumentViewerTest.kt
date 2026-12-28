@@ -33,9 +33,13 @@ class DocumentViewerTest {
     }
     private val viewer = DocumentViewerModule(activity)
 
-    private fun open(file: File): MutableList<Result<Unit>> {
+    private fun open(file: File, share: Boolean = false): MutableList<Result<Unit>> {
         val answers = mutableListOf<Result<Unit>>()
-        val call: suspend () -> Unit = { viewer.openFile(file.toURI().toASCIIString(), "text/plain") }
+        val call: suspend () -> Unit = {
+            val uri = file.toURI().toASCIIString()
+            if (share) viewer.shareFile(uri, "text/plain", "Notes")
+            else viewer.openFile(uri, "text/plain")
+        }
         call.startCoroutine(object : Continuation<Unit> {
             override val context = EmptyCoroutineContext
             override fun resumeWith(result: Result<Unit>) { answers.add(result) }
@@ -65,9 +69,40 @@ class DocumentViewerTest {
         assertTrue(answers.single().isSuccess)
     }
 
+    @Test fun theChooserGrantsReadAccessToTheStreamWithoutSendingThePathAsText() {
+        val folder = File(activity.cacheDir, "dev.bakenative.threaddesk/t3-attachment-downloads/two")
+        folder.mkdirs()
+        val file = File(folder, "note.txt").apply { writeText("original") }
+        val answers = open(file, share = true)
+        answers.firstOrNull()?.getOrThrow()
+        val started = shadowOf(activity).nextStartedActivityForResult
+        val chooser = started.intent
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals("Notes", chooser.getCharSequenceExtra(Intent.EXTRA_TITLE))
+        @Suppress("DEPRECATION")
+        val send = requireNotNull(chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT))
+        assertEquals(Intent.ACTION_SEND, send.action)
+        assertEquals("text/plain", send.type)
+        assertFalse(send.hasExtra(Intent.EXTRA_TEXT))
+        val uri = requireNotNull(send.clipData?.getItemAt(0)?.uri)
+        assertEquals("content", uri.scheme)
+        @Suppress("DEPRECATION")
+        val stream = send.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
+        assertEquals(uri, stream)
+        assertEquals(uri, chooser.clipData?.getItemAt(0)?.uri)
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, send.flags)
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, chooser.flags and
+            (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+        assertEquals("original", activity.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() })
+        assertTrue(answers.isEmpty())
+        ActivityResultModule.onActivityResult(started.requestCode, Activity.RESULT_OK, null)
+        assertTrue(answers.single().isSuccess)
+    }
+
     @Test fun otherCachedFilesCannotBeHandedOff() {
         val file = File(activity.cacheDir, "draft.txt").apply { writeText("private") }
         assertTrue(open(file).single().isFailure)
+        assertTrue(open(file, share = true).single().isFailure)
         assertNull(shadowOf(activity).nextStartedActivityForResult)
     }
 }
