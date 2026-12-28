@@ -6,6 +6,7 @@ import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit.t
 import { compiler } from "./scripts/bake-plugins.ts";
 
 const reactTests = [
+  "src/platform/absent/pdf.web.test.tsx",
   "src/platform/absent/video-desktop-view.test.tsx",
   "src/platform/absent/video-native-view.test.tsx",
   "src/platform/absent/video.web.test.tsx",
