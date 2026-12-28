@@ -1,0 +1,187 @@
+import { registerWebModule } from "@bake-native/core";
+import { expect, it, vi } from "vite-plus/test";
+import type {
+  AttachmentAudio,
+  PlaybackUpdate,
+} from "../../native/attachment-audio/AttachmentAudio.native";
+import { AudioPlayer } from "./native-audio-player";
+
+function playback() {
+  const listeners = new Set<(event: PlaybackUpdate) => void>();
+  const sources: number[] = [];
+  const host = {
+    load: vi.fn(() => {
+      const id = sources.length + 1;
+      sources.push(id);
+      return id;
+    }),
+    play: vi.fn(),
+    pause: vi.fn(),
+    rate: vi.fn(),
+    dispose: vi.fn(),
+    seek: vi.fn(),
+    onStatus(listener: (event: PlaybackUpdate) => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  } satisfies AttachmentAudio;
+  const send = (sourceId: number, fields: Partial<PlaybackUpdate> = {}) => {
+    for (const listener of listeners)
+      listener({
+        sourceId,
+        revision: Math.max(
+          0,
+          ...[...host.play.mock.calls, ...host.pause.mock.calls, ...host.seek.mock.calls]
+            .filter((args) => args[0] === sourceId)
+            .map((args) => Number(args.at(-1))),
+        ),
+        playing: false,
+        prepared: true,
+        buffering: false,
+        finished: false,
+        failed: false,
+        interrupted: false,
+        position: 0,
+        duration: 10,
+        completedSeek: 0,
+        ...fields,
+      });
+  };
+  return { host, sources, send, listeners };
+}
+
+it("does not open an inline attachment until resolved and ignores a prior revision at the same URL", () => {
+  const { host, sources, send, listeners } = playback();
+  const player = new AudioPlayer(host, null);
+  const listener = vi.fn();
+  player.addListener("playbackStatusUpdate", listener);
+  expect(host.load).not.toHaveBeenCalled();
+  player.setPlaybackRate(1.5);
+  player.replace({ uri: "file:///preview.wav" });
+  player.play();
+  const first = sources[0]!;
+  expect(host.play).toHaveBeenCalledWith(first, 1.5, 1);
+  send(first, { playing: true });
+  player.replace("file:///preview.wav");
+  const second = sources[1]!;
+  expect(second).not.toBe(first);
+  expect(host.dispose).toHaveBeenCalledWith(first);
+  expect(host.play).toHaveBeenLastCalledWith(second, 1.5, 1);
+  listener.mockClear();
+  send(first, { failed: true });
+  expect(listener).not.toHaveBeenCalled();
+  send(second, { playing: true, position: 3 });
+  expect(player.currentTime).toBe(3);
+  expect(player.playing).toBe(true);
+  player.release();
+  player.release();
+  expect(host.dispose).toHaveBeenCalledTimes(2);
+  expect(listeners.size).toBe(0);
+});
+
+it("delivers progress only to the player that owns the source and respects focus loss", () => {
+  const { host, sources, send, listeners } = playback();
+  const a = new AudioPlayer(host, "one");
+  const b = new AudioPlayer(host, "two");
+  a.play();
+  b.addListener("playbackStatusUpdate", () => {});
+  send(sources[0]!, { playing: true, buffering: true });
+  expect(a.currentStatus.isBuffering).toBe(true);
+  expect(b.isLoaded).toBe(false);
+  send(sources[0]!, { playing: true });
+  expect(a.playing).toBe(true);
+  send(sources[0]!, { interrupted: true });
+  expect(a.currentStatus.timeControlStatus).toBe("paused");
+  a.release();
+  expect(listeners.size).toBe(1);
+  send(sources[1]!, { duration: 6 });
+  expect(b.duration).toBe(6);
+  b.release();
+});
+
+it("resolves coalesced seeks after native acknowledgement and cancels an abandoned seek", async () => {
+  const { host, sources, send } = playback();
+  const player = new AudioPlayer(host, "one");
+  const complete = vi.fn();
+  const a = player.seekTo(-1).then(complete);
+  const b = player.seekTo(8).then(complete);
+  const id = sources[0]!;
+  expect(host.seek).toHaveBeenNthCalledWith(1, id, 0, 1);
+  send(id, { position: 1 });
+  await Promise.resolve();
+  expect(complete).not.toHaveBeenCalled();
+  send(id, { position: 8, completedSeek: 2 });
+  await Promise.all([a, b]);
+  expect(complete).toHaveBeenCalledTimes(2);
+  const old = player.seekTo(4);
+  player.replace("two");
+  await expect(old).rejects.toThrow("interrupted");
+  player.release();
+});
+
+it("publishes one terminal failure until retry and never plays on release", async () => {
+  const { host, sources, send } = playback();
+  const player = new AudioPlayer(host, "one");
+  const events = vi.fn();
+  player.addListener("playbackStatusUpdate", events);
+  const seek = player.seekTo(2);
+  send(sources[0]!, { failed: true });
+  await expect(seek).rejects.toThrow();
+  send(sources[0]!, { finished: true });
+  expect(events).toHaveBeenCalledOnce();
+  expect(player.currentStatus.error).toBeTruthy();
+  player.replace("two");
+  player.play();
+  expect(host.play).toHaveBeenCalledOnce();
+  player.release();
+  player.play();
+  expect(host.play).toHaveBeenCalledOnce();
+});
+
+it("does not let an older end or focus callback stop a new play or cancel a newer seek", async () => {
+  const { host, sources, send } = playback();
+  const player = new AudioPlayer(host, "one");
+  player.play();
+  const id = sources[0]!;
+  send(id, { playing: true });
+  player.pause();
+  player.play();
+  send(id, { interrupted: true, revision: 1 });
+  send(id, { playing: true });
+  expect(player.playing).toBe(true);
+  const seek = player.seekTo(2);
+  send(id, { finished: true, revision: 3 });
+  send(id, { playing: true, completedSeek: 4, position: 2 });
+  await seek;
+  expect(player.playing).toBe(true);
+  send(id, { finished: true });
+  send(id, { playing: false });
+  expect(player.currentStatus.didJustFinish).toBe(true);
+  player.release();
+});
+
+it("shares the BakeNative event source until the last Android player releases it", async () => {
+  const { host, listeners, sources, send } = playback();
+  registerWebModule("AttachmentAudio", host);
+  const { createAudioPlayer } = await import("./audio-output.android");
+  const a = createAudioPlayer("file:///one.wav");
+  const b = createAudioPlayer("file:///two.wav");
+  try {
+    a.play();
+    b.play();
+    expect(listeners.size).toBe(1);
+    send(sources[1]!, { playing: true, position: 2 });
+    expect(a.playing).toBe(false);
+    expect(b.playing).toBe(true);
+    a.release();
+    expect(listeners.size).toBe(1);
+    send(sources[1]!, { playing: true, position: 3 });
+    expect(b.currentTime).toBe(3);
+  } finally {
+    a.release();
+    b.release();
+  }
+  expect(listeners.size).toBe(0);
+});
