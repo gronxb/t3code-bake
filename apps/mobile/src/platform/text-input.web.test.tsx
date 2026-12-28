@@ -189,6 +189,35 @@ it.each([false, true])(
   },
 );
 
+it("selects again if a blur handler restores focus before the next render", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const page = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(page);
+  const ref = createRef<TextInputRef>();
+  try {
+    act(() =>
+      root.render(
+        <TextInput
+          ref={ref}
+          defaultValue="example.com"
+          selectTextOnFocus
+          onBlur={() => ref.current?.focus()}
+        />,
+      ),
+    );
+    const field = page.querySelector("input")!;
+    act(() => field.focus());
+    field.setSelectionRange(3, 3);
+    act(() => field.blur());
+    expect(document.activeElement).toBe(field);
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length]);
+  } finally {
+    act(() => root.unmount());
+    page.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("protects the first click selection from WebKit but leaves later clicks and drags alone", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const page = document.body.appendChild(document.createElement("div"));

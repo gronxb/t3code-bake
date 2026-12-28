@@ -414,11 +414,12 @@ export function TextInput(props: TextInputProps) {
   const input = useRef<TextInputHandle>(null);
   const uncontrolled = rest.value === undefined;
   const focused = useRef(false);
-  const [selectOnFocus, setSelectOnFocus] = useState(false);
+  // A blur handler can restore focus in the same render. Count each selection request.
+  const [selectionRequest, requestSelection] = useState(0);
   // The address bar expands the host name to a full URL in onFocus. Select the committed text once.
   useLayoutEffect(() => {
-    if (selectOnFocus && focused.current) browserInput(input.current)?.select();
-  }, [selectOnFocus]);
+    if (selectionRequest && focused.current) browserInput(input.current)?.select();
+  }, [selectionRequest]);
   useLayoutEffect(() => {
     const field = selectTextOnFocus && browserInput(input.current);
     if (!field) return;
@@ -526,13 +527,12 @@ export function TextInput(props: TextInputProps) {
       ]}
       onFocus={(event: unknown) => {
         focused.current = true;
-        if (selectTextOnFocus && browserInput(input.current)) setSelectOnFocus(true);
+        if (selectTextOnFocus && browserInput(input.current))
+          requestSelection((count) => count + 1);
         onFocus?.(event);
       }}
       onBlur={(event: unknown) => {
         focused.current = false;
-        // Focus and blur can both run before React commits the selection request.
-        setSelectOnFocus(false);
         // Read before onBlur can unmount the field. The host may have restored a rejected edit.
         const field = input.current;
         const value = field && "value" in field ? field.value : undefined;
