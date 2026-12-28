@@ -9,9 +9,7 @@ export interface PdfLink {
 
 /**
  * Android reader for a prepared local attachment.
- * @role region
  * @size css
- * @interactive
  */
 export interface PdfReader extends NativeView {
   uri?: string;

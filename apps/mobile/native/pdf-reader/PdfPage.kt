@@ -19,6 +19,23 @@ internal class PdfPage(context: Context, private val link: (String) -> Unit) : V
     var doubleTap = false
     @Volatile var ticket = 0
 
+    private var renderedWidth = 0
+    var onViewport: ((Int) -> Unit)? = null
+        set(value) {
+            field = value
+            renderedWidth = 0
+            requestLayout()
+        }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (width > 0 && width != renderedWidth) {
+            renderedWidth = width
+            zoom = PageZoom()
+            onViewport?.invoke(width)
+        }
+    }
+
     fun display(value: PageImage?) {
         image = value
         zoom = PageZoom()

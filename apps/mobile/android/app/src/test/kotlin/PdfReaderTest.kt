@@ -1,23 +1,30 @@
 package dev.bakenative.threaddesk
 
-import com.bakenative.BakeNativeCustomViewRegistry
-import com.bakenative.generated.registerBakeViews
 import android.app.Activity
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Looper
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.bakenative.BakeView
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.widget.FrameLayout
 import bakenative.app.pdfreader.PageImage
+import bakenative.app.pdfreader.PageZoom
 import bakenative.app.pdfreader.PdfLink
 import bakenative.app.pdfreader.PdfPage
-import java.util.concurrent.TimeUnit
-import android.widget.FrameLayout
-import bakenative.app.pdfreader.PageZoom
 import bakenative.app.pdfreader.PdfReaderView
+import bakenative.app.pdfreader.PdfSupport
 import bakenative.app.pdfreader.pagePixels
+import com.bakenative.BakeNativeCustomViewRegistry
+import com.bakenative.generated.registerBakeViews
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +32,22 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+
+class PdfSupportTest {
+    @Test fun onlyCheckExtensionOnAndroid12Through14() {
+        for (api in 28..30) assertEquals(PdfSupport.BASIC, PdfSupport.select(api) { error("pre-S") })
+        for (api in 35..37) assertEquals(PdfSupport.PLATFORM, PdfSupport.select(api) { error("built in") })
+    }
+
+    @Test fun passwordAndLinksRequireSExtension13() {
+        for (api in 31..34) {
+            for (version in listOf(0, 12))
+                assertEquals(PdfSupport.BASIC, PdfSupport.select(api) { version })
+            for (version in listOf(13, 19))
+                assertEquals(PdfSupport.EXTENSION, PdfSupport.select(api) { version })
+        }
+    }
+}
 
 class PdfGeometryTest {
     @Test fun rasterKeepsAspectAndBoundsAllocation() {
@@ -47,7 +70,7 @@ class PdfGeometryTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [29, 35], application = Application::class)
+@Config(sdk = [29, 34, 35], application = Application::class)
 class PdfReaderTest {
     private val controller = Robolectric.buildActivity(Activity::class.java).setup()
     private val host = FrameLayout(controller.get()).also { controller.get().setContentView(it) }
@@ -61,6 +84,61 @@ class PdfReaderTest {
     @org.junit.After fun closeHost() {
         controller.pause().stop().destroy()
         BakeNativeCustomViewRegistry.unregister("PdfReader")
+    }
+
+    @Test fun asynchronousAdapterAndPageSizeReachTheReaderInsideABakeView() {
+        val parent = BakeView(controller.get())
+        host.addView(parent, 500, 900)
+        parent.addView(reader)
+        val main = shadowOf(Looper.getMainLooper())
+        main.idle()
+        fun frame(w: Int) {
+            reader.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
+            reader.layout(10, 20, 10 + w, 620)
+        }
+        frame(400)
+        main.idle()
+        val widths = mutableListOf<Int>()
+        val page = PdfPage(controller.get()) {}
+        page.onViewport = { widths.add(it) }
+        reader.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount() = 1
+            override fun onCreateViewHolder(parent: ViewGroup, type: Int) =
+                object : RecyclerView.ViewHolder(page) {}
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+        }
+        main.idleFor(50, TimeUnit.MILLISECONDS)
+        assertEquals(1, reader.childCount)
+        assertEquals(560, page.height)
+        page.display(PageImage(Bitmap.createBitmap(20, 10, Bitmap.Config.ARGB_8888), 200, 100, emptyList()))
+        main.idleFor(50, TimeUnit.MILLISECONDS)
+        assertEquals(200, page.height)
+        frame(300)
+        main.idleFor(50, TimeUnit.MILLISECONDS)
+        assertEquals(150, page.height)
+        assertEquals(listOf(400, 300), widths)
+        assertEquals(10, reader.left)
+        assertEquals(20, reader.top)
+        parent.removeView(reader)
+    }
+
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test fun pagesAreClippedToTheReaderWhenTheParentDoesNotClipChildren() {
+        val canvas = Canvas(Bitmap.createBitmap(500, 800, Bitmap.Config.ARGB_8888))
+        val original = canvas.clipBounds
+        var duringDraw: Rect? = null
+        reader.addItemDecoration(object : RecyclerView.ItemDecoration() {
+            override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+                duringDraw = c.clipBounds
+            }
+        })
+        reader.measure(View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
+        reader.layout(0, 0, 300, 600)
+        reader.draw(canvas)
+        assertEquals(Rect(0, 0, 300, 600), duringDraw)
+        assertEquals(original, canvas.clipBounds)
     }
 
     @Test fun tapMapsIntoPagePointsAndDoesNotCarryOverToARecycledPage() {

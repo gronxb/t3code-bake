@@ -1,6 +1,7 @@
 package bakenative.app.pdfreader
 
 import android.content.Context
+import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
@@ -22,6 +23,36 @@ class PdfReaderView(context: Context) : RecyclerView(context), BakeNativeCustomV
         setItemViewCacheSize(0)
     }
 
+    // BakeView places this reader, but Android does not traverse its children again
+    // when a document or page finishes loading. Reuse the last host frame.
+    private var pendingLayout = false
+    private val relayout = Runnable {
+        pendingLayout = false
+        if (isAttachedToWindow && width > 0 && height > 0 && isLayoutRequested) {
+            measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+            layout(left, top, right, bottom)
+        }
+    }
+
+    override fun requestLayout() {
+        super.requestLayout()
+        if (!pendingLayout && isAttachedToWindow && width > 0 && height > 0) {
+            pendingLayout = true
+            postOnAnimation(relayout)
+        }
+    }
+
+    override fun draw(canvas: Canvas) {
+        val checkpoint = canvas.save()
+        canvas.clipRect(0, 0, width, height)
+        try {
+            super.draw(canvas)
+        } finally {
+            canvas.restoreToCount(checkpoint)
+        }
+    }
+
     override fun setCustomEventEmitter(emitter: ((String, String?) -> Unit)?) {
         emit = emitter
     }
@@ -39,6 +70,8 @@ class PdfReaderView(context: Context) : RecyclerView(context), BakeNativeCustomV
 
     override fun onDetachedFromWindow() {
         stopReading()
+        removeCallbacks(relayout)
+        pendingLayout = false
         super.onDetachedFromWindow()
     }
 
@@ -96,16 +129,21 @@ class PdfReaderView(context: Context) : RecyclerView(context), BakeNativeCustomV
         }
 
         override fun onViewRecycled(holder: Holder) {
+            holder.page.onViewport = null
             holder.page.ticket++
             holder.page.display(null)
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val page = holder.page
-            val ticket = ++page.ticket
+            page.ticket++
             page.doubleTap = request.doubleTap
             page.display(null)
-            val viewport = maxOf(width, measuredWidth, 1)
+            page.onViewport = { viewport -> render(page, position, viewport) }
+        }
+
+        private fun render(page: PdfPage, position: Int, viewport: Int) {
+            val ticket = ++page.ticket
             worker.execute {
                 if (active !== doc || page.ticket != ticket) return@execute
                 val result = try { doc.page(position, viewport) } catch (_: Exception) { null }
