@@ -254,18 +254,29 @@ it("protects the first click selection from WebKit but leaves later clicks and d
   }
 });
 
-it.each([true, false])(
-  "restores a draft selection without stealing focus (multiline %s)",
-  (multiline) => {
+it.each([
+  [true, true],
+  [false, false],
+  [true, false],
+  [false, true],
+])(
+  "restores a draft range without stealing focus (multiline %s to %s)",
+  (multiline, nextMultiline) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const page = document.body.appendChild(document.createElement("div"));
     const root = createRoot(page);
-    const draw = (start: number, end: number) =>
+    const reported = vi.fn();
+    const draw = (start: number, end: number, multiple = multiline) =>
       act(() =>
         root.render(
           <>
             <button>Other control</button>
-            <TextInput multiline={multiline} value="hello world" selection={{ start, end }} />
+            <TextInput
+              multiline={multiple}
+              value="hello world"
+              selection={{ start, end }}
+              onSelectionChange={reported}
+            />
           </>,
         ),
       );
@@ -278,8 +289,19 @@ it.each([true, false])(
       expect(document.activeElement).toBe(other);
       act(() => field.focus());
       expect([field.selectionStart, field.selectionEnd]).toEqual([6, 11]);
-      field.setRangeText("there");
-      expect(field.value).toBe("hello there");
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      act(() => other.focus());
+      expect(reported).toHaveBeenCalledWith({ nativeEvent: { selection: { start: 6, end: 11 } } });
+      draw(6, 11, nextMultiline);
+      const replacement = page.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+        "textarea, input",
+      )!;
+      expect(replacement === field).toBe(multiline === nextMultiline);
+      expect(document.activeElement).toBe(other);
+      act(() => replacement.focus());
+      expect([replacement.selectionStart, replacement.selectionEnd]).toEqual([6, 11]);
+      replacement.setRangeText("there");
+      expect(replacement.value).toBe("hello there");
     } finally {
       act(() => root.unmount());
       page.remove();

@@ -555,9 +555,16 @@ export function TextInput(props: TextInputProps) {
   // What the browser last told. A new letter comes before the caret's new place, so a selection
   // that only repeats the browser's old one must not be put back over it.
   const told = useRef({ value: rest.value ?? rest.defaultValue ?? "", start: -1, end: -1 });
+  const multiline = Boolean(props.multiline);
+  const lastMultiline = useRef(multiline);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the browser keeps the selection in the element
   useEffect(() => {
     const element = browserInput(input.current);
+    // React replaces the DOM node on a mode change. Its predecessor's selection no longer applies.
+    if (lastMultiline.current !== multiline) {
+      lastMultiline.current = multiline;
+      told.current.start = -1;
+    }
     // Restore the draft range before focus, without moving focus away from another control.
     if (!element || start === undefined || end === undefined || element.selectionStart === null)
       return;
@@ -565,7 +572,7 @@ export function TextInput(props: TextInputProps) {
     if (rest.value === current.value && start === current.start && end === current.end) return;
     if (element.selectionStart !== start || element.selectionEnd !== end)
       element.setSelectionRange(start, end);
-  }, [start, end, rest.value]);
+  }, [start, end, rest.value, multiline]);
   const reportsSelection = onSelectionChange !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a browser tells the selection to the document only
   useEffect(() => {
