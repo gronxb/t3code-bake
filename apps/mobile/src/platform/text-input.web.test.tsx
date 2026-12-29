@@ -254,6 +254,40 @@ it("protects the first click selection from WebKit but leaves later clicks and d
   }
 });
 
+it.each([true, false])(
+  "restores a draft selection without stealing focus (multiline %s)",
+  (multiline) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const page = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(page);
+    const draw = (start: number, end: number) =>
+      act(() =>
+        root.render(
+          <>
+            <button>Other control</button>
+            <TextInput multiline={multiline} value="hello world" selection={{ start, end }} />
+          </>,
+        ),
+      );
+    try {
+      draw(0, 0);
+      const field = page.querySelector<HTMLInputElement | HTMLTextAreaElement>("textarea, input")!;
+      const other = page.querySelector("button")!;
+      act(() => other.focus());
+      draw(6, 11);
+      expect(document.activeElement).toBe(other);
+      act(() => field.focus());
+      expect([field.selectionStart, field.selectionEnd]).toEqual([6, 11]);
+      field.setRangeText("there");
+      expect(field.value).toBe("hello there");
+    } finally {
+      act(() => root.unmount());
+      page.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);
+
 it("keeps the caret behind each typed letter", () => {
   const { field, tell, type } = open("");
   tell();

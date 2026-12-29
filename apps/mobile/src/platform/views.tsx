@@ -558,7 +558,9 @@ export function TextInput(props: TextInputProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the browser keeps the selection in the element
   useEffect(() => {
     const element = browserInput(input.current);
-    if (!element || start === undefined || end === undefined || !focused.current) return;
+    // Restore the draft range before focus, without moving focus away from another control.
+    if (!element || start === undefined || end === undefined || element.selectionStart === null)
+      return;
     const { current } = told;
     if (rest.value === current.value && start === current.start && end === current.end) return;
     if (element.selectionStart !== start || element.selectionEnd !== end)
