@@ -9,3 +9,7 @@ export function systemVersion(system: "ios" | "android", version: string): strin
   if (release >= 13) return release + 20;
   return release === 12 ? 31 : release === 11 ? 30 : release === 10 ? 29 : 28;
 }
+
+export function isPadHost(target: string, info: { readonly osName: string }): boolean {
+  return target === "ios" && info.osName === "iPadOS";
+}

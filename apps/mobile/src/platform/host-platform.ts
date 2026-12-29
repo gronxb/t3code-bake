@@ -1,7 +1,7 @@
 import { Platform as Host } from "@bake-native/react";
 
 import { AppInfo } from "../../native/app-info/AppInfo.native";
-import { systemVersion } from "./system-version";
+import { isPadHost, systemVersion } from "./system-version";
 
 /**
  * Upstream has two looks, picked by `Platform.OS`: iOS and Android's Material. Windows, macOS and
@@ -19,13 +19,15 @@ export const Platform = {
   OS: look as Look | "web",
   /**
    * The Material files ask for an API level: off the phones it is that of the newest look.
-   * Engine gap (#1170): `Platform.Version` of the engine is always 1.
+   * `Platform.Version` of the engine is always 1.
    * A getter, because the build draws the first screen where there is no device to ask.
    */
   get Version(): string | number {
     return target === "android" || target === "ios" ? systemVersion(target, AppInfo.osVersion) : 36;
   },
-  isPad: false,
+  get isPad(): boolean {
+    return isPadHost(target, AppInfo);
+  },
   select<Value>(choices: {
     readonly ios?: Value;
     readonly android?: Value;
