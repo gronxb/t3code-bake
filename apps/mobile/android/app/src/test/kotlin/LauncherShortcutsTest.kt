@@ -20,6 +20,60 @@ class LauncherShortcutsTest {
     private val module = LauncherShortcutsModule(app)
     private fun tap(href: String) = Intent(app.packageName + ".OPEN_SHORTCUT").putExtra("shortcut_href", href)
 
+    @Test fun taskHistoryIsNotANewTap() {
+        val seen = mutableListOf<String>()
+        module.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        module.accept(tap("/new").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test fun cancellationBeforeRegistrationRunsPreservesColdTap() {
+        val seen = mutableListOf<String>()
+        module.accept(tap("/new"))
+        module.onAction { fail("Already unsubscribed") }.cancel()
+        module.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("/new"), seen)
+    }
+
+    @Test fun warmTapDuringListenerReplacementReachesNewSubscriber() {
+        val seen = mutableListOf<String>()
+        val old = module.onAction { fail("Already unsubscribed") }
+        shadowOf(Looper.getMainLooper()).idle()
+        old.cancel()
+        module.accept(tap("/new"))
+        module.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("/new"), seen)
+    }
+
+    @Test fun newerNavigationSupersedesPendingShortcut() {
+        val seen = mutableListOf<String>()
+        module.accept(tap("/new"))
+        assertFalse(module.accept(Intent(Intent.ACTION_SEND)))
+        module.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test fun recreationRestoresOnlyUndeliveredTaps() {
+        val state = android.os.Bundle()
+        module.accept(tap("/threads/a/b"))
+        module.savePending(state)
+        val replacement = LauncherShortcutsModule(app)
+        replacement.restorePending(state)
+        val seen = mutableListOf<String>()
+        replacement.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        replacement.savePending(state)
+        val afterDelivery = LauncherShortcutsModule(app)
+        afterDelivery.restorePending(state)
+        afterDelivery.onAction { seen.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("/threads/a/b"), seen)
+    }
+
     @Test fun launchAndLaterTapsAreConsumedOnce() {
         val seen = mutableListOf<String>()
         val launch = tap("/new")

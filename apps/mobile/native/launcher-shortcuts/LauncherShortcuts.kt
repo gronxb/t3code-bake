@@ -5,11 +5,13 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import com.bakenative.generated.LauncherItem
 import com.bakenative.generated.LauncherShortcutsSpec
 import com.bakenative.modules.BakeNativeSubscription
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,7 +23,8 @@ class LauncherShortcutsModule(context: Context) : LauncherShortcutsSpec() {
     private val main = Handler(Looper.getMainLooper())
     private val writes = Mutex()
     private var pending: String? = null
-    private var listener: ((String) -> Unit)? = null
+    private class Listener(val send: (String) -> Unit)
+    private val listener = AtomicReference<Listener?>()
 
     override suspend fun publish(items: List<LauncherItem>) = writes.withLock {
         withContext(Dispatchers.IO) {
@@ -45,7 +48,15 @@ class LauncherShortcutsModule(context: Context) : LauncherShortcutsSpec() {
 
     // MainActivity owns this instance. A newer tap supersedes a launch still waiting for JS.
     fun accept(intent: Intent): Boolean {
-        if (intent.action != action) return false
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+            return intent.action == action
+        }
+        if (intent.action != action) {
+            if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE ||
+                intent.data != null
+            ) pending = null
+            return false
+        }
         val href = intent.getStringExtra(HREF)
         intent.removeExtra(HREF)
         if (href != null && destination.matches(href)) {
@@ -55,26 +66,35 @@ class LauncherShortcutsModule(context: Context) : LauncherShortcutsSpec() {
         return true
     }
 
+    fun savePending(state: Bundle) {
+        state.putString(PENDING, pending)
+    }
+
+    fun restorePending(state: Bundle) {
+        pending = state.getString(PENDING)?.takeIf(destination::matches)
+    }
+
     private fun deliver() {
-        val send = listener ?: return
+        val send = listener.get()?.send ?: return
         val href = pending ?: return
         pending = null
         send(href)
     }
 
     override fun onAction(emit: (String) -> Unit): BakeNativeSubscription {
-        main.post {
-            listener = emit
-            deliver()
-        }
-        return BakeNativeSubscription { main.post { if (listener === emit) listener = null } }
+        // Cancellation can precede the main queue task that drains a cold tap.
+        val current = Listener(emit)
+        listener.set(current)
+        main.post { if (listener.get() === current) deliver() }
+        return BakeNativeSubscription { listener.compareAndSet(current, null) }
     }
 
     override fun releaseResources() {
-        main.post { listener = null }
+        listener.set(null)
     }
 
     private companion object {
+        const val PENDING = "b3code.pendingShortcut"
         const val HREF = "shortcut_href"
         val destination = Regex("/new|/threads/[^/?#]+/[^/?#]+")
     }

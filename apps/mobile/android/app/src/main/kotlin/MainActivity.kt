@@ -54,6 +54,7 @@ class MainActivity : FragmentActivity() {
             if (module is LauncherShortcutsModule) {
                 shortcuts = module
                 if (savedInstanceState == null) shortcuts.accept(intent)
+                else shortcuts.restorePending(savedInstanceState)
             }
             rootView.registerModule(module)
         }
@@ -102,6 +103,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        shortcuts.savePending(outState)
         IncomingShareModule.onSaveInstanceState(this, outState)
     }
 
