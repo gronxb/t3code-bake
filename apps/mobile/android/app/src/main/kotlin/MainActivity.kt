@@ -10,6 +10,7 @@ import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import bakenative.app.activityresult.ActivityResultModule
 import bakenative.app.incomingshare.IncomingShareModule
+import bakenative.app.launchershortcuts.LauncherShortcutsModule
 import bakenative.app.voicecapture.VoiceCaptureModule
 import com.bakenative.BakeNativeScreen
 import com.bakenative.BakeNativeRootView
@@ -21,6 +22,7 @@ import java.io.File
  * The whole app: a direct [BakeNativeRootView] running the React app (src/App.tsx).
  */
 class MainActivity : FragmentActivity() {
+    private lateinit var shortcuts: LauncherShortcutsModule
     private lateinit var rootView: BakeNativeRootView
 
     override fun onRequestPermissionsResult(
@@ -49,6 +51,10 @@ class MainActivity : FragmentActivity() {
         BakeNativeScreen.installStack(this, rootView)
         registerBakeViews()
         for (module in bakeRegistryModules(rootView.context)) {
+            if (module is LauncherShortcutsModule) {
+                shortcuts = module
+                if (savedInstanceState == null) shortcuts.accept(intent)
+            }
             rootView.registerModule(module)
         }
         val dm = resources.displayMetrics
@@ -102,6 +108,7 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (shortcuts.accept(intent)) return
         if (IncomingShareModule.onNewIntent(this, intent)) return
         intent.dataString?.let { rootView.sendEvent("url", it) }
     }
