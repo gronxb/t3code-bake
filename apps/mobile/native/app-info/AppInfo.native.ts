@@ -35,6 +35,8 @@ export interface AppInfo extends NativeModule {
   readonly osName: string;
   /** The OS version: `18.2`, `15.1.1`, `15` (Android release), `10.0.26100`. Empty when unknown. */
   readonly osVersion: string;
+  /** Android SDK level, including minor releases such as Android 12L. Null elsewhere. */
+  readonly androidApiLevel: number | null;
 }
 
 export const AppInfo = /* @__PURE__ */ NativeModuleRegistry.getEnforcing<AppInfo>("AppInfo");

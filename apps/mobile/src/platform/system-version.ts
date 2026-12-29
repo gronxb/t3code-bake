@@ -2,8 +2,15 @@
  * The number that `Platform.Version` has upstream, from the version that `AppInfo` reads: "26.4.1"
  * on iOS, the API level on Android, whose `AppInfo` gives the release ("9", "15").
  */
-export function systemVersion(system: "ios" | "android", version: string): string | number {
+export function systemVersion(
+  system: "ios" | "android",
+  version: string,
+  info?: { readonly androidApiLevel?: number | null },
+): string | number {
   if (system === "ios") return version;
+  const sdk = info && "androidApiLevel" in info ? info.androidApiLevel : null;
+  if (typeof sdk === "number" && sdk > 0) return sdk;
+  // Hosts built before AppInfo exposed SDK_INT only supply the release.
   const release = Number.parseInt(version, 10);
   // Android 12 is API 31 and 12L is 32, both with the release "12".
   if (release >= 13) return release + 20;

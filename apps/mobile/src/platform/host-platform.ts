@@ -23,7 +23,8 @@ export const Platform = {
    * A getter, because the build draws the first screen where there is no device to ask.
    */
   get Version(): string | number {
-    return target === "android" || target === "ios" ? systemVersion(target, AppInfo.osVersion) : 36;
+    if (target === "android") return systemVersion(target, AppInfo.osVersion, AppInfo);
+    return target === "ios" ? AppInfo.osVersion : 36;
   },
   get isPad(): boolean {
     return isPadHost(target, AppInfo);

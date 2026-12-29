@@ -67,5 +67,6 @@ class AppInfoModule(context: Context?, values: Values? = null) : AppInfoSpec() {
     override val manufacturer get() = values.manufacturer
     override val deviceName get() = values.deviceName
     override val osName get() = values.osName
+    override val androidApiLevel get() = Build.VERSION.SDK_INT.toDouble()
     override val osVersion get() = values.osVersion
 }

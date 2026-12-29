@@ -1,3 +1,5 @@
+import { NativeModuleRegistry, registerWebModule } from "@bake-native/core";
+import type { AppInfo } from "../../native/app-info/AppInfo.native";
 import { expect, it } from "vite-plus/test";
 
 import { deriveDeviceType } from "../lib/device-type";
@@ -45,4 +47,18 @@ it("does not read Apple device information on other hosts", () => {
       }),
     ).toBe(false);
   }
+});
+
+it("uses the Android SDK when releases share a version or have no numeric name", () => {
+  expect(systemVersion("android", "12", { androidApiLevel: 31 })).toBe(31);
+  expect(systemVersion("android", "12", { androidApiLevel: 32 })).toBe(32);
+  expect(systemVersion("android", "preview", { androidApiLevel: 36 })).toBe(36);
+  expect(systemVersion("ios", "18.2", { androidApiLevel: null })).toBe("18.2");
+});
+
+it("checks for the SDK before reading an older host's constants", () => {
+  registerWebModule("ReleaseOnlyAppInfo", { osVersion: "15" });
+  const oldHost = NativeModuleRegistry.getEnforcing<AppInfo>("ReleaseOnlyAppInfo");
+  expect(() => oldHost.androidApiLevel).toThrow(/androidApiLevel/);
+  expect(systemVersion("android", oldHost.osVersion, oldHost)).toBe(35);
 });

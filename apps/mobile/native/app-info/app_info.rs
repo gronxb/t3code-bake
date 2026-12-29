@@ -61,6 +61,9 @@ impl AppInfoSpec for AppInfoModule {
     fn os_name(&self) -> String {
         self.values.os_name.clone()
     }
+    fn android_api_level(&self) -> Option<f64> {
+        None
+    }
     fn os_version(&self) -> String {
         self.values.os_version.clone()
     }
