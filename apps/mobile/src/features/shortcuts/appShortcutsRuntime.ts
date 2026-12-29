@@ -53,13 +53,27 @@ export function createRecentThreadShortcuts(dependencies: RecentThreadShortcutsD
         () => undefined,
       );
     }
-    publish(next);
+    void publish(next);
   };
 
-  const publish = (list: ReadonlyArray<RecentThreadShortcut>) => {
-    void dependencies.publish(list).catch((error: unknown) => {
-      console.warn("[app-shortcuts] failed to update launcher shortcuts", error);
-    });
+  // Resolving translated titles can finish out of order. Keep only the latest
+  // waiting list so a removed environment cannot reappear on the launcher.
+  let publishing = false;
+  let pending: ReadonlyArray<RecentThreadShortcut> | null = null;
+  const publish = async (list: ReadonlyArray<RecentThreadShortcut>) => {
+    pending = list;
+    if (publishing) return;
+    publishing = true;
+    while (pending !== null) {
+      const current = pending;
+      pending = null;
+      try {
+        await dependencies.publish(current);
+      } catch (error) {
+        console.warn("[app-shortcuts] failed to update launcher shortcuts", error);
+      }
+    }
+    publishing = false;
   };
 
   const isSaved = (thread: RecentThreadShortcut) =>
@@ -101,7 +115,7 @@ export function createRecentThreadShortcuts(dependencies: RecentThreadShortcutsD
     },
     /** Publishes the current list again, for titles that follow the UI language. */
     republish(): void {
-      if (recents !== null) publish(recents);
+      if (recents !== null) void publish(recents);
     },
   };
 }

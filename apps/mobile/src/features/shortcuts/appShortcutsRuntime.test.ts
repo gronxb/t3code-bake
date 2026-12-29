@@ -83,6 +83,34 @@ function setup(load: () => Promise<ReadonlyArray<RecentThreadShortcut>>) {
 }
 
 describe("createRecentThreadShortcuts", () => {
+  it.each(["resolve", "reject"])(
+    "publishes only the latest pending list after a slow %s",
+    async (outcome) => {
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const written: string[][] = [];
+      const { recents, publish } = setup(async () => [thread("old")]);
+      publish.mockImplementationOnce(async (list) => {
+        await pending;
+        if (outcome === "reject") throw new Error("launcher busy");
+        written.push(list.map((entry) => entry.threadId));
+      });
+      publish.mockImplementation(async (list) => {
+        written.push(list.map((entry) => entry.threadId));
+      });
+
+      await recents.loaded;
+      recents.recordActiveThread(thread("another"));
+      recents.retainEnvironments(new Set());
+      release();
+      await Promise.allSettled(publish.mock.results.map((result) => result.value));
+      expect(written).toEqual(outcome === "resolve" ? [["old"], []] : [[]]);
+      expect(publish).toHaveBeenCalledTimes(2);
+    },
+  );
+
   it("waits for the persisted list before recording the open thread", async () => {
     const { save, publish, recents } = setup(() => Promise.resolve([thread("old")]));
     recents.recordActiveThread(thread("new"));
