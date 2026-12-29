@@ -99,6 +99,27 @@ class DocumentViewerTest {
         assertTrue(answers.single().isSuccess)
     }
 
+    @Test fun cameraOutputCannotBeOpenedAsAnAttachment() = rejectCameraOutput(share = false)
+
+    @Test fun cameraOutputCannotBeSharedAsAnAttachment() = rejectCameraOutput(share = true)
+
+    private fun rejectCameraOutput(share: Boolean) {
+        val folder = File(activity.cacheDir, "camera-output").apply { mkdirs() }
+        val photo = File(folder, "capture-1.jpg").apply { writeText("capture") }
+        val result = open(photo, share)
+        assertNull(shadowOf(activity).nextStartedActivityForResult)
+        assertTrue(result.single().isFailure)
+
+        val folderForFiles = File(activity.cacheDir, "dev.bakenative.threaddesk/t3-attachment-downloads/after")
+        folderForFiles.mkdirs()
+        val attachment = File(folderForFiles, "next.txt").apply { writeText("next") }
+        val next = open(attachment, share)
+        val started = requireNotNull(shadowOf(activity).nextStartedActivityForResult)
+        assertTrue(next.isEmpty())
+        ActivityResultModule.onActivityResult(started.requestCode, Activity.RESULT_OK, null)
+        assertTrue(next.single().isSuccess)
+    }
+
     @Test fun otherCachedFilesCannotBeHandedOff() {
         val file = File(activity.cacheDir, "draft.txt").apply { writeText("private") }
         assertTrue(open(file).single().isFailure)

@@ -26,8 +26,11 @@ class DocumentViewerModule(private val context: Context) : DocumentViewerSpec() 
         try {
             val file = File(URI(uri)).canonicalFile
             if (!file.isFile) throw BakeNativeModuleError("E_ARGUMENT", "The file is no longer available.")
-            // The provider exposes only the attachment staging directory, never a draft or workspace.
+            // The camera uses a different root on this same provider (attachment_paths.xml).
             val content = FileProvider.getUriForFile(context, context.packageName + ".attachments", file)
+            if (content.pathSegments.firstOrNull() != "attachments") {
+                throw BakeNativeModuleError("E_ARGUMENT", "Only staged attachments can be opened or shared.")
+            }
             val intent = if (title == null) Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(content, mimeType)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
