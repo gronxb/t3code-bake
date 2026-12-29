@@ -12,6 +12,7 @@ type PlistValue =
 export function iosInfoPlist(argv: readonly string[]): Readonly<Record<string, PlistValue>> {
   const debug = argv.includes("run") && !argv.includes("--release");
   return {
+    NSMotionUsageDescription: "Shake your device to show or hide the device preview controls.",
     NSPhotoLibraryAddUsageDescription:
       "Allow B3Code to save images and videos you choose to Photos.",
     CFBundleURLTypes: [

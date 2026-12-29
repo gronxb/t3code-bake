@@ -124,9 +124,8 @@ export function DevicePreviewScreen({
   useEffect(() => {
     if (!focused || !foreground || embedded) return;
     const shaken = createShakeDetector();
-    Accelerometer.setUpdateInterval(50);
     const subscription = Accelerometer.addListener((sample) => {
-      if (!shaken({ ...sample, timestamp: sample.timestamp * 1000 })) return;
+      if (!shaken(sample)) return;
       void Haptics.selectionAsync();
       setControlsVisible((visible) => !visible);
     });
