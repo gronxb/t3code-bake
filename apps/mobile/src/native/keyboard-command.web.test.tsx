@@ -45,6 +45,7 @@ it("routes shortcuts once, prioritizes the palette and releases the window on un
     draw(false);
     expect(press("k", { ctrlKey: true })).toBe(true);
     expect(press("k", { metaKey: true, isComposing: true })).toBe(false);
+    expect(press("Process", { ctrlKey: true, code: "KeyK", keyCode: 229 })).toBe(false);
     expect(press("k", { ctrlKey: true, repeat: true })).toBe(false);
     expect(press("k", { ctrlKey: true, altKey: true })).toBe(false);
     expect(press("c", { ctrlKey: true })).toBe(false);
@@ -53,6 +54,7 @@ it("routes shortcuts once, prioritizes the palette and releases the window on un
     expect(press("3", { metaKey: true })).toBe(false);
     expect(press("ArrowDown")).toBe(false);
     draw(true);
+    expect(press("Escape", { keyCode: 229 })).toBe(false);
     expect(press("C", { ctrlKey: true, shiftKey: true })).toBe(false);
     expect(press("ArrowDown")).toBe(true);
     expect(press("Escape")).toBe(true);
@@ -150,6 +152,7 @@ it("keeps hints through jumps and releases them when the workspace loses the key
     key("Control");
     draw();
     key("Control", "keydown", { isComposing: true });
+    key("Control", "keydown", { keyCode: 229 });
     key("Control", "keydown", { shiftKey: true });
     expect(calls).toEqual([]);
     expect(key("Control")).toBe(false);

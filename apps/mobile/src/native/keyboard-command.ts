@@ -12,6 +12,7 @@ type Key = Partial<
     | "shiftKey"
     | "repeat"
     | "isComposing"
+    | "keyCode"
     | "defaultPrevented"
   >
 >;
@@ -36,6 +37,10 @@ const palette = new Map<string, HardwareKeyboardCommand>([
   ["Escape", "paletteDismiss"],
 ]);
 
+export function isCompositionKey(event: Key) {
+  return event.isComposing || event.keyCode === 229;
+}
+
 export function jumpDigit(event: Key) {
   if (/^[1-9]$/.test(event.key ?? "")) return event.key;
   return /^Digit[1-9]$/.test(event.code ?? "") ? event.code?.slice(5) : undefined;
@@ -47,7 +52,7 @@ export function keyboardCommand(
   host?: "macos" | "windows",
 ) {
   if (
-    event.isComposing ||
+    isCompositionKey(event) ||
     event.defaultPrevented ||
     event.altKey ||
     (event.ctrlKey && event.metaKey)

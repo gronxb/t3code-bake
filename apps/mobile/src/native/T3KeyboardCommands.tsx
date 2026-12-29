@@ -1,7 +1,7 @@
 import { Keyboard } from "@bake-native/core";
 import { useEffect, useEffectEvent, type PropsWithChildren } from "react";
 import { target, isDesktop } from "../platform/host-platform";
-import { jumpDigit, keyboardCommand } from "./keyboard-command";
+import { isCompositionKey, jumpDigit, keyboardCommand } from "./keyboard-command";
 import { View } from "../platform/views";
 
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
@@ -82,7 +82,12 @@ export function T3KeyboardCommands(
     const down = (event: KeyboardEvent) => {
       const ctrl = event.key === "Control" && host !== "macos" && !event.metaKey;
       const meta = event.key === "Meta" && host !== "windows" && !event.ctrlKey;
-      if (event.isComposing || event.shiftKey || event.altKey || (event.ctrlKey && event.metaKey)) {
+      if (
+        isCompositionKey(event) ||
+        event.shiftKey ||
+        event.altKey ||
+        (event.ctrlKey && event.metaKey)
+      ) {
         release();
       } else if (ctrl || meta) {
         if (!held && !event.repeat) {
