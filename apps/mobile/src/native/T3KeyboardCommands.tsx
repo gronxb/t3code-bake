@@ -1,10 +1,47 @@
-import { Keyboard } from "@bake-native/core";
+import { Keyboard, NativeModuleRegistry } from "@bake-native/core";
 import { useEffect, useEffectEvent, type PropsWithChildren } from "react";
+import type { HardwareShortcuts } from "../../native/hardware-shortcuts/HardwareShortcuts.native";
 import { target, isDesktop } from "../platform/host-platform";
 import { isCompositionKey, jumpDigit, keyboardCommand } from "./keyboard-command";
 import { View } from "../platform/views";
 
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
+
+export function useAndroidShortcuts(
+  android: Pick<HardwareShortcuts, "onCommand" | "setCommands"> | null,
+  enabledCommands: readonly HardwareKeyboardCommand[],
+  onCommand: (command: HardwareKeyboardCommand) => void,
+) {
+  const palette = enabledCommands.includes("paletteDismiss");
+  const report = useEffectEvent(onCommand);
+  const onHardwareCommand = useEffectEvent((name: string) => {
+    if (!android) return;
+    if (name === "threadJumpHold" || name === "threadJumpRelease") {
+      if (!palette) onCommand(name);
+      return;
+    }
+    const command = enabledCommands.find((item) => item === name);
+    if (command) onCommand(command);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only the active workspace or palette owns the activity's keyboard
+  useEffect(() => {
+    if (!android) return;
+    let held = false;
+    const cancel = android.onCommand((name) => {
+      if (name === "threadJumpHold") held = !palette;
+      if (name === "threadJumpRelease") held = false;
+      onHardwareCommand(name);
+    });
+    return () => {
+      cancel();
+      if (held) report("threadJumpRelease");
+    };
+  }, [android, palette]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- let Android return unbound shortcuts to the focused editor
+  useEffect(() => {
+    android?.setCommands([...enabledCommands]);
+  }, [android, enabledCommands]);
+}
 
 function shortcutHost() {
   const platform = import.meta.env.BAKE_TARGET === "web" ? navigator.platform : "";
@@ -53,6 +90,12 @@ export function T3KeyboardCommands(
     event.stopPropagation?.();
     props.onCommand(command);
   };
+  const report = useEffectEvent(props.onCommand);
+  const android =
+    target === "android" && !props.suspended
+      ? NativeModuleRegistry.get<HardwareShortcuts>("HardwareShortcuts")
+      : null;
+  useAndroidShortcuts(android, props.enabledCommands, props.onCommand);
   const onWindowKey = useEffectEvent(dispatch);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen even with no field focused, capturing palette commands before the workspace
   useEffect(() => {
@@ -68,7 +111,6 @@ export function T3KeyboardCommands(
     return () => window.removeEventListener("keydown", listener, palette);
   }, [palette]);
   const hintsEnabled = !props.suspended && props.enabledCommands.includes("thread.jump.1");
-  const report = useEffectEvent(props.onCommand);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- track modifier release even if a field consumes the shortcut or the window loses focus
   useEffect(() => {
     if (import.meta.env.BAKE_TARGET !== "web" || !hintsEnabled) return;

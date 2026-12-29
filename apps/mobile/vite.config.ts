@@ -12,6 +12,7 @@ const reactTests = [
   "src/platform/absent/video-native-view.test.tsx",
   "src/platform/absent/video.web.test.tsx",
   "src/native/keyboard-command.web.test.tsx",
+  "src/native/hardware-shortcuts.web.test.tsx",
   "src/features/threads/thread-list-shelf-anchor.test.tsx",
   "src/platform/date-time-picker.test.tsx",
   "src/platform/gestures.test.tsx",

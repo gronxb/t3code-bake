@@ -6,9 +6,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import bakenative.app.activityresult.ActivityResultModule
+import bakenative.app.hardwareshortcuts.HardwareShortcutsModule
 import bakenative.app.incomingshare.IncomingShareModule
 import bakenative.app.launchershortcuts.LauncherShortcutsModule
 import bakenative.app.voicecapture.VoiceCaptureModule
@@ -24,6 +26,16 @@ import java.io.File
 class MainActivity : FragmentActivity() {
     private lateinit var shortcuts: LauncherShortcutsModule
     private lateinit var rootView: BakeNativeRootView
+
+    private var hardwareShortcuts: HardwareShortcutsModule? = null
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        hardwareShortcuts?.dispatch(event) == true || super.dispatchKeyEvent(event)
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) hardwareShortcuts?.releaseHints()
+    }
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -56,6 +68,7 @@ class MainActivity : FragmentActivity() {
                 if (savedInstanceState == null) shortcuts.accept(intent)
                 else shortcuts.restorePending(savedInstanceState)
             }
+            if (module is HardwareShortcutsModule) hardwareShortcuts = module
             rootView.registerModule(module)
         }
         val dm = resources.displayMetrics
