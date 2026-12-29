@@ -7,15 +7,15 @@ import { View } from "../platform/views";
 
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
 
-export function useAndroidShortcuts(
-  android: Pick<HardwareShortcuts, "onCommand" | "setCommands"> | null,
+export function useMobileShortcuts(
+  shortcuts: Pick<HardwareShortcuts, "onCommand" | "setCommands"> | null,
   enabledCommands: readonly HardwareKeyboardCommand[],
   onCommand: (command: HardwareKeyboardCommand) => void,
 ) {
   const palette = enabledCommands.includes("paletteDismiss");
   const report = useEffectEvent(onCommand);
   const onHardwareCommand = useEffectEvent((name: string) => {
-    if (!android) return;
+    if (!shortcuts) return;
     if (name === "threadJumpHold" || name === "threadJumpRelease") {
       if (!palette) onCommand(name);
       return;
@@ -23,11 +23,11 @@ export function useAndroidShortcuts(
     const command = enabledCommands.find((item) => item === name);
     if (command) onCommand(command);
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only the active workspace or palette owns the activity's keyboard
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only the active workspace or palette owns the window's keyboard
   useEffect(() => {
-    if (!android) return;
+    if (!shortcuts) return;
     let held = false;
-    const cancel = android.onCommand((name) => {
+    const cancel = shortcuts.onCommand((name) => {
       if (name === "threadJumpHold") held = !palette;
       if (name === "threadJumpRelease") held = false;
       onHardwareCommand(name);
@@ -36,11 +36,11 @@ export function useAndroidShortcuts(
       cancel();
       if (held) report("threadJumpRelease");
     };
-  }, [android, palette]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- let Android return unbound shortcuts to the focused editor
+  }, [shortcuts, palette]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- let the host return unbound shortcuts to the focused editor
   useEffect(() => {
-    android?.setCommands([...enabledCommands]);
-  }, [android, enabledCommands]);
+    shortcuts?.setCommands([...enabledCommands]);
+  }, [shortcuts, enabledCommands]);
 }
 
 function shortcutHost() {
@@ -91,11 +91,11 @@ export function T3KeyboardCommands(
     props.onCommand(command);
   };
   const report = useEffectEvent(props.onCommand);
-  const android =
-    target === "android" && !props.suspended
+  const shortcuts =
+    (target === "ios" || target === "android") && !props.suspended
       ? NativeModuleRegistry.get<HardwareShortcuts>("HardwareShortcuts")
       : null;
-  useAndroidShortcuts(android, props.enabledCommands, props.onCommand);
+  useMobileShortcuts(shortcuts, props.enabledCommands, props.onCommand);
   const onWindowKey = useEffectEvent(dispatch);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen even with no field focused, capturing palette commands before the workspace
   useEffect(() => {

@@ -2,7 +2,7 @@
 import UIKit
 
 /// Only hosts that opt in use this window. Embedded views never install a shake handler.
-final class BakePerfWindow: UIWindow {
+final class BakePerfWindow: ShortcutWindow {
   private var overlay: PerfOverlay?
   var shakeMenu = false
   var monitorEnabled = false {

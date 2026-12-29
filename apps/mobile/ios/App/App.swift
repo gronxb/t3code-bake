@@ -13,6 +13,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 /// The whole app: a UIViewController hosting BakeNative's direct `BakeNativeRootView` for React (src/App.tsx).
 final class RootViewController: UIViewController {
   private let rootView = BakeNativeRootView()
+  weak var shortcutWindow: ShortcutWindow?
   private lazy var pickers = SystemPickers(root: self)
 
   override var preferredStatusBarStyle: UIStatusBarStyle { rootView.preferredStatusBarStyle }
@@ -28,6 +29,7 @@ final class RootViewController: UIViewController {
     rootView.onPreferredChromeStyleChanged = { [weak self] in self?.setNeedsStatusBarAppearanceUpdate() }
     registerBakeViews()
     for module in bakeRegistryModules() where !(module is ActivityResultModule) {
+      if let shortcuts = module as? HardwareShortcutsModule { shortcutWindow?.bind(shortcuts) }
       rootView.registerModule(module)
     }
     rootView.registerModule(ActivityResultModule(handlers: pickers.handlers))
@@ -67,10 +69,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     (window as? BakePerfWindow)?.syncMonitor()
   }
 
-  func sceneWillResignActive(_ scene: UIScene) {
-    (window as? BakePerfWindow)?.stopMonitor()
-  }
   #endif
+
+  func sceneWillResignActive(_ scene: UIScene) {
+    (window as? ShortcutWindow)?.releaseHints()
+    #if DEBUG
+    (window as? BakePerfWindow)?.stopMonitor()
+    #endif
+  }
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
     guard let scene = scene as? UIWindowScene else { return }
@@ -79,9 +85,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     let window = BakePerfWindow(windowScene: scene)
     window.shakeMenu = true
     #else
-    let window = UIWindow(windowScene: scene)
+    let window = ShortcutWindow(windowScene: scene)
     #endif
-    let nav = NavigationController(rootViewController: RootViewController())
+    let root = RootViewController()
+    root.shortcutWindow = window
+    let nav = NavigationController(rootViewController: root)
     // Hide the empty navigation bar by default so headerless screens do not get a 44pt phantom top
     // inset; screens that mount `<Header>` reveal the bar via `BakeNativeRootView` / `BakeScreenStack`.
     nav.isNavigationBarHidden = true

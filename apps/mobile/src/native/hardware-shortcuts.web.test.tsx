@@ -2,11 +2,11 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
-import { useAndroidShortcuts } from "./T3KeyboardCommands";
+import { useMobileShortcuts } from "./T3KeyboardCommands";
 import type { HardwareKeyboardCommand } from "../features/keyboard/hardwareKeyboardCommands";
 import type { PropsWithChildren } from "react";
 
-it("releases held hints and hands Android shortcuts to the palette and back", () => {
+it("releases held hints and hands mobile shortcuts to the palette and back", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const root = createRoot(document.createElement("div"));
   const calls: string[] = [];
@@ -30,7 +30,7 @@ it("releases held hints and hands Android shortcuts to the palette and back", ()
       onCommand: (name: HardwareKeyboardCommand) => void;
     }>,
   ) {
-    useAndroidShortcuts(props.suspended ? null : bridge, props.enabledCommands, props.onCommand);
+    useMobileShortcuts(props.suspended ? null : bridge, props.enabledCommands, props.onCommand);
     return props.children;
   }
   const send = (name: string) => {
